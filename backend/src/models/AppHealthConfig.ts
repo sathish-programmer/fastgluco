@@ -96,25 +96,25 @@ const appHealthConfigSchema = new Schema<IAppHealthConfig>(
     androidVersionRules: {
       type: versionRuleSchema,
       default: () => ({
-        latestReleasedVersion: '6.4.1',
-        latestBuildNumber: '133',
+        latestReleasedVersion: '6.4.2',
+        latestBuildNumber: '134',
         minSupportedVersion: '5.20.0',
-        recommendedVersion: '6.4.1',
+        recommendedVersion: '6.4.2',
         forceUpdate: false,
         updateUrl: 'https://play.google.com/store/apps/details?id=com.mitoreboot.app',
-        releaseNotes: 'Enhanced AI food scanner with composite dish and sauce detection, uncropped meal photo views, and modernized nutrition details.'
+        releaseNotes: 'Enhanced iOS authentication verification reliability, silent APNs token diagnostics, and performance optimizations.'
       })
     },
     iosVersionRules: {
       type: versionRuleSchema,
       default: () => ({
-        latestReleasedVersion: '6.4.1',
-        latestBuildNumber: '133',
+        latestReleasedVersion: '6.4.2',
+        latestBuildNumber: '134',
         minSupportedVersion: '5.20.0',
-        recommendedVersion: '6.4.1',
+        recommendedVersion: '6.4.2',
         forceUpdate: false,
         updateUrl: 'https://apps.apple.com/app/mitoreboot/id6783705985',
-        releaseNotes: 'Enhanced AI food scanner with composite dish and sauce detection, uncropped meal photo views, and modernized nutrition details.'
+        releaseNotes: 'Enhanced iOS authentication verification reliability, silent APNs token diagnostics, and performance optimizations.'
       })
     },
 

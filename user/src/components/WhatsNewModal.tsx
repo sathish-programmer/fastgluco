@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { SupportedLanguage } from '../i18n/types';
 
-export const CURRENT_APP_VERSION = 'v6.4.1';
+export const CURRENT_APP_VERSION = 'v6.4.2';
 
 interface WhatsNewModalProps {
   isOpen?: boolean;
@@ -46,7 +46,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
 
   if (!isOpen && !shouldShow) return null;
 
-  // v6.4.1 Release Features
+  // v6.4.2 Release Features
   const features = [
     {
       key: 'food_scanner',
