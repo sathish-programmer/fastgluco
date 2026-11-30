@@ -10,6 +10,42 @@
 export function determinePortionType(name: string): 'count' | 'weight' | 'volume' {
   const lower = name.toLowerCase();
 
+  // 1. Items measured by discrete piece/count (check first to avoid false volume triggers e.g. "boiled" containing "oil")
+  if (
+    lower.includes('egg') ||
+    lower.includes('roti') ||
+    lower.includes('idli') ||
+    lower.includes('idly') ||
+    lower.includes('dosa') ||
+    lower.includes('dosai') ||
+    lower.includes('banana') ||
+    lower.includes('chapati') ||
+    lower.includes('chapatti') ||
+    lower.includes('poori') ||
+    lower.includes('puri') ||
+    lower.includes('paratha') ||
+    lower.includes('bread') ||
+    lower.includes('toast') ||
+    lower.includes('biscuit') ||
+    lower.includes('samosa') ||
+    lower.includes('apple') ||
+    lower.includes('orange') ||
+    lower.includes('pear') ||
+    lower.includes('peach') ||
+    lower.includes('plum') ||
+    lower.includes('piece') ||
+    lower.includes('cookie') ||
+    lower.includes('vadai') ||
+    lower.includes('vada') ||
+    lower.includes('cutlet') ||
+    lower.includes('pancake') ||
+    lower.includes('muffin')
+  ) {
+    return 'count';
+  }
+
+  // 2. Liquids & semi-liquids measured by volume (ml)
+  // Use word boundaries for "oil" to prevent matching "boiled"
   if (
     lower.includes('tea') ||
     lower.includes('coffee') ||
@@ -25,7 +61,7 @@ export function determinePortionType(name: string): 'count' | 'weight' | 'volume
     lower.includes('beverage') ||
     lower.includes('drink') ||
     lower.includes('liquid') ||
-    lower.includes('oil') ||
+    /\boils?\b/i.test(lower) ||
     lower.includes('ghee') ||
     lower.includes('buttermilk') ||
     lower.includes('lassi') ||
@@ -34,36 +70,6 @@ export function determinePortionType(name: string): 'count' | 'weight' | 'volume
     lower.includes('curry sauce')
   ) {
     return 'volume';
-  }
-
-  if (
-    lower.includes('roti') ||
-    lower.includes('idli') ||
-    lower.includes('idly') ||
-    lower.includes('dosa') ||
-    lower.includes('dosai') ||
-    lower.includes('egg') ||
-    lower.includes('banana') ||
-    lower.includes('chapati') ||
-    lower.includes('chapatti') ||
-    lower.includes('poori') ||
-    lower.includes('puri') ||
-    lower.includes('paratha') ||
-    lower.includes('bread') ||
-    lower.includes('biscuit') ||
-    lower.includes('samosa') ||
-    lower.includes('apple') ||
-    lower.includes('orange') ||
-    lower.includes('pear') ||
-    lower.includes('peach') ||
-    lower.includes('plum') ||
-    lower.includes('piece') ||
-    lower.includes('cookie') ||
-    lower.includes('vadai') ||
-    lower.includes('vada') ||
-    lower.includes('puri')
-  ) {
-    return 'count';
   }
 
   return 'weight';

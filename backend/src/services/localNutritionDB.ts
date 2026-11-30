@@ -68,6 +68,9 @@ const NUTRITION_DB: Record<string, NutritionData> = {
 
   // ─── Eggs & Proteins ───────────────────────────────────────
   'boiled egg':     { calories: 78,  carbs: 1, protein: 6,  fat: 5,  fiber: 0, servingSize: 1,   servingUnit: 'egg',   category: 'Non-Veg' },
+  'boiled eggs':    { calories: 78,  carbs: 1, protein: 6,  fat: 5,  fiber: 0, servingSize: 1,   servingUnit: 'egg',   category: 'Non-Veg' },
+  'egg':            { calories: 78,  carbs: 1, protein: 6,  fat: 5,  fiber: 0, servingSize: 1,   servingUnit: 'egg',   category: 'Non-Veg' },
+  'eggs':           { calories: 78,  carbs: 1, protein: 6,  fat: 5,  fiber: 0, servingSize: 1,   servingUnit: 'egg',   category: 'Non-Veg' },
   'egg omelette':   { calories: 154, carbs: 1, protein: 11, fat: 12, fiber: 0, servingSize: 1,   servingUnit: 'piece', category: 'Non-Veg' },
   'scrambled egg':  { calories: 148, carbs: 1, protein: 10, fat: 11, fiber: 0, servingSize: 100, servingUnit: 'g',     category: 'Non-Veg' },
   'grilled chicken':{ calories: 165, carbs: 0, protein: 31, fat: 4,  fiber: 0, servingSize: 100, servingUnit: 'g',     category: 'Non-Veg' },
@@ -110,7 +113,18 @@ const NUTRITION_DB: Record<string, NutritionData> = {
   'black coffee':{ calories: 5,  carbs: 1,  protein: 0, fat: 0, fiber: 0, servingSize: 240, servingUnit: 'ml', category: 'Beverages' },
   'fruit juice': { calories: 46, carbs: 11, protein: 1, fat: 0, fiber: 0, servingSize: 200, servingUnit: 'ml', category: 'Beverages' },
 
-  // ─── Vegetables, Salads & Sauces ───────────────────────────
+  // ─── Vegetables, Salads, Sides & Roots ──────────────────────
+  'sweet potato':         { calories: 86, carbs: 20, protein: 1.6, fat: 0.1, fiber: 3,   servingSize: 100, servingUnit: 'g',  category: 'Vegetables' },
+  'boiled sweet potato':  { calories: 86, carbs: 20, protein: 1.6, fat: 0.1, fiber: 3,   servingSize: 100, servingUnit: 'g',  category: 'Vegetables' },
+  'steamed sweet potato': { calories: 86, carbs: 20, protein: 1.6, fat: 0.1, fiber: 3,   servingSize: 100, servingUnit: 'g',  category: 'Vegetables' },
+  'yam':                  { calories: 118,carbs: 28, protein: 1.5, fat: 0.2, fiber: 4,   servingSize: 100, servingUnit: 'g',  category: 'Vegetables' },
+  'tapioca':              { calories: 160,carbs: 38, protein: 1.4, fat: 0.3, fiber: 1.8, servingSize: 100, servingUnit: 'g',  category: 'Vegetables' },
+  'boiled potato':        { calories: 87, carbs: 20, protein: 1.9, fat: 0.1, fiber: 1.8, servingSize: 100, servingUnit: 'g',  category: 'Vegetables' },
+  'potato':               { calories: 77, carbs: 17, protein: 2,   fat: 0.1, fiber: 2.2, servingSize: 100, servingUnit: 'g',  category: 'Vegetables' },
+  'poriyal':              { calories: 75, carbs: 7,  protein: 3,   fat: 4,   fiber: 4,   servingSize: 100, servingUnit: 'g',  category: 'Vegetables' },
+  'vegetable poriyal':    { calories: 75, carbs: 7,  protein: 3,   fat: 4,   fiber: 4,   servingSize: 100, servingUnit: 'g',  category: 'Vegetables' },
+  'green beans poriyal':  { calories: 75, carbs: 7,  protein: 3,   fat: 4,   fiber: 4,   servingSize: 100, servingUnit: 'g',  category: 'Vegetables' },
+  'beans poriyal':        { calories: 75, carbs: 7,  protein: 3,   fat: 4,   fiber: 4,   servingSize: 100, servingUnit: 'g',  category: 'Vegetables' },
   'marinara sauce': { calories: 65, carbs: 10, protein: 2, fat: 2, fiber: 2, servingSize: 60,  servingUnit: 'g',  category: 'Vegetables' },
   'marinara':       { calories: 65, carbs: 10, protein: 2, fat: 2, fiber: 2, servingSize: 60,  servingUnit: 'g',  category: 'Vegetables' },
   'tomato sauce':   { calories: 60, carbs: 9,  protein: 2, fat: 2, fiber: 2, servingSize: 60,  servingUnit: 'g',  category: 'Vegetables' },

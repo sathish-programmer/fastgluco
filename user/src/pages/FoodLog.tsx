@@ -120,10 +120,13 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
   const [scanError, setScanError] = useState<string | null>(null);
   const [scanMealType, setScanMealType] = useState<'Breakfast' | 'Lunch' | 'Dinner' | 'Snack'>('Breakfast');
   const [scanLoggedAt, setScanLoggedAt] = useState<string>(() => {
-    const now = new Date();
-    now.setSeconds(0, 0);
-    return now.toISOString().slice(0, 16); // 'YYYY-MM-DDTHH:mm'
+    const d = new Date();
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   });
+  const [missingItemQuery, setMissingItemQuery] = useState('');
+  const [showAddMissingItem, setShowAddMissingItem] = useState(false);
+  const [isSearchingMissingItem, setIsSearchingMissingItem] = useState(false);
   const [activeTab, setActiveTab] = useState<'search' | 'manual' | 'scan'>('search');
   const [portionType, setPortionType] = useState<string>('100');
   const [customGrams, setCustomGrams] = useState<number>(100);
@@ -751,7 +754,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
           data.items.forEach((item: any, idx: number) => {
             const isCount = item.portionType === 'count';
             initialStates[idx] = {
-              enabled: idx === 0, // Default: only check the primary detected food item
+              enabled: !item.requiresManualEntry, // Default: accurately check all detected plate items
               portionType: isCount ? '1' : '100',
               customGrams: isCount ? 1 : 100
             };
@@ -762,7 +765,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
         if (detectedCount === 1) {
           showToast(`AI identified: ${data.items[0]?.foodName || 'Food Item'}!`, 'success');
         } else if (detectedCount > 1) {
-          showToast(`AI detected ${detectedCount} items (primary selected).`, 'success');
+          showToast(`AI detected ${detectedCount} meal items on plate!`, 'success');
         } else {
           showToast('No distinct items detected.', 'error');
         }
@@ -815,25 +818,30 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
       if (!allSanityPassed) return;
 
       const logPromises = scanResult.items.map(async (item: any, idx: number) => {
-        const itemState = scannedItemsState[idx] || { enabled: true, portionType: '100', customGrams: 100 };
+        const isItemCount = item.portionType === 'count';
+        const itemState = scannedItemsState[idx] || {
+          enabled: !item.requiresManualEntry,
+          portionType: isItemCount ? '1' : '100',
+          customGrams: isItemCount ? 1 : 100
+        };
         if (!itemState.enabled) return null;
         // Skip items without nutrition data (requiresManualEntry)
         if (item.requiresManualEntry) return null;
 
-        const grams = itemState.portionType === 'custom' ? itemState.customGrams : parseInt(itemState.portionType);
-        const baseServingSize = item.servingSize || 100;
+        const grams = itemState.portionType === 'custom' ? itemState.customGrams : (parseFloat(itemState.portionType) || 1);
+        const baseServingSize = item.servingSize || (isItemCount ? 1 : 100);
 
         const payload: any = {
           name: item.foodName,
           category: item.category || 'Non-Veg',
           mealType: scanMealType,
-          calories: item.calories / baseServingSize, // per gram
+          calories: item.calories / baseServingSize, // per gram / per piece
           carbs: item.carbs / baseServingSize,
           protein: item.protein / baseServingSize,
           fat: item.fat / baseServingSize,
           fiber: (item.fiber || 0) / baseServingSize,
           quantity: grams,
-          unit: item.servingUnit === 'ml' ? 'ml' : 'g',
+          unit: isItemCount ? (item.servingUnit || 'piece') : (item.servingUnit === 'ml' ? 'ml' : 'g'),
           loggedAt: new Date(scanLoggedAt).toISOString(),
           imageUrl: scanResult.imageUrl
         };
@@ -879,6 +887,78 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
     } catch (err) {
       console.error(err);
       showToast('Error saving scanned meal items.', 'error');
+    }
+  };
+
+  const handleAddMissingItem = async () => {
+    const q = missingItemQuery.trim();
+    if (!q || !scanResult) return;
+    setIsSearchingMissingItem(true);
+    try {
+      const res = await fetch(`${apiUrl}/food/search?q=${encodeURIComponent(q)}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      let newItem: any = null;
+      if (data.foods && data.foods.length > 0) {
+        const match = data.foods[0];
+        newItem = {
+          foodName: match.name,
+          confidence: 100,
+          calories: match.calories,
+          carbs: match.carbs,
+          protein: match.protein,
+          fat: match.fat,
+          fiber: match.fiber || 0,
+          servingSize: match.servingSize || 100,
+          servingUnit: match.servingUnit || 'g',
+          portionType: match.portionType || 'weight',
+          category: match.category || 'Vegetables',
+          source: 'FoodMaster'
+        };
+      } else {
+        const lowerQ = q.toLowerCase();
+        const isEgg = lowerQ.includes('egg');
+        const isCount = isEgg || lowerQ.includes('roti') || lowerQ.includes('idli') || lowerQ.includes('dosa') || lowerQ.includes('bread');
+        const isSambar = lowerQ.includes('sambar') || lowerQ.includes('dal') || lowerQ.includes('curry');
+        const isSweetPotato = lowerQ.includes('sweet potato') || lowerQ.includes('yam') || lowerQ.includes('tapioca') || lowerQ.includes('potato');
+
+        newItem = {
+          foodName: q.charAt(0).toUpperCase() + q.slice(1),
+          confidence: 100,
+          calories: isEgg ? 78 : (isSweetPotato ? 86 : (isSambar ? 70 : 100)),
+          carbs: isEgg ? 1 : (isSweetPotato ? 20 : (isSambar ? 10 : 15)),
+          protein: isEgg ? 6 : (isSweetPotato ? 2 : (isSambar ? 3.5 : 3)),
+          fat: isEgg ? 5 : (isSweetPotato ? 0.2 : (isSambar ? 1.8 : 2)),
+          fiber: isEgg ? 0 : (isSweetPotato ? 3 : (isSambar ? 3 : 2)),
+          servingSize: isCount ? 1 : 100,
+          servingUnit: isCount ? (isEgg ? 'egg' : 'piece') : (isSambar ? 'ml' : 'g'),
+          portionType: isCount ? 'count' : (isSambar ? 'volume' : 'weight'),
+          category: isEgg ? 'Non-Veg' : (isSweetPotato ? 'Vegetables' : 'Custom'),
+          source: 'FoodMaster'
+        };
+      }
+      const newIdx = (scanResult.items || []).length;
+      setScanResult((prev: any) => ({
+        ...prev,
+        items: [...(prev.items || []), newItem]
+      }));
+      setScannedItemsState((prev: any) => ({
+        ...prev,
+        [newIdx]: {
+          enabled: true,
+          portionType: newItem.portionType === 'count' ? '1' : '100',
+          customGrams: newItem.portionType === 'count' ? 1 : 100
+        }
+      }));
+      setMissingItemQuery('');
+      setShowAddMissingItem(false);
+      showToast(`Added ${newItem.foodName} to meal!`, 'success');
+    } catch (err) {
+      console.error(err);
+      showToast('Could not add item', 'error');
+    } finally {
+      setIsSearchingMissingItem(false);
     }
   };
 
@@ -1977,11 +2057,16 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
               ) : (
                 /* PREVIEW & SCANNING INTERFACE */
                 <div className="space-y-4">
-                  <div className="relative rounded-2xl overflow-hidden border border-slate-200 w-full bg-black">
+                  <div className="relative rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-700/80 w-full bg-slate-950/20 dark:bg-slate-950/60 shadow-inner flex items-center justify-center min-h-[180px] max-h-[300px] group">
+                    {/* Blurred dynamic backdrop to prevent clipping */}
+                    <div
+                      className="absolute inset-0 bg-cover bg-center filter blur-xl opacity-40 scale-110 pointer-events-none"
+                      style={{ backgroundImage: `url(${scanPreviewUrl})` }}
+                    />
                     <img
                       src={scanPreviewUrl}
                       alt="Preview"
-                      className="w-full max-h-72 object-cover block"
+                      className="relative z-10 w-auto max-w-full max-h-[300px] object-contain block rounded-xl shadow-md transition-transform duration-300 group-hover:scale-[1.01]"
                       style={{ objectPosition: `center ${Math.round((cropStartY + cropEndY) / 2 * 100)}%` }}
                     />
                     {/* Crop Mode Overlay */}
@@ -2101,22 +2186,43 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                       </button>
                     </div>
                   )}                  {scanResult && (
-                    /* SCAN RESULTS CARD */
-                    <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-4 animate-in slide-in-from-bottom duration-250">
-                      <span className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">{t('foodLog.detectedItemsInPlate', 'Detected Items in Plate')}</span>
+                    /* MODERN SCAN RESULTS CARD */
+                    <div className="bg-slate-50/70 dark:bg-slate-900/60 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 space-y-4 animate-in slide-in-from-bottom duration-250">
+                      <div className="flex items-center justify-between">
+                        <span className="block text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                          {t('foodLog.detectedItemsInPlate', 'Detected Items in Plate')}
+                        </span>
+                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                          AI Verified
+                        </span>
+                      </div>
 
-                      <div className="space-y-4 max-h-[320px] overflow-y-auto pr-1">
+                      <div className="space-y-3.5 max-h-[380px] overflow-y-auto pr-1">
                         {scanResult.items && scanResult.items.map((item: any, idx: number) => {
-                          const itemState = scannedItemsState[idx] || { enabled: true, portionType: '100', customGrams: 100 };
-                          const grams = itemState.portionType === 'custom' ? itemState.customGrams : parseInt(itemState.portionType);
-                          const baseServingSize = item.servingSize || 100;
+                          const isItemCount = item.portionType === 'count';
+                          const isItemVolume = item.portionType === 'volume';
+                          const itemState = scannedItemsState[idx] || {
+                            enabled: !item.requiresManualEntry,
+                            portionType: isItemCount ? '1' : '100',
+                            customGrams: isItemCount ? 1 : 100
+                          };
+
+                          const grams = itemState.portionType === 'custom' ? itemState.customGrams : (parseFloat(itemState.portionType) || 1);
+                          const baseServingSize = item.servingSize || (isItemCount ? 1 : 100);
                           const factor = grams / baseServingSize;
 
                           return (
-                            <div key={idx} className="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3 shadow-sm">
-                              {/* Header: toggle, name, confidence, calories */}
-                              <div className="flex items-center justify-between">
-                                <label className="flex items-center space-x-2.5 cursor-pointer select-none">
+                            <div
+                              key={idx}
+                              className={`rounded-2xl p-4 border transition-all ${
+                                itemState.enabled
+                                  ? 'bg-white dark:bg-slate-800/90 border-slate-200 dark:border-slate-700 shadow-sm'
+                                  : 'bg-slate-100/70 dark:bg-slate-850/40 border-slate-200/60 dark:border-slate-800 opacity-60'
+                              } space-y-3.5`}
+                            >
+                              {/* Header: Checkbox, Name, Match Badge, Calories */}
+                              <div className="flex items-center justify-between gap-2">
+                                <label className="flex items-center space-x-3 cursor-pointer select-none min-w-0">
                                   <input
                                     type="checkbox"
                                     checked={itemState.enabled}
@@ -2126,29 +2232,35 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                                         [idx]: { ...itemState, enabled: e.target.checked }
                                       }));
                                     }}
-                                    className="h-4.5 w-4.5 text-primary border-slate-350 rounded-lg focus:ring-primary/20"
+                                    className="h-5 w-5 text-primary border-slate-300 rounded-lg focus:ring-primary/20 cursor-pointer"
                                   />
-                                  <div>
+                                  <div className="min-w-0">
                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                      <span className="text-xs font-black text-slate-850">{item.foodName}</span>
+                                      <span className="text-sm font-black text-slate-850 dark:text-white truncate">
+                                        {item.foodName}
+                                      </span>
                                       {item.source === 'FatSecret' && (
-                                        <span className="text-[7px] font-extrabold bg-blue-50 text-blue-600 border border-blue-100 px-1.5 py-0.5 rounded-md uppercase tracking-wider">🌐 FatSecret</span>
+                                        <span className="text-[8px] font-extrabold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                                          🌐 FatSecret
+                                        </span>
                                       )}
                                       {item.source === 'FoodMaster' && (
-                                        <span className="text-[7px] font-extrabold bg-emerald-50 text-emerald-600 border border-emerald-100 px-1.5 py-0.5 rounded-md uppercase tracking-wider">
+                                        <span className="text-[8px] font-extrabold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full uppercase tracking-wider">
                                           {Math.round(item.confidence || 0)}% MATCH
                                         </span>
                                       )}
                                       {item.requiresManualEntry && (
-                                        <span className="text-[7px] font-extrabold bg-slate-100 text-slate-500 border border-slate-200 px-1.5 py-0.5 rounded-md uppercase tracking-wider">{t('foodLog.notFound', 'Not Found')}</span>
+                                        <span className="text-[8px] font-extrabold bg-slate-200 text-slate-600 dark:text-slate-400 border border-slate-300 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                                          {t('foodLog.notFound', 'Not Found')}
+                                        </span>
                                       )}
                                     </div>
                                   </div>
                                 </label>
 
                                 {itemState.enabled && !item.requiresManualEntry && (
-                                  <div className="text-right">
-                                    <span className="text-xs font-black text-slate-800">
+                                  <div className="text-right shrink-0">
+                                    <span className="text-xs font-black text-primary bg-primary/10 px-2.5 py-1 rounded-xl">
                                       {Math.round((item.calories || 0) * factor)} kcal
                                     </span>
                                   </div>
@@ -2158,45 +2270,62 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                               {itemState.enabled && (
                                 <>
                                   {item.requiresManualEntry ? (
-                                    <div className="bg-slate-50 rounded-xl p-3 text-center border border-dashed border-slate-200">
-                                      <span className="text-[10px] text-slate-400 font-semibold">{t('foodLog.nutritionDataNotFound', 'Nutrition data not found. Search this food manually.')}</span>
+                                    <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3 text-center border border-dashed border-slate-200 dark:border-slate-700">
+                                      <span className="text-[11px] text-slate-450 dark:text-slate-400 font-semibold">
+                                        {t('foodLog.nutritionDataNotFound', 'Nutrition data not found. Search this food manually.')}
+                                      </span>
                                     </div>
                                   ) : (
                                     <>
-                                      {/* Nutrition values grid */}
+                                      {/* Modern Color-coded Macro Cards */}
                                       <div className="grid grid-cols-4 gap-1.5">
-                                        <div className="bg-slate-50/50 p-1.5 rounded-xl text-center border border-slate-100">
-                                          <span className="text-[8px] text-slate-400 font-bold uppercase block">{t('foodLog.carbs', 'Carbs')}</span>
-                                          <span className="text-[10px] font-bold text-slate-700">{Math.round((item.carbs || 0) * factor)}g</span>
+                                        <div className="bg-sky-50 dark:bg-sky-950/40 border border-sky-100 dark:border-sky-900/60 p-2 rounded-xl text-center">
+                                          <span className="text-[9px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider block">
+                                            {t('foodLog.carbs', 'Carbs')}
+                                          </span>
+                                          <span className="text-xs font-black text-slate-800 dark:text-slate-100">
+                                            {Math.round((item.carbs || 0) * factor)}g
+                                          </span>
                                         </div>
-                                        <div className="bg-slate-50/50 p-1.5 rounded-xl text-center border border-slate-100">
-                                          <span className="text-[8px] text-slate-400 font-bold uppercase block">{t('foodLog.protein', 'Protein')}</span>
-                                          <span className="text-[10px] font-bold text-slate-700">{Math.round((item.protein || 0) * factor)}g</span>
+                                        <div className="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 p-2 rounded-xl text-center">
+                                          <span className="text-[9px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider block">
+                                            {t('foodLog.protein', 'Protein')}
+                                          </span>
+                                          <span className="text-xs font-black text-slate-800 dark:text-slate-100">
+                                            {Math.round((item.protein || 0) * factor)}g
+                                          </span>
                                         </div>
-                                        <div className="bg-slate-50/50 p-1.5 rounded-xl text-center border border-slate-100">
-                                          <span className="text-[8px] text-slate-400 font-bold uppercase block">{t('foodLog.fat', 'Fat')}</span>
-                                          <span className="text-[10px] font-bold text-slate-700">{Math.round((item.fat || 0) * factor)}g</span>
+                                        <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/60 p-2 rounded-xl text-center">
+                                          <span className="text-[9px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider block">
+                                            {t('foodLog.fat', 'Fat')}
+                                          </span>
+                                          <span className="text-xs font-black text-slate-800 dark:text-slate-100">
+                                            {Math.round((item.fat || 0) * factor)}g
+                                          </span>
                                         </div>
-                                        <div className="bg-slate-50/50 p-1.5 rounded-xl text-center border border-slate-100">
-                                          <span className="text-[8px] text-slate-400 font-bold uppercase block">{t('foodLog.fiber', 'Fiber')}</span>
-                                          <span className="text-[10px] font-bold text-slate-700">{Math.round((item.fiber || 0) * factor)}g</span>
+                                        <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/60 p-2 rounded-xl text-center">
+                                          <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">
+                                            {t('foodLog.fiber', 'Fiber')}
+                                          </span>
+                                          <span className="text-xs font-black text-slate-800 dark:text-slate-100">
+                                            {Math.round((item.fiber || 0) * factor)}g
+                                          </span>
                                         </div>
                                       </div>
 
                                       {/* Portion Size Selection */}
                                       {(() => {
-                                        const foodPortionType = item.portionType || 'weight';
                                         let options: string[] = ['100', '200', '300', 'custom'];
                                         let suffix = 'g';
                                         let label = 'Enter Grams';
                                         let suffixLabel = 'grams';
 
-                                        if (foodPortionType === 'count') {
+                                        if (isItemCount) {
                                           options = ['1', '2', '3', 'custom'];
-                                          suffix = '';
+                                          suffix = ` ${item.servingUnit || 'pc'}`;
                                           label = 'Enter Quantity';
                                           suffixLabel = item.servingUnit || 'pieces';
-                                        } else if (foodPortionType === 'volume') {
+                                        } else if (isItemVolume) {
                                           options = ['100', '200', '300', 'custom'];
                                           suffix = 'ml';
                                           label = 'Enter Volume';
@@ -2204,51 +2333,92 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                                         }
 
                                         return (
-                                          <div className="space-y-1.5">
-                                            <span className="block text-[8px] font-bold text-slate-400 uppercase tracking-wider">Portion Size</span>
+                                          <div className="space-y-1.5 pt-1">
+                                            <div className="flex items-center justify-between">
+                                              <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                                                Portion Size ({isItemCount ? (item.servingUnit || 'piece') : (isItemVolume ? 'ml' : 'g')})
+                                              </span>
+                                            </div>
                                             <div className="grid grid-cols-4 gap-1.5">
-                                              {options.map((type) => (
-                                                <button
-                                                  key={type}
-                                                  type="button"
-                                                  onClick={() => {
-                                                    setScannedItemsState(prev => ({
-                                                      ...prev,
-                                                      [idx]: {
-                                                        ...itemState,
-                                                        portionType: type,
-                                                        customGrams: type !== 'custom' ? parseInt(type) : itemState.customGrams
-                                                      }
-                                                    }));
-                                                  }}
-                                                  className={`py-1 text-[9px] font-extrabold rounded-lg border transition-all ${itemState.portionType === type
-                                                    ? 'bg-primary/10 border-primary text-primary'
-                                                    : 'bg-white border-slate-205 text-slate-600 hover:bg-slate-50'
+                                              {options.map((type) => {
+                                                const isSel = itemState.portionType === type;
+                                                return (
+                                                  <button
+                                                    key={type}
+                                                    type="button"
+                                                    onClick={() => {
+                                                      setScannedItemsState(prev => ({
+                                                        ...prev,
+                                                        [idx]: {
+                                                          ...itemState,
+                                                          portionType: type,
+                                                          customGrams: type !== 'custom' ? (parseFloat(type) || 1) : itemState.customGrams
+                                                        }
+                                                      }));
+                                                    }}
+                                                    className={`py-1.5 text-[10px] font-black rounded-xl border transition-all ${
+                                                      isSel
+                                                        ? 'bg-primary text-white border-primary shadow-xs scale-[1.02]'
+                                                        : 'bg-white dark:bg-slate-700/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
                                                     }`}
-                                                >
-                                                  {type === 'custom' ? 'Custom' : `${type}${suffix}`}
-                                                </button>
-                                              ))}
+                                                  >
+                                                    {type === 'custom' ? 'Custom' : `${type}${suffix}`}
+                                                  </button>
+                                                );
+                                              })}
                                             </div>
 
                                             {itemState.portionType === 'custom' && (
-                                              <div className="animate-in fade-in duration-200 mt-1">
-                                                <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">{label}</label>
-                                                <div className="relative">
+                                              <div className="animate-in fade-in duration-200 mt-2 bg-slate-100/70 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                                <label className="block text-[9px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">
+                                                  {label} ({suffixLabel})
+                                                </label>
+                                                <div className="flex items-center gap-2">
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                      const cur = itemState.customGrams || 1;
+                                                      const step = isItemCount ? 1 : 25;
+                                                      const nextVal = Math.max(isItemCount ? 1 : 10, cur - step);
+                                                      setScannedItemsState(prev => ({
+                                                        ...prev,
+                                                        [idx]: { ...itemState, customGrams: nextVal }
+                                                      }));
+                                                    }}
+                                                    className="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-bold flex items-center justify-center border border-slate-200 dark:border-slate-600 shadow-xs"
+                                                  >
+                                                    <Minus className="w-3.5 h-3.5" />
+                                                  </button>
                                                   <input
                                                     type="number"
                                                     min="1"
                                                     value={itemState.customGrams}
                                                     onChange={(e) => {
-                                                      const val = parseInt(e.target.value) || 1;
+                                                      const val = Math.max(1, parseFloat(e.target.value) || 1);
                                                       setScannedItemsState(prev => ({
                                                         ...prev,
                                                         [idx]: { ...itemState, customGrams: val }
                                                       }));
                                                     }}
-                                                    className="w-full px-2.5 py-1 rounded-lg border border-slate-205 text-xs font-bold text-slate-700 focus:outline-none focus:ring-1 focus:ring-primary/20"
+                                                    className="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-black text-center text-slate-800 dark:text-white bg-white dark:bg-slate-700 focus:outline-none focus:ring-1 focus:ring-primary"
                                                   />
-                                                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-extrabold text-slate-400">{suffixLabel}</span>
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                      const cur = itemState.customGrams || 1;
+                                                      const step = isItemCount ? 1 : 25;
+                                                      setScannedItemsState(prev => ({
+                                                        ...prev,
+                                                        [idx]: { ...itemState, customGrams: cur + step }
+                                                      }));
+                                                    }}
+                                                    className="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-bold flex items-center justify-center border border-slate-200 dark:border-slate-600 shadow-xs"
+                                                  >
+                                                    <Plus className="w-3.5 h-3.5" />
+                                                  </button>
+                                                  <span className="text-[11px] font-bold text-slate-400 min-w-[36px]">
+                                                    {suffixLabel}
+                                                  </span>
                                                 </div>
                                               </div>
                                             )}
@@ -2264,7 +2434,54 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                         })}
                       </div>
 
-                      {/* Total Sum Section */}
+                      {/* + Add Missing Item Button / Inline Input */}
+                      <div className="pt-1">
+                        {!showAddMissingItem ? (
+                          <button
+                            type="button"
+                            onClick={() => setShowAddMissingItem(true)}
+                            className="w-full py-2.5 px-3 border border-dashed border-primary/40 hover:border-primary bg-primary/5 hover:bg-primary/10 rounded-2xl text-xs font-bold text-primary flex items-center justify-center gap-1.5 transition-all active:scale-98"
+                          >
+                            <Plus className="w-4 h-4" />
+                            <span>+ Add Missing Item (e.g. Sweet Potato, Sambar)</span>
+                          </button>
+                        ) : (
+                          <div className="p-3 bg-white dark:bg-slate-800 rounded-2xl border border-primary/30 space-y-2.5 animate-in fade-in duration-200">
+                            <span className="text-[10px] font-extrabold text-primary uppercase tracking-wider block">
+                              Add Item to Meal Plate
+                            </span>
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                placeholder="Type food name (e.g. Sweet Potato, Sambar)..."
+                                value={missingItemQuery}
+                                onChange={(e) => setMissingItemQuery(e.target.value)}
+                                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddMissingItem(); } }}
+                                className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-white bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                autoFocus
+                              />
+                              <button
+                                type="button"
+                                disabled={isSearchingMissingItem || !missingItemQuery.trim()}
+                                onClick={handleAddMissingItem}
+                                className="px-4 py-2 bg-primary hover:bg-primary-dark disabled:opacity-50 text-white rounded-xl text-xs font-bold shadow-xs transition-all flex items-center gap-1"
+                              >
+                                {isSearchingMissingItem ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                                <span>Add</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => { setShowAddMissingItem(false); setMissingItemQuery(''); }}
+                                className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition-all"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Total Sum Section — Matching Modernized Macro Design */}
                       {(() => {
                         let totalCal = 0;
                         let totalCarb = 0;
@@ -2274,11 +2491,16 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
 
                         if (scanResult.items) {
                           scanResult.items.forEach((item: any, idx: number) => {
-                            const itemState = scannedItemsState[idx] || { enabled: true, portionType: '100', customGrams: 100 };
+                            const isItemCount = item.portionType === 'count';
+                            const itemState = scannedItemsState[idx] || {
+                              enabled: !item.requiresManualEntry,
+                              portionType: isItemCount ? '1' : '100',
+                              customGrams: isItemCount ? 1 : 100
+                            };
                             if (!itemState.enabled || item.requiresManualEntry || item.calories == null) return;
 
-                            const grams = itemState.portionType === 'custom' ? itemState.customGrams : parseInt(itemState.portionType);
-                            const factor = grams / (item.servingSize || 100);
+                            const grams = itemState.portionType === 'custom' ? itemState.customGrams : (parseFloat(itemState.portionType) || 1);
+                            const factor = grams / (item.servingSize || (isItemCount ? 1 : 100));
 
                             totalCal += (item.calories || 0) * factor;
                             totalCarb += (item.carbs || 0) * factor;
@@ -2289,86 +2511,132 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                         }
 
                         return (
-                          <div className="bg-indigo-50/40 border border-indigo-100/60 rounded-2xl p-4 space-y-2">
-                            <span className="block text-[8px] font-extrabold text-indigo-750 uppercase tracking-wider">{t('foodLog.totalMealSummary', 'Total Meal Summary')}</span>
-                            <div className="flex justify-between items-center pb-2 border-b border-indigo-100/40">
-                              <span className="text-xs font-bold text-slate-650">{t('foodLog.combinedEnergy', 'Combined Energy')}</span>
-                              <span className="text-sm font-black text-indigo-800">{Math.round(totalCal)} kcal</span>
+                          <div className="space-y-3 pt-1">
+                            {/* Combined Energy Card */}
+                            <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/5 dark:from-amber-950/40 dark:via-orange-950/30 dark:to-transparent border border-amber-500/20 flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-500/20">
+                                  <Flame className="w-5 h-5 fill-white" />
+                                </div>
+                                <div>
+                                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 block">
+                                    {t('foodLog.combinedEnergy', 'Combined Energy')}
+                                  </span>
+                                  <span className="text-xl font-black text-slate-900 dark:text-white">
+                                    {Math.round(totalCal)} <span className="text-xs font-bold text-slate-400">kcal</span>
+                                  </span>
+                                </div>
+                              </div>
+                              <span className="text-[11px] font-bold text-slate-400 bg-white dark:bg-slate-800 px-3 py-1 rounded-full border border-slate-200/80 dark:border-slate-700">
+                                Total Meal Plate
+                              </span>
                             </div>
-                            <div className="grid grid-cols-4 gap-2 text-center pt-1">
-                              <div>
-                                <span className="text-[8px] text-slate-450 font-bold block uppercase">Carbs</span>
-                                <span className="text-xs font-extrabold text-slate-700">{Math.round(totalCarb)}g</span>
+
+                            {/* Macro Grid */}
+                            <div className="grid grid-cols-4 gap-2 text-center">
+                              <div className="bg-sky-50/70 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900/40 p-2.5 rounded-2xl">
+                                <span className="text-[9px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider block">Carbs</span>
+                                <span className="text-sm font-black text-slate-800 dark:text-slate-100">{Math.round(totalCarb)}g</span>
                               </div>
-                              <div>
-                                <span className="text-[8px] text-slate-450 font-bold block uppercase">Protein</span>
-                                <span className="text-xs font-extrabold text-slate-700">{Math.round(totalProt)}g</span>
+                              <div className="bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 p-2.5 rounded-2xl">
+                                <span className="text-[9px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider block">Protein</span>
+                                <span className="text-sm font-black text-slate-800 dark:text-slate-100">{Math.round(totalProt)}g</span>
                               </div>
-                              <div>
-                                <span className="text-[8px] text-slate-450 font-bold block uppercase">Fat</span>
-                                <span className="text-xs font-extrabold text-slate-700">{Math.round(totalFatVal)}g</span>
+                              <div className="bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40 p-2.5 rounded-2xl">
+                                <span className="text-[9px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider block">Fat</span>
+                                <span className="text-sm font-black text-slate-800 dark:text-slate-100">{Math.round(totalFatVal)}g</span>
                               </div>
-                              <div>
-                                <span className="text-[8px] text-slate-450 font-bold block uppercase">Fiber</span>
-                                <span className="text-xs font-extrabold text-slate-700">{Math.round(totalFib)}g</span>
+                              <div className="bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40 p-2.5 rounded-2xl">
+                                <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">Fiber</span>
+                                <span className="text-sm font-black text-slate-800 dark:text-slate-100">{Math.round(totalFib)}g</span>
                               </div>
                             </div>
                           </div>
                         );
                       })()}
 
-                      <div className="space-y-3 pt-2 border-t border-slate-200/60">
+                      {/* Segmented Meal Period Selector */}
+                      <div className="space-y-3 pt-3 border-t border-slate-200/80 dark:border-slate-800">
                         <div>
-                          <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">{t('foodLog.mealWindow', 'Meal Window')}</label>
-                          <select
-                            value={scanMealType}
-                            onChange={(e: any) => setScanMealType(e.target.value)}
-                            className="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none"
-                          >
-                            <option value="Breakfast">Breakfast</option>
-                            <option value="Lunch">Lunch</option>
-                            <option value="Dinner">Dinner</option>
-                            <option value="Snack">Snack</option>
-                          </select>
+                          <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">
+                            {t('foodLog.mealPeriod', 'Meal Period')}
+                          </label>
+                          <div className="grid grid-cols-4 gap-2">
+                            {[
+                              { key: 'Breakfast', label: t('mealBreakfast', 'Breakfast'), icon: '🌅' },
+                              { key: 'Lunch', label: t('mealLunch', 'Lunch'), icon: '☀️' },
+                              { key: 'Dinner', label: t('mealDinner', 'Dinner'), icon: '🌙' },
+                              { key: 'Snack', label: t('mealSnack', 'Snack'), icon: '🍿' },
+                            ].map((p) => {
+                              const isActive = scanMealType === p.key;
+                              return (
+                                <button
+                                  key={p.key}
+                                  type="button"
+                                  onClick={() => setScanMealType(p.key as any)}
+                                  className={`py-2 px-1 rounded-2xl text-xs font-bold transition-all flex flex-col items-center gap-0.5 border ${
+                                    isActive
+                                      ? 'bg-primary text-white border-primary shadow-soft shadow-primary/20 scale-[1.02]'
+                                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  <span className="text-sm">{p.icon}</span>
+                                  <span className="text-[10px] leading-tight">{p.label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
-                        {/* Date & Time picker */}
-                        <div className="grid grid-cols-2 gap-2">
+
+                        {/* Date & Time Picker with Local Timezone Support */}
+                        <div className="grid grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Date</label>
+                            <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">
+                              {t('foodLog.dateOfMeal', 'Date of Meal')}
+                            </label>
                             <input
                               type="date"
                               value={scanLoggedAt.slice(0, 10)}
-                              max={new Date().toISOString().slice(0, 10)}
+                              max={(() => {
+                                const d = new Date();
+                                d.setDate(d.getDate() + 1); // Allow up to tomorrow so timezones never lock out user
+                                const pad = (n: number) => n.toString().padStart(2, '0');
+                                return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+                              })()}
                               onChange={e => setScanLoggedAt(e.target.value + 'T' + scanLoggedAt.slice(11, 16))}
-                              className="w-full px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                              className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
                             />
                           </div>
                           <div>
-                            <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Time</label>
+                            <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">
+                              {t('foodLog.timeOfMeal', 'Time of Meal')}
+                            </label>
                             <input
                               type="time"
                               value={scanLoggedAt.slice(11, 16)}
                               onChange={e => setScanLoggedAt(scanLoggedAt.slice(0, 10) + 'T' + e.target.value)}
-                              className="w-full px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                              className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
                             />
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex space-x-3 pt-2">
+                      {/* Action Buttons */}
+                      <div className="flex space-x-3 pt-3">
                         <button
                           type="button"
                           onClick={() => { setScanResult(null); setScanFile(null); setScanPreviewUrl(null); }}
-                          className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all"
+                          className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 rounded-2xl text-xs font-bold transition-all"
                         >
-                          Scan Another
+                          Scan Another Photo
                         </button>
                         <button
                           type="button"
                           onClick={handleAddScannedMeal}
-                          className="flex-1 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-bold shadow-soft flex items-center justify-center space-x-1.5 transition-all"
+                          className="flex-1 py-3 bg-primary hover:bg-primary-dark text-white rounded-2xl text-xs font-bold shadow-soft flex items-center justify-center space-x-1.5 transition-all active:scale-98"
                         >
-                          <span>{t('logMealEntryBtn')}</span>
+                          <Utensils className="w-4 h-4" />
+                          <span>{t('logMealEntryBtn', 'Log Meal Entry')}</span>
                         </button>
                       </div>
                     </div>

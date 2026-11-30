@@ -89,6 +89,11 @@ const FOOD_LABEL_MAP: Record<string, string> = {
   'lentil soup': 'Dal',
   'curry': 'Vegetable Curry',
   'gravy': 'Vegetable Curry',
+  'poriyal': 'Vegetable Poriyal',
+  'vegetable poriyal': 'Vegetable Poriyal',
+  'green beans poriyal': 'Vegetable Poriyal',
+  'beans poriyal': 'Vegetable Poriyal',
+  'green bean': 'Vegetable Poriyal',
   'chutney': 'Coconut Chutney',
   'coconut chutney': 'Coconut Chutney',
   'tomato chutney': 'Coconut Chutney',
@@ -97,6 +102,17 @@ const FOOD_LABEL_MAP: Record<string, string> = {
   'paneer': 'Paneer Curry',
   'paneer butter masala': 'Paneer Curry',
   'palak paneer': 'Paneer Curry',
+
+  // Roots & Tubers
+  'sweet potato': 'Sweet Potato',
+  'boiled sweet potato': 'Sweet Potato',
+  'steamed sweet potato': 'Sweet Potato',
+  'yam': 'Sweet Potato',
+  'tapioca': 'Sweet Potato',
+  'tuber': 'Sweet Potato',
+  'root vegetable': 'Sweet Potato',
+  'potato': 'Boiled Potato',
+  'boiled potato': 'Boiled Potato',
 
   // Chicken & Meat
   'chicken': 'Chicken Curry',
@@ -208,7 +224,9 @@ const FOOD_FAMILIES = [
   ['curry', 'gravy', 'dal', 'sambar', 'korma', 'masala', 'paneer'],
   ['chicken', 'poultry', 'mutton', 'lamb', 'beef', 'pork'],
   ['fish', 'prawn', 'shrimp', 'crab', 'seafood'],
-  ['egg', 'omelette'],
+  ['egg', 'omelette', 'boiled egg'],
+  ['poriyal', 'vegetable poriyal', 'beans poriyal', 'green beans poriyal'],
+  ['sweet potato', 'potato', 'yam', 'tapioca', 'tuber'],
   ['salad'],
   ['soup'],
   ['pasta', 'spaghetti', 'noodle', 'noodles', 'macaroni'],
@@ -227,7 +245,7 @@ const FOOD_KEYWORDS = [
   'uttapam', 'puri', 'chapati', 'naan', 'gravy', 'kebab', 'tikka', 'steak',
   'fries', 'potato', 'cheese', 'beans', 'lentil', 'wrap', 'roll', 'oats',
   'corn', 'mushroom', 'beef', 'pork', 'taco', 'burrito', 'pie', 'pasta',
-  'marinara', 'sauce', 'dip', 'salsa'
+  'marinara', 'sauce', 'dip', 'salsa', 'poriyal', 'sweet potato', 'yam', 'tapioca'
 ];
 
 export class GoogleVisionService {
