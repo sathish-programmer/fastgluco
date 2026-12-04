@@ -12,6 +12,8 @@ import { FCMService } from '../services/fcmService';
 import path from 'path';
 import fs from 'fs';
 import { AuthRequest } from '../middlewares/authMiddleware';
+import mongoose from 'mongoose';
+import { safeCompareHex } from '../utils/safeCompare';
 
 /** Generate a valid Google Meet room code in the format: abc-defg-hij */
 function generateMeetCode(): string {
@@ -270,12 +272,26 @@ export class AppointmentController {
       const userId = (req as any).user.id;
       const { appointmentId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
 
-      const appt = await Appointment.findOne({ _id: appointmentId, userId });
+      if (!appointmentId || !mongoose.isValidObjectId(String(appointmentId))) {
+        return res.status(400).json({ message: 'Invalid appointment ID.' });
+      }
+
+      // Ownership: appointment must belong to the authenticated user
+      const appt = await Appointment.findOne({ _id: String(appointmentId), userId });
       if (!appt) return res.status(404).json({ message: 'Appointment not found.' });
+
+      // Idempotency: already-paid appointment returns success without re-processing
+      if (appt.paymentStatus === 'paid') {
+        return res.json({ message: 'Payment verified successfully.', appointment: appt });
+      }
 
       const config = await PaymentGatewayConfig.findOne();
       if (!config || !config.razorpayKeySecret) {
-        // If razorpay isn't configured, auto confirm for demo/dev bypass
+        // Never allow the unpaid bypass in production
+        if (process.env.NODE_ENV === 'production') {
+          return res.status(503).json({ message: 'Payments not configured' });
+        }
+        // If razorpay isn't configured, auto confirm for demo/dev bypass (non-production only)
         appt.paymentStatus = 'paid';
         appt.status = 'pending';
         await appt.save();
@@ -292,6 +308,16 @@ export class AppointmentController {
         return res.json({ message: 'Payment verified (Bypassed)', appointment: appt });
       }
 
+      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return res.status(400).json({ message: 'Missing payment verification parameters.' });
+      }
+
+      // The signed Razorpay order must be the one created for THIS appointment (prevents replay
+      // of a signature from another order/appointment)
+      if (!appt.paymentDetails?.razorpayOrderId || appt.paymentDetails.razorpayOrderId !== String(razorpay_order_id)) {
+        return res.status(400).json({ message: 'Payment does not match this appointment.' });
+      }
+
       // Verify signature
       const crypto = require('crypto');
       const generatedSignature = crypto
@@ -299,7 +325,7 @@ export class AppointmentController {
         .update(razorpay_order_id + '|' + razorpay_payment_id)
         .digest('hex');
 
-      if (generatedSignature !== razorpay_signature) {
+      if (!safeCompareHex(generatedSignature, String(razorpay_signature))) {
         appt.paymentStatus = 'failed';
         await appt.save();
         return res.status(400).json({ message: 'Invalid signature. Payment verification failed.' });

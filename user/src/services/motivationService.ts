@@ -1,4 +1,5 @@
 import { getDailyMotivationForUser } from '../data/dailyMotivationData';
+import { apiFetch } from '../utils/apiFetch';
 
 export interface DailyMotivationResponse {
   dayNumber: number;
@@ -22,7 +23,7 @@ export class MotivationService {
   ): Promise<DailyMotivationResponse> {
     if (apiUrl && token) {
       try {
-        const res = await fetch(`${apiUrl}/motivation/today`, {
+        const res = await apiFetch(`${apiUrl}/motivation/today`, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
@@ -75,7 +76,7 @@ export class MotivationService {
 
     if (apiUrl && token) {
       try {
-        await fetch(`${apiUrl}/motivation/viewed`, {
+        await apiFetch(`${apiUrl}/motivation/viewed`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -104,7 +105,7 @@ export class MotivationService {
     }
 
     try {
-      const res = await fetch(`${apiUrl}/motivation/preferences`, {
+      const res = await apiFetch(`${apiUrl}/motivation/preferences`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,

@@ -96,4 +96,24 @@ userSubscriptionSchema.pre('findOne', function () {
   this.where({ isDeleted: false });
 });
 
+// Clear the shared "does this user have access" cache whenever a subscription changes,
+// so every API worker sees payments / cancellations / admin grants immediately.
+// (Lazy require avoids a circular import with the cache service.)
+const clearSubAccessCache = (userId: any) => {
+  if (!userId) return;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { cacheService } = require('../services/cacheService');
+    Promise.resolve(cacheService.del(`subaccess:${String(userId)}`)).catch(() => {});
+  } catch { /* cache unavailable: entries expire within 90s anyway */ }
+};
+userSubscriptionSchema.post('save', function (doc: any) { clearSubAccessCache(doc?.userId); });
+userSubscriptionSchema.post('findOneAndUpdate', function (doc: any) { clearSubAccessCache(doc?.userId); });
+userSubscriptionSchema.post(['updateOne', 'updateMany', 'deleteOne', 'deleteMany'] as any, function (this: any) {
+  const f = this?.getFilter?.()?.userId;
+  if (!f) return;
+  if (typeof f === 'string' || typeof f?.toHexString === 'function') clearSubAccessCache(f);
+  else if (Array.isArray(f?.$in)) f.$in.forEach((id: any) => clearSubAccessCache(id));
+});
+
 export const UserSubscription = model<IUserSubscription>('UserSubscription', userSubscriptionSchema);

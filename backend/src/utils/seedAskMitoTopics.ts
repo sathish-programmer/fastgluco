@@ -148,10 +148,24 @@ const DEFAULT_ASK_MITO_TOPICS = [
 
 export const seedAskMitoTopics = async () => {
   try {
-    // Delete existing so stale topics with embedded emojis in titles get cleanly replaced
-    await AskMitoTopic.deleteMany({});
-    console.log('🔄 [AskMitoSeed] Pre-filling clean Ask Mito Q&A Knowledge Workflows...');
-    await AskMitoTopic.insertMany(DEFAULT_ASK_MITO_TOPICS);
+    // Upsert keyed by title so the collection is never briefly empty, then remove
+    // stale topics (e.g. old titles with embedded emojis) not part of the seed set.
+    console.log('🔄 [AskMitoSeed] Upserting clean Ask Mito Q&A Knowledge Workflows...');
+    const keptIds: any[] = [];
+    for (const topic of DEFAULT_ASK_MITO_TOPICS) {
+      // Every seed topic defines all schema fields, so set() fully replaces the stored content
+      const data = topic;
+      const existing = await AskMitoTopic.findOne({ title: data.title }).sort({ createdAt: 1 });
+      if (existing) {
+        existing.set(data);
+        await existing.save();
+        keptIds.push(existing._id);
+      } else {
+        const created = await AskMitoTopic.create(data);
+        keptIds.push(created._id);
+      }
+    }
+    await AskMitoTopic.deleteMany({ _id: { $nin: keptIds } });
     console.log(`✅ [AskMitoSeed] ${DEFAULT_ASK_MITO_TOPICS.length} clean Ask Mito topics seeded successfully.`);
   } catch (err) {
     console.error('❌ [AskMitoSeed] Error seeding Ask Mito topics:', err);

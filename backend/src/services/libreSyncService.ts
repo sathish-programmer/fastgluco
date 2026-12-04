@@ -1,5 +1,29 @@
+import crypto from 'crypto';
+import { Types } from 'mongoose';
 import { User, IUser } from '../models/User';
 import { GlucoseReading } from '../models/GlucoseReading';
+import { cacheService } from './cacheService';
+
+const LLU_FETCH_TIMEOUT_MS = 15000;
+const DEFAULT_TICKET_TTL_SECONDS = 50 * 60;
+
+/** Minimal user shape needed for a sync (full IUser docs also satisfy it). */
+export interface LibreSyncUser {
+  _id: Types.ObjectId | string | any;
+  email?: string;
+  libreEmail?: string;
+  librePassword?: string;
+  libreRegion?: string;
+  libreActive?: boolean;
+}
+
+export const LIBRE_SYNC_USER_FIELDS = '_id email libreEmail librePassword libreRegion libreActive isDeleted isBlocked';
+
+class LluHttpError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
+}
 
 export class LibreSyncService {
   /**
@@ -54,7 +78,8 @@ export class LibreSyncService {
       const response = await fetch(url, {
         method: 'POST',
         headers: this.getHeaders(),
-        body: JSON.stringify({ email, password: passwordHash })
+        body: JSON.stringify({ email, password: passwordHash }),
+        signal: AbortSignal.timeout(LLU_FETCH_TIMEOUT_MS)
       });
       if (!response.ok) return false;
       const data = await response.json() as any;
@@ -65,117 +90,162 @@ export class LibreSyncService {
     }
   }
 
+  /** Cache key bound to the credentials, so changing email/password/region misses the cache. */
+  private static ticketCacheKey(user: LibreSyncUser): string {
+    const fp = crypto
+      .createHash('sha256')
+      .update(`${user.libreEmail}|${user.librePassword}|${user.libreRegion || 'ap'}`)
+      .digest('hex')
+      .slice(0, 16);
+    return `libre:ticket:${user._id.toString()}:${fp}`;
+  }
+
+  /**
+   * Returns an LLU auth token, reusing a cached authTicket until it expires.
+   * LLU login response: { data: { authTicket: { token, expires (unix seconds), duration (ms) } } }
+   */
+  private static async getAuthToken(user: LibreSyncUser, baseUrl: string, forceRefresh = false): Promise<string> {
+    const cacheKey = this.ticketCacheKey(user);
+    if (!forceRefresh) {
+      const cached = await cacheService.get<string>(cacheKey).catch(() => null);
+      if (cached) return cached;
+    } else {
+      await cacheService.del(cacheKey).catch(() => false);
+    }
+
+    const loginRes = await fetch(`${baseUrl}/llu/auth/login`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ email: user.libreEmail, password: user.librePassword }),
+      signal: AbortSignal.timeout(LLU_FETCH_TIMEOUT_MS)
+    });
+    if (!loginRes.ok) {
+      throw new LluHttpError(`Login API responded with status ${loginRes.status}`, loginRes.status);
+    }
+
+    const loginData = await loginRes.json() as any;
+    const ticket = loginData?.data?.authTicket;
+    const token = ticket?.token;
+    if (!token) {
+      throw new Error('LLU login failed, token not found in response.');
+    }
+
+    // Cache until 5 minutes before expiry (bounded to [60s, 12h])
+    let ttlSeconds = DEFAULT_TICKET_TTL_SECONDS;
+    const expiresSec = Number(ticket?.expires);
+    const durationMs = Number(ticket?.duration);
+    if (Number.isFinite(expiresSec) && expiresSec > 0) {
+      ttlSeconds = Math.floor(expiresSec - Date.now() / 1000) - 300;
+    } else if (Number.isFinite(durationMs) && durationMs > 0) {
+      ttlSeconds = Math.floor(durationMs / 1000) - 300;
+    }
+    ttlSeconds = Math.min(Math.max(ttlSeconds, 60), 12 * 60 * 60);
+    await cacheService.set(cacheKey, token, ttlSeconds).catch(() => false);
+    return token;
+  }
+
+  private static async getJson(url: string, token: string): Promise<any> {
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: this.getHeaders(token),
+      signal: AbortSignal.timeout(LLU_FETCH_TIMEOUT_MS)
+    });
+    if (!res.ok) {
+      throw new LluHttpError(`${url.replace(/^https:\/\/[^/]+/, '')} responded with status ${res.status}`, res.status);
+    }
+    return res.json();
+  }
+
   /**
    * Syncs glucose readings for a single user from LibreLinkUp.
    */
-  public static async syncUserReadings(user: IUser): Promise<{ success: boolean; count: number; error?: string }> {
+  public static async syncUserReadings(user: LibreSyncUser | IUser): Promise<{ success: boolean; count: number; error?: string }> {
     if (!user.libreEmail || !user.librePassword || !user.libreActive) {
       return { success: false, count: 0, error: 'LibreLinkUp not fully configured or active for this user.' };
     }
 
     try {
       const baseUrl = this.getBaseUrl(user.libreRegion || 'ap');
-      
-      // 1. Authenticate with LLU API
-      const loginUrl = `${baseUrl}/llu/auth/login`;
-      const loginRes = await fetch(loginUrl, {
-        method: 'POST',
-        headers: this.getHeaders(),
-        body: JSON.stringify({ email: user.libreEmail, password: user.librePassword })
-      });
 
-      if (!loginRes.ok) {
-        throw new Error(`Login API responded with status ${loginRes.status}`);
-      }
-
-      const loginData = await loginRes.json() as any;
-      const token = loginData?.data?.authTicket?.token;
-      if (!token) {
-        throw new Error('LLU login failed, token not found in response.');
-      }
-
-      // 2. Fetch connections (patients sharing data with this caregiver account)
+      // 1. Authenticate (cached ticket) + 2. fetch connections; on 401 refresh the ticket once
       const connectionsUrl = `${baseUrl}/llu/connections`;
-      const connectionsRes = await fetch(connectionsUrl, {
-        method: 'GET',
-        headers: this.getHeaders(token)
-      });
-      if (!connectionsRes.ok) {
-        throw new Error(`Connections API responded with status ${connectionsRes.status}`);
+      let token = await this.getAuthToken(user, baseUrl);
+      let connectionsData: any;
+      try {
+        connectionsData = await this.getJson(connectionsUrl, token);
+      } catch (e: any) {
+        if (e instanceof LluHttpError && (e.status === 401 || e.status === 403)) {
+          token = await this.getAuthToken(user, baseUrl, true);
+          connectionsData = await this.getJson(connectionsUrl, token);
+        } else {
+          throw e;
+        }
       }
-      
-      const connectionsData = await connectionsRes.json() as any;
       const connections = connectionsData?.data || [];
 
       if (connections.length === 0) {
         return { success: true, count: 0, error: 'No connected patients found in this LibreLinkUp account.' };
       }
 
-      // We will sync measurements from the connections
-      let totalInserted = 0;
+      // Only readings newer than the latest stored CGM reading are written
+      const last = await GlucoseReading.findOne({ userId: user._id, source: 'CGM' })
+        .sort({ timestamp: -1 })
+        .select('timestamp')
+        .lean();
+      const lastTs = last?.timestamp ? new Date(last.timestamp).getTime() : 0;
+
+      const readingsByTs = new Map<number, number>();
 
       for (const connection of connections) {
         const connectionId = connection.id;
         if (!connectionId) continue;
 
-        // Fetch measurements for this connection
-        const measurementsUrl = `${baseUrl}/llu/connections/${connectionId}/measurements`;
-        const measurementsRes = await fetch(measurementsUrl, {
-          method: 'GET',
-          headers: this.getHeaders(token)
-        });
-        if (!measurementsRes.ok) continue;
-
-        const resBody = await measurementsRes.json() as any;
+        let resBody: any;
+        try {
+          resBody = await this.getJson(`${baseUrl}/llu/connections/${connectionId}/measurements`, token);
+        } catch {
+          continue;
+        }
         const measurementsData = resBody?.data || {};
-        
-        // Combine real-time value and graph data (historical measurements)
-        const readingsToSave: Array<{ value: number; timestamp: Date }> = [];
 
-        // A. Real-time active reading
-        if (measurementsData.connection?.glucoseMeasurement) {
-          const m = measurementsData.connection.glucoseMeasurement;
+        const collect = (m: any) => {
+          if (!m) return;
           const val = m.ValueInMgPerDl || m.Value;
           const tsStr = m.Timestamp || m.FactoryTimestamp;
-          if (val && tsStr) {
-            readingsToSave.push({
-              value: Math.round(val),
-              timestamp: new Date(tsStr)
-            });
-          }
-        }
+          if (!val || !tsStr) return;
+          const ts = new Date(tsStr);
+          const value = Math.round(val);
+          if (isNaN(ts.getTime()) || value <= 0) return;
+          if (ts.getTime() <= lastTs) return;
+          readingsByTs.set(ts.getTime(), value);
+        };
 
+        // A. Real-time active reading
+        collect(measurementsData.connection?.glucoseMeasurement);
         // B. Graph readings (historic)
-        const graphData = measurementsData.graphData || [];
-        for (const item of graphData) {
-          const val = item.ValueInMgPerDl || item.Value;
-          const tsStr = item.Timestamp || item.FactoryTimestamp;
-          if (val && tsStr) {
-            readingsToSave.push({
-              value: Math.round(val),
-              timestamp: new Date(tsStr)
-            });
-          }
-        }
+        for (const item of measurementsData.graphData || []) collect(item);
+      }
 
-        // Filter valid readings and insert into DB, avoiding duplicates using unique index catch
-        for (const r of readingsToSave) {
-          if (isNaN(r.timestamp.getTime()) || r.value <= 0) continue;
-
-          try {
-            await GlucoseReading.create({
-              userId: user._id,
-              value: r.value,
-              timestamp: r.timestamp,
-              source: 'CGM'
-            });
-            totalInserted++;
-          } catch (dbErr: any) {
-            // Duplicate key error is expected code: 11000 due to compound index (userId + timestamp)
-            if (dbErr.code !== 11000) {
-              console.error('Error saving glucose reading:', dbErr);
-            }
+      let totalInserted = 0;
+      if (readingsByTs.size > 0) {
+        const ops = Array.from(readingsByTs.entries()).map(([ts, value]) => ({
+          updateOne: {
+            filter: { userId: user._id, timestamp: new Date(ts) },
+            update: { $setOnInsert: { userId: user._id, timestamp: new Date(ts), value, source: 'CGM' } },
+            upsert: true
           }
+        }));
+        try {
+          const result = await GlucoseReading.bulkWrite(ops as any, { ordered: false });
+          totalInserted = result.upsertedCount || 0;
+        } catch (dbErr: any) {
+          // Concurrent upsert races surface as E11000 on the unique {userId, timestamp} index
+          const writeErrors: any[] = dbErr?.writeErrors || [];
+          const onlyDupes = dbErr?.code === 11000 || (writeErrors.length > 0 && writeErrors.every((w) => (w.code ?? w.err?.code) === 11000));
+          if (!onlyDupes) {
+            console.error('Error saving glucose readings:', dbErr);
+          }
+          totalInserted = dbErr?.result?.upsertedCount ?? dbErr?.result?.nUpserted ?? 0;
         }
       }
 
@@ -184,21 +254,36 @@ export class LibreSyncService {
 
       return { success: true, count: totalInserted };
     } catch (err: any) {
-      console.error(`LibreLinkUp sync failed for user ${user.email}:`, err.message || err);
-      return { success: false, count: 0, error: err.message || 'Sync operation failed.' };
+      const msg = err?.name === 'TimeoutError' ? 'LibreLinkUp request timed out.' : (err?.message || 'Sync operation failed.');
+      console.error(`LibreLinkUp sync failed for user ${user.email || user._id}:`, msg);
+      return { success: false, count: 0, error: msg };
     }
   }
 
+  /** Loads the user (lean, only needed fields) and syncs. Used by the BullMQ job. */
+  public static async syncUserById(userId: string): Promise<{ success: boolean; count: number; error?: string }> {
+    const user = await User.findOne({ _id: userId, libreActive: true, isDeleted: false, isBlocked: false })
+      .select(LIBRE_SYNC_USER_FIELDS)
+      .lean();
+    if (!user) return { success: false, count: 0, error: 'User not found or LibreLinkUp inactive.' };
+    return this.syncUserReadings(user as unknown as LibreSyncUser);
+  }
+
   /**
-   * Performs a background sync of all active LibreLinkUp users.
+   * Sequential background sync of all active LibreLinkUp users.
+   * Fallback path when Redis/BullMQ is unavailable (see queues/libreQueue.ts).
    */
   public static async runGlobalBackgroundSync(): Promise<{ succeeded: number; failed: number }> {
-    const activeUsers = await User.find({ libreActive: true, isDeleted: false, isBlocked: false });
     let succeeded = 0;
     let failed = 0;
 
-    for (const user of activeUsers) {
-      const res = await this.syncUserReadings(user);
+    const cursor = User.find({ libreActive: true, isDeleted: false, isBlocked: false })
+      .select(LIBRE_SYNC_USER_FIELDS)
+      .lean()
+      .cursor();
+
+    for await (const user of cursor) {
+      const res = await this.syncUserReadings(user as unknown as LibreSyncUser);
       if (res.success) {
         succeeded++;
       } else {

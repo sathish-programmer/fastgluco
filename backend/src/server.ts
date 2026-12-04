@@ -7,23 +7,68 @@ dotenv.config({ path: path.join(__dirname, '../.env') });
 import app from './app';
 import { connectDB } from './config/db';
 import { EmailService } from './services/emailService';
-import cron from 'node-cron';
-import { SubscriptionCron } from './cron/subscriptionCron';
-import { AppointmentReminderCron } from './cron/appointmentReminderCron';
-import { LibreSyncService } from './services/libreSyncService';
-import { FoodSyncService } from './services/foodSyncService';
-import { VendorOrderStatusCron } from './cron/vendorOrderStatusCron';
-import { DailyCheckinReminderCron } from './cron/dailyCheckinReminderCron';
-import { DailyMotivationCron } from './cron/dailyMotivationCron';
 import { seedWorkflows } from './utils/seedWorkflows';
 import { seedAskMitoTopics } from './utils/seedAskMitoTopics';
-import { AppHealthSyncService } from './services/appHealthSyncService';
 import { PaymentGatewayConfig } from './models/PaymentGatewayConfig';
 import { Invoice } from './models/Invoice';
 import { UserSubscription } from './models/UserSubscription';
 import { CronLockService } from './utils/cronLock';
+import { terminateOcrScheduler } from './utils/ocrScheduler';
+import mongoose from 'mongoose';
+import { Server } from 'http';
+import { registerCronJobs, stopCronJobs } from './cron/scheduler';
+import { startQueueWorkers, closeQueueWorkers } from './queues/workers';
+import { closeQueues } from './queues/bull';
+import { closeRedis } from './config/redis';
 
 const PORT = process.env.PORT || 5001;
+
+// PM2 cluster mode sets NODE_APP_INSTANCE per worker ('0' for the first one).
+// Boot-time seeding/backfills run only in the primary worker (or when not under PM2).
+const IS_PRIMARY_WORKER = process.env.NODE_APP_INSTANCE === undefined || process.env.NODE_APP_INSTANCE === '0';
+
+// Cron schedules + BullMQ consumers live in the dedicated worker process (src/worker.ts,
+// PM2 app "mitoreboot-worker"). For local dev without a worker, set RUN_JOBS_IN_API=true
+// to run them in-process (primary instance only).
+const RUN_JOBS_IN_API = process.env.RUN_JOBS_IN_API === 'true';
+
+let httpServer: Server | null = null;
+let shuttingDown = false;
+
+const shutdown = async (signal: string) => {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`[Shutdown] ${signal} received — closing HTTP server...`);
+  const force = setTimeout(() => {
+    console.error('[Shutdown] Timed out, forcing exit.');
+    process.exit(1);
+  }, 15000);
+  force.unref();
+  try {
+    if (httpServer) {
+      await new Promise<void>((resolve) => httpServer!.close(() => resolve()));
+    }
+    if (RUN_JOBS_IN_API) {
+      stopCronJobs();
+      await closeQueueWorkers();
+    }
+    await closeQueues();
+    await terminateOcrScheduler().catch(() => {});
+    await mongoose.connection.close();
+    await closeRedis();
+    console.log('[Shutdown] Clean exit.');
+    process.exit(0);
+  } catch (err) {
+    console.error('[Shutdown] Error during shutdown:', err);
+    process.exit(1);
+  }
+};
+
+process.on('SIGTERM', () => { shutdown('SIGTERM'); });
+process.on('SIGINT', () => { shutdown('SIGINT'); });
+process.on('unhandledRejection', (reason) => {
+  console.error('[Process] Unhandled promise rejection:', reason);
+});
 
 // Boot up server
 const bootstrap = async () => {
@@ -31,15 +76,22 @@ const bootstrap = async () => {
     // Connect to database
     await connectDB();
 
-    // Auto-reseed AI chat workflows (delete stale + insert correct 3-mode workflows)
-    await seedWorkflows();
-    await seedAskMitoTopics();
+    const runBootTasks = IS_PRIMARY_WORKER && await CronLockService.acquire('bootSeedTasks', 60000);
+    if (!runBootTasks) {
+      console.log(`[Init] Skipping boot seeding/backfills on worker ${process.env.NODE_APP_INSTANCE}`);
+    }
+
+    // Auto-reseed AI chat workflows (upsert correct 3-mode workflows + remove stale)
+    if (runBootTasks) {
+      await seedWorkflows();
+      await seedAskMitoTopics();
+    }
 
     // Verify Brevo SMTP connection
     await EmailService.verifyConnection();
 
     // Ensure PaymentGatewayConfig has the official registered corporate address and official tagline
-    try {
+    if (runBootTasks) try {
       const pgConfig = await PaymentGatewayConfig.findOne();
       if (pgConfig) {
         let needsSave = false;
@@ -57,7 +109,7 @@ const bootstrap = async () => {
     }
 
     // Backfill any legacy invoices that lack subscriptionPeriodEnd
-    try {
+    if (runBootTasks) try {
       const pendingInvoices = await Invoice.find({
         $or: [
           { subscriptionPeriodEnd: { $exists: false } },
@@ -88,92 +140,23 @@ const bootstrap = async () => {
       console.error('[Init] Error backfilling invoices:', invErr);
     }
 
-    app.listen(PORT, () => {
+    httpServer = app.listen(PORT, () => {
       console.log(`===================================================`);
       console.log(` Mito_Reboot Backend Service is running locally `);
       console.log(` Port: ${PORT} `);
       console.log(` Healthcheck: http://localhost:${PORT}/health `);
       console.log(`===================================================`);
 
-      // Initialize Cron Jobs with Distributed Lock (prevents duplicate execution across multi-instance clusters)
-      cron.schedule('0 0 * * *', async () => {
-        if (!await CronLockService.acquire('checkExpiringSubscriptions', 300000)) return;
-        console.log('Running daily cron jobs...');
-        SubscriptionCron.checkExpiringSubscriptions();
-      });
-
-      // Weekly food database sync from source URLs at 2:00 AM every Sunday
-      cron.schedule('0 2 * * 0', async () => {
-        if (!await CronLockService.acquire('weeklyFoodSync', 600000)) return;
-        console.log('Running weekly food database sync...');
-        try {
-          await FoodSyncService.syncAllDatasets();
-        } catch (err) {
-          console.error('Weekly food database sync failed:', err);
-        }
-      });
-
-      // LLU auto-sync cron job every 10 minutes
-      cron.schedule('*/10 * * * *', async () => {
-        if (!await CronLockService.acquire('libreBackgroundSync', 500000)) return;
-        console.log('Running background LibreLinkUp sync...');
-        try {
-          const stats = await LibreSyncService.runGlobalBackgroundSync();
-          console.log(`LibreLinkUp sync complete: ${stats.succeeded} users succeeded, ${stats.failed} users failed.`);
-        } catch (err) {
-          console.error('LibreLinkUp background sync failed:', err);
-        }
-      });
-      // Appointment reminder cron — runs every minute
-      // Sends email reminders 30 mins and 10 mins before confirmed appointments
-      cron.schedule('* * * * *', async () => {
-        if (!await CronLockService.acquire('appointmentReminders', 50000)) return;
-        await AppointmentReminderCron.sendUpcomingReminders();
-      });
-
-      // Daily Metabolic Check-in reminder cron — runs hourly to check user preferred check-in time
-      cron.schedule('0 * * * *', async () => {
-        if (!await CronLockService.acquire('dailyCheckinReminders', 300000)) return;
-        await DailyCheckinReminderCron.sendDailyCheckinReminders();
-      });
-
-      // Daily Motivation 365 Cron — runs every 15 mins to check user preferred motivation time in IST
-      // Evaluates suppression: if user already opened app and viewed popup, push is suppressed.
-      cron.schedule('*/15 * * * *', async () => {
-        if (!await CronLockService.acquire('dailyMotivationPush', 600000)) return;
-        await DailyMotivationCron.sendDailyMotivationPush();
-      }, { timezone: 'Asia/Kolkata' });
-
-      // Vendor orders status tracking cron (Arivu Foods)
-      // Arivu confirmed requirement: Polling at 9 AM and 10 PM IST fetches shipments processed during the day.
-      cron.schedule('0 9,22 * * *', async () => {
-        if (!await CronLockService.acquire('vendorOrderStatus', 600000)) return;
-        console.log('[VendorOrderStatusCron] Running scheduled 9 AM / 10 PM IST vendor order status sync...');
-        await VendorOrderStatusCron.syncActiveVendorOrders();
-      }, { timezone: 'Asia/Kolkata' });
-
-      // Periodic evaluator (every 15 mins) to also respect any custom interval configured by Admin
-      cron.schedule('*/15 * * * *', async () => {
-        if (!await CronLockService.acquire('vendorPeriodicPoll', 600000)) return;
-        await VendorOrderStatusCron.checkAndRunPeriodicPoll();
-      });
-
-      // App Health Store & Telemetry sync (runs every 6 hours)
-      cron.schedule('0 */6 * * *', async () => {
-        if (!await CronLockService.acquire('appHealthSync', 1800000)) return;
-        console.log('[AppHealthSync] Running scheduled App Store & Play Store metrics sync...');
-        try {
-          const config = await AppHealthSyncService.getOrCreateConfig();
-          if (config.autoSyncEnabled) {
-            await AppHealthSyncService.syncAll();
-          }
-        } catch (err) {
-          console.error('[AppHealthSync] Scheduled sync failed:', err);
-        }
-      });
-
-      console.log('Cron jobs scheduled successfully.');
-
+      if (!RUN_JOBS_IN_API) {
+        console.log('Cron jobs/queue workers run in the mitoreboot-worker process (set RUN_JOBS_IN_API=true to run them here).');
+        return;
+      }
+      if (!IS_PRIMARY_WORKER) {
+        console.log(`RUN_JOBS_IN_API: jobs not started on worker ${process.env.NODE_APP_INSTANCE} (primary only).`);
+        return;
+      }
+      registerCronJobs();
+      startQueueWorkers();
     });
   } catch (error) {
     console.error('Server failed to start:', error);

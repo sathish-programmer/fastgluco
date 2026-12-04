@@ -4,11 +4,18 @@ import path from 'path';
 import { PaymentGatewayConfig } from '../models/PaymentGatewayConfig';
 import { SentEmailLog } from '../models/SentEmailLog';
 import { User } from '../models/User';
+import { QUEUE_NAMES, tryAdd } from '../queues/bull';
 
 // Configure transporter using SMTP environment variables
+// Pooled transport: reuses SMTP connections and rate-limits bursts (e.g. cron reminders)
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp-relay.brevo.com',
   port: parseInt(process.env.SMTP_PORT || '587'),
+  pool: true,
+  maxConnections: 5,
+  maxMessages: 100,
+  rateDelta: 1000,
+  rateLimit: 10,
   auth: {
     user: process.env.SMTP_USER || '',
     pass: process.env.SMTP_PASS || ''
@@ -47,7 +54,7 @@ async function logSentEmail(
     let recipientName = mailOptions.recipientName;
 
     if (!userId && cleanEmail) {
-      const user = await User.findOne({ email: cleanEmail }).select('_id name');
+      const user = await User.findOne({ email: cleanEmail }).select('_id name').lean();
       if (user) {
         userId = user._id;
         if (!recipientName) recipientName = user.name;
@@ -518,12 +525,23 @@ export class EmailService {
     });
   }
 
+  // In-process memo (per PM2 worker) so every email doesn't hit PaymentGatewayConfig.
+  // Admin branding changes take up to BRANDING_TTL_MS to appear in emails.
+  private static brandingCache: { value: { appName: string; appTagline: string }; expiresAt: number } | null = null;
+  private static readonly BRANDING_TTL_MS = 5 * 60 * 1000;
+
   private static async getBranding() {
-    const config = await PaymentGatewayConfig.findOne();
-    return {
+    const now = Date.now();
+    if (EmailService.brandingCache && EmailService.brandingCache.expiresAt > now) {
+      return { ...EmailService.brandingCache.value };
+    }
+    const config = await PaymentGatewayConfig.findOne().select('appName appTagline').lean();
+    const value = {
       appName: config?.appName || 'Mito_Reboot',
       appTagline: config?.appTagline || 'Preventive Lifestyle App'
     };
+    EmailService.brandingCache = { value, expiresAt: now + EmailService.BRANDING_TTL_MS };
+    return { ...value };
   }
 
   /** Public alias used by cron jobs */
@@ -2048,4 +2066,42 @@ export class EmailService {
     const info: any = await (transporter as any).sendMail(mailOptions);
     return { success: true, message: `Email successfully resent to ${to}`, messageId: info?.messageId };
   }
+}
+
+// ===========================================================================
+// Bulk / non-urgent email queue (BullMQ `email` queue, concurrency 5 + rate limit,
+// consumed by src/queues/workers.ts). OTP and other transactional emails are NOT
+// queued — keep calling EmailService directly for those.
+// ===========================================================================
+export const QUEUEABLE_EMAIL_METHODS = [
+  'sendDailyMotivationEmail',
+  'sendDailyCheckinEmail',
+  'sendPlanChangeEmail',
+  'sendManualAdminEmail',
+  'sendExpiryWarningEmail',
+  'sendSubscriptionExpiredEmail'
+] as const;
+
+export type QueueableEmailMethod = typeof QUEUEABLE_EMAIL_METHODS[number];
+
+/**
+ * Enqueue a bulk/non-urgent email. If Redis/BullMQ is unavailable the email is sent
+ * directly (awaited), so callers should bound their own concurrency.
+ * Returns 'queued' or 'sent' (direct fallback).
+ */
+export async function queueEmail<M extends QueueableEmailMethod>(
+  method: M,
+  args: Parameters<(typeof EmailService)[M]>,
+  opts: { jobId?: string } = {}
+): Promise<'queued' | 'sent'> {
+  const queued = await tryAdd(QUEUE_NAMES.email, method, { method, args }, {
+    jobId: opts.jobId,
+    attempts: 3,
+    backoff: { type: 'exponential', delay: 30000 },
+    removeOnComplete: { age: 3600, count: 2000 },
+    removeOnFail: { age: 7 * 24 * 3600, count: 5000 }
+  });
+  if (queued) return 'queued';
+  await (EmailService[method] as (...a: any[]) => Promise<unknown>)(...(args as any[]));
+  return 'sent';
 }

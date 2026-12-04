@@ -18,6 +18,30 @@ import { SubscriptionPlan } from '../models/SubscriptionPlan';
 import { AppHealthSyncService } from '../services/appHealthSyncService';
 import { AppHealthController } from './appHealthController';
 
+// --- App Store / Play Store reviewer bypass (fixed OTP 123456) ---
+// Only the dedicated reviewer PHONE numbers can use the bypass, and only together with a
+// reviewer email. Accounts are then looked up by that phone, so the bypass can only ever
+// open the reviewer demo accounts, never a real patient's account.
+// Set ENABLE_APPLE_REVIEW_BYPASS=false to switch it off entirely.
+const REVIEWER_PHONE_SUFFIXES = ['9597042107', '9597042108', '9999999999', '15555555555'];
+const REVIEWER_EXACT_PHONES = ['5555555555'];
+const REVIEWER_EMAILS = [
+  'review@mitoreboot.in',
+  'sathishkumarsk007@gmail.com',
+  'sathishkumarksk007@gmail.com',
+  'sathishkumar@gmail.com'
+];
+export const REVIEWER_OTP = '123456';
+
+export const isReviewerLogin = (cleanPhone: string, rawEmail: string): boolean => {
+  if (process.env.ENABLE_APPLE_REVIEW_BYPASS === 'false') return false;
+  const digits = (cleanPhone || '').replace(/[^0-9]/g, '');
+  const phoneOk = REVIEWER_PHONE_SUFFIXES.some(s => digits.endsWith(s)) || REVIEWER_EXACT_PHONES.includes(digits);
+  const email = (rawEmail || '').toLowerCase().trim();
+  const emailOk = REVIEWER_EMAILS.includes(email) || /^[^@\s]+@apple\.com$/.test(email);
+  return phoneOk && emailOk;
+};
+
 const maskPhoneOrEmail = (identifier: string): string => {
   if (!identifier) return '***';
   if (identifier.includes('@')) {
@@ -185,7 +209,6 @@ export class AuthController {
 
       // Normalize phone number to E.164 (+91 for 10-digit Indian numbers)
       const cleanPhone = SMSService.normalizePhoneNumber(mobileNumber);
-      const digits = (cleanPhone || '').replace(/[^0-9]/g, '');
       const rawEmail = (email || '').toLowerCase().trim();
       const cleanEmail = rawEmail;
 
@@ -217,13 +240,7 @@ export class AuthController {
       }
 
       // APPLE APP STORE OFFICIAL REVIEWER ACCOUNT BYPASS (Matches App Store Review Notes)
-      const isOfficialReviewer = (process.env.ENABLE_APPLE_REVIEW_BYPASS !== 'false') &&
-        ((digits.endsWith('9597042107') && rawEmail === 'sathishkumarksk007@gmail.com') ||
-          digits.endsWith('9999999999') ||
-          digits.endsWith('15555555555') ||
-          digits === '5555555555' ||
-          rawEmail === 'review@mitoreboot.in' ||
-          rawEmail.endsWith('@apple.com'));
+      const isOfficialReviewer = isReviewerLogin(cleanPhone, rawEmail);
 
       if (isOfficialReviewer) {
         recordSafeOtpTelemetry(req, 'REQUEST', 'mock', 'SUCCESS', cleanPhone);
@@ -546,19 +563,7 @@ export class AuthController {
       }
 
       // APPLE APP STORE REVIEWER BYPASS
-      const digits = (cleanPhone || '').replace(/[^0-9]/g, '');
-      const isReviewAccount = (process.env.ENABLE_APPLE_REVIEW_BYPASS !== 'false') &&
-        (digits.endsWith('9597042107') ||
-          digits.endsWith('9597042108') ||
-          digits.endsWith('9999999999') ||
-          digits.endsWith('15555555555') ||
-          digits === '5555555555' ||
-          rawEmail === 'review@mitoreboot.in' ||
-          rawEmail === 'sathishkumarsk007@gmail.com' ||
-          rawEmail === 'sathishkumarksk007@gmail.com' ||
-          rawEmail === 'sathishkumar@gmail.com' ||
-          rawEmail.endsWith('@apple.com')) &&
-        otp === '123456';
+      const isReviewAccount = isReviewerLogin(cleanPhone, rawEmail) && String(otp) === REVIEWER_OTP;
 
       if (isReviewAccount) {
         // Skip OTP verification, proceed directly to JWT generation
@@ -622,16 +627,25 @@ export class AuthController {
         await Otp.deleteOne({ _id: otpRecord._id });
       }
 
-      // Find user by mobileNumber or email
-      let user = await User.findOne({
-        $or: [
-          { mobileNumber: cleanPhone },
-          ...(email ? [{ email: email.toLowerCase().trim() }] : [])
-        ]
-      });
+      // Find user by the verified phone. The OTP proves the (phone, email) pair, so the
+      // account must match BOTH; never fall back to "phone OR email" (account takeover).
+      let user = await User.findOne({ mobileNumber: cleanPhone });
+      if (user) {
+        const accountEmail = (user.email || '').toLowerCase().trim();
+        if (accountEmail && accountEmail !== rawEmail && !isReviewAccount) {
+          recordSafeOtpTelemetry(req, 'VERIFY', 'both', 'FAILED', cleanPhone, 'PHONE_EMAIL_MISMATCH');
+          return res.status(400).json({ message: 'This mobile number is already associated with a different email address.' });
+        }
+      } else if (rawEmail) {
+        const emailOwner = await User.findOne({ email: rawEmail });
+        if (emailOwner) {
+          recordSafeOtpTelemetry(req, 'VERIFY', 'both', 'FAILED', cleanPhone, 'PHONE_EMAIL_MISMATCH');
+          return res.status(400).json({ message: 'This email address is already associated with a different mobile number.' });
+        }
+      }
       let isNewUser = false;
 
-      const isAppleReviewer = rawEmail.endsWith('@apple.com') || rawEmail === 'review@mitoreboot.in';
+      const isAppleReviewer = isReviewAccount;
 
       if (!user) {
         // Brand new user — create record (auto-populate for Apple reviewers to bypass onboarding steps)
@@ -825,13 +839,17 @@ export class AuthController {
         }
       }
 
-      // Find existing user by mobileNumber or email
+      // Find existing user by the Firebase-verified phone only. The email in the request body
+      // is NOT verified, so it must never be used to pick an account (account takeover).
       let user = null;
       if (cleanPhone) {
         user = await User.findOne({ mobileNumber: cleanPhone });
       }
       if (!user && cleanEmail) {
-        user = await User.findOne({ email: cleanEmail });
+        const emailOwner = await User.findOne({ email: cleanEmail });
+        if (emailOwner) {
+          return res.status(400).json({ message: 'This email address is already associated with a different mobile number.' });
+        }
       }
 
       let isNewUser = false;
@@ -1013,7 +1031,11 @@ export class AuthController {
       }
 
       if (email) {
-        const checkEmail = email.toLowerCase().trim();
+        const checkEmail = String(email).toLowerCase().trim();
+        const liveWithEmail = await User.findOne({ _id: { $ne: user._id }, email: checkEmail });
+        if (liveWithEmail) {
+          return res.status(409).json({ message: 'This email address is already registered to another account.' });
+        }
         const deletedWithEmail = await User.findOne({
           _id: { $ne: user._id },
           email: checkEmail,

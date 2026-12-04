@@ -9,6 +9,7 @@ import {
   Stethoscope, Dna, Hourglass, Droplet, Heart, Activity, Sparkles, Brain
 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
+import { sanitizeRichHtml } from '../utils/sanitizeHtml';
 
 interface RegisterProps {
   onNavigateToLogin: () => void;
@@ -651,7 +652,7 @@ export const Register: React.FC<RegisterProps> = ({ onNavigateToLogin }) => {
             <div
               className="max-h-56 overflow-y-auto p-3 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-600 font-medium leading-relaxed mb-5 whitespace-pre-line no-scrollbar"
               dangerouslySetInnerHTML={{
-                __html: language !== 'en'
+                __html: sanitizeRichHtml(language !== 'en'
                   ? (cancerJourney === 'TREATMENT'
                       ? t('disclaimer.cancerTreatmentText', branding.cancerTreatmentDisclaimer)
                       : cancerJourney === 'SECONDARY_PREVENTION'
@@ -661,7 +662,7 @@ export const Register: React.FC<RegisterProps> = ({ onNavigateToLogin }) => {
                       ? branding.cancerTreatmentDisclaimer
                       : cancerJourney === 'SECONDARY_PREVENTION'
                       ? branding.cancerSecondaryDisclaimer
-                      : branding.cancerPreventionDisclaimer)
+                      : branding.cancerPreventionDisclaimer))
               }}
             />
             <div className="flex flex-col sm:flex-row gap-2">

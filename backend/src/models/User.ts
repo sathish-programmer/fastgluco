@@ -153,6 +153,9 @@ const userSchema = new Schema<IUser>(
   }
 );
 
+// Background LibreLinkUp sync: User.find({ libreActive: true, isDeleted: false, ... })
+userSchema.index({ libreActive: 1, isDeleted: 1 });
+
 // Query middleware to filter out soft deleted records unless includeDeleted is explicitly passed
 userSchema.pre('find', function () {
   const opts = this.getOptions();

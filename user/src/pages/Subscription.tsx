@@ -31,6 +31,8 @@ import {
 
 import { Capacitor } from '@capacitor/core';
 import { downloadFile } from '../utils/fileDownloader';
+import { ensureRazorpay } from '../utils/loadRazorpay';
+import { apiFetch } from '../utils/apiFetch';
 
 interface FeatureFlag {
   unlimitedReports: boolean;
@@ -263,7 +265,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     setCouponError(null);
     setCouponSuccess(null);
     try {
-      const res = await fetch(`${apiUrl}/subscriptions/validate-coupon`, {
+      const res = await apiFetch(`${apiUrl}/subscriptions/validate-coupon`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -296,14 +298,14 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     setError(null);
     try {
       // 1. Fetch Plans
-      const plansRes = await fetch(`${apiUrl}/subscriptions/plans`);
+      const plansRes = await apiFetch(`${apiUrl}/subscriptions/plans`, { auth: false });
       if (!plansRes.ok) throw new Error('Failed to load subscription plans.');
       const plansData = await plansRes.json();
       setPlans(plansData);
 
       // 2. Fetch User Subscription Info
       if (token) {
-        const subRes = await fetch(`${apiUrl}/subscriptions/current`, {
+        const subRes = await apiFetch(`${apiUrl}/subscriptions/current`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (subRes.ok) {
@@ -400,7 +402,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     setError(null);
     setSuccessMsg(null);
     try {
-      const res = await fetch(`${apiUrl}/subscriptions/start-trial`, {
+      const res = await apiFetch(`${apiUrl}/subscriptions/start-trial`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -439,7 +441,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     setSuccessMsg(null);
 
     try {
-      const res = await fetch(`${apiUrl}/subscriptions/cancel`, {
+      const res = await apiFetch(`${apiUrl}/subscriptions/cancel`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -465,7 +467,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     setSuccessMsg(null);
 
     try {
-      const res = await fetch(`${apiUrl}/subscriptions/reactivate`, {
+      const res = await apiFetch(`${apiUrl}/subscriptions/reactivate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -513,7 +515,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
 
     try {
       // 1. Create order
-      const orderRes = await fetch(`${apiUrl}/subscriptions/create-order`, {
+      const orderRes = await apiFetch(`${apiUrl}/subscriptions/create-order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -543,7 +545,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
         return;
       } else if (orderData.gateway === 'mock') {
         // Handle mock payment verification immediately
-        const verifyRes = await fetch(`${apiUrl}/subscriptions/mock-verify`, {
+        const verifyRes = await apiFetch(`${apiUrl}/subscriptions/mock-verify`, { timeoutMs: 60000,
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -575,7 +577,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
           handler: async (response: any) => {
             setActionLoading(true);
             try {
-              const verifyRes = await fetch(`${apiUrl}/subscriptions/verify-payment`, {
+              const verifyRes = await apiFetch(`${apiUrl}/subscriptions/verify-payment`, { timeoutMs: 60000,
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -631,6 +633,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
           options.order_id = orderData.orderId;
         }
 
+        await ensureRazorpay();
         const rzp = new (window as any).Razorpay(options);
         rzp.on('payment.failed', (resp: any) => {
           console.warn('[Razorpay] Payment failed event:', resp?.error);
@@ -652,7 +655,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     setShowEnableAutoPayModal(false);
 
     try {
-      const res = await fetch(`${apiUrl}/subscriptions/autopay/setup`, {
+      const res = await apiFetch(`${apiUrl}/subscriptions/autopay/setup`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -664,7 +667,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       if (!res.ok) throw new Error(data.message || 'Failed to setup AutoPay mandate.');
 
       if (data.gateway === 'mock') {
-        const verifyRes = await fetch(`${apiUrl}/subscriptions/autopay/mock-verify-mandate`, {
+        const verifyRes = await apiFetch(`${apiUrl}/subscriptions/autopay/mock-verify-mandate`, { timeoutMs: 60000,
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -689,7 +692,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
           handler: async (response: any) => {
             setAutoPayActionLoading(true);
             try {
-              const verifyRes = await fetch(`${apiUrl}/subscriptions/autopay/verify-mandate`, {
+              const verifyRes = await apiFetch(`${apiUrl}/subscriptions/autopay/verify-mandate`, { timeoutMs: 60000,
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -725,6 +728,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
           }
         };
 
+        await ensureRazorpay();
         const rzp = new (window as any).Razorpay(options);
         rzp.on('payment.failed', (resp: any) => {
           setError(resp?.error?.description || 'Mandate authorization failed.');
@@ -746,7 +750,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     setShowDisableAutoPayModal(false);
 
     try {
-      const res = await fetch(`${apiUrl}/subscriptions/autopay/cancel`, {
+      const res = await apiFetch(`${apiUrl}/subscriptions/autopay/cancel`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

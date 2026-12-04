@@ -37,5 +37,7 @@ const appTelemetrySessionSchema = new Schema<IAppTelemetrySession>(
 appTelemetrySessionSchema.index({ deviceId: 1, sessionDate: 1 }, { unique: true });
 appTelemetrySessionSchema.index({ platform: 1, sessionDate: 1 });
 appTelemetrySessionSchema.index({ appVersion: 1, sessionDate: 1 });
+// Auto-delete app telemetry sessions after 90 days
+appTelemetrySessionSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
 
 export const AppTelemetrySession = model<IAppTelemetrySession>('AppTelemetrySession', appTelemetrySessionSchema);

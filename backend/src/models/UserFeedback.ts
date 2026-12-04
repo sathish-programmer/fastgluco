@@ -27,4 +27,6 @@ const userFeedbackSchema = new Schema<IUserFeedback>(
   { timestamps: true }
 );
 
+userFeedbackSchema.index({ userId: 1 });
+
 export const UserFeedback = model<IUserFeedback>('UserFeedback', userFeedbackSchema);

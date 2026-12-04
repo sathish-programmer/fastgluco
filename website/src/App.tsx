@@ -91,6 +91,33 @@ export default function App() {
     }
   }, [activeTab]);
 
+  // Per-page <title>, description and canonical URL (the home page keeps the SEO tags from index.html)
+  useEffect(() => {
+    const pages = {
+      'home': {
+        title: 'Mito Reboot™ | CGM Glucose Tracking, AI Food Scan & Preventive Health App (India)',
+        description: 'Mito Reboot™ is a preventive-health app for India: analyse FreeStyle Libre CGM glucose spikes, scan meals with AI, book at-home blood tests and specialist video consults, and practise vagus-nerve breathwork. In English, Tamil, Telugu, Kannada & Hindi.',
+        path: '/'
+      },
+      'privacy-policy': {
+        title: 'Privacy Policy | Mito Reboot™',
+        description: 'How Mito Reboot™ collects, uses, stores and protects your personal and health data.',
+        path: '/privacy-policy'
+      },
+      'terms-and-conditions': {
+        title: 'Terms and Conditions | Mito Reboot™',
+        description: 'Terms and conditions for using the Mito Reboot™ app and website.',
+        path: '/terms-and-conditions'
+      }
+    } as const;
+    const page = pages[activeTab];
+    document.title = page.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', page.description);
+    const url = `https://mitoreboot.in${page.path}`;
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
+  }, [activeTab]);
+
   // Deep-link auto launcher if arriving on /open, /open-app, or /app
   useEffect(() => {
     const p = window.location.pathname.toLowerCase();
@@ -190,14 +217,12 @@ export default function App() {
         const webVideos = vid && vid.length > 0 ? vid.filter((v: any) => v.targetPlatform === 'Website' || v.targetPlatform === 'Both') : [];
         setVideosData(webVideos.length > 0 ? webVideos : vid);
         if (config.appName) {
-          const formattedName = config.appName || 'Mito_Reboot';
           const tagline = (!config.appTagline || config.appTagline === 'The circadian fasting app' || config.appTagline === 'Preventive Lifestyle & Cellular Health') ? 'Preventive Lifestyle App' : config.appTagline;
           setBranding({
             appName: config.appName,
             appTagline: tagline,
             appLogoUrl: config.appLogoUrl || ''
           });
-          document.title = `${formattedName}™ - ${tagline}`;
         }
       } catch (err) {
         console.error('Failed to load dynamic content', err);
@@ -1872,8 +1897,8 @@ const Footer: React.FC<{
             <div className="space-y-2">
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-200 block">Legal & Privacy</span>
               <ul className="space-y-1.5 text-slate-400">
-                <li><button type="button" onClick={() => onTabChange('privacy-policy')} className="hover:text-white transition-colors cursor-pointer">Privacy Policy</button></li>
-                <li><button type="button" onClick={() => onTabChange('terms-and-conditions')} className="hover:text-white transition-colors cursor-pointer">Terms of Service</button></li>
+                <li><a href="/privacy-policy" onClick={(e) => { e.preventDefault(); onTabChange('privacy-policy'); }} className="hover:text-white transition-colors cursor-pointer">Privacy Policy</a></li>
+                <li><a href="/terms-and-conditions" onClick={(e) => { e.preventDefault(); onTabChange('terms-and-conditions'); }} className="hover:text-white transition-colors cursor-pointer">Terms of Service</a></li>
                 <li><a href="#contact" onClick={() => onTabChange('home')} className="hover:text-white transition-colors">Contact Support</a></li>
               </ul>
             </div>

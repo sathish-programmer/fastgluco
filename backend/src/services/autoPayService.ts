@@ -1,3 +1,4 @@
+import { safeCompareHex } from '../utils/safeCompare';
 import crypto from 'crypto';
 import Razorpay from 'razorpay';
 import mongoose from 'mongoose';
@@ -45,7 +46,7 @@ export class AutoPayService {
       .update(`${razorpayPaymentId}|${razorpaySubscriptionId}`)
       .digest('hex');
 
-    return expected === signature;
+    return safeCompareHex(expected, signature);
   }
 
   /**
@@ -64,7 +65,7 @@ export class AutoPayService {
       .update(rawBody)
       .digest('hex');
 
-    return expected === signature;
+    return safeCompareHex(expected, signature);
   }
 
   /**

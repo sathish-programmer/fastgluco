@@ -3,6 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import { Bell, Check, Loader2, Trash2 } from 'lucide-react';
+import { useVisiblePolling } from '../hooks/useVisiblePolling';
+import { apiFetch } from '../utils/apiFetch';
 
 const LOCALE_MAP: Record<string, string> = {
   en: 'en-US',
@@ -24,6 +26,7 @@ export const NotificationBell: React.FC = () => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifiedIdsRef = useRef<Set<string>>(new Set());
   const isInitializedRef = useRef<boolean>(false);
+  const pollRef = useRef<(() => Promise<void>) | null>(null);
 
   // Initialize and poll notifications
   useEffect(() => {
@@ -31,7 +34,7 @@ export const NotificationBell: React.FC = () => {
 
     const fetchNotificationsData = async (isPolling: boolean = false) => {
       try {
-        const res = await fetch(`${apiUrl}/notifications`, {
+        const res = await apiFetch(`${apiUrl}/notifications`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -64,11 +67,10 @@ export const NotificationBell: React.FC = () => {
       }
     };
 
+    pollRef.current = () => fetchNotificationsData(true);
+
     // Initial load
     fetchNotificationsData(false);
-
-    // Poll every 30s instead of aggressive 15s
-    const interval = setInterval(() => fetchNotificationsData(true), 30000);
 
     const handleFCMReceived = (e: any) => {
       const notif = e.detail || {};
@@ -87,11 +89,15 @@ export const NotificationBell: React.FC = () => {
     window.addEventListener('online', handleOnline);
 
     return () => {
-      clearInterval(interval);
+      pollRef.current = null;
       window.removeEventListener('fcm_notification_received', handleFCMReceived);
       window.removeEventListener('online', handleOnline);
     };
   }, [token, apiUrl, showToast]);
+
+  // Poll every 60s while visible/foregrounded (refreshes immediately on resume).
+  // The initial non-toasting load is done by the effect above.
+  useVisiblePolling(() => pollRef.current?.(), 60000, !!token, { immediate: false });
 
   // Handle click outside to close dropdown
   useEffect(() => {
@@ -107,7 +113,7 @@ export const NotificationBell: React.FC = () => {
   const fetchNotifications = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${apiUrl}/notifications`, {
+      const res = await apiFetch(`${apiUrl}/notifications`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -133,7 +139,7 @@ export const NotificationBell: React.FC = () => {
   const handleMarkAsRead = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     try {
-      const res = await fetch(`${apiUrl}/notifications/${id}/read`, {
+      const res = await apiFetch(`${apiUrl}/notifications/${id}/read`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -148,7 +154,7 @@ export const NotificationBell: React.FC = () => {
 
   const handleMarkAllAsRead = async () => {
     try {
-      const res = await fetch(`${apiUrl}/notifications/read-all`, {
+      const res = await apiFetch(`${apiUrl}/notifications/read-all`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -166,7 +172,7 @@ export const NotificationBell: React.FC = () => {
   const handleDelete = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     try {
-      const res = await fetch(`${apiUrl}/notifications/${id}`, {
+      const res = await apiFetch(`${apiUrl}/notifications/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -184,7 +190,7 @@ export const NotificationBell: React.FC = () => {
 
   const handleClearAll = async () => {
     try {
-      const res = await fetch(`${apiUrl}/notifications/clear-all`, {
+      const res = await apiFetch(`${apiUrl}/notifications/clear-all`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });

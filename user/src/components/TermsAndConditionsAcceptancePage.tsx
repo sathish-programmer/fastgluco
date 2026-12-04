@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { ShieldCheck, Heart, ArrowDownCircle, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { escapeHtml, sanitizeRichHtml } from '../utils/sanitizeHtml';
+import { apiFetch } from '../utils/apiFetch';
 
 export const CURRENT_TERMS_VERSION = '1.0';
 
@@ -27,7 +29,7 @@ export const TermsAndConditionsAcceptancePage: React.FC<TermsAndConditionsAccept
     const fetchTermsDocument = async () => {
       setLoadingDoc(true);
       try {
-        const res = await fetch(`${apiUrl}/legal/TermsOfService`);
+        const res = await apiFetch(`${apiUrl}/legal/TermsOfService`, { auth: false });
         if (res.ok) {
           const data = await res.json();
           if (isMounted && data.content && data.content.trim().length > 0) {
@@ -539,10 +541,10 @@ export const TermsAndConditionsAcceptancePage: React.FC<TermsAndConditionsAccept
   const userContactInfo = [user?.mobileNumber, user?.email].filter(Boolean).join(' / ') || user?.email || user?.mobileNumber || 'N/A';
   const formattedDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-  const processedContent = rawContent
-    .replace(/Registered Mobile\/Email:\s*([^\n<]*)/g, `Registered Mobile/Email: <strong style="color: #0f172a; font-weight: 800;">${userContactInfo}</strong>`)
-    .replace(/User Name:\s*([^\n<]*)/g, `User Name: <strong style="color: #0f172a; font-weight: 800;">${userDisplayName}</strong>`)
-    .replace(/Date:\s*([^\n<]*)/g, `Date: <strong style="color: #0f172a; font-weight: 800;">${formattedDate}</strong>`)
+  const processedContent = sanitizeRichHtml(rawContent)
+    .replace(/Registered Mobile\/Email:\s*([^\n<]*)/g, `Registered Mobile/Email: <strong style="color: #0f172a; font-weight: 800;">${escapeHtml(userContactInfo)}</strong>`)
+    .replace(/User Name:\s*([^\n<]*)/g, `User Name: <strong style="color: #0f172a; font-weight: 800;">${escapeHtml(userDisplayName)}</strong>`)
+    .replace(/Date:\s*([^\n<]*)/g, `Date: <strong style="color: #0f172a; font-weight: 800;">${escapeHtml(formattedDate)}</strong>`)
     .replace(/Signature \/ Digital Acceptance:\s*([^\n<]*)/g, `Signature / Digital Acceptance: <strong style="color: #0f172a; font-weight: 800;">Confirmed via Authenticated User Session (v${CURRENT_TERMS_VERSION})</strong>`)
     .replace(/(?<!Mobile\/)Email:\s*([^\n<]+)/g, `Email: support@gmail.com / mitoreboot@gmail.com`)
     .replace(/Contact:\s*([^\n<]+)/g, `Contact: support@gmail.com / mitoreboot@gmail.com`);

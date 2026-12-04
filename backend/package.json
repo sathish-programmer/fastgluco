@@ -6,7 +6,9 @@
   "scripts": {
     "build": "node --max-old-space-size=1536 ./node_modules/typescript/bin/tsc --skipLibCheck",
     "start": "node dist/server.js",
+    "start:worker": "node dist/worker.js",
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "worker:dev": "ts-node-dev --respawn --transpile-only src/worker.ts",
     "seed": "ts-node src/seed.ts",
     "migrate:single-plan": "node scripts/migrateSinglePlan.js",
     "seed:terms": "ts-node src/updateTermsDoc.ts",
@@ -15,8 +17,11 @@
     "test": "node -r ts-node/register --test src/__tests__/*.test.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@google/generative-ai": "^0.24.1",
     "bcryptjs": "^2.4.3",
+    "bullmq": "^6.7.12",
     "cors": "^2.8.5",
     "csv-parse": "^5.5.6",
     "dotenv": "^16.4.5",
@@ -33,6 +38,7 @@
     "pdf-parse": "^1.1.1",
     "pdf2image": "^1.2.3",
     "pdfkit": "^0.19.1",
+    "rate-limit-redis": "^4.3.1",
     "razorpay": "^2.9.6",
     "tesseract.js": "^7.0.0"
   },

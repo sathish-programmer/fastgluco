@@ -110,6 +110,8 @@ const sentEmailLogSchema = new Schema<ISentEmailLog>(
 sentEmailLogSchema.index({ sentAt: -1, status: 1 });
 sentEmailLogSchema.index({ recipient: 1, sentAt: -1 });
 sentEmailLogSchema.index({ category: 1, sentAt: -1 });
+// Auto-delete email logs (incl. full HTML bodies) after 180 days
+sentEmailLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 180 * 24 * 60 * 60 });
 
 export const SentEmailLog = mongoose.model<ISentEmailLog>('SentEmailLog', sentEmailLogSchema);
 

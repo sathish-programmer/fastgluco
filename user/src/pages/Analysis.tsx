@@ -11,6 +11,7 @@ import {
   Calendar
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { apiFetch } from '../utils/apiFetch';
 
 interface AnalysisProps {
   onNavigateToTab?: (tab: string) => void;
@@ -63,7 +64,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
         queryParam = `startDate=${customFrom}&endDate=${customTo}`;
       }
       // 1. Fetch Food Spike Correlations
-      const spikeRes = await fetch(`${apiUrl}/glucose/analysis?${queryParam}`, {
+      const spikeRes = await apiFetch(`${apiUrl}/glucose/analysis?${queryParam}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (spikeRes.status === 402 || spikeRes.status === 403) {
@@ -77,7 +78,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
       }
 
       // 2. Fetch Top Foods Aggregates
-      const topRes = await fetch(`${apiUrl}/glucose/top-foods?${queryParam}`, {
+      const topRes = await apiFetch(`${apiUrl}/glucose/top-foods?${queryParam}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (topRes.status === 402 || topRes.status === 403) {
@@ -101,7 +102,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
     if (!token) return;
     setSubmittingFeedbackId(logId);
     try {
-      const response = await fetch(`${apiUrl}/food-logs/${logId}/feedback`, {
+      const response = await apiFetch(`${apiUrl}/food-logs/${logId}/feedback`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

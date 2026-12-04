@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { Star, X, CheckCircle, ArrowLeft } from 'lucide-react';
 import { ProductImage } from '../../screens/Shop/ShopScreen';
+import { apiFetch } from '../../utils/apiFetch';
 
 interface ProductRatingScreenProps {
   orderId: string;
@@ -35,7 +36,7 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
   useEffect(() => {
     const fetchOrderDetails = async () => {
       try {
-        const res = await fetch(`${apiUrl}/patient/orders`, {
+        const res = await apiFetch(`${apiUrl}/patient/orders`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -76,7 +77,7 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
     }));
 
     try {
-      const res = await fetch(`${apiUrl}/shop/reviews`, {
+      const res = await apiFetch(`${apiUrl}/shop/reviews`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

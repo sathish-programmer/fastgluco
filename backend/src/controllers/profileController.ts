@@ -47,7 +47,19 @@ export class ProfileController {
 
       // Update fields if provided
       if (name !== undefined) user.name = name;
-      if (email !== undefined) user.email = email;
+      if (email !== undefined) {
+        const cleanEmail = String(email || '').toLowerCase().trim();
+        if (cleanEmail && cleanEmail !== (user.email || '').toLowerCase().trim()) {
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+            return res.status(400).json({ message: 'Invalid email address.' });
+          }
+          const emailOwner = await User.findOne({ email: cleanEmail, _id: { $ne: userId } }).setOptions({ includeDeleted: true });
+          if (emailOwner) {
+            return res.status(409).json({ message: 'This email address is already registered to another account.' });
+          }
+        }
+        user.email = cleanEmail;
+      }
       if (mobile !== undefined) user.mobile = mobile;
       if (mobileNumber !== undefined) {
         const cleanPhone = mobileNumber.replace(/[\s\-\(\)]/g, '');

@@ -18,18 +18,32 @@ declare global {
   }
 }
 
-function getRecaptchaVerifier(): RecaptchaVerifier {
+function clearRecaptchaVerifier(): void {
   if (window.recaptchaVerifier) {
     try {
       window.recaptchaVerifier.clear();
     } catch (_) { }
     window.recaptchaVerifier = null;
   }
-  const container = document.getElementById('recaptcha-container');
-  if (container) {
-    container.innerHTML = '';
+  const wrapper = document.getElementById('recaptcha-container');
+  if (wrapper) {
+    wrapper.replaceChildren();
   }
-  window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+}
+
+function getRecaptchaVerifier(): RecaptchaVerifier {
+  clearRecaptchaVerifier();
+  // In invisible mode Firebase renders straight into the given element and
+  // grecaptcha remembers it, so re-rendering into the same element throws
+  // "reCAPTCHA has already been rendered in this element". Use a fresh child
+  // element inside the React-owned wrapper on every call.
+  const wrapper = document.getElementById('recaptcha-container');
+  if (!wrapper) {
+    throw new Error('recaptcha-container element not found');
+  }
+  const freshEl = document.createElement('div');
+  wrapper.appendChild(freshEl);
+  window.recaptchaVerifier = new RecaptchaVerifier(auth, freshEl, {
     size: 'invisible',
   });
   return window.recaptchaVerifier;
@@ -162,6 +176,9 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
   useEffect(() => { emailRef.current = email; }, [email]);
   useEffect(() => { screenRef.current = screen; }, [screen]);
 
+  // Tear down any web reCAPTCHA verifier when the login page unmounts.
+  useEffect(() => () => clearRecaptchaVerifier(), []);
+
   const otpInputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -172,7 +189,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
     let isMounted = true;
 
     const codeSentSub = FirebaseAuthentication.addListener('phoneCodeSent', (event) => {
-      console.log('[Native Firebase] phoneCodeSent event received, verificationId:', event.verificationId);
+      console.log('[Native Firebase] phoneCodeSent event received');
       if (iosTimeoutTimerRef.current) {
         clearTimeout(iosTimeoutTimerRef.current);
         iosTimeoutTimerRef.current = null;
@@ -693,7 +710,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
         } else if (Capacitor.isNativePlatform() && window.verificationId) {
           // 2. Native Firebase Plugin (Used on Android, or iOS if sent via native plugin)
           try {
-            console.log(`[Auth] Verifying Native Firebase OTP (${Capacitor.getPlatform()}) with verificationId:`, window.verificationId);
+            console.log(`[Auth] Verifying Native Firebase OTP (${Capacitor.getPlatform()})`);
             await FirebaseAuthentication.confirmVerificationCode({
               verificationId: window.verificationId,
               verificationCode: code

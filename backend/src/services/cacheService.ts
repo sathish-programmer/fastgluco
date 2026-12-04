@@ -1,4 +1,4 @@
-import Redis, { RedisOptions } from 'ioredis';
+import { getRedis, isRedisReady, isRedisDisabled } from '../config/redis';
 
 /**
  * Enterprise Resilient Redis Caching Service for Mito_Reboot
@@ -11,86 +11,23 @@ import Redis, { RedisOptions } from 'ioredis';
  */
 
 class CacheService {
-  private client: Redis | null = null;
-  private isConnected: boolean = false;
   private memoryFallback: Map<string, { value: any; expiry: number }> = new Map();
-  private hasLoggedConnectionError: boolean = false;
 
   constructor() {
-    this.initRedis();
-  }
-
-  private initRedis() {
-    // If explicitly disabled via env
-    if (process.env.ENABLE_REDIS === 'false') {
+    if (isRedisDisabled()) {
       console.log('[Cache] Redis caching is explicitly disabled via ENABLE_REDIS=false. Using in-memory fallback.');
       return;
     }
+    // Shared connection (src/config/redis.ts) — connects asynchronously, never blocks bootstrap.
+    getRedis();
+  }
 
-    try {
-      const redisUrl = process.env.REDIS_URL || process.env.REDIS_TLS_URL;
-      const options: RedisOptions = {
-        maxRetriesPerRequest: 1,
-        connectTimeout: 3000,
-        enableOfflineQueue: false, // Don't hold up HTTP requests if Redis goes offline
-        retryStrategy: (times) => {
-          if (times > 5) {
-            if (!this.hasLoggedConnectionError) {
-              console.warn('[Cache] Redis connection unreachable after 5 attempts. Operating in memory fallback mode.');
-              this.hasLoggedConnectionError = true;
-            }
-            return null; // Stop retrying in tight loop
-          }
-          return Math.min(times * 1000, 3000);
-        },
-        lazyConnect: true
-      };
+  private get isConnected(): boolean {
+    return isRedisReady();
+  }
 
-      if (redisUrl) {
-        this.client = new Redis(redisUrl, options);
-      } else if (process.env.REDIS_HOST) {
-        this.client = new Redis({
-          host: process.env.REDIS_HOST,
-          port: parseInt(process.env.REDIS_PORT || '6379', 10),
-          password: process.env.REDIS_PASSWORD || undefined,
-          ...options
-        });
-      } else {
-        // Default local Redis instance
-        this.client = new Redis('redis://127.0.0.1:6379', options);
-      }
-
-      this.client.on('connect', () => {
-        this.isConnected = true;
-        this.hasLoggedConnectionError = false;
-        console.log('⚡ [Cache] Redis connected successfully. Fast API response cache active.');
-      });
-
-      this.client.on('ready', () => {
-        this.isConnected = true;
-      });
-
-      this.client.on('error', (err) => {
-        this.isConnected = false;
-        if (!this.hasLoggedConnectionError) {
-          console.warn(`[Cache] Redis notice: ${err?.message || 'Connection failed'}. Falling back smoothly to DB/Memory.`);
-          this.hasLoggedConnectionError = true;
-        }
-      });
-
-      this.client.on('close', () => {
-        this.isConnected = false;
-      });
-
-      // Connect asynchronously without blocking application bootstrap
-      this.client.connect().catch(() => {
-        this.isConnected = false;
-      });
-    } catch (e: any) {
-      console.warn('[Cache] Could not initialize Redis client:', e?.message);
-      this.client = null;
-      this.isConnected = false;
-    }
+  private get client() {
+    return getRedis();
   }
 
   /**

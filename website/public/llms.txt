@@ -1,0 +1,26 @@
+# Mito Reboot
+
+> Mito Reboot is an Indian preventive-health and metabolic-wellness app for iOS and Android. It analyses Abbott FreeStyle Libre continuous glucose monitor (CGM) exports, scans meals with AI to estimate nutrition, books at-home diagnostic blood tests and video consultations with specialist doctors, guides vagus-nerve breathwork, and offers a dedicated support mode for people undergoing cancer treatment. Available in English, Tamil, Telugu, Kannada and Hindi.
+
+Mito Reboot is a wellness and lifestyle-support tool. It does not diagnose or treat disease and does not replace advice from a qualified doctor.
+
+## Key pages
+- [Home](https://mitoreboot.in/): features, how it works, doctors, FAQ
+- [Privacy Policy](https://mitoreboot.in/privacy-policy)
+- [Terms and Conditions](https://mitoreboot.in/terms-and-conditions)
+- [Delete your account](https://mitoreboot.in/delete-account.html)
+
+## Download
+- [iOS App Store (India)](https://apps.apple.com/in/app/mito-reboot/id6783705985)
+- [Google Play](https://play.google.com/store/apps/details?id=com.mitoreboot.app)
+
+## FAQ
+- How does Mito Reboot track CGM? Upload Abbott FreeStyle Libre export files (CSV or PDF). The app parses post-meal glucose curves, detects glycemic spikes and correlates them with your food logs to identify trigger meals.
+- How do doctor consultations work? Book confidential 1-on-1 video consultations with registered Radiation Oncologists and Lifestyle Medicine Physicians in the app; prescriptions and care plans are provided in-app.
+- How do at-home blood tests work? Choose an accredited lab panel (HbA1c, lipid profile, hs-CRP, vitamin levels), pick a home-collection date, and a certified phlebotomist collects the sample at home. Reports appear in the app dashboard.
+- What is Active Cancer Care Support Mode? A mode for people undergoing chemotherapy, radiation or other oncology treatment, focused on organ protection, treatment-related fatigue, guided fasting safety and oncology consultations.
+- How does the breathwork trainer work? Real-time visual pacing for Box Breathing (4-4-4-4), 4-7-8 breathing and coherent 5.5-second breathing.
+- Which languages are supported? English, Tamil, Telugu, Kannada and Hindi.
+
+## Contact
+- Email: support@mitoreboot.in

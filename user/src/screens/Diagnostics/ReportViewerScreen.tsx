@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { downloadFile } from '../../utils/fileDownloader';
+import { apiFetch } from '../../utils/apiFetch';
 
 interface ReportViewerScreenProps {
   bookingId: string;
@@ -24,7 +25,7 @@ export const ReportViewerScreen: React.FC<ReportViewerScreenProps> = ({ bookingI
 
   const fetchReport = async () => {
     try {
-      const res = await fetch(`${apiUrl}/labs/booking/${bookingId}/report`, {
+      const res = await apiFetch(`${apiUrl}/labs/booking/${bookingId}/report`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json();

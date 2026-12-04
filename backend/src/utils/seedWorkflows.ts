@@ -1,8 +1,8 @@
 /**
  * seedWorkflows.ts
  * 
- * Automatically deletes all existing DailyLoggingWorkflow documents
- * and reseeds fresh, correct workflows for all 3 journey modes:
+ * Upserts (keyed by targetMode) the DailyLoggingWorkflow documents and removes
+ * any stale ones, so workflows exist for all 3 journey modes:
  *  - STANDARD          → Cancer Prevention
  *  - CANCER_PATIENT    → Cancer Treatment
  *  - SECONDARY_PREVENTION → Secondary Prevention (Survivor)
@@ -432,30 +432,43 @@ const SECONDARY_PREVENTION_STEPS = [
 
 export const seedWorkflows = async () => {
   try {
-    console.log('🔄 [WorkflowSeed] Deleting all existing workflow documents...');
-    const deleted = await DailyLoggingWorkflow.deleteMany({});
-    console.log(`✅ [WorkflowSeed] Deleted ${deleted.deletedCount} old workflow(s).`);
-
-    await DailyLoggingWorkflow.insertMany([
+    const seeds = [
       {
         name: 'Cancer Prevention Daily Workflow',
-        targetMode: 'STANDARD',
+        targetMode: 'STANDARD' as const,
         isActive: true,
         steps: PREVENTION_STEPS
       },
       {
         name: 'Cancer Treatment Daily Workflow',
-        targetMode: 'CANCER_PATIENT',
+        targetMode: 'CANCER_PATIENT' as const,
         isActive: true,
         steps: TREATMENT_STEPS
       },
       {
         name: 'Secondary Prevention Daily Workflow',
-        targetMode: 'SECONDARY_PREVENTION',
+        targetMode: 'SECONDARY_PREVENTION' as const,
         isActive: true,
         steps: SECONDARY_PREVENTION_STEPS
       }
-    ]);
+    ];
+
+    // Upsert keyed by targetMode (one workflow per mode) so the collection is never
+    // briefly empty, then remove any stale/duplicate docs not part of the seed set.
+    const keptIds: any[] = [];
+    for (const seed of seeds) {
+      const existing = await DailyLoggingWorkflow.findOne({ targetMode: seed.targetMode }).sort({ createdAt: 1 });
+      if (existing) {
+        existing.set(seed);
+        await existing.save();
+        keptIds.push(existing._id);
+      } else {
+        const created = await DailyLoggingWorkflow.create(seed);
+        keptIds.push(created._id);
+      }
+    }
+    const deleted = await DailyLoggingWorkflow.deleteMany({ _id: { $nin: keptIds } });
+    console.log(`✅ [WorkflowSeed] Upserted ${seeds.length} workflow(s); removed ${deleted.deletedCount} stale workflow(s).`);
 
     console.log('✅ [WorkflowSeed] 3 workflows seeded successfully:');
     console.log('   → STANDARD          (Cancer Prevention)    — 19 steps');

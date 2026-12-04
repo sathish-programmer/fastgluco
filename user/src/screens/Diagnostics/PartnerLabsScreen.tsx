@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ArrowLeft, MapPin, TestTube2, Clock, CheckCircle2, Building2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { apiFetch } from '../../utils/apiFetch';
 
 interface PartnerLabsScreenProps {
   testId: string;
@@ -19,7 +20,7 @@ export const PartnerLabsScreen: React.FC<PartnerLabsScreenProps> = ({ testId, te
   useEffect(() => {
     const fetchLabs = async () => {
       try {
-        const res = await fetch(`${apiUrl}/labs/tests/${testId}/labs`, {
+        const res = await apiFetch(`${apiUrl}/labs/tests/${testId}/labs`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         const data = await res.json();

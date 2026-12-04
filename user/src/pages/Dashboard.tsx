@@ -30,6 +30,7 @@ import { motion } from 'framer-motion';
 import { DailyLoggingChatbotModal } from '../components/DailyLoggingChatbotModal';
 import { AskMitoDrawer } from '../components/AskMitoDrawer';
 import { useLanguage } from '../context/LanguageContext';
+import { apiFetch } from '../utils/apiFetch';
 
 interface DashboardProps {
   onNavigateToTab: (tab: string) => void;
@@ -439,101 +440,138 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
       }
 
       const glucoseUrl = `${apiUrl}/glucose?startDate=${start.toISOString()}&endDate=${end.toISOString()}`;
-      const glucoseRes = await fetch(glucoseUrl, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (glucoseRes.ok) {
-        const data = await glucoseRes.json();
-        setGlucoseReadings(data);
-        if (data.length > 0) {
-          // Take the latest reading as current glucose
-          const latest = data[data.length - 1];
-          setCurrentGlucose(latest.value);
+      const authHeaders = { 'Authorization': `Bearer ${token}` };
 
-          // Calculate actual Time in Range (70 to 140 mg/dL is standard)
-          const inRange = data.filter((r: any) => r.value >= 70 && r.value <= 140).length;
-          setTimeInRange(Math.round((inRange / data.length) * 100));
-        } else {
-          setGlucoseReadings([]);
-          setCurrentGlucose(null);
-          setTimeInRange(0);
-        }
-      }
-
-      // 2. Fetch today's food logs
+      // Date windows
       const startOfDay = new Date(selectedDate);
       startOfDay.setHours(0, 0, 0, 0);
       const endOfDay = new Date(selectedDate);
       endOfDay.setHours(23, 59, 59, 999);
-      const foodRes = await fetch(`${apiUrl}/food-logs?startDate=${startOfDay.toISOString()}&endDate=${endOfDay.toISOString()}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (foodRes.ok) {
-        const meals = await foodRes.json();
-        const calories = meals.reduce((sum: number, m: any) => sum + (m.calories * m.quantity), 0);
-        setTodayCalories(Math.round(calories));
-      }
 
-      // 3. Fetch report count and latest summary report
-      const reportRes = await fetch(`${apiUrl}/reports`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (reportRes.ok) {
-        const history = await reportRes.json();
-        setReportsCount(history.length);
-        setReportsHistory(history);
-        const matchingReport = getActiveReportForPeriod(history);
-        setLatestSummaryReport(matchingReport);
-      }
-
-      // Fetch food logs for the selected date range for chart overlays
       let foodRangeStart = new Date(selectedDate);
       foodRangeStart.setHours(0, 0, 0, 0);
       let foodRangeEnd = new Date(selectedDate);
       foodRangeEnd.setHours(23, 59, 59, 999);
-      
       if (dateRange === 'week') {
         foodRangeStart.setDate(foodRangeStart.getDate() - 7);
       } else if (dateRange === 'month') {
         foodRangeStart.setMonth(foodRangeStart.getMonth() - 1);
       }
-      
       let foodRangeUrl = `${apiUrl}/food-logs?startDate=${foodRangeStart.toISOString()}&endDate=${foodRangeEnd.toISOString()}`;
-      const rangeFoodRes = await fetch(foodRangeUrl, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (rangeFoodRes.ok) {
-        const meals = await rangeFoodRes.json();
-        setRangeFoodLogs(meals);
-      }
 
-      // 4. Fetch current active Health Insight
+      let activityRangeStart = new Date(selectedDate);
+      activityRangeStart.setHours(0, 0, 0, 0);
+      let activityRangeEnd = new Date(selectedDate);
+      activityRangeEnd.setHours(23, 59, 59, 999);
+      if (dateRange === 'week') {
+        activityRangeStart.setDate(activityRangeStart.getDate() - 7);
+      } else if (dateRange === 'month') {
+        activityRangeStart.setMonth(activityRangeStart.getMonth() - 1);
+      }
+      let activityUrl = `${apiUrl}/activity-logs?startDate=${activityRangeStart.toISOString()}&endDate=${activityRangeEnd.toISOString()}`;
+
+      let wfMode = 'STANDARD';
+      if (activeMode === 'TREATMENT') wfMode = 'CANCER_PATIENT';
+      else if (activeMode === 'SECONDARY_PREVENTION') wfMode = 'SECONDARY_PREVENTION';
+
+      // Resolves to parsed JSON when the response is OK, otherwise undefined.
+      const getJsonIfOk = async (url: string, init?: Parameters<typeof apiFetch>[1]): Promise<any> => {
+        const res = await apiFetch(url, init);
+        return res.ok ? res.json() : undefined;
+      };
+
+      // All dashboard requests are independent: fire them in parallel. Each section below
+      // renders from its own result, so one failing/timing-out request doesn't block the rest.
+      const [
+        glucoseR, foodR, reportsR, rangeFoodR, insightR, configR, , apptR, habitsR, wfR
+      ] = await Promise.allSettled([
+        getJsonIfOk(glucoseUrl, { headers: authHeaders }),                                           // 1. Glucose readings
+        getJsonIfOk(`${apiUrl}/food-logs?startDate=${startOfDay.toISOString()}&endDate=${endOfDay.toISOString()}`, { headers: authHeaders }), // 2. Today's food logs
+        getJsonIfOk(`${apiUrl}/reports`, { headers: authHeaders }),                                    // 3. Reports (also used for check-in count)
+        getJsonIfOk(foodRangeUrl, { headers: authHeaders }),                                           // Food logs for chart overlays
+        getJsonIfOk(`${apiUrl}/health-insights/current`, { headers: authHeaders }),                    // 4. Health insight
+        getJsonIfOk(`${apiUrl}/config/public`, { auth: false }),                                       // 4.5 Public config
+        getJsonIfOk(activityUrl, { headers: authHeaders }),                                            // 6. Activity logs (unused)
+        getJsonIfOk(`${apiUrl}/patient/appointments`, { headers: authHeaders }),                       // 7. Appointments
+        getJsonIfOk(`${apiUrl}/habits?type=all&days=1`, { headers: authHeaders }),                     // 8. Today's habit logs
+        getJsonIfOk(`${apiUrl}/daily-logging-workflows/active?mode=${wfMode}`, { headers: authHeaders }) // 8b. Active workflow
+      ]);
+      const valueOf = (r: PromiseSettledResult<any>): any => (r.status === 'fulfilled' ? r.value : undefined);
+      const logRejected = (r: PromiseSettledResult<any>, label: string) => {
+        if (r.status === 'rejected') console.error(`Error fetching ${label}:`, r.reason);
+      };
+
+      // 1. Glucose Readings
       try {
-        const insightRes = await fetch(`${apiUrl}/health-insights/current`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (insightRes.ok) {
-          const insightData = await insightRes.json();
-          if (insightData && insightData.content) {
-            setHealthInsight(insightData.content);
+        const data = valueOf(glucoseR);
+        if (data !== undefined) {
+          setGlucoseReadings(data);
+          if (data.length > 0) {
+            // Take the latest reading as current glucose
+            const latest = data[data.length - 1];
+            setCurrentGlucose(latest.value);
+
+            // Calculate actual Time in Range (70 to 140 mg/dL is standard)
+            const inRange = data.filter((r: any) => r.value >= 70 && r.value <= 140).length;
+            setTimeInRange(Math.round((inRange / data.length) * 100));
+          } else {
+            setGlucoseReadings([]);
+            setCurrentGlucose(null);
+            setTimeInRange(0);
           }
         }
-      } catch (insightErr) {
-        console.error('Error fetching health insight:', insightErr);
+        logRejected(glucoseR, 'glucose readings');
+      } catch (glucoseErr) {
+        console.error('Error processing glucose readings:', glucoseErr);
       }
 
-      // 4.5. Fetch public configurations
+      // 2. Today's food logs
       try {
-        const configRes = await fetch(`${apiUrl}/config/public`);
-        if (configRes.ok) {
-          const configData = await configRes.json();
-          setEnableHydration(configData.enableHydrationTracker ?? true);
-          setHydrationGoal(configData.hydrationDailyLimitMl ?? 3000);
-          setEnableWorkout(configData.enableWorkoutTracker ?? true);
+        const meals = valueOf(foodR);
+        if (meals !== undefined) {
+          const calories = meals.reduce((sum: number, m: any) => sum + (m.calories * m.quantity), 0);
+          setTodayCalories(Math.round(calories));
         }
-      } catch (configErr) {
-        console.error('Error fetching public config:', configErr);
+        logRejected(foodR, 'food logs');
+      } catch (foodErr) {
+        console.error('Error processing food logs:', foodErr);
       }
+
+      // 3. Report count and latest summary report
+      const reportsHistoryData: any = valueOf(reportsR);
+      try {
+        if (reportsHistoryData !== undefined) {
+          setReportsCount(reportsHistoryData.length);
+          setReportsHistory(reportsHistoryData);
+          const matchingReport = getActiveReportForPeriod(reportsHistoryData);
+          setLatestSummaryReport(matchingReport);
+        }
+        logRejected(reportsR, 'reports');
+      } catch (reportErr) {
+        console.error('Error processing reports:', reportErr);
+      }
+
+      // Food logs for chart overlays
+      if (valueOf(rangeFoodR) !== undefined) {
+        setRangeFoodLogs(valueOf(rangeFoodR));
+      }
+      logRejected(rangeFoodR, 'range food logs');
+
+      // 4. Current active Health Insight
+      const insightData = valueOf(insightR);
+      if (insightData && insightData.content) {
+        setHealthInsight(insightData.content);
+      }
+      logRejected(insightR, 'health insight');
+
+      // 4.5. Public configurations
+      const configData = valueOf(configR);
+      if (configData !== undefined) {
+        setEnableHydration(configData.enableHydrationTracker ?? true);
+        setHydrationGoal(configData.hydrationDailyLimitMl ?? 3000);
+        setEnableWorkout(configData.enableWorkoutTracker ?? true);
+      }
+      logRejected(configR, 'public config');
 
       // 5. Fetch water logged today from localStorage
       const dateString = dateRange === 'day' ? selectedDate : new Date().toISOString().split('T')[0];
@@ -541,54 +579,32 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
       const savedWater = localStorage.getItem(storedWaterKey);
       setTodayWater(savedWater ? parseInt(savedWater) : 0);
 
-      // 6. Fetch activity logs
-      let activityRangeStart = new Date(selectedDate);
-      activityRangeStart.setHours(0, 0, 0, 0);
-      let activityRangeEnd = new Date(selectedDate);
-      activityRangeEnd.setHours(23, 59, 59, 999);
-      
-      if (dateRange === 'week') {
-        activityRangeStart.setDate(activityRangeStart.getDate() - 7);
-      } else if (dateRange === 'month') {
-        activityRangeStart.setMonth(activityRangeStart.getMonth() - 1);
-      }
-      let activityUrl = `${apiUrl}/activity-logs?startDate=${activityRangeStart.toISOString()}&endDate=${activityRangeEnd.toISOString()}`;
-      const activityRes = await fetch(activityUrl, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (activityRes.ok) {
-        await activityRes.json();
-      }
-      // Fetch upcoming confirmed appointments
+      // 7. Upcoming confirmed appointments
       try {
-        const apptRes = await fetch(`${apiUrl}/patient/appointments`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (apptRes.ok) {
-          const appts = await apptRes.json();
+        const appts = valueOf(apptR);
+        if (appts !== undefined) {
           const confirmedFuture = appts
             .filter((a: any) => a.status === 'confirmed')
             .sort((a: any, b: any) => new Date(`${a.date}T${a.time}`).getTime() - new Date(`${b.date}T${b.time}`).getTime())[0];
-          
+
           if (confirmedFuture) {
             const dismissedId = localStorage.getItem(`dismissed_appt_${confirmedFuture._id}`);
             setIsApptDismissed(!!dismissedId);
           }
           setUpcomingAppt(confirmedFuture || null);
         }
+        logRejected(apptR, 'upcoming appointments');
       } catch (apptErr) {
         console.error('Error fetching upcoming appointments:', apptErr);
       }
 
-      // 8. Fetch Today's Habit Logs to determine pending check-in count
+      // 8. Today's Habit Logs to determine pending check-in count
       try {
-        const habitsRes = await fetch(`${apiUrl}/habits?type=all&days=1`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (habitsRes.ok) {
-          const habitsData = await habitsRes.json();
+        const habitsData = valueOf(habitsR);
+        logRejected(habitsR, 'today habits count');
+        if (habitsData !== undefined) {
           const todayStr = new Date().toDateString();
-          const todayLogs = habitsData.filter((h: any) => 
+          const todayLogs = habitsData.filter((h: any) =>
             new Date(h.timestamp || h.createdAt).toDateString() === todayStr
           );
           if (todayLogs.length > 0) {
@@ -597,30 +613,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
           const envHabit = todayLogs.find((h: any) => (h.type || '').toUpperCase() === 'ENVIRONMENTAL');
           const envAnswers = envHabit?.value?.answers || {};
 
-          let wfMode = 'STANDARD';
-          if (activeMode === 'TREATMENT') wfMode = 'CANCER_PATIENT';
-          else if (activeMode === 'SECONDARY_PREVENTION') wfMode = 'SECONDARY_PREVENTION';
-
-          const [wfRes, reportsRes] = await Promise.all([
-            fetch(`${apiUrl}/daily-logging-workflows/active?mode=${wfMode}`, { headers: { 'Authorization': `Bearer ${token}` } }).catch(() => null),
-            fetch(`${apiUrl}/reports`, { headers: { 'Authorization': `Bearer ${token}` } }).catch(() => null)
-          ]);
-
           let activeSteps: string[] = [];
-          if (wfRes && wfRes.ok) {
-            const wfData = await wfRes.json();
+          const wfData = valueOf(wfR);
+          if (wfData !== undefined) {
             activeSteps = (wfData?.steps || []).filter((s: any) => s.isEnabled).map((s: any) => s.stepId || s.id || s.title);
           }
           if (activeSteps.length === 0) {
-            activeSteps = activeMode === 'TREATMENT' 
+            activeSteps = activeMode === 'TREATMENT'
               ? ['stillness', 'joy', 'stress', 'sleep', 'report_upload']
               : ['sleep', 'movement', 'fasting', 'stillness', 'stress'];
           }
 
           let reportsLoggedToday = false;
-          if (reportsRes && reportsRes.ok) {
-            const rData = await reportsRes.json();
-            reportsLoggedToday = (rData || []).some((r: any) => new Date(r.createdAt || r.uploadedAt).toDateString() === todayStr);
+          if (reportsHistoryData !== undefined) {
+            reportsLoggedToday = (reportsHistoryData || []).some((r: any) => new Date(r.createdAt || r.uploadedAt).toDateString() === todayStr);
           }
 
           const checkStepCompleted = (stepId: string): boolean => {
@@ -695,7 +701,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
         start.setMonth(start.getMonth() - 1);
       }
 
-      const response = await fetch(`${apiUrl}/glucose/export?startDate=${start.toISOString()}&endDate=${end.toISOString()}`, {
+      const response = await apiFetch(`${apiUrl}/glucose/export?startDate=${start.toISOString()}&endDate=${end.toISOString()}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (!response.ok) throw new Error('Export failed');
@@ -728,7 +734,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
     setSubmittingGlucose(true);
     try {
       const timestamp = manualTimestamp ? new Date(manualTimestamp).toISOString() : new Date().toISOString();
-      const response = await fetch(`${apiUrl}/glucose/manual`, {
+      const response = await apiFetch(`${apiUrl}/glucose/manual`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -768,7 +774,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
     if (!token) return;
     setSubmittingActivity(true);
     try {
-      const response = await fetch(`${apiUrl}/activity-logs`, {
+      const response = await apiFetch(`${apiUrl}/activity-logs`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -827,7 +833,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
       const chosenType = steps > 4500 ? 'Run' : 'Walk';
       const source = Math.random() > 0.5 ? 'GoogleFit' : 'AppleHealth';
 
-      const response = await fetch(`${apiUrl}/activity-logs`, {
+      const response = await apiFetch(`${apiUrl}/activity-logs`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

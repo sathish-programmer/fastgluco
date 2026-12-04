@@ -17,8 +17,61 @@ import { PaymentGatewayConfig } from '../models/PaymentGatewayConfig';
 import crypto from 'crypto';
 import path from 'path';
 import fs from 'fs';
+import bcrypt from 'bcryptjs';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret_key_12345!';
+
+// --- Security helpers ---
+const BCRYPT_HASH_RE = /^\$2[aby]\$\d{2}\$/;
+
+const hashLabPassword = async (password: string) => bcrypt.hash(password, await bcrypt.genSalt(10));
+
+const timingSafeStringEqual = (a: string, b: string): boolean => {
+  const bufA = Buffer.from(String(a ?? ''), 'utf8');
+  const bufB = Buffer.from(String(b ?? ''), 'utf8');
+  if (bufA.length !== bufB.length) {
+    // Compare against itself to keep timing roughly constant, then fail
+    crypto.timingSafeEqual(bufA, bufA);
+    return false;
+  }
+  return crypto.timingSafeEqual(bufA, bufB);
+};
+
+// Strip password hash from any LabStaff document/object before responding
+const sanitizeLabStaff = (staff: any) => {
+  if (!staff) return staff;
+  const obj = typeof staff.toObject === 'function' ? staff.toObject() : { ...staff };
+  delete obj.passwordHash;
+  delete obj.password;
+  return obj;
+};
+
+const refId = (v: any): string => (v && v._id ? String(v._id) : String(v ?? ''));
+
+/**
+ * Who may view a lab booking:
+ *  - SuperAdmin / Admin: any booking
+ *  - User: only their own booking
+ *  - LabPartner: only bookings of their laboratory
+ *  - Doctor: only bookings assigned to them
+ */
+const canAccessLabBooking = (user: any, booking: any): boolean => {
+  if (!user || !booking) return false;
+  if (user.role === 'SuperAdmin' || user.role === 'Admin') return true;
+  if (user.role === 'User') return refId(booking.userId) === String(user.id);
+  if (user.role === 'LabPartner') return !!user.laboratoryId && refId(booking.laboratoryId) === String(user.laboratoryId);
+  if (user.role === 'Doctor') return !!booking.assignedDoctorId && refId(booking.assignedDoctorId) === String(user.id);
+  return false;
+};
+
+const isLabStaffForBooking = (user: any, booking: any): boolean =>
+  !!user && user.role === 'LabPartner' && !!user.laboratoryId && refId(booking?.laboratoryId) === String(user.laboratoryId);
+
+const removeUploadedFile = (req: Request) => {
+  if (req.file?.path) {
+    fs.promises.unlink(req.file.path).catch(() => {});
+  }
+};
 
 // --- USER FACING APIs ---
 
@@ -112,6 +165,10 @@ export const createBooking = async (req: Request, res: Response) => {
 
         const razorpayOrder = await instance.orders.create(orderOptions);
 
+        // Persist the order id so verify-payment can bind the signature to this booking
+        newBooking.razorpayOrderId = razorpayOrder.id;
+        await newBooking.save();
+
         return res.status(201).json({ 
           message: 'Booking created', 
           bookingId: newBooking._id, 
@@ -131,24 +188,61 @@ export const createBooking = async (req: Request, res: Response) => {
 export const verifyPayment = async (req: Request, res: Response) => {
   try {
     const { bookingId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
-    
+    const userId = (req as any).user?.id;
+
+    if (!bookingId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({ error: 'Missing payment verification fields' });
+    }
+    if (!mongoose.Types.ObjectId.isValid(bookingId)) {
+      return res.status(400).json({ error: 'Invalid booking id' });
+    }
+
+    const booking = await LabBooking.findById(bookingId);
+    if (!booking || String(booking.userId) !== String(userId)) {
+      return res.status(404).json({ error: 'Booking not found' });
+    }
+
     const config = await PaymentGatewayConfig.findOne();
     if (!config || !config.razorpayKeySecret) {
       return res.status(500).json({ error: 'Payment gateway configuration missing' });
     }
 
-    const hash = crypto
+    // Bind the order to this booking
+    if (booking.razorpayOrderId) {
+      if (booking.razorpayOrderId !== String(razorpay_order_id)) {
+        return res.status(400).json({ error: 'Order does not match this booking' });
+      }
+    } else {
+      // Legacy bookings created before the order id was persisted: confirm with Razorpay
+      // that this order was created for this booking (receipt) and for its amount.
+      try {
+        const instance = new Razorpay({ key_id: config.razorpayKeyId, key_secret: config.razorpayKeySecret });
+        const order: any = await instance.orders.fetch(String(razorpay_order_id));
+        const expectedAmount = Math.round(booking.totalAmount * 100);
+        if (!order || order.receipt !== `booking_${booking._id}` || Number(order.amount) !== expectedAmount) {
+          return res.status(400).json({ error: 'Order does not match this booking' });
+        }
+      } catch (e) {
+        return res.status(400).json({ error: 'Unable to validate payment order' });
+      }
+    }
+
+    const expected = crypto
       .createHmac('sha256', config.razorpayKeySecret)
-      .update(razorpay_order_id + '|' + razorpay_payment_id)
+      .update(String(razorpay_order_id) + '|' + String(razorpay_payment_id))
       .digest('hex');
 
-    if (hash !== razorpay_signature) {
+    if (!timingSafeStringEqual(expected, String(razorpay_signature))) {
       return res.status(400).json({ error: 'Invalid payment signature' });
     }
 
-    const booking = await LabBooking.findById(bookingId);
-    if (!booking) return res.status(404).json({ error: 'Booking not found' });
+    // Idempotent: already paid
+    if (booking.paymentStatus === 'COMPLETED') {
+      return res.status(200).json({ message: 'Payment verified successfully' });
+    }
 
+    booking.razorpayOrderId = String(razorpay_order_id);
+    booking.razorpayPaymentId = String(razorpay_payment_id);
     booking.paymentStatus = 'COMPLETED';
     await booking.save();
 
@@ -180,6 +274,11 @@ export const getUserBookings = async (req: Request, res: Response) => {
 export const getBookingTimelines = async (req: Request, res: Response) => {
   try {
     const { bookingId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(bookingId)) return res.status(404).json({ error: 'Booking not found' });
+    const booking = await LabBooking.findById(bookingId).select('userId laboratoryId assignedDoctorId');
+    if (!booking || !canAccessLabBooking((req as any).user, booking)) {
+      return res.status(404).json({ error: 'Booking not found' });
+    }
     const timelines = await BookingTimeline.find({ bookingId }).sort({ createdAt: 1 });
     res.status(200).json(timelines);
   } catch (error) {
@@ -190,6 +289,11 @@ export const getBookingTimelines = async (req: Request, res: Response) => {
 export const getBookingReport = async (req: Request, res: Response) => {
   try {
     const { bookingId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(bookingId)) return res.status(404).json({ error: 'Booking not found' });
+    const booking = await LabBooking.findById(bookingId).select('userId laboratoryId assignedDoctorId');
+    if (!booking || !canAccessLabBooking((req as any).user, booking)) {
+      return res.status(404).json({ error: 'Booking not found' });
+    }
     const report = await LabReport.findOne({ bookingId });
     res.status(200).json(report);
   } catch (error) {
@@ -201,8 +305,26 @@ export const getBookingReport = async (req: Request, res: Response) => {
 export const labLogin = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
     const staff = await LabStaff.findOne({ email, isActive: true });
-    if (!staff || staff.passwordHash !== password) {
+    if (!staff || !staff.passwordHash) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    let passwordOk = false;
+    if (BCRYPT_HASH_RE.test(staff.passwordHash)) {
+      passwordOk = await bcrypt.compare(password, staff.passwordHash);
+    } else {
+      // Legacy plaintext password: compare timing-safely, then migrate to bcrypt
+      passwordOk = timingSafeStringEqual(staff.passwordHash, password);
+      if (passwordOk) {
+        staff.passwordHash = await hashLabPassword(password);
+        await staff.save();
+      }
+    }
+    if (!passwordOk) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
     
@@ -212,7 +334,7 @@ export const labLogin = async (req: Request, res: Response) => {
       { expiresIn: '30d' }
     );
     
-    res.status(200).json({ token, ...staff.toObject() });
+    res.status(200).json({ token, ...sanitizeLabStaff(staff) });
   } catch (error) {
     res.status(500).json({ error: 'Login failed' });
   }
@@ -221,8 +343,16 @@ export const labLogin = async (req: Request, res: Response) => {
 export const updateBookingStatus = async (req: Request, res: Response) => {
   try {
     const { bookingId, status, note } = req.body;
-    
-    const booking = await LabBooking.findByIdAndUpdate(bookingId, { status }, { new: true });
+
+    if (!bookingId || !mongoose.Types.ObjectId.isValid(bookingId)) {
+      return res.status(404).json({ error: 'Booking not found' });
+    }
+    const existing = await LabBooking.findById(bookingId).select('laboratoryId');
+    if (!existing || !isLabStaffForBooking((req as any).user, existing)) {
+      return res.status(404).json({ error: 'Booking not found' });
+    }
+
+    const booking = await LabBooking.findByIdAndUpdate(bookingId, { status }, { new: true, runValidators: true });
     
     if (!booking) {
       return res.status(404).json({ error: 'Booking not found' });
@@ -254,13 +384,21 @@ export const uploadReport = async (req: Request, res: Response) => {
     const { bookingId, imageUrls, structuredData } = req.body;
     let pdfUrl = req.body.pdfUrl;
 
+    if (!bookingId || !mongoose.Types.ObjectId.isValid(bookingId)) {
+      removeUploadedFile(req);
+      return res.status(404).json({ error: 'Booking not found' });
+    }
+
     if (req.file) {
       const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
       pdfUrl = `${baseUrl}/uploads/${req.file.filename}`;
     }
     
     const booking = await LabBooking.findById(bookingId);
-    if (!booking) return res.status(404).json({ error: 'Booking not found' });
+    if (!booking || !isLabStaffForBooking((req as any).user, booking)) {
+      removeUploadedFile(req);
+      return res.status(404).json({ error: 'Booking not found' });
+    }
 
     const newReport = new LabReport({
       bookingId,
@@ -285,6 +423,7 @@ export const uploadReport = async (req: Request, res: Response) => {
 
     res.status(201).json({ message: 'Report uploaded successfully' });
   } catch (error) {
+    removeUploadedFile(req);
     res.status(500).json({ error: 'Failed to upload report' });
   }
 };
@@ -313,18 +452,21 @@ export const createLabTest = async (req: Request, res: Response) => {
 
 export const createLabStaff = async (req: Request, res: Response) => {
   try {
-    const { password, role, ...rest } = req.body;
+    const { password, role, passwordHash: _ignored, ...rest } = req.body;
+    if (typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
     let mappedRole = 'ADMIN';
     if (role === 'Technician' || role === 'TECHNICIAN') mappedRole = 'TECHNICIAN';
     if (role === 'Collector' || role === 'COLLECTOR') mappedRole = 'COLLECTOR';
 
     const staff = new LabStaff({
       ...rest,
-      passwordHash: password, // using plaintext for MVP demo
+      passwordHash: await hashLabPassword(password),
       role: mappedRole
     });
     await staff.save();
-    res.status(201).json(staff);
+    res.status(201).json(sanitizeLabStaff(staff));
   } catch (error) {
     console.error('Error creating lab staff:', error);
     res.status(500).json({ error: 'Failed to create lab staff' });
@@ -334,7 +476,7 @@ export const createLabStaff = async (req: Request, res: Response) => {
 export const getLabStaff = async (req: Request, res: Response) => {
   try {
     const { labId } = req.params;
-    const staff = await LabStaff.find({ laboratoryId: labId });
+    const staff = await LabStaff.find({ laboratoryId: labId }).select('-passwordHash');
     res.status(200).json(staff);
   } catch (error) {
     console.error('Error fetching lab staff:', error);
@@ -459,19 +601,22 @@ export const getPortalBookings = async (req: Request, res: Response) => {
 export const addPortalStaff = async (req: Request, res: Response) => {
   try {
     const laboratoryId = (req as any).user?.laboratoryId;
-    const { password, role, ...rest } = req.body;
+    const { password, role, passwordHash: _ignored, laboratoryId: _ignoredLab, ...rest } = req.body;
+    if (typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
     let mappedRole = 'TECHNICIAN';
     if (role === 'LabAdmin' || role === 'ADMIN') mappedRole = 'ADMIN';
     if (role === 'Collector' || role === 'COLLECTOR') mappedRole = 'COLLECTOR';
 
     const staff = new LabStaff({
       ...rest,
-      passwordHash: password,
+      passwordHash: await hashLabPassword(password),
       role: mappedRole,
       laboratoryId
     });
     await staff.save();
-    res.status(201).json(staff);
+    res.status(201).json(sanitizeLabStaff(staff));
   } catch (error) {
     res.status(500).json({ error: 'Failed to create portal staff' });
   }
@@ -506,6 +651,13 @@ export const assignLabBookingDoctor = async (req: Request, res: Response) => {
 export const downloadLabBookingInvoice = async (req: Request, res: Response) => {
   try {
     const { bookingId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(bookingId)) {
+      return res.status(404).json({ error: 'Lab booking not found' });
+    }
+    const owner = await LabBooking.findById(bookingId).select('userId laboratoryId assignedDoctorId');
+    if (!owner || !canAccessLabBooking((req as any).user, owner)) {
+      return res.status(404).json({ error: 'Lab booking not found' });
+    }
     const booking = await LabBooking.findById(bookingId)
       .populate('userId', 'name email mobileNumber')
       .populate('laboratoryId')

@@ -8,6 +8,8 @@ import { ProductImage } from './ShopScreen';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { HabitsService } from '../../services/habitsService';
+import { ensureRazorpay } from '../../utils/loadRazorpay';
+import { apiFetch } from '../../utils/apiFetch';
 
 declare global {
   interface Window {
@@ -96,7 +98,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
         variantName: b.variantName || null,
         qty: b.qty
       }));
-      const res = await fetch(`${apiUrl}/shop/validate-cart`, {
+      const res = await apiFetch(`${apiUrl}/shop/validate-cart`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -162,7 +164,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
     const cleanPin = (postalCode || '').trim().replace(/\D/g, '');
     if (cleanPin.length === 6) {
       setResolvingPincode(true);
-      fetch(`${apiUrl}/shop/check-pincode`, {
+      apiFetch(`${apiUrl}/shop/check-pincode`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -235,7 +237,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
     const headers: Record<string, string> = {};
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
-    fetch(`${apiUrl}/shop/coupons${qs}`, { headers })
+    apiFetch(`${apiUrl}/shop/coupons${qs}`, { headers })
       .then(r => r.json())
       .then(data => {
         if (Array.isArray(data)) {
@@ -271,7 +273,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
   const calculateBreakdown = async (code: string = '') => {
     try {
       const cleanPin = (postalCode || '').trim().replace(/\D/g, '');
-      const res = await fetch(`${apiUrl}/shop/validate-coupon`, {
+      const res = await apiFetch(`${apiUrl}/shop/validate-coupon`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -429,7 +431,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
       const billingAddress = shippingAddress;
 
       // Create order on backend
-      const orderRes = await fetch(`${apiUrl}/shop/create-order`, {
+      const orderRes = await apiFetch(`${apiUrl}/shop/create-order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -479,7 +481,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
           },
           handler: async (response: any) => {
             try {
-              const verifyRes = await fetch(`${apiUrl}/shop/verify-payment`, {
+              const verifyRes = await apiFetch(`${apiUrl}/shop/verify-payment`, { timeoutMs: 60000,
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -513,6 +515,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
           }
         };
 
+        await ensureRazorpay();
         const rzp = new window.Razorpay(options);
         rzp.on('payment.failed', (response: any) => {
           setError(`Payment failed: ${response.error.description}`);

@@ -27,6 +27,7 @@ import {
 } from '../utils/dailyLoggingLocalization';
 import { RoboAvatar } from './RoboAvatar';
 import { useTtsSpeed } from '../utils/ttsHelper';
+import { apiFetch } from '../utils/apiFetch';
 
 interface WorkflowStep {
   stepId: string;
@@ -1616,9 +1617,9 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
       if (userMode === 'TREATMENT') mode = 'CANCER_PATIENT';
       else if (userMode === 'SECONDARY_PREVENTION') mode = 'SECONDARY_PREVENTION';
       const [wfRes, habitsRes, reportsRes] = await Promise.all([
-        customWf ? Promise.resolve({ ok: false } as any) : fetch(`${apiUrl}/daily-logging-workflows/active?mode=${mode}`, { headers: { 'Authorization': `Bearer ${token}` } }),
-        fetch(`${apiUrl}/habits?type=all&days=2`, { headers: { 'Authorization': `Bearer ${token}` } }),
-        fetch(`${apiUrl}/reports`, { headers: { 'Authorization': `Bearer ${token}` } }).catch(() => null)
+        customWf ? Promise.resolve({ ok: false } as any) : apiFetch(`${apiUrl}/daily-logging-workflows/active?mode=${mode}`, { headers: { 'Authorization': `Bearer ${token}` } }),
+        apiFetch(`${apiUrl}/habits?type=all&days=2`, { headers: { 'Authorization': `Bearer ${token}` } }),
+        apiFetch(`${apiUrl}/reports`, { headers: { 'Authorization': `Bearer ${token}` } }).catch(() => null)
       ]);
 
       let activeSteps: WorkflowStep[] = [];
@@ -2218,7 +2219,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
         habitType = 'Gastritis';
         habitValue = { gastritis: lowerVal.includes('gastritis') || lowerVal.includes('both'), option: valueStr };
         if (lowerVal.includes('dental') || lowerVal.includes('both')) {
-          fetch(`${apiUrl}/habits`, {
+          apiFetch(`${apiUrl}/habits`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ type: 'Dental', value: { sharpTooth: true, tobaccoStain: false, option: valueStr }, source: 'chatbot', timestamp: new Date().toISOString() })
@@ -2255,7 +2256,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
         const hasGenLink = !isNoFam && (lowerVal.includes('family') || lowerVal.includes('both') || lowerVal.includes('yes'));
         habitValue = { geneticLink: hasGenLink, score: hasGenLink ? -1 : 0, option: valueStr };
         if (lowerVal.includes('substance') || lowerVal.includes('both')) {
-          fetch(`${apiUrl}/habits`, {
+          apiFetch(`${apiUrl}/habits`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ type: 'Substances', value: { used: true, option: valueStr }, source: 'chatbot', timestamp: new Date().toISOString() })
@@ -2345,7 +2346,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
         notes: valueStr
       };
 
-      await fetch(`${apiUrl}/habits`, {
+      await apiFetch(`${apiUrl}/habits`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ type: habitType, value: habitValue, source: 'chatbot', timestamp: new Date().toISOString() })
@@ -2713,7 +2714,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
     const formData = new FormData();
     formData.append('report', file);
     try {
-      const res = await fetch(`${apiUrl}/reports/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: formData });
+      const res = await apiFetch(`${apiUrl}/reports/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: formData });
       await saveHabitToBackend('report_upload', `Uploaded: ${file.name}`);
       advanceToNextStep(res.ok ? `Uploaded: ${file.name}` : `Attempted: ${file.name}`);
     } catch {

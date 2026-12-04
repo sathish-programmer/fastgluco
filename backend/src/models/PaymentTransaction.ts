@@ -15,6 +15,7 @@ export interface IPaymentTransaction extends Document {
   gatewaySubscriptionId?: string;
   gatewaySignature?: string;
   isRecurring?: boolean;
+  billingCycle?: 'monthly' | 'yearly';
   status: 'pending' | 'success' | 'failed' | 'refunded';
   failureReason?: string;
   refundedAmount: number;
@@ -40,6 +41,7 @@ const paymentTransactionSchema = new Schema<IPaymentTransaction>(
     gatewaySubscriptionId: { type: String, index: true },
     gatewaySignature: { type: String },
     isRecurring: { type: Boolean, default: false, index: true },
+    billingCycle: { type: String, enum: ['monthly', 'yearly'], required: false },
     status: { 
       type: String, 
       enum: ['pending', 'success', 'failed', 'refunded'], 

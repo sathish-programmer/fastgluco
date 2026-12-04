@@ -1,3 +1,5 @@
+import { apiFetch } from '../utils/apiFetch';
+
 export interface HabitLog {
   id: string;
   userId: string;
@@ -17,7 +19,7 @@ export const HabitsService = {
 
   logHabit: async (apiUrl: string, token: string, type: string, value: any, timestamp?: string): Promise<void> => {
     habitMemoryCache.clear();
-    const res = await fetch(`${apiUrl}/habits`, {
+    const res = await apiFetch(`${apiUrl}/habits`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -40,7 +42,7 @@ export const HabitsService = {
       return cached.data;
     }
 
-    const res = await fetch(`${apiUrl}/habits?type=${type}&days=${days}`, {
+    const res = await apiFetch(`${apiUrl}/habits?type=${type}&days=${days}`, {
       headers: {
         'Authorization': `Bearer ${token}`
       }
@@ -54,7 +56,7 @@ export const HabitsService = {
   
   deleteHabit: async (apiUrl: string, token: string, id: string): Promise<void> => {
     habitMemoryCache.clear();
-    const res = await fetch(`${apiUrl}/habits/${id}`, {
+    const res = await apiFetch(`${apiUrl}/habits/${id}`, {
       method: 'DELETE',
       headers: {
         'Authorization': `Bearer ${token}`

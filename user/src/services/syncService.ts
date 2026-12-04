@@ -1,3 +1,4 @@
+import { apiFetch } from '../utils/apiFetch';
 export interface OfflineMeal {
   id?: string;
   name: string;
@@ -25,7 +26,7 @@ export class SyncService {
     }
 
     try {
-      const response = await fetch(`${apiUrl}/food-logs`, {
+      const response = await apiFetch(`${apiUrl}/food-logs`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -62,7 +63,7 @@ export class SyncService {
 
     for (const meal of queue) {
       try {
-        const response = await fetch(`${apiUrl}/food-logs`, {
+        const response = await apiFetch(`${apiUrl}/food-logs`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

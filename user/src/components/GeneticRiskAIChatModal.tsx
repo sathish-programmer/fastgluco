@@ -10,6 +10,8 @@ import {
   getGuidedOncogeneticReplyFallback
 } from '../data/giaData';
 import { speakText, stopSpeaking, useTtsSpeed, getStoredTtsSpeed } from '../utils/ttsHelper';
+import { escapeHtml } from '../utils/sanitizeHtml';
+import { apiFetch } from '../utils/apiFetch';
 
 interface GeneticRiskAIChatModalProps {
   isOpen: boolean;
@@ -228,7 +230,8 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
     }
 
     try {
-      const res = await fetch(`${apiUrl}/ai/genetic-risk-chat`, {
+      const res = await apiFetch(`${apiUrl}/ai/genetic-risk-chat`, {
+        timeoutMs: 90000, // AI / large-payload request: allow longer than the 20s default
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -362,7 +365,7 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
                   <div 
                     className="space-y-1.5 flex-1 [&_h3]:text-sm [&_h3]:font-black [&_h3]:text-purple-700 dark:[&_h3]:text-purple-300 [&_strong]:font-black [&_ul]:list-disc [&_ul]:pl-4"
                     dangerouslySetInnerHTML={{
-                      __html: msg.text
+                      __html: escapeHtml(msg.text)
                         .replace(/### (.*)/g, '<h3>$1</h3>')
                         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                         .replace(/\n/g, '<br />')

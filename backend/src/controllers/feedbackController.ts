@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { UserFeedback } from '../models/UserFeedback';
 import { User } from '../models/User';
+import { escapeRegex, MAX_PAGE_LIMIT } from './adminController';
 
 export class FeedbackController {
   /**
@@ -153,15 +154,15 @@ export class FeedbackController {
       }
 
       if (category && category !== 'All') {
-        query.category = category;
+        query.category = String(category);
       }
 
       if (status && status !== 'All') {
-        query.status = status;
+        query.status = String(status);
       }
 
       if (search && String(search).trim()) {
-        const searchRegex = new RegExp(String(search).trim(), 'i');
+        const searchRegex = new RegExp(escapeRegex(String(search).trim().slice(0, 200)), 'i');
         query.$or = [
           { userName: searchRegex },
           { userEmail: searchRegex },
@@ -170,31 +171,34 @@ export class FeedbackController {
         ];
       }
 
-      const pageNum = Math.max(1, Number(page));
-      const limitNum = Math.max(1, Number(limit));
+      const pageNum = Math.max(1, Math.floor(Number(page)) || 1);
+      const limitNum = Math.min(MAX_PAGE_LIMIT, Math.max(1, Math.floor(Number(limit)) || 20));
       const skip = (pageNum - 1) * limitNum;
 
-      const [feedbacks, total] = await Promise.all([
+      const [feedbacks, total, ratingAgg] = await Promise.all([
         UserFeedback.find(query)
           .sort({ createdAt: -1 })
           .skip(skip)
-          .limit(limitNum),
-        UserFeedback.countDocuments(query)
+          .limit(limitNum)
+          .lean(),
+        UserFeedback.countDocuments(query),
+        // Rating statistics computed in the database instead of loading every feedback document
+        UserFeedback.aggregate([{ $group: { _id: '$rating', count: { $sum: 1 } } }])
       ]);
 
-      // Calculate rating statistics
-      const allFeedbacks = await UserFeedback.find({});
-      const totalCount = allFeedbacks.length;
+      const countByRating = new Map<number, number>(ratingAgg.map((r: any) => [Number(r._id), r.count]));
+      const totalCount = ratingAgg.reduce((sum: number, r: any) => sum + r.count, 0);
+      const ratingSum = ratingAgg.reduce((sum: number, r: any) => sum + (Number(r._id) || 0) * r.count, 0);
       const avgRating = totalCount > 0
-        ? Number((allFeedbacks.reduce((sum, f) => sum + f.rating, 0) / totalCount).toFixed(1))
+        ? Number((ratingSum / totalCount).toFixed(1))
         : 5.0;
 
       const distribution = {
-        5: allFeedbacks.filter(f => f.rating === 5).length,
-        4: allFeedbacks.filter(f => f.rating === 4).length,
-        3: allFeedbacks.filter(f => f.rating === 3).length,
-        2: allFeedbacks.filter(f => f.rating === 2).length,
-        1: allFeedbacks.filter(f => f.rating === 1).length
+        5: countByRating.get(5) || 0,
+        4: countByRating.get(4) || 0,
+        3: countByRating.get(3) || 0,
+        2: countByRating.get(2) || 0,
+        1: countByRating.get(1) || 0
       };
 
       return res.status(200).json({

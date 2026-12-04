@@ -9,6 +9,7 @@ import {
 import { ProductImage } from './ShopScreen';
 import { downloadFile } from '../../utils/fileDownloader';
 import { ShopOrderDetailView } from './ShopOrderDetailView';
+import { apiFetch } from '../../utils/apiFetch';
 
 interface ShopOrdersHistoryScreenProps {
   onBack?: () => void;
@@ -83,7 +84,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
   const handleRefreshTracking = async (orderId: string) => {
     setRefreshingOrderId(orderId);
     try {
-      const res = await fetch(`${apiUrl}/patient/orders/${orderId}/track`, {
+      const res = await apiFetch(`${apiUrl}/patient/orders/${orderId}/track`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -142,7 +143,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${apiUrl}/patient/orders`, {
+      const res = await apiFetch(`${apiUrl}/patient/orders`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -153,7 +154,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
         let found = list.find((o: any) => o._id === initialOrderId || o.vendorOrderId === initialOrderId);
         if (!found) {
           try {
-            const singleRes = await fetch(`${apiUrl}/patient/orders/${initialOrderId}`, {
+            const singleRes = await apiFetch(`${apiUrl}/patient/orders/${initialOrderId}`, {
               headers: { 'Authorization': `Bearer ${token}` }
             });
             if (singleRes.ok) {
@@ -188,7 +189,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
   const fetchLabBookings = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${apiUrl}/labs/booking/history`, {
+      const res = await apiFetch(`${apiUrl}/labs/booking/history`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -202,7 +203,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
 
   const fetchUserReviews = async () => {
     try {
-      const res = await fetch(`${apiUrl}/patient/reviews`, {
+      const res = await apiFetch(`${apiUrl}/patient/reviews`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -314,7 +315,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
     if (downloadingLabReportId) return;
     setDownloadingLabReportId(bookingId);
     try {
-      const res = await fetch(`${apiUrl}/labs/booking/${bookingId}/report`, {
+      const res = await apiFetch(`${apiUrl}/labs/booking/${bookingId}/report`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -352,7 +353,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
     }
     setSubmittingSupport(true);
     try {
-      const res = await fetch(`${apiUrl}/support`, {
+      const res = await apiFetch(`${apiUrl}/support`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

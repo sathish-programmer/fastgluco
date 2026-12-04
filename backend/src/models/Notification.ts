@@ -77,6 +77,8 @@ const notificationSchema = new Schema<INotification>(
 // High speed indexes for user notification bell & scheduled pushes
 notificationSchema.index({ userId: 1, createdAt: -1, isRead: 1 });
 notificationSchema.index({ isSent: 1, scheduledFor: 1 });
+// TTL: auto-delete notifications 180 days after creation
+notificationSchema.index({ createdAt: 1 }, { expireAfterSeconds: 180 * 24 * 60 * 60 });
 
 notificationSchema.pre('find', function () {
   this.where({ isDeleted: false });

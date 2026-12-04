@@ -13,6 +13,8 @@ import {
   detectIssueKeyMultilingual
 } from '../data/miaData';
 import { speakText, stopSpeaking, useTtsSpeed, getStoredTtsSpeed } from '../utils/ttsHelper';
+import { escapeHtml } from '../utils/sanitizeHtml';
+import { apiFetch } from '../utils/apiFetch';
 
 interface DeStressAIChatModalProps {
   isOpen: boolean;
@@ -349,7 +351,8 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
     }
 
     try {
-      const res = await fetch(`${apiUrl}/ai/de-stress-chat`, {
+      const res = await apiFetch(`${apiUrl}/ai/de-stress-chat`, {
+        timeoutMs: 90000, // AI / large-payload request: allow longer than the 20s default
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -611,7 +614,7 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
                   <div 
                     className="space-y-1.5 flex-1 [&_strong]:font-black [&_strong]:text-slate-900 dark:[&_strong]:text-slate-100 [&_ul]:list-disc [&_ul]:pl-4"
                     dangerouslySetInnerHTML={{
-                      __html: msg.text
+                      __html: escapeHtml(msg.text)
                         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                         .replace(/\n/g, '<br />')
                     }}

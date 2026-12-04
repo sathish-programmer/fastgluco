@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { ArrowLeft, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { ensureRazorpay } from '../../utils/loadRazorpay';
+import { apiFetch } from '../../utils/apiFetch';
 
 interface PaymentScreenProps {
   bookingData: any;
@@ -39,7 +41,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({ bookingData, testP
     setError('');
     try {
       // 1. Create booking in backend
-      const res = await fetch(`${apiUrl}/labs/booking`, {
+      const res = await apiFetch(`${apiUrl}/labs/booking`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -70,7 +72,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({ bookingData, testP
           order_id: data.razorpayOrderId,
           handler: async function (response: any) {
             try {
-              const verifyRes = await fetch(`${apiUrl}/labs/booking/verify-payment`, {
+              const verifyRes = await apiFetch(`${apiUrl}/labs/booking/verify-payment`, { timeoutMs: 60000,
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -108,6 +110,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({ bookingData, testP
           }
         };
 
+        await ensureRazorpay();
         const rzp = new (window as any).Razorpay(options);
         rzp.on('payment.failed', function (response: any) {
           setError(response.error.description || 'Payment failed.');

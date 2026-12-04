@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
+import crypto from 'crypto';
+import { safeCompareHex } from '../utils/safeCompare';
 import { Vendor, IVendor } from '../models/Vendor';
 import ShopOrder, { IShopOrder } from '../models/ShopOrder';
 import ShopProduct from '../models/ShopProduct';
@@ -1310,9 +1312,28 @@ export class VendorController {
   public static async handleVendorWebhook(req: Request, res: Response) {
     const startTime = Date.now();
     try {
-      const { slug } = req.params;
+      const slug = String(req.params.slug || '');
       const vendor = await Vendor.findOne({ slug });
       if (!vendor) return res.status(404).json({ message: 'Vendor not found.' });
+
+      // --- Webhook authentication (HMAC-SHA256 over raw body, hex, header x-webhook-signature) ---
+      const webhookSecret = vendor.apiConfig?.webhookSecret;
+      if (webhookSecret) {
+        const rawBody: string | undefined = (req as any).rawBody;
+        const providedSig = req.headers['x-webhook-signature'];
+        if (typeof rawBody !== 'string' || typeof providedSig !== 'string') {
+          return res.status(401).json({ message: 'Invalid webhook signature.' });
+        }
+        const expectedSig = crypto.createHmac('sha256', webhookSecret).update(rawBody).digest('hex');
+        if (!safeCompareHex(expectedSig, providedSig.trim().toLowerCase())) {
+          return res.status(401).json({ message: 'Invalid webhook signature.' });
+        }
+      } else if (process.env.NODE_ENV === 'production') {
+        console.warn(`[Vendor Webhook] Rejected unauthenticated webhook: set apiConfig.webhookSecret for vendor "${slug}" to accept webhooks.`);
+        return res.status(401).json({ message: 'Webhook not configured.' });
+      } else {
+        console.warn(`[Vendor Webhook] No webhookSecret configured for vendor "${slug}"; accepting unsigned webhook (non-production only).`);
+      }
 
       const {
         vendorOrderId,
@@ -1330,13 +1351,19 @@ export class VendorController {
         return res.status(400).json({ message: 'Either vendorOrderId or mitoOrderId is required.' });
       }
 
-      // Find order by vendorOrderId or _id
+      // Find order by vendorOrderId or _id (cast to primitives to prevent NoSQL operator injection)
       const query: any = {};
       if (mitoOrderId) {
-        query._id = mitoOrderId;
+        const mitoIdStr = String(mitoOrderId);
+        if (!mongoose.isValidObjectId(mitoIdStr)) {
+          return res.status(400).json({ message: 'Invalid mitoOrderId.' });
+        }
+        query._id = mitoIdStr;
       } else {
-        query.vendorOrderId = vendorOrderId;
+        query.vendorOrderId = String(vendorOrderId);
       }
+      // Order must belong to this vendor
+      query.vendorId = vendor._id;
 
       const order = await ShopOrder.findOne(query);
       if (!order) return res.status(404).json({ message: 'Order not found in MitoReboot.' });

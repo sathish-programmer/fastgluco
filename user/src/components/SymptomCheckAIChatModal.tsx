@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { SYMPTOM_QUESTIONS, SPECIALIST_MAP, getStoredSymptomCheckins, reconstructAnswers } from '../screens/HabitScreens/SymptomCheckinScreen';
 import { speakText, stopSpeaking, useTtsSpeed, getStoredTtsSpeed } from '../utils/ttsHelper';
+import { escapeHtml } from '../utils/sanitizeHtml';
 
 interface SymptomCheckAIChatModalProps {
   isOpen: boolean;
@@ -24,7 +25,7 @@ interface Message {
 
 const formatMessageText = (raw: string): string => {
   if (!raw) return '';
-  return raw
+  return escapeHtml(raw)
     .replace(/\*\*(.*?)\*\*/g, '<strong class="font-extrabold text-slate-900 dark:text-white">$1</strong>')
     .replace(/\*(.*?)\*/g, '<em class="italic">$1</em>')
     .replace(/\n/g, '<br />');

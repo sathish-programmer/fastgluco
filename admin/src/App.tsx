@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
@@ -12,6 +12,9 @@ const getEmbedUrl = (url: string) => {
   return url;
 };
 import { AdminAuthProvider, useAdminAuth } from './context/AdminAuthContext';
+import { PaginationControls } from './components/PaginationControls';
+import { useDebouncedValue } from './utils/useDebouncedValue';
+import { downloadWithAuth } from './utils/authDownload';
 import {
   Users,
   LayoutDashboard,
@@ -535,6 +538,7 @@ const AdminPanelContent: React.FC = () => {
 
   const [allAppointments, setAllAppointments] = useState<any[]>([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(false);
+  const [apptPagination, setApptPagination] = useState({ total: 0, page: 1, limit: 25, pages: 1 });
   const [calendarTab, setCalendarTab] = useState<'month' | 'week' | 'day'>('month');
   const [calendarCurrentDate, setCalendarCurrentDate] = useState<Date>(new Date());
 
@@ -731,6 +735,16 @@ const AdminPanelContent: React.FC = () => {
   const [reportsAnalyticsLoading, setReportsAnalyticsLoading] = useState(false);
   const [users, setUsers] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 300);
+  // One AbortController per list so a newer request cancels the stale one
+  const abortControllersRef = useRef<Record<string, AbortController>>({});
+  const nextAbortSignal = (key: string) => {
+    abortControllersRef.current[key]?.abort();
+    const controller = new AbortController();
+    abortControllersRef.current[key] = controller;
+    return controller.signal;
+  };
+  const isAbortError = (e: any) => e?.name === 'AbortError';
   const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 10, pages: 1 });
   const [userPageSize, setUserPageSize] = useState<number>(10);
   const [userSubFilter, setUserSubFilter] = useState<string>('all');
@@ -847,7 +861,9 @@ const AdminPanelContent: React.FC = () => {
   const [patientTimeline, setPatientTimeline] = useState<any[]>([]);
   const [patientTimelineLoading, setPatientTimelineLoading] = useState(false);
   const [patientSearch, setPatientSearch] = useState('');
+  const debouncedPatientSearch = useDebouncedValue(patientSearch, 300);
   const [patientStatusFilter, setPatientStatusFilter] = useState('all');
+  const [patientPagination, setPatientPagination] = useState({ total: 0, page: 1, limit: 25, pages: 1 });
 
   // Recommendation form state
   const [recommendationText, setRecommendationText] = useState('');
@@ -1000,6 +1016,7 @@ const AdminPanelContent: React.FC = () => {
   });
 
   const [tickets, setTickets] = useState<any[]>([]);
+  const [ticketPagination, setTicketPagination] = useState({ total: 0, page: 1, limit: 20, pages: 1 });
   const [showTicketModal, setShowTicketModal] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<any | null>(null);
   const [ticketAnswer, setTicketAnswer] = useState('');
@@ -1153,7 +1170,7 @@ const AdminPanelContent: React.FC = () => {
       if (activeView === 'videos') fetchVideos();
       if (activeView === 'guides') fetchGuides();
       if (activeView === 'faqs') fetchFaqs();
-      if (activeView === 'tickets') fetchTickets();
+      if (activeView === 'tickets') fetchTickets(1);
       if (activeView === 'plans') fetchPlans();
       if (activeView === 'coupons') fetchCoupons();
       if (activeView === 'legal' || activeView === 'app-user-terms') fetchLegalDocuments();
@@ -1172,13 +1189,20 @@ const AdminPanelContent: React.FC = () => {
         fetchPaymentConfig();
       }
       if (activeView.startsWith('appointments-') || activeView === 'appointments-list') {
-        fetchAdminAppointments();
+        fetchAdminAppointments(1);
       }
       if (activeView === 'reports-analytics') {
         fetchReportsAnalytics();
       }
     }
-  }, [isAuthenticated, admin, activeView, searchQuery]);
+  }, [isAuthenticated, admin, activeView, debouncedSearchQuery]);
+
+  // Calendar: refetch only the visible date range when navigating
+  useEffect(() => {
+    if (isAuthenticated && admin && activeView === 'appointments-calendar') {
+      fetchAdminAppointments(1);
+    }
+  }, [calendarCurrentDate]);
 
   useEffect(() => {
     if (isAuthenticated && admin && admin.role !== 'Doctor' && admin.role !== 'Vendor' && admin.role !== 'LabPartner') {
@@ -1198,47 +1222,29 @@ const AdminPanelContent: React.FC = () => {
       } else if (activeView === 'dashboard') {
         fetchStats();
       } else if (activeView.startsWith('appointments-')) {
-        fetchAdminAppointments();
+        fetchAdminAppointments(apptPagination.page);
       }
     }, 30000);
 
     return () => clearInterval(interval);
-  }, [isLiveSyncEnabled, isAuthenticated, admin, activeView, pagination.page, userPageSize, userSubFilter, searchQuery]);
+  }, [isLiveSyncEnabled, isAuthenticated, admin, activeView, pagination.page, userPageSize, userSubFilter, debouncedSearchQuery, apptPagination.page]);
 
   useEffect(() => {
     if (isAuthenticated && admin && (admin.role === 'SuperAdmin' || admin.role === 'Admin' || admin.role === 'Doctor' || admin.role === 'Editor')) {
       if (activeView === 'stain-reviews') {
         fetchStainReviews();
       }
-      if (activeView === 'patient-activity') {
-        fetchPatients();
-      }
     }
   }, [isAuthenticated, admin, activeView]);
 
-  const exportToCSV = (data: any[], filename: string) => {
-    if (!data || !data.length) {
-      alert("No data available to export");
-      return;
+  // Patient directory: server-side search (debounced) + status filter + pagination
+  useEffect(() => {
+    if (isAuthenticated && admin && (admin.role === 'SuperAdmin' || admin.role === 'Admin' || admin.role === 'Doctor' || admin.role === 'Editor')) {
+      if (activeView === 'patient-activity') {
+        fetchPatients(1);
+      }
     }
-    const headers = Object.keys(data[0]).join(",");
-    const rows = data.map(row =>
-      Object.values(row).map(val => {
-        const strVal = typeof val === 'object' ? JSON.stringify(val) : String(val);
-        return `"${strVal.replace(/"/g, '""')}"`;
-      }).join(",")
-    );
-    const csvString = [headers, ...rows].join("\n");
-    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
-    const blobUrl = window.URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", blobUrl);
-    link.setAttribute("download", `${filename}_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1500);
-  };
+  }, [isAuthenticated, admin, activeView, debouncedPatientSearch, patientStatusFilter]);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1336,19 +1342,33 @@ const AdminPanelContent: React.FC = () => {
     }
   };
 
-  const fetchPatients = async () => {
+  const fetchPatients = async (page: number = patientPagination.page) => {
+    const signal = nextAbortSignal('patients');
     setPatientsLoading(true);
     try {
-      const res = await fetch(`${apiUrl}/admin/patients`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+      const params = new URLSearchParams({ page: String(page), limit: String(patientPagination.limit) });
+      if (debouncedPatientSearch.trim()) params.set('search', debouncedPatientSearch.trim());
+      if (patientStatusFilter !== 'all') params.set('status', patientStatusFilter);
+      const res = await fetch(`${apiUrl}/admin/patients?${params.toString()}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+        signal
       });
       if (res.ok) {
-        setPatients(await res.json());
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          // Older backend without pagination support
+          setPatients(data);
+          setPatientPagination(prev => ({ ...prev, total: data.length, page: 1, pages: 1, limit: Math.max(prev.limit, data.length) }));
+        } else {
+          setPatients(data.items || []);
+          setPatientPagination({ total: data.total ?? 0, page: data.page ?? page, limit: data.limit ?? patientPagination.limit, pages: data.pages ?? 1 });
+        }
       }
     } catch (e) {
+      if (isAbortError(e)) return;
       console.error(e);
     } finally {
-      setPatientsLoading(false);
+      if (!signal.aborted) setPatientsLoading(false);
     }
   };
 
@@ -1413,17 +1433,56 @@ const AdminPanelContent: React.FC = () => {
     }
   };
 
-  const fetchAdminAppointments = async () => {
+  const fetchAdminAppointments = async (page: number = apptPagination.page) => {
+    const signal = nextAbortSignal('appointments');
     setAppointmentsLoading(true);
     try {
-      const res = await fetch(`${apiUrl}/admin/appointments`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+      const params = new URLSearchParams();
+      const isCalendar = activeView === 'appointments-calendar';
+      if (isCalendar) {
+        // Calendar needs every appointment in the visible range (month grid / week / day), not a page
+        const dates = [...calendarMonthDays.map(d => d.dateStr), ...calendarWeekDays.map(d => d.dateStr), calendarDayStr].sort();
+        params.set('dateFrom', dates[0]);
+        params.set('dateTo', dates[dates.length - 1]);
+      } else {
+        const viewType = activeView.replace('appointments-', '');
+        const statusByView: Record<string, string> = { upcoming: 'pending,confirmed', completed: 'completed', cancelled: 'cancelled' };
+        params.set('page', String(page));
+        params.set('limit', String(apptPagination.limit));
+        if (statusByView[viewType]) params.set('status', statusByView[viewType]);
+      }
+      const res = await fetch(`${apiUrl}/admin/appointments?${params.toString()}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+        signal
       });
-      if (res.ok) setAllAppointments(await res.json());
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setAllAppointments(data);
+          setApptPagination(prev => ({ ...prev, total: data.length, page: 1, pages: 1 }));
+        } else {
+          setAllAppointments(data.items || []);
+          setApptPagination({ total: data.total ?? 0, page: data.page ?? page, limit: data.limit ?? apptPagination.limit, pages: data.pages ?? 1 });
+        }
+      }
     } catch (e) {
+      if (isAbortError(e)) return;
       console.error(e);
     } finally {
-      setAppointmentsLoading(false);
+      if (!signal.aborted) setAppointmentsLoading(false);
+    }
+  };
+
+  const [csvExporting, setCsvExporting] = useState<string | null>(null);
+  const exportCsvFromServer = async (key: string, path: string, fallbackName: string) => {
+    setCsvExporting(key);
+    try {
+      await downloadWithAuth(`${apiUrl}${path}`, token, fallbackName);
+    } catch (e: any) {
+      console.error(e);
+      alert(e?.message || 'Failed to export CSV.');
+    } finally {
+      setCsvExporting(null);
     }
   };
 
@@ -1461,10 +1520,12 @@ const AdminPanelContent: React.FC = () => {
     subStatus: string = userSubFilter,
     q: string = searchQuery
   ) => {
+    const signal = nextAbortSignal('users');
     try {
       setUsersLoading(true);
       const res = await fetch(`${apiUrl}/admin/users?page=${page}&limit=${limit}&q=${encodeURIComponent(q)}&subStatus=${subStatus}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: { 'Authorization': `Bearer ${token}` },
+        signal
       });
       if (res.ok) {
         const data = await res.json();
@@ -1478,9 +1539,10 @@ const AdminPanelContent: React.FC = () => {
         });
       }
     } catch (e) {
+      if (isAbortError(e)) return;
       console.error(e);
     } finally {
-      setUsersLoading(false);
+      if (!signal.aborted) setUsersLoading(false);
     }
   };
 
@@ -2340,11 +2402,25 @@ const getPlatformLabel = (url: string) => {
   };
 
   // --- TICKETS API ---
-  const fetchTickets = async () => {
+  const fetchTickets = async (page: number = ticketPagination.page) => {
+    const signal = nextAbortSignal('tickets');
     try {
-      const res = await fetch(`${apiUrl}/admin/support/tickets`, { headers: { 'Authorization': `Bearer ${token}` } });
-      if (res.ok) setTickets(await res.json());
-    } catch (e) { console.error(e); }
+      const params = new URLSearchParams({ page: String(page), limit: String(ticketPagination.limit) });
+      const res = await fetch(`${apiUrl}/admin/support/tickets?${params.toString()}`, { headers: { 'Authorization': `Bearer ${token}` }, signal });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setTickets(data);
+          setTicketPagination(prev => ({ ...prev, total: data.length, page: 1, pages: 1 }));
+        } else {
+          setTickets(data.items || []);
+          setTicketPagination({ total: data.total ?? 0, page: data.page ?? page, limit: data.limit ?? ticketPagination.limit, pages: data.pages ?? 1 });
+        }
+      }
+    } catch (e) {
+      if (isAbortError(e)) return;
+      console.error(e);
+    }
   };
 
   const handleTicketAnswer = async (e: React.FormEvent) => {
@@ -3826,12 +3902,6 @@ const getPlatformLabel = (url: string) => {
                         </thead>
                         <tbody className="bg-white divide-y divide-slate-200">
                           {patients
-                            .filter(p => {
-                              const q = patientSearch.toLowerCase();
-                              const matchesSearch = (p.name || '').toLowerCase().includes(q) || (p.email || '').toLowerCase().includes(q) || p._id.toLowerCase().includes(q);
-                              const matchesFilter = patientStatusFilter === 'all' || p.overallStatus === patientStatusFilter;
-                              return matchesSearch && matchesFilter;
-                            })
                             .map(p => (
                               <tr key={p._id} className="hover:bg-slate-50/50 transition-colors">
                                 <td className="px-6 py-4 whitespace-nowrap">
@@ -3867,6 +3937,13 @@ const getPlatformLabel = (url: string) => {
                       </table>
                     </div>
                   )}
+
+                  <PaginationControls
+                    pagination={patientPagination}
+                    loading={patientsLoading}
+                    noun="patients"
+                    onPageChange={(p) => fetchPatients(p)}
+                  />
                 </div>
               ) : (
                 // 2. Individual Patient Timeline View
@@ -4515,22 +4592,17 @@ const getPlatformLabel = (url: string) => {
                   {/* Export CSV Button */}
                   <button
                     type="button"
+                    disabled={csvExporting === 'patients'}
                     onClick={() => {
-                      const exportRows = users.map(u => ({
-                        Name: u.name || 'N/A',
-                        Email: u.email || 'N/A',
-                        Mobile: u.mobileNumber || 'N/A',
-                        Role: u.role || 'user',
-                        SubscriptionStatus: u.subscription?.status || 'none',
-                        SubscriptionPlan: u.subscription?.planId?.name || 'N/A',
-                        JoinedDate: u.createdAt ? new Date(u.createdAt).toISOString().split('T')[0] : 'N/A'
-                      }));
-                      exportToCSV(exportRows, 'patients_directory');
+                      const params = new URLSearchParams();
+                      if (searchQuery.trim()) params.set('q', searchQuery.trim());
+                      if (userSubFilter && userSubFilter !== 'all') params.set('subStatus', userSubFilter);
+                      exportCsvFromServer('patients', `/admin/patients/export.csv?${params.toString()}`, 'patients_directory.csv');
                     }}
                     className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0"
-                    title="Export current patient list to CSV"
+                    title="Export all patients matching the current search & filter to CSV"
                   >
-                    <Download className="w-3.5 h-3.5 text-slate-600" />
+                    {csvExporting === 'patients' ? <Loader2 className="w-3.5 h-3.5 text-slate-600 animate-spin" /> : <Download className="w-3.5 h-3.5 text-slate-600" />}
                     <span>Export CSV</span>
                   </button>
 
@@ -5363,10 +5435,11 @@ const getPlatformLabel = (url: string) => {
                     ))}
                   </div>
                   <button
-                    onClick={() => exportToCSV(allAppointments, 'appointments_calendar')}
+                    disabled={csvExporting === 'appointments'}
+                    onClick={() => exportCsvFromServer('appointments', '/admin/appointments/export.csv', 'appointments_calendar.csv')}
                     className="px-3 py-1.5 bg-slate-900 text-white rounded-xl text-xs font-bold transition-all shadow-sm hover:bg-slate-800"
                   >
-                    Export CSV
+                    {csvExporting === 'appointments' ? 'Exporting...' : 'Export CSV'}
                   </button>
                 </div>
               </div>
@@ -5523,6 +5596,7 @@ const getPlatformLabel = (url: string) => {
                     <tbody className="divide-y divide-slate-100 font-semibold text-slate-700">
                       {allAppointments
                         .filter(appt => {
+                          // Server already filters by status; kept as a guard while a stale response is replaced
                           const viewType = activeView.replace('appointments-', '');
                           if (viewType === 'upcoming') return appt.status === 'pending' || appt.status === 'confirmed';
                           if (viewType === 'completed') return appt.status === 'completed';
@@ -5575,6 +5649,13 @@ const getPlatformLabel = (url: string) => {
                   </table>
                 </div>
               )}
+
+              <PaginationControls
+                pagination={apptPagination}
+                loading={appointmentsLoading}
+                noun="appointments"
+                onPageChange={(p) => fetchAdminAppointments(p)}
+              />
             </div>
           )}
 
@@ -7010,6 +7091,12 @@ const getPlatformLabel = (url: string) => {
                   </div>
                 ))}
               </div>
+
+              <PaginationControls
+                pagination={ticketPagination}
+                noun="tickets"
+                onPageChange={(p) => fetchTickets(p)}
+              />
 
               {showTicketModal && (
                 <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">

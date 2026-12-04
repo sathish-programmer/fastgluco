@@ -10,6 +10,8 @@ import { ProductImageZoomShowcase } from '../../components/ProductImageZoomShowc
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { sanitizeRichHtml } from '../../utils/sanitizeHtml';
+import { apiFetch } from '../../utils/apiFetch';
 
 interface ShopScreenProps {
   onBack?: () => void;
@@ -232,7 +234,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
   // Fetch active store coupons for promo highlights
   useEffect(() => {
-    fetch(`${apiUrl}/shop/coupons`)
+    apiFetch(`${apiUrl}/shop/coupons`, { auth: false })
       .then(r => r.json())
       .then(data => {
         if (Array.isArray(data)) setAvailableStoreCoupons(data);
@@ -265,7 +267,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
     setCheckingPincode(true);
     try {
-      const res = await fetch(`${apiUrl}/shop/check-pincode`, {
+      const res = await apiFetch(`${apiUrl}/shop/check-pincode`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -307,7 +309,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
   useEffect(() => {
     if (userDeliveryPincode) {
-      fetch(`${apiUrl}/shop/check-pincode`, {
+      apiFetch(`${apiUrl}/shop/check-pincode`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -338,7 +340,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
   useEffect(() => {
     if (selectedProduct && selectedProduct.id && selectedProduct.id !== 'undefined') {
-      fetch(`${apiUrl}/shop/products/${selectedProduct.id}/reviews`, {
+      apiFetch(`${apiUrl}/shop/products/${selectedProduct.id}/reviews`, {
         headers: { 'Authorization': `Bearer ${token}` }
       })
         .then(res => res.ok ? res.json() : [])
@@ -369,7 +371,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
       const params = new URLSearchParams(window.location.search);
       const prodId = params.get('product');
       if (prodId) {
-        fetch(`${apiUrl}/shop/products/${prodId}`, {
+        apiFetch(`${apiUrl}/shop/products/${prodId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         })
           .then(r => r.ok ? r.json() : null)
@@ -440,7 +442,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch(`${apiUrl}/shop/categories`, {
+      const res = await apiFetch(`${apiUrl}/shop/categories`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -454,7 +456,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
   const fetchStorefronts = async () => {
     try {
-      const res = await fetch(`${apiUrl}/shop/storefronts`, {
+      const res = await apiFetch(`${apiUrl}/shop/storefronts`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -496,7 +498,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
       }
       url += `&_t=${Date.now()}`;
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         headers: { 'Authorization': `Bearer ${token}` },
         cache: 'no-store'
       });
@@ -1145,12 +1147,12 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                     selectedProduct.detailedDescription ? (
                       <div
                         className="space-y-2 [&_p]:mb-2 [&_strong]:font-bold [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4"
-                        dangerouslySetInnerHTML={{ __html: selectedProduct.detailedDescription }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(selectedProduct.detailedDescription) }}
                       />
                     ) : selectedProduct.shortDescription ? (
                       <div
                         className="space-y-2 leading-relaxed"
-                        dangerouslySetInnerHTML={{ __html: selectedProduct.shortDescription }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(selectedProduct.shortDescription) }}
                       />
                     ) : (
                       <p>{selectedProduct.desc || 'High quality therapeutic grade health formulation curated by clinical nutritionists.'}</p>

@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 import { playNotificationChime } from '../utils/notificationScheduler';
+import { apiFetch } from '../utils/apiFetch';
 
 class PushNotificationService {
   private isInitialized = false;
@@ -148,7 +149,7 @@ class PushNotificationService {
   private async syncTokenWithBackend(apiUrl: string, authToken: string, fcmToken: string): Promise<void> {
     try {
       const platform = Capacitor.getPlatform(); // 'android' | 'ios'
-      const response = await fetch(`${apiUrl}/notifications/fcm-token`, {
+      const response = await apiFetch(`${apiUrl}/notifications/fcm-token`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -178,7 +179,7 @@ class PushNotificationService {
 
     try {
       if (this.currentFcmToken && authToken) {
-        await fetch(`${apiUrl}/notifications/fcm-token`, {
+        await apiFetch(`${apiUrl}/notifications/fcm-token`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',

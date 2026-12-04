@@ -3,6 +3,7 @@ import { ArrowLeft, Trash2, Check, Minus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { HabitsService, type HabitLog } from '../../services/habitsService';
+import { apiFetch } from '../../utils/apiFetch';
  
 interface SubstancesLogScreenProps {
   onBack: () => void;
@@ -38,7 +39,7 @@ export const SubstancesLogScreen: React.FC<SubstancesLogScreenProps> = ({ onBack
   useEffect(() => {
     const fetchHelpline = async () => {
       try {
-        const res = await fetch(`${apiUrl}/patient/deaddiction-number`, {
+        const res = await apiFetch(`${apiUrl}/patient/deaddiction-number`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (res.ok) {

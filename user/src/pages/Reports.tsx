@@ -21,6 +21,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { apiFetch } from '../utils/apiFetch';
 
 interface ReportsProps {
   onNavigateToTab?: (tab: string) => void;
@@ -60,7 +61,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
     if (hasProcessing && token) {
       const interval = setInterval(async () => {
         try {
-          const res = await fetch(`${apiUrl}/reports`, {
+          const res = await apiFetch(`${apiUrl}/reports`, {
             headers: { 'Authorization': `Bearer ${token}` }
           });
           if (res.ok) {
@@ -107,7 +108,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
   const fetchHistory = async () => {
     if (!token) return;
     try {
-      const response = await fetch(`${apiUrl}/reports`, {
+      const response = await apiFetch(`${apiUrl}/reports`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.status === 402 || response.status === 403) {
@@ -151,7 +152,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
     formData.append('report', file);
 
     try {
-      const response = await fetch(`${apiUrl}/reports/upload`, {
+      const response = await apiFetch(`${apiUrl}/reports/upload`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -220,7 +221,8 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
     if (!token) return;
     setReprocessingId(reportId);
     try {
-      const response = await fetch(`${apiUrl}/reports/${reportId}/reprocess`, {
+      const response = await apiFetch(`${apiUrl}/reports/${reportId}/reprocess`, {
+        timeoutMs: 90000, // AI / large-payload request: allow longer than the 20s default
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -248,7 +250,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
     setDeletingId(reportId);
     setReportToDelete(null);
     try {
-      const response = await fetch(`${apiUrl}/reports/${reportId}`, {
+      const response = await apiFetch(`${apiUrl}/reports/${reportId}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });

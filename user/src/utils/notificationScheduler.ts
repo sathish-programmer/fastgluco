@@ -1,6 +1,6 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
-import { getTranslation } from '../i18n/locales';
+import { getTranslation, loadLocale } from '../i18n/locales';
 import type { SupportedLanguage } from '../i18n/types';
 
 export const CHECKIN_NOTIFICATION_ID = 1001;
@@ -620,6 +620,7 @@ export const scheduleSymptomCheckinReminder = async (targetDate?: Date): Promise
   }
 
   const savedLang = (localStorage.getItem('mito_app_language') || 'en') as SupportedLanguage;
+  await loadLocale(savedLang);
   const title = getTranslation(savedLang, 'symptomCheck.reminderTitle', '3-Weekly Symptom Check-in Due');
   const body = getTranslation(savedLang, 'symptomCheck.reminderBody', "It's time for your 3-weekly early warning symptom check-in. It takes about a minute.");
 
@@ -833,6 +834,9 @@ export const cancelHabitReminder = async (): Promise<boolean> => {
  * Automatically cleans up any obsolete/spam background alarms
  */
 export const initNotificationScheduler = async () => {
+  // Preload the user's locale so synchronous getTranslation() calls in timers below
+  // (e.g. the web ticker) resolve to the right language instead of English.
+  await loadLocale((localStorage.getItem('mito_app_language') || 'en') as SupportedLanguage);
   const isEnabled = localStorage.getItem('mito_checkin_reminder_enabled') !== 'false';
   const savedCheckinTime = localStorage.getItem('mito_checkin_reminder_time');
 

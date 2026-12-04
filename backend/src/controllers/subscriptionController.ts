@@ -16,6 +16,7 @@ import { User } from '../models/User';
 import { AutoPayService } from '../services/autoPayService';
 import { AutoPayAuditLog } from '../models/AutoPayAuditLog';
 import { cacheService } from '../services/cacheService';
+import { safeCompareHex } from '../utils/safeCompare';
 
 export class SubscriptionController {
   /**
@@ -318,6 +319,28 @@ export class SubscriptionController {
     }
   }
 
+  /**
+   * Resolve the billing cycle a transaction was purchased for.
+   * Uses the stored billingCycle; falls back (legacy records) to the pre-discount originalAmount,
+   * so coupon-discounted yearly purchases are not mis-detected as monthly.
+   */
+  private static resolveTransactionCycle(transaction: any, plan: any): 'monthly' | 'yearly' {
+    if (transaction?.billingCycle === 'yearly' || transaction?.billingCycle === 'monthly') {
+      return transaction.billingCycle;
+    }
+    const reference = typeof transaction?.originalAmount === 'number' ? transaction.originalAmount : transaction?.amount;
+    return reference >= plan.yearlyPrice ? 'yearly' : 'monthly';
+  }
+
+  /**
+   * Mock payment verification is only allowed outside production AND when Razorpay is not configured.
+   */
+  private static isMockPaymentAllowed(config: any): boolean {
+    if (process.env.NODE_ENV === 'production') return false;
+    const razorpayEnabled = !!(config && config.enablePayments && config.razorpayKeyId && config.razorpayKeySecret);
+    return !razorpayEnabled;
+  }
+
   public static async createOrder(req: AuthRequest, res: Response) {
     try {
       const userId = req.user?.id;
@@ -340,7 +363,8 @@ export class SubscriptionController {
         return res.status(404).json({ message: 'Subscription plan not found or inactive.' });
       }
 
-      const price = billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
+      const normalizedCycle: 'monthly' | 'yearly' = billingCycle === 'yearly' ? 'yearly' : 'monthly';
+      const price = normalizedCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
       if (price <= 0) {
         return res.status(400).json({ message: 'Invalid price calculation.' });
       }
@@ -397,6 +421,7 @@ export class SubscriptionController {
           gateway: 'mock',
           gatewayOrderId: mockOrderId,
           gatewayPaymentId: `free_redeem_${Date.now()}`,
+          billingCycle: normalizedCycle,
           status: 'success'
         });
 
@@ -406,7 +431,7 @@ export class SubscriptionController {
         const subscription = await SubscriptionController.activateSubscriptionForUser(
           userId!,
           plan,
-          billingCycle,
+          normalizedCycle,
           appliedCouponCode
         );
 
@@ -459,7 +484,7 @@ export class SubscriptionController {
 
       // Calculate next billing date
       const nextBillingDate = new Date();
-      if (billingCycle === 'monthly') {
+      if (normalizedCycle === 'monthly') {
         nextBillingDate.setDate(nextBillingDate.getDate() + 30);
       } else {
         nextBillingDate.setDate(nextBillingDate.getDate() + 365);
@@ -476,19 +501,19 @@ export class SubscriptionController {
           const rzpPlanId = await AutoPayService.ensureRazorpayPlan(
             instance,
             plan,
-            billingCycle,
+            normalizedCycle,
             totalAmountCharged
           );
 
           const rzpSub: any = await instance.subscriptions.create({
             plan_id: rzpPlanId,
-            total_count: billingCycle === 'yearly' ? 10 : 120,
+            total_count: normalizedCycle === 'yearly' ? 10 : 120,
             customer_notify: 1,
             quantity: 1,
             notes: {
               userId: userId!.toString(),
               planId: plan._id.toString(),
-              billingCycle,
+              billingCycle: normalizedCycle,
               couponCode: appliedCouponCode,
               enableAutoPay: 'true'
             }
@@ -507,6 +532,7 @@ export class SubscriptionController {
             gatewayOrderId: `sub_${rzpSub.id}`,
             gatewaySubscriptionId: rzpSub.id,
             isRecurring: false,
+            billingCycle: normalizedCycle,
             status: 'pending'
           });
 
@@ -520,7 +546,7 @@ export class SubscriptionController {
             amount: Math.round(totalAmountCharged * 100),
             currency: 'INR',
             planName: plan.name,
-            billingCycle,
+            billingCycle: normalizedCycle,
             autoPayEnabled: true,
             baseAmount,
             gstAmount,
@@ -548,6 +574,7 @@ export class SubscriptionController {
             currency: 'INR',
             gateway: 'razorpay',
             gatewayOrderId: razorpayOrder.id,
+            billingCycle: normalizedCycle,
             status: 'pending'
           });
 
@@ -561,7 +588,7 @@ export class SubscriptionController {
             amount: orderOptions.amount,
             currency: orderOptions.currency,
             planName: plan.name,
-            billingCycle,
+            billingCycle: normalizedCycle,
             autoPayEnabled: false,
             baseAmount,
             gstAmount,
@@ -584,6 +611,7 @@ export class SubscriptionController {
             gateway: 'mock',
             gatewayOrderId: `sub_${mockSubId}`,
             gatewaySubscriptionId: mockSubId,
+            billingCycle: normalizedCycle,
             status: 'pending'
           });
 
@@ -596,7 +624,7 @@ export class SubscriptionController {
             amount: Math.round(totalAmountCharged * 100),
             currency: 'INR',
             planName: plan.name,
-            billingCycle,
+            billingCycle: normalizedCycle,
             autoPayEnabled: true,
             baseAmount,
             gstAmount,
@@ -617,6 +645,7 @@ export class SubscriptionController {
             currency: 'INR',
             gateway: 'mock',
             gatewayOrderId: mockOrderId,
+            billingCycle: normalizedCycle,
             status: 'pending'
           });
 
@@ -629,7 +658,7 @@ export class SubscriptionController {
             amount: Math.round(totalAmountCharged * 100),
             currency: 'INR',
             planName: plan.name,
-            billingCycle,
+            billingCycle: normalizedCycle,
             autoPayEnabled: false,
             baseAmount,
             gstAmount,
@@ -677,12 +706,11 @@ export class SubscriptionController {
 
       if (isAutoPay) {
         // --- 1. AutoPay Subscription Verification ---
-        const isValid = AutoPayService.verifySubscriptionSignature(
-          razorpay_payment_id,
-          razorpay_subscription_id,
-          razorpay_signature,
-          config.razorpayKeySecret
-        );
+        const expectedSubSignature = crypto
+          .createHmac('sha256', config.razorpayKeySecret)
+          .update(`${razorpay_payment_id}|${razorpay_subscription_id}`)
+          .digest('hex');
+        const isValid = safeCompareHex(expectedSubSignature, razorpay_signature);
 
         if (!isValid) {
           return res.status(400).json({ message: 'Invalid AutoPay cryptographic signature verification failed.' });
@@ -730,7 +758,7 @@ export class SubscriptionController {
           }
         }
 
-        const billingCycle = transaction.amount >= plan.yearlyPrice ? 'yearly' : 'monthly';
+        const billingCycle = SubscriptionController.resolveTransactionCycle(transaction, plan);
         const subscription = await SubscriptionController.activateSubscriptionForUser(
           userId!,
           plan,
@@ -797,7 +825,7 @@ export class SubscriptionController {
           .update(`${razorpay_order_id}|${razorpay_payment_id}`)
           .digest('hex');
 
-        if (hash !== razorpay_signature) {
+        if (!safeCompareHex(hash, razorpay_signature)) {
           return res.status(400).json({ message: 'Invalid cryptographic signature verification failed.' });
         }
 
@@ -824,7 +852,7 @@ export class SubscriptionController {
         const subscription = await SubscriptionController.activateSubscriptionForUser(
           userId!,
           plan,
-          transaction.amount >= plan.yearlyPrice ? 'yearly' : 'monthly',
+          SubscriptionController.resolveTransactionCycle(transaction, plan),
           transaction.couponCode,
           {
             autoPayEnabled: false,
@@ -869,6 +897,9 @@ export class SubscriptionController {
       }
 
       const config = await PaymentGatewayConfig.findOne();
+      if (!SubscriptionController.isMockPaymentAllowed(config)) {
+        return res.status(404).json({ message: 'Not found' });
+      }
       const isIOS = SubscriptionController.isIOSNativeApp(req);
       if (isIOS && config && !config.enableIOSExternalPayments) {
         return res.status(403).json({ message: 'Mock payment verification is disabled on iOS.' });
@@ -886,7 +917,7 @@ export class SubscriptionController {
         transaction = await PaymentTransaction.findOne({ gatewayOrderId: orderId, userId });
       }
 
-      if (!transaction) {
+      if (!transaction || transaction.gateway !== 'mock') {
         return res.status(404).json({ message: 'Transaction record not found.' });
       }
 
@@ -909,7 +940,7 @@ export class SubscriptionController {
         );
       }
 
-      const cycle = transaction.amount >= plan.yearlyPrice ? 'yearly' : 'monthly';
+      const cycle = SubscriptionController.resolveTransactionCycle(transaction, plan);
       const subscription = await SubscriptionController.activateSubscriptionForUser(
         userId!, 
         plan, 
@@ -1357,6 +1388,11 @@ export class SubscriptionController {
     try {
       const userId = req.user?.id;
       const { subscriptionId } = req.body;
+
+      const gatewayConfig = await PaymentGatewayConfig.findOne();
+      if (!SubscriptionController.isMockPaymentAllowed(gatewayConfig)) {
+        return res.status(404).json({ message: 'Not found' });
+      }
 
       const subscription = await UserSubscription.findOne({
         userId,

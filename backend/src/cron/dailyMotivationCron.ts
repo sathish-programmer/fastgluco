@@ -1,7 +1,11 @@
 import { User } from '../models/User';
 import { FCMService } from '../services/fcmService';
-import { EmailService } from '../services/emailService';
+import { queueEmail } from '../services/emailService';
 import { getDailyMotivationForUser } from '../data/dailyMotivationData';
+import { runWithConcurrency, toIst, isSameIstDay, istDayKey } from './cronUtils';
+
+const FEATURE_LAUNCH_DATE = new Date('2026-10-26T00:00:00.000Z');
+const EMAIL_CONCURRENCY = 5;
 
 export class DailyMotivationCron {
   /**
@@ -12,117 +16,118 @@ export class DailyMotivationCron {
    * 1. If user already opened the app and viewed today's motivation popup, suppress push notification.
    * 2. If user already received today's notification, prevent duplicate push.
    * 3. Respect user push preferences and notification permissions.
+   *
+   * Scales by streaming lean users (only needed fields), sending FCM in batches
+   * (FCMService.sendBatch), bounding email concurrency, and marking users with one bulkWrite.
    */
   public static async sendDailyMotivationPush(): Promise<void> {
     try {
       const now = new Date();
-      // Indian Standard Time (UTC + 5.5 hours)
-      const istTime = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
+      const istTime = toIst(now);
       const currentHour = istTime.getUTCHours();
       const currentMinute = istTime.getUTCMinutes();
+      const dayKey = istDayKey(istTime);
 
-      // Find active, eligible users
-      const users = await User.find({
+      const cursor = User.find({
         isBlocked: false,
         isDeleted: false,
         dailyMotivationEnabled: { $ne: false }
-      }).select(
-        '_id name email createdAt notificationPreferences dailyMotivationTime dailyMotivationEnabled ' +
-        'lastDailyMotivationSentAt lastDailyMotivationViewedAt dailyMotivationDayOffset dailyMotivationStartDate'
-      );
+      })
+        .select(
+          '_id name email notificationPreferences dailyMotivationTime ' +
+          'lastDailyMotivationSentAt lastDailyMotivationViewedAt dailyMotivationDayOffset dailyMotivationStartDate'
+        )
+        .lean()
+        .cursor();
 
-      for (const user of users) {
+      type Due = { userId: string; email?: string; name: string; dayNumber: number; text: string; emailEnabled: boolean; resetStartDate: boolean };
+      const due: Due[] = [];
+
+      for await (const user of cursor as AsyncIterable<any>) {
         try {
-          // Check push preference
           const pushPrefs = user.notificationPreferences?.push;
-          if (pushPrefs && pushPrefs.dailyMotivation === false) {
-            continue;
-          }
+          if (pushPrefs && pushPrefs.dailyMotivation === false) continue;
 
           // User configured motivation time (default: 08:00 AM)
           const targetTimeStr = user.dailyMotivationTime || user.notificationPreferences?.dailyMotivationTime || '08:00';
-          const [targetHour, targetMinute = 0] = targetTimeStr.split(':').map(Number);
+          const [targetHour, targetMinute = 0] = String(targetTimeStr).split(':').map(Number);
+          if (currentHour !== targetHour) continue;
+          if (Math.abs(currentMinute - targetMinute) > 15) continue;
 
-          // Allow a matching window (current hour matches, and minute within 15 mins block)
-          if (currentHour !== targetHour) {
+          // 1. DUPLICATE CHECK: already received today (IST)?
+          if (user.lastDailyMotivationSentAt && isSameIstDay(new Date(user.lastDailyMotivationSentAt), istTime)) continue;
+
+          // 2. SUPPRESSION RULE: already viewed today's motivation in-app?
+          if (user.lastDailyMotivationViewedAt && isSameIstDay(new Date(user.lastDailyMotivationViewedAt), istTime)) {
+            console.log(`[DailyMotivationCron] User ${user._id} already viewed Day's motivation in app. Push notification suppressed.`);
             continue;
           }
-          if (Math.abs(currentMinute - targetMinute) > 15) {
-            continue;
-          }
 
-          // 1. DUPLICATE CHECK: Did user already receive push notification today (IST)?
-          if (user.lastDailyMotivationSentAt) {
-            const lastSentIst = new Date(user.lastDailyMotivationSentAt.getTime() + 5.5 * 60 * 60 * 1000);
-            if (
-              lastSentIst.getUTCDate() === istTime.getUTCDate() &&
-              lastSentIst.getUTCMonth() === istTime.getUTCMonth() &&
-              lastSentIst.getUTCFullYear() === istTime.getUTCFullYear()
-            ) {
-              // Already sent today
-              continue;
-            }
-          }
+          // 3. 365-day sequential message
+          let startDate = user.dailyMotivationStartDate ? new Date(user.dailyMotivationStartDate) : null;
+          const resetStartDate = !startDate || startDate < FEATURE_LAUNCH_DATE;
+          if (resetStartDate) startDate = now;
+          const { dayNumber, text } = getDailyMotivationForUser(startDate as Date, user.dailyMotivationDayOffset || 0);
 
-          // 2. SUPPRESSION RULE: Did user already view today's daily motivation in-app?
-          if (user.lastDailyMotivationViewedAt) {
-            const lastViewedIst = new Date(user.lastDailyMotivationViewedAt.getTime() + 5.5 * 60 * 60 * 1000);
-            if (
-              lastViewedIst.getUTCDate() === istTime.getUTCDate() &&
-              lastViewedIst.getUTCMonth() === istTime.getUTCMonth() &&
-              lastViewedIst.getUTCFullYear() === istTime.getUTCFullYear()
-            ) {
-              console.log(`[DailyMotivationCron] User ${user._id} already viewed Day's motivation in app. Push notification suppressed.`);
-              continue;
-            }
-          }
-
-          // 3. Calculate user's 365-day sequential message
-          const FEATURE_LAUNCH_DATE = new Date('2026-10-26T00:00:00.000Z');
-          if (!user.dailyMotivationStartDate || new Date(user.dailyMotivationStartDate) < FEATURE_LAUNCH_DATE) {
-            user.dailyMotivationStartDate = now;
-            await user.save();
-          }
-          const { dayNumber, text } = getDailyMotivationForUser(
-            user.dailyMotivationStartDate,
-            user.dailyMotivationDayOffset || 0
-          );
-
-          let didSend = false;
-
-          // 4. Send rich FCM Push Notification
-          if (pushPrefs?.dailyMotivation !== false) {
-            const sent = await FCMService.sendNotificationToUser(user._id.toString(), {
-              title: `Mito Reboot • Day ${dayNumber}`,
-              body: text,
-              type: 'DailyMotivation',
-              data: {
-                route: 'DailyMotivation',
-                notificationType: 'DailyMotivation',
-                dayNumber: String(dayNumber),
-                message: text
-              }
-            });
-            if (sent) didSend = true;
-          }
-
-          // 5. Send Email if user enabled Email or SMS
           const prefs = user.notificationPreferences || {};
-          const emailOrSmsEnabled = prefs.email?.dailyMotivation === true || prefs.sms?.dailyMotivation === true;
-          if (emailOrSmsEnabled && user.email) {
-            EmailService.sendDailyMotivationEmail(user.email, user.name || 'Valued Member', dayNumber, text).catch(console.error);
-            didSend = true;
-          }
-
-          if (didSend) {
-            user.lastDailyMotivationSentAt = now;
-            await user.save();
-            console.log(`[DailyMotivationCron] Sent Day ${dayNumber} motivation alert to user ${user._id}`);
-          }
+          due.push({
+            userId: String(user._id),
+            email: user.email,
+            name: user.name || 'Valued Member',
+            dayNumber,
+            text,
+            emailEnabled: prefs.email?.dailyMotivation === true || prefs.sms?.dailyMotivation === true,
+            resetStartDate
+          });
         } catch (userErr) {
-          console.error(`[DailyMotivationCron] Error processing user ${user._id}:`, userErr);
+          console.error(`[DailyMotivationCron] Error evaluating user ${user?._id}:`, userErr);
         }
       }
+
+      if (due.length === 0) return;
+
+      // 4. Batched FCM push
+      const { deliveredUserIds } = await FCMService.sendBatch(
+        due.map((d) => ({
+          userId: d.userId,
+          title: `Mito Reboot • Day ${d.dayNumber}`,
+          body: d.text,
+          type: 'DailyMotivation' as const,
+          data: {
+            route: 'DailyMotivation',
+            notificationType: 'DailyMotivation',
+            dayNumber: String(d.dayNumber),
+            message: d.text
+          }
+        }))
+      );
+
+      // 5. Email (queued; direct fallback bounded to EMAIL_CONCURRENCY)
+      const emailUsers = due.filter((d) => d.emailEnabled && d.email);
+      await runWithConcurrency(emailUsers, EMAIL_CONCURRENCY, (d) =>
+        queueEmail('sendDailyMotivationEmail', [d.email as string, d.name, d.dayNumber, d.text], {
+          jobId: `motivation-${d.userId}-${dayKey}`
+        })
+      );
+      const emailed = new Set(emailUsers.map((d) => d.userId));
+
+      // 6. Single bulkWrite for start-date resets and sent markers
+      const ops: any[] = [];
+      let sentCount = 0;
+      for (const d of due) {
+        const $set: Record<string, Date> = {};
+        if (d.resetStartDate) $set.dailyMotivationStartDate = now;
+        if (deliveredUserIds.has(d.userId) || emailed.has(d.userId)) {
+          $set.lastDailyMotivationSentAt = now;
+          sentCount++;
+        }
+        if (Object.keys($set).length > 0) {
+          ops.push({ updateOne: { filter: { _id: d.userId }, update: { $set } } });
+        }
+      }
+      if (ops.length > 0) await User.bulkWrite(ops, { ordered: false });
+
+      console.log(`[DailyMotivationCron] Due: ${due.length}, push delivered: ${deliveredUserIds.size}, emailed: ${emailed.size}, marked sent: ${sentCount}.`);
     } catch (err) {
       console.error('[DailyMotivationCron] Cron execution error:', err);
     }

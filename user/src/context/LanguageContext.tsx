@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { SUPPORTED_LANGUAGES } from '../i18n/types';
 import type { SupportedLanguage, LanguageOption } from '../i18n/types';
-import { getTranslation } from '../i18n/locales';
+import { getTranslation, loadLocale, isLocaleLoaded } from '../i18n/locales';
 
 interface LanguageContextType {
   language: SupportedLanguage;
@@ -72,11 +72,32 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, [language]);
 
+  // Non-English locales are lazy-loaded. `displayLanguage` is the language whose
+  // strings are actually rendered: it only switches once the requested locale has
+  // loaded, so users keep seeing the previous language (never raw keys) meanwhile.
+  const [displayLanguage, setDisplayLanguage] = useState<SupportedLanguage>(() =>
+    isLocaleLoaded(language) ? language : 'en'
+  );
+
+  React.useEffect(() => {
+    if (isLocaleLoaded(language)) {
+      setDisplayLanguage(language);
+      return;
+    }
+    let cancelled = false;
+    loadLocale(language).then(() => {
+      if (!cancelled) setDisplayLanguage(isLocaleLoaded(language) ? language : 'en');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [language]);
+
   const t = useCallback(
     (key: string, paramsOrFallback?: Record<string, string | number> | string, fallback?: string) => {
-      return getTranslation(language, key, paramsOrFallback, fallback);
+      return getTranslation(displayLanguage, key, paramsOrFallback, fallback);
     },
-    [language]
+    [displayLanguage]
   );
 
   const currentLanguageOption =

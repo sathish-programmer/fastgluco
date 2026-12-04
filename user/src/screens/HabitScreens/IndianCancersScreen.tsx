@@ -3,6 +3,7 @@ import { ArrowLeft, Play, X } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { apiFetch } from '../../utils/apiFetch';
 
 interface CancerVideo {
   _id: string;
@@ -101,7 +102,7 @@ export const IndianCancersScreen: React.FC<IndianCancersScreenProps> = ({ onBack
   useEffect(() => {
     const fetchCancers = async () => {
       try {
-        const res = await fetch(`${apiUrl}/cancer-screening/indian-cancers`, {
+        const res = await apiFetch(`${apiUrl}/cancer-screening/indian-cancers`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {

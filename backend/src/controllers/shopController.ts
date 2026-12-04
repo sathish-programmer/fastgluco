@@ -20,6 +20,7 @@ import fs from 'fs';
 import { InvoiceService } from '../services/invoiceService';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { resolveAmazonProductMetadata, extractAsin } from '../services/amazonScraperService';
+import { safeCompareHex } from '../utils/safeCompare';
 
 
 // Predefined categories
@@ -801,14 +802,28 @@ export const createOrder = async (req: Request, res: Response) => {
     const userId = (req as any).user?.id;
     const { items, totalAmount, couponCode, patientName, patientEmail, patientPhone, shippingAddress, billingAddress } = req.body;
 
-    if (!items || items.length === 0) {
+    if (!Array.isArray(items) || items.length === 0) {
 
       return res.status(400).json({ message: 'No items in the order.' });
+    }
+
+    // Validate quantities strictly: positive integers within a sane bound (prevents negative qty
+    // inflating stock / producing negative subtotals).
+    for (const item of items) {
+      const qty = item?.qty;
+      if (!Number.isInteger(qty) || qty < 1 || qty > 100) {
+        return res.status(400).json({ message: `Invalid quantity for product ${item?.name || ''}. Quantity must be a whole number between 1 and 100.` });
+      }
     }
 
     const user = await User.findById(userId);
     const currency = 'INR';
     const config = await PaymentGatewayConfig.findOne();
+
+    // Never hand out free orders in production just because Razorpay keys are missing/misconfigured.
+    if (process.env.NODE_ENV === 'production' && (!config || !config.razorpayKeyId || !config.razorpayKeySecret)) {
+      return res.status(503).json({ message: 'Payments are temporarily unavailable. Please try again later.' });
+    }
 
     // 1. INVENTORY STOCK VALIDATION & SERVER-SIDE PRICE ENFORCEMENT
     // Never trust product prices or totalAmount directly received from the mobile frontend!
@@ -847,19 +862,6 @@ export const createOrder = async (req: Request, res: Response) => {
       verifiedSubtotal += Number((officialUnitPrice * item.qty).toFixed(2));
     }
 
-    // 2. REDUCE STOCK (AUTO REDUCE STOCK AFTER ORDER)
-    for (const update of productsToUpdate) {
-      if (update.variant) {
-        update.variant.stock -= update.qty;
-        update.product.stock = update.product.variants?.reduce((sum, v) => sum + v.stock, 0) || 0;
-        update.product.availableStock = update.product.stock;
-      } else {
-        update.product.stock -= update.qty;
-        update.product.availableStock = update.product.stock;
-      }
-      await update.product.save();
-    }
-
     // 3. SERVER-SIDE CALCULATION
     // Resolve Vendor dynamically from cart products or payload
     let activeVendor: any = null;
@@ -879,8 +881,11 @@ export const createOrder = async (req: Request, res: Response) => {
 
     let couponDiscountAmount = 0;
     if (couponCode) {
-      const coupon = await Coupon.findOne({ code: couponCode.trim().toUpperCase(), isActive: true, isDeleted: false });
-      if (coupon) {
+      const coupon = await Coupon.findOne({ code: String(couponCode).trim().toUpperCase(), isActive: true, isDeleted: false });
+      // Enforce expiry and max redemptions (same rules as subscription checkout)
+      const isCouponExpired = !!(coupon && coupon.expiryDate && new Date(coupon.expiryDate) < new Date());
+      const isCouponLimitReached = !!(coupon && coupon.maxRedemptions !== undefined && coupon.maxRedemptions !== null && (coupon.redemptionsCount || 0) >= coupon.maxRedemptions);
+      if (coupon && !isCouponExpired && !isCouponLimitReached) {
         // Enforce Vendor eligibility: vendor-specific coupons only apply to that vendor
         if (coupon.vendorId && !coupon.isGlobal) {
           const couponVendorIdStr = coupon.vendorId.toString();
@@ -903,6 +908,20 @@ export const createOrder = async (req: Request, res: Response) => {
       } else {
         return res.status(400).json({ message: 'Invalid or expired coupon code.' });
       }
+    }
+
+    // 2. REDUCE STOCK (AUTO REDUCE STOCK AFTER ORDER) — done after coupon validation so a rejected
+    // coupon does not leave stock decremented. qty is validated as a positive integer above.
+    for (const update of productsToUpdate) {
+      if (update.variant) {
+        update.variant.stock -= update.qty;
+        update.product.stock = update.product.variants?.reduce((sum, v) => sum + v.stock, 0) || 0;
+        update.product.availableStock = update.product.stock;
+      } else {
+        update.product.stock -= update.qty;
+        update.product.availableStock = update.product.stock;
+      }
+      await update.product.save();
     }
 
     const shopDiscountAmount = Number(((verifiedSubtotal * (config?.shopDiscountPercentage || 0)) / 100).toFixed(2));
@@ -1065,6 +1084,11 @@ export const verifyPayment = async (req: Request, res: Response) => {
     const razorpay_payment_id = req.body.razorpay_payment_id || req.body.razorpayPaymentId;
     const razorpay_signature = req.body.razorpay_signature || req.body.razorpaySignature;
     const orderId = req.body.orderId || req.body.order_id;
+    const userId = (req as any).user?.id;
+
+    if (!userId) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       return res.status(400).json({ 
@@ -1082,13 +1106,56 @@ export const verifyPayment = async (req: Request, res: Response) => {
       .update(razorpay_order_id + '|' + razorpay_payment_id)
       .digest('hex');
 
-    if (generatedSignature !== razorpay_signature) {
+    if (!safeCompareHex(generatedSignature, String(razorpay_signature))) {
       return res.status(400).json({ message: 'Invalid payment signature' });
     }
 
-    const order = (orderId ? await ShopOrder.findById(orderId) : null) || 
-                  await ShopOrder.findOne({ razorpayOrderId: razorpay_order_id });
+    // Bind the signature to the exact order: it must belong to the caller AND its stored
+    // Razorpay order id must equal the signed razorpay_order_id (prevents replaying a signature
+    // from a cheap order onto an expensive one).
+    const rzpOrderIdStr = String(razorpay_order_id);
+    let order: any = null;
+    if (orderId) {
+      if (!mongoose.isValidObjectId(orderId)) {
+        return res.status(400).json({ message: 'Invalid order ID' });
+      }
+      order = await ShopOrder.findById(orderId);
+    } else {
+      order = await ShopOrder.findOne({ razorpayOrderId: rzpOrderIdStr });
+    }
     if (!order) return res.status(404).json({ message: 'Order not found' });
+
+    if (order.userId?.toString() !== String(userId) || !order.razorpayOrderId || order.razorpayOrderId !== rzpOrderIdStr) {
+      return res.status(400).json({ message: 'Payment does not match this order' });
+    }
+
+    // Idempotency: already-paid orders return success without re-processing.
+    if (order.status === 'completed') {
+      return res.json({
+        message: 'Payment verified successfully',
+        order,
+        vendorOrderId: order.vendorOrderId,
+        displayOrderId: order.vendorOrderId || order._id
+      });
+    }
+
+    // Atomically claim the pending -> completed transition so concurrent verify calls
+    // cannot both run the fulfilment side effects below.
+    const claimed = await ShopOrder.findOneAndUpdate(
+      { _id: order._id, status: { $ne: 'completed' } },
+      { $set: { status: 'completed' } },
+      { new: true }
+    );
+    if (!claimed) {
+      const current = await ShopOrder.findById(order._id);
+      return res.json({
+        message: 'Payment verified successfully',
+        order: current,
+        vendorOrderId: current?.vendorOrderId,
+        displayOrderId: current?.vendorOrderId || current?._id
+      });
+    }
+    order = claimed;
 
     order.status = 'completed';
     order.razorpayPaymentId = razorpay_payment_id;

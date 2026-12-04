@@ -1,10 +1,17 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
+import { recognizeText } from '../utils/ocrScheduler';
 import { GlucoseReading } from '../models/GlucoseReading';
 import pdfParse from 'pdf-parse';
 import { PaymentGatewayConfig } from '../models/PaymentGatewayConfig';
 import { UserSubscription } from '../models/UserSubscription';
+const execFileAsync = promisify(execFile);
+// Non-blocking child process runner (no shell; args passed as array)
+const OCR_MAX_BUFFER = 20 * 1024 * 1024;
+
 export interface ParseResult {
   readingsCount: number;
   errorMessage?: string;
@@ -592,12 +599,13 @@ export class ReportParserService {
         const sessionDir = path.join('/tmp', `pdf_ocr_${sessionId}`);
         try {
           fs.mkdirSync(sessionDir, { recursive: true });
-          const { execSync } = require('child_process');
           const tmpPng = path.join(sessionDir, 'page-fallback.png');
 
           try {
-            const swiftCmd = `swift - "${filePath}" << 'EOF'
-import Foundation
+            // macOS-only (Vision/Quartz). On Linux `swift` is absent (ENOENT) or lacks these
+            // frameworks -> rejects quickly and we fall through to pdftoppm + Tesseract.
+            const swiftScriptPath = path.join(sessionDir, 'ocr.swift');
+            const swiftScript = `import Foundation
 import Quartz
 import Vision
 import CoreGraphics
@@ -627,15 +635,30 @@ for i in 0..<doc.pageCount {
         try? requestHandler.perform([request])
     }
 }
-EOF`;
-            const swiftText = execSync(swiftCmd, { timeout: 30000 }).toString('utf-8');
+`;
+            fs.writeFileSync(swiftScriptPath, swiftScript);
+            const { stdout: swiftText } = await execFileAsync('swift', [swiftScriptPath, filePath], {
+              timeout: 30000,
+              maxBuffer: OCR_MAX_BUFFER,
+              encoding: 'utf8'
+            });
             if (swiftText && swiftText.length > 50) {
               text += '\n' + swiftText;
             }
           } catch (_) {
             try {
-              execSync(`pdftoppm -png -r 150 "${filePath}" "${path.join(sessionDir, 'page')}" 2>/dev/null || sips -s format png "${filePath}" --out "${tmpPng}" 2>/dev/null`, { timeout: 15000 });
-            } catch (_) {}
+              await execFileAsync('pdftoppm', ['-png', '-r', '150', filePath, path.join(sessionDir, 'page')], {
+                timeout: 15000,
+                maxBuffer: OCR_MAX_BUFFER
+              });
+            } catch (_) {
+              try {
+                await execFileAsync('sips', ['-s', 'format', 'png', filePath, '--out', tmpPng], {
+                  timeout: 15000,
+                  maxBuffer: OCR_MAX_BUFFER
+                });
+              } catch (_) {}
+            }
           }
 
           const allPngs = fs.readdirSync(sessionDir)
@@ -648,16 +671,15 @@ EOF`;
             return numA - numB;
           });
 
-          const Tesseract = require('tesseract.js');
-
           if (allPngs.length > 0) {
-            for (const pngFile of allPngs) {
-              try {
-                const ocrResult = await Tesseract.recognize(pngFile, 'eng', { logger: () => {} });
-                if (ocrResult?.data?.text) {
-                  text += '\n' + ocrResult.data.text;
-                }
-              } catch (_) {}
+            // Shared worker pool; pages run in parallel across workers, results kept in page order.
+            const pageTexts = await Promise.all(
+              allPngs.map(pngFile => recognizeText(pngFile).catch(() => ''))
+            );
+            for (const pageText of pageTexts) {
+              if (pageText) {
+                text += '\n' + pageText;
+              }
             }
           }
         } catch (ocrErr) {

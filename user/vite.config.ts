@@ -2,11 +2,13 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   base: './',
   plugins: [react()],
+  // Strip console.log/console.debug from production builds only (warn/error are kept).
+  esbuild: command === 'build' ? { pure: ['console.log', 'console.debug'] } : {},
   build: {
-    chunkSizeWarningLimit: 1000,
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -29,6 +31,4 @@ export default defineConfig({
       }
     }
   }
-})
-
-
+}))

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { apiFetch } from '../utils/apiFetch';
 
 interface ConsultationBannerProps {
   sourceModule: string;
@@ -42,7 +43,7 @@ export const ConsultationBanner: React.FC<ConsultationBannerProps> = ({
 
     const logRecommendation = async () => {
       try {
-        const res = await fetch(`${apiUrl}/patient/consultations/log`, {
+        const res = await apiFetch(`${apiUrl}/patient/consultations/log`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -73,7 +74,7 @@ export const ConsultationBanner: React.FC<ConsultationBannerProps> = ({
   const handleBook = async () => {
     if (recommendationId) {
       try {
-        await fetch(`${apiUrl}/patient/consultations/${recommendationId}/status`, {
+        await apiFetch(`${apiUrl}/patient/consultations/${recommendationId}/status`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',

@@ -39,4 +39,7 @@ const VendorSyncLogSchema: Schema = new Schema({
   errorMessage: { type: String, default: '' }
 }, { timestamps: { createdAt: true, updatedAt: false } });
 
+// TTL: auto-delete vendor sync logs 90 days after creation
+VendorSyncLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
+
 export const VendorSyncLog = mongoose.model<IVendorSyncLog>('VendorSyncLog', VendorSyncLogSchema);

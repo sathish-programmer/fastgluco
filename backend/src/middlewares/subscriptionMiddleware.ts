@@ -3,31 +3,39 @@ import { AuthRequest } from './authMiddleware';
 import { UserSubscription } from '../models/UserSubscription';
 import { SubscriptionPlan } from '../models/SubscriptionPlan';
 import { PaymentGatewayConfig } from '../models/PaymentGatewayConfig';
+import { cacheService } from '../services/cacheService';
 
-// High-performance in-memory cache for subscription permissions to prevent 3 DB queries per request
+// Subscription permission cache, shared across all PM2 workers via Redis (cacheService falls back
+// to per-process memory if Redis is down). Prevents 2 DB queries per gated request.
 interface CachedUserSub {
   hasAccess: Record<string, boolean>;
   planName: string;
   planCode: string;
-  expiresAt: number;
 }
 
 let cachedGlobalSubEnabled: { enabled: boolean; expiresAt: number } | null = null;
-const userSubCache = new Map<string, CachedUserSub>();
 
 // Cache TTLs
-const GLOBAL_CONFIG_TTL_MS = 60 * 1000; // 60 seconds
-const USER_SUB_TTL_MS = 90 * 1000; // 90 seconds
+const GLOBAL_CONFIG_TTL_MS = 60 * 1000; // 60 seconds (per-process; cheap single-doc lookup)
+const USER_SUB_TTL_SECONDS = 90; // 90 seconds
+const USER_SUB_KEY_PREFIX = 'subaccess:';
+const userSubKey = (userId: string) => `${USER_SUB_KEY_PREFIX}${userId}`;
 
 /**
- * Invalidate cached subscription state for a user (call on payment/plan change/webhook)
+ * Invalidate cached subscription state for a user (call on payment/plan change/webhook).
+ * Clears the shared Redis key so every worker sees the change immediately.
+ * Safe to call without awaiting (never rejects).
  */
-export const invalidateUserSubscriptionCache = (userId?: string) => {
-  if (userId) {
-    userSubCache.delete(userId.toString());
-  } else {
-    userSubCache.clear();
-    cachedGlobalSubEnabled = null;
+export const invalidateUserSubscriptionCache = async (userId?: string): Promise<void> => {
+  try {
+    if (userId) {
+      await cacheService.del(userSubKey(userId.toString()));
+    } else {
+      cachedGlobalSubEnabled = null;
+      await cacheService.delPattern(`${USER_SUB_KEY_PREFIX}*`);
+    }
+  } catch (err) {
+    console.warn('[SubscriptionCache] Invalidation failed:', err);
   }
 };
 
@@ -60,8 +68,8 @@ export const requireSubscriptionFeature = (featureKey: 'unlimitedReports' | 'adv
       }
 
       // 2. Check cached user plan access
-      const cached = userSubCache.get(userId.toString());
-      if (cached && cached.expiresAt > nowMs) {
+      const cached = await cacheService.get<CachedUserSub>(userSubKey(userId.toString())).catch(() => null);
+      if (cached && cached.hasAccess) {
         if (cached.hasAccess[featureKey]) {
           return next();
         } else {
@@ -102,17 +110,11 @@ export const requireSubscriptionFeature = (featureKey: 'unlimitedReports' | 'adv
 
       // 5. Cache the resolved features map
       const features: Record<string, boolean> = (plan.features as any) || {};
-      userSubCache.set(userId.toString(), {
+      cacheService.set(userSubKey(userId.toString()), {
         hasAccess: features,
         planName: plan.name,
-        planCode: plan.code,
-        expiresAt: nowMs + USER_SUB_TTL_MS
-      });
-
-      // Evict old entries if cache grows large
-      if (userSubCache.size > 5000) {
-        userSubCache.clear();
-      }
+        planCode: plan.code
+      } as CachedUserSub, USER_SUB_TTL_SECONDS).catch(() => {});
 
       if (!features[featureKey]) {
         return res.status(403).json({

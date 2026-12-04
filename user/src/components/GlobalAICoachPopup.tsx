@@ -3,6 +3,8 @@ import { Bot, Send, Loader2, User as UserIcon, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { RoboAvatar } from './RoboAvatar';
+import { useVisiblePolling } from '../hooks/useVisiblePolling';
+import { apiFetch } from '../utils/apiFetch';
 
 const formatMessageContent = (content: string) => {
   if (!content) return '';
@@ -32,45 +34,45 @@ export const GlobalAICoachPopup: React.FC = () => {
     }
   }, [activeSession?.messages?.length]);
 
-  useEffect(() => {
-    let interval: any;
-    if (isAuthenticated && token) {
-      const fetchSessions = async () => {
-        try {
-          const res = await fetch(`${apiUrl}/coaching/sessions`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-          });
-          if (res.ok) {
-            const data = await res.json();
-            const active = data.filter((s: any) => s.status === 'active');
+  // Latest session kept in a ref so the polling interval isn't recreated on every session change.
+  const activeSessionRef = useRef<any | null>(null);
+  activeSessionRef.current = activeSession;
 
-            if (active.length > 0 && !activeSession) {
-              setActiveSession(active[0]);
-              setIsOpen(true);
-            }
-            if (active.length === 0) {
-              if (!activeSession || activeSession.status === 'active') {
-                setIsOpen(false);
-                setActiveSession(null);
-              }
-            }
-          }
-        } catch (err) {
-          console.error(err);
+  const fetchSessions = async () => {
+    if (!isAuthenticated || !token) return;
+    try {
+      const res = await apiFetch(`${apiUrl}/coaching/sessions`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const active = data.filter((s: any) => s.status === 'active');
+        const current = activeSessionRef.current;
+
+        if (active.length > 0 && !current) {
+          setActiveSession(active[0]);
+          setIsOpen(true);
         }
-      };
-      
-      fetchSessions();
-      interval = setInterval(fetchSessions, 10000);
+        if (active.length === 0) {
+          if (!current || current.status === 'active') {
+            setIsOpen(false);
+            setActiveSession(null);
+          }
+        }
+      }
+    } catch (err) {
+      console.error(err);
     }
-    return () => clearInterval(interval);
-  }, [isAuthenticated, token, apiUrl, activeSession]);
+  };
+
+  // Poll every 60s, only while the app is visible/foregrounded.
+  useVisiblePolling(fetchSessions, 60000, !!(isAuthenticated && token));
 
   const handleDismiss = async () => {
     if (!activeSession) return;
     setIsOpen(false);
     try {
-      await fetch(`${apiUrl}/coaching/sessions/${activeSession._id}/dismiss`, {
+      await apiFetch(`${apiUrl}/coaching/sessions/${activeSession._id}/dismiss`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -88,7 +90,8 @@ export const GlobalAICoachPopup: React.FC = () => {
     setSending(true);
 
     try {
-      const response = await fetch(`${apiUrl}/coaching/sessions/${activeSession._id}/reply`, {
+      const response = await apiFetch(`${apiUrl}/coaching/sessions/${activeSession._id}/reply`, {
+        timeoutMs: 90000, // AI / large-payload request: allow longer than the 20s default
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

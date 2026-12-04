@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, Navigation, CheckCircle, XCircle, Clock, Truck, RefreshCw } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { getDeviceLocation, reverseGeocodeCoordsToPincode } from '../utils/geolocationHelper';
+import { apiFetch } from '../utils/apiFetch';
 
 interface PincodeCheckResult {
   serviceable: boolean;
@@ -63,7 +64,7 @@ export const PincodeDeliveryChecker: React.FC<PincodeDeliveryCheckerProps> = ({
 
     setLoading(true);
     try {
-      const res = await fetch(`${apiUrl}/shop/check-pincode`, {
+      const res = await apiFetch(`${apiUrl}/shop/check-pincode`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

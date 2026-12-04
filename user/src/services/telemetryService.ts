@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
+import { apiFetch } from '../utils/apiFetch';
 
 export interface TelemetryMeta {
   platform: 'android' | 'ios' | 'web';
@@ -145,7 +146,7 @@ class TelemetryService {
         headers['Authorization'] = `Bearer ${authToken}`;
       }
 
-      await fetch(`${apiUrl}/telemetry/heartbeat`, {
+      await apiFetch(`${apiUrl}/telemetry/heartbeat`, {
         method: 'POST',
         headers,
         body: JSON.stringify(meta)
@@ -172,8 +173,8 @@ class TelemetryService {
         this.clearCache();
       }
       const meta = await this.getTelemetryMeta();
-      const res = await fetch(
-        `${apiUrl}/config/version-check?platform=${meta.platform}&version=${meta.appVersion}&build=${meta.buildNumber}`
+      const res = await apiFetch(
+        `${apiUrl}/config/version-check?platform=${meta.platform}&version=${meta.appVersion}&build=${meta.buildNumber}`, { auth: false }
       );
       if (res.ok) {
         return await res.json();

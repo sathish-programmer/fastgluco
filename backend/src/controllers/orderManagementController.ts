@@ -322,7 +322,7 @@ export class OrderManagementController {
 
       // Search term
       if (search && typeof search === 'string' && search.trim()) {
-        const s = search.trim();
+        const s = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const searchRegex = { $regex: s, $options: 'i' };
         query.$or = [
           { vendorOrderId: searchRegex },
@@ -1255,7 +1255,7 @@ export class OrderManagementController {
       }
 
       if (search && typeof search === 'string' && search.trim()) {
-        const s = search.trim();
+        const s = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         query.$or = [
           { name: { $regex: s, $options: 'i' } },
           { email: { $regex: s, $options: 'i' } },
@@ -1754,7 +1754,7 @@ export class OrderManagementController {
       }
 
       if (search && typeof search === 'string' && search.trim()) {
-        const s = search.trim();
+        const s = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         query.$or = [
           { details: { $regex: s, $options: 'i' } },
           { adminName: { $regex: s, $options: 'i' } },

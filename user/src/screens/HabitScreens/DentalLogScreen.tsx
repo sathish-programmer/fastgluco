@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { HabitsService } from '../../services/habitsService';
+import { apiFetch } from '../../utils/apiFetch';
 
 interface DentalLogScreenProps {
   onBack: () => void;
@@ -135,7 +136,7 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
     formData.append('image', file);
 
     try {
-      const response = await fetch(`${apiUrl}/habits/upload`, {
+      const response = await apiFetch(`${apiUrl}/habits/upload`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -230,7 +231,7 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
       const formData = new FormData();
       formData.append('image', file);
 
-      const uploadRes = await fetch(`${apiUrl}/habits/upload`, {
+      const uploadRes = await apiFetch(`${apiUrl}/habits/upload`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`

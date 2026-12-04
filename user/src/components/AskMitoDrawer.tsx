@@ -8,6 +8,9 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { loadRazorpay } from '../utils/loadRazorpay';
+import { API_BASE_URL } from '../config/api';
+import { apiFetch } from '../utils/apiFetch';
 
 interface PatientQuery {
   _id: string;
@@ -69,7 +72,7 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
   const { token, user } = useAuth();
   const { language, t } = useLanguage();
   const activeLocale = LOCALE_MAP[language] || 'en-US';
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+  const apiUrl = API_BASE_URL;
 
   // State
   const [queries, setQueries] = useState<PatientQuery[]>([]);
@@ -226,7 +229,7 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
     if (!token) return;
     setLoadingQueries(true);
     try {
-      const res = await fetch(`${apiUrl}/ask-mito/my-queries`, {
+      const res = await apiFetch(`${apiUrl}/ask-mito/my-queries`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -244,7 +247,7 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
   const fetchQuotaStatus = async () => {
     if (!token) return;
     try {
-      const res = await fetch(`${apiUrl}/ask-mito/quota-status`, {
+      const res = await apiFetch(`${apiUrl}/ask-mito/quota-status`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -274,7 +277,8 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
     setSubmittingQuestion(true);
     setSubmitSuccessMsg(null);
     try {
-      const res = await fetch(`${apiUrl}/ask-mito/queries`, {
+      const res = await apiFetch(`${apiUrl}/ask-mito/queries`, {
+        timeoutMs: 90000, // AI / large-payload request: allow longer than the 20s default
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -333,7 +337,7 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
     // 2. Otherwise, initiate paid order for ₹100
     setSubmittingQuestion(true);
     try {
-      const orderRes = await fetch(`${apiUrl}/ask-mito/create-order`, {
+      const orderRes = await apiFetch(`${apiUrl}/ask-mito/create-order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -347,7 +351,7 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
 
       const orderData = await orderRes.json();
 
-      if (orderData.gateway === 'razorpay' && (window as any).Razorpay) {
+      if (orderData.gateway === 'razorpay' && (await loadRazorpay())) {
         const options = {
           key: orderData.keyId,
           amount: orderData.amount, // amount in paise from Razorpay order

@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { HelpCircle, CheckCircle, Clock, Package, Beaker, Info, Send } from 'lucide-react';
+import { PaginationControls } from './PaginationControls';
 
 export const SupportPortal: React.FC = () => {
   const { apiUrl, token } = useAdminAuth();
@@ -9,24 +10,42 @@ export const SupportPortal: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'Open' | 'Answered'>('Open');
   const [replyText, setReplyText] = useState<Record<string, string>>({});
   const [replying, setReplying] = useState<string | null>(null);
+  const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 20, pages: 1 });
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    fetchTickets();
-  }, []);
+    fetchTickets(1);
+  }, [activeTab]);
 
-  const fetchTickets = async () => {
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const fetchTickets = async (page: number = pagination.page) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setLoading(true);
     try {
-      const res = await fetch(`${apiUrl}/admin/support/tickets`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+      const params = new URLSearchParams({ page: String(page), limit: String(pagination.limit), status: activeTab });
+      const res = await fetch(`${apiUrl}/admin/support/tickets?${params.toString()}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+        signal: controller.signal
       });
       if (res.ok) {
-        setTickets(await res.json());
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          // Older backend without pagination support
+          setTickets(data);
+          setPagination(prev => ({ ...prev, total: data.length, page: 1, pages: 1 }));
+        } else {
+          setTickets(data.items || []);
+          setPagination({ total: data.total ?? 0, page: data.page ?? page, limit: data.limit ?? pagination.limit, pages: data.pages ?? 1 });
+        }
       }
-    } catch (e) {
+    } catch (e: any) {
+      if (e?.name === 'AbortError') return;
       console.error(e);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   };
 
@@ -61,6 +80,7 @@ export const SupportPortal: React.FC = () => {
     }
   };
 
+  // Server filters by status; client filter kept so a legacy (unfiltered) response still renders correctly
   const filteredTickets = tickets.filter(t => t.status === activeTab);
 
   return (
@@ -152,6 +172,12 @@ export const SupportPortal: React.FC = () => {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {!loading && pagination.total > 0 && (
+        <div className="mt-6">
+          <PaginationControls pagination={pagination} loading={loading} noun="tickets" onPageChange={(p) => fetchTickets(p)} />
         </div>
       )}
     </div>

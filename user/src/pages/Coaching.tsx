@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { Bot, Send, User as UserIcon, Loader2 } from 'lucide-react';
+import { apiFetch } from '../utils/apiFetch';
 
 interface CoachingProps {
   onNavigateToTab?: (tab: string) => void;
@@ -34,7 +35,7 @@ export const Coaching: React.FC<CoachingProps> = () => {
   const fetchSessions = async () => {
     if (!token) return;
     try {
-      const response = await fetch(`${apiUrl}/coaching/sessions`, {
+      const response = await apiFetch(`${apiUrl}/coaching/sessions`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -54,7 +55,8 @@ export const Coaching: React.FC<CoachingProps> = () => {
 
     setSendingId(sessionId);
     try {
-      const response = await fetch(`${apiUrl}/coaching/sessions/${sessionId}/reply`, {
+      const response = await apiFetch(`${apiUrl}/coaching/sessions/${sessionId}/reply`, {
+        timeoutMs: 90000, // AI / large-payload request: allow longer than the 20s default
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

@@ -6,6 +6,7 @@ import { HabitsService } from '../../services/habitsService';
 import { scheduleSymptomCheckinReminder } from '../../utils/notificationScheduler';
 import { EducationalVideoModal, getYouTubeThumbnailUrl } from '../../components/EducationalVideoModal';
 import { getStoredSymptomCheckins, getNextCheckinDueDate, deduplicateHistory } from '../../utils/symptomCheckinHelper';
+import { apiFetch } from '../../utils/apiFetch';
 export { getStoredSymptomCheckins, getNextCheckinDueDate, deduplicateHistory };
 
 export interface SymptomQuestion {
@@ -134,7 +135,7 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
   useEffect(() => {
     const fetchVideoConfig = async () => {
       try {
-        const res = await fetch(`${apiUrl}/content/educational-videos/breast_self_exam`);
+        const res = await apiFetch(`${apiUrl}/content/educational-videos/breast_self_exam`, { auth: false });
         if (res.ok) {
           const json = await res.json();
           if (json.data) {

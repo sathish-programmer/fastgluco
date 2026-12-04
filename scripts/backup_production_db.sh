@@ -16,9 +16,21 @@ LOG_FILE="${BACKUP_ROOT}/backup.log"
 RETENTION_COUNT=5
 
 MONGODUMP_BIN=$(which mongodump || echo "/opt/homebrew/bin/mongodump")
-PROD_MONGO_URI="mongodb+srv://mitoreboot_db_user:sh1QaG5uXB3lxd1u@mitoreboot.q354jlv.mongodb.net/mitoreboot_db"
+# The connection string is NOT stored in this repo. Put it in a private file outside git:
+#   ~/.config/mitoreboot/backup.env  containing:  PROD_MONGO_URI="mongodb+srv://..."
+#   chmod 600 ~/.config/mitoreboot/backup.env
+SECRETS_FILE="${HOME}/.config/mitoreboot/backup.env"
+if [ -f "${SECRETS_FILE}" ]; then
+  # shellcheck source=/dev/null
+  source "${SECRETS_FILE}"
+fi
 
 mkdir -p "${BACKUP_ROOT}"
+
+if [ -z "${PROD_MONGO_URI}" ]; then
+  echo "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: PROD_MONGO_URI not set (expected in ${SECRETS_FILE})" >> "${LOG_FILE}"
+  exit 1
+fi
 echo "--------------------------------------------------------" >> "${LOG_FILE}"
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting weekly production MongoDB backup..." >> "${LOG_FILE}"
 

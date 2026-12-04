@@ -5,6 +5,8 @@ import { useLanguage } from '../../context/LanguageContext';
 import { Calendar as CalendarIcon, Clock, ArrowLeft, Star, Sparkles, Globe, Video, Building2, Download, FileText, Loader2, Check, Info, X, Mail } from 'lucide-react';
 import { useConsultation } from '../../context/ConsultationContext';
 import { downloadFile } from '../../utils/fileDownloader';
+import { ensureRazorpay } from '../../utils/loadRazorpay';
+import { apiFetch } from '../../utils/apiFetch';
 
 
 
@@ -195,7 +197,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
       return;
     }
     try {
-      const res = await fetch(`${apiUrl}/patient/consultations/${recId}`, {
+      const res = await apiFetch(`${apiUrl}/patient/consultations/${recId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
@@ -274,7 +276,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
 
   const fetchDoctors = async () => {
     try {
-      const res = await fetch(`${apiUrl}/patient/doctors`, {
+      const res = await apiFetch(`${apiUrl}/patient/doctors`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -320,7 +322,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
 
   const fetchAppointments = async () => {
     try {
-      const res = await fetch(`${apiUrl}/patient/appointments`, {
+      const res = await apiFetch(`${apiUrl}/patient/appointments`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -332,7 +334,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
 
   const fetchSlots = async () => {
     try {
-      const res = await fetch(`${apiUrl}/patient/doctors/${selectedDoctor._id}/slots?date=${date}`, {
+      const res = await apiFetch(`${apiUrl}/patient/doctors/${selectedDoctor._id}/slots?date=${date}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -369,7 +371,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
   const confirmBook = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${apiUrl}/patient/appointments`, {
+      const res = await apiFetch(`${apiUrl}/patient/appointments`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -406,7 +408,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
           handler: async (response: any) => {
             setLoading(true);
             try {
-              const verifyRes = await fetch(`${apiUrl}/patient/appointments/verify-payment`, {
+              const verifyRes = await apiFetch(`${apiUrl}/patient/appointments/verify-payment`, { timeoutMs: 60000,
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -444,7 +446,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
             ondismiss: async () => {
               setLoading(false);
               try {
-                await fetch(`${apiUrl}/patient/appointments/${appointment._id}/cancel-payment`, {
+                await apiFetch(`${apiUrl}/patient/appointments/${appointment._id}/cancel-payment`, {
                   method: 'POST',
                   headers: { 'Authorization': `Bearer ${token}` }
                 });
@@ -456,6 +458,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
           }
         };
 
+        await ensureRazorpay();
         const rzp = new (window as any).Razorpay(options);
         rzp.open();
       } else {
@@ -485,7 +488,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
     e.preventDefault();
     if (!ratingApptId) return;
     try {
-      const res = await fetch(`${apiUrl}/patient/feedback`, {
+      const res = await apiFetch(`${apiUrl}/patient/feedback`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

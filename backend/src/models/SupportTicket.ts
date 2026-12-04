@@ -79,5 +79,7 @@ const supportTicketSchema = new Schema<ISupportTicket>(
   }
 );
 
+supportTicketSchema.index({ userId: 1 });
+
 export const SupportTicket = model<ISupportTicket>('SupportTicket', supportTicketSchema);
 

@@ -8,6 +8,7 @@ import { ProductImage } from './ShopScreen';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { apiFetch } from '../../utils/apiFetch';
 
 interface ShopOrderDetailViewProps {
   order: any;
@@ -69,7 +70,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
     }
     setSubmittingCancel(true);
     try {
-      const res = await fetch(`${apiUrl}/shop/orders/${order._id}/cancel-request`, {
+      const res = await apiFetch(`${apiUrl}/shop/orders/${order._id}/cancel-request`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

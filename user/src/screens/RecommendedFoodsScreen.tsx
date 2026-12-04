@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ChevronLeft, Info, ShieldCheck, Sparkles, Stethoscope, Leaf } from 'lucide-react';
+import { apiFetch } from '../utils/apiFetch';
 
 interface RecommendedFood {
   _id: string;
@@ -30,7 +31,7 @@ export const RecommendedFoodsScreen: React.FC<Props> = ({ onBack }) => {
   useEffect(() => {
     const fetchFoods = async () => {
       try {
-        const response = await fetch(`${apiUrl}/recommended-foods`, {
+        const response = await apiFetch(`${apiUrl}/recommended-foods`, {
           headers: {
             'Authorization': `Bearer ${token}`
           }

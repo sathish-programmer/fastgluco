@@ -1,3 +1,4 @@
+import { safeCompareHex } from '../utils/safeCompare';
 import mongoose from 'mongoose';
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
@@ -1274,7 +1275,7 @@ export class RevenueAnalyticsService {
       .update(rawBody)
       .digest('hex');
 
-    if (expectedSignature !== signature) {
+    if (!safeCompareHex(expectedSignature, signature)) {
       console.error('[Razorpay Webhook] Signature verification failed.');
       return { success: false, message: 'Invalid webhook signature.' };
     }

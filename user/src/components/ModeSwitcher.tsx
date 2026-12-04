@@ -8,6 +8,7 @@ import {
   Brain, Droplets, HeartPulse, Flower2, Gauge, Hourglass
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { sanitizeRichHtml } from '../utils/sanitizeHtml';
 
 export const ModeSwitcher: React.FC = () => {
   const { activeMode, setActiveMode, updateProfile, branding } = useAuth();
@@ -378,7 +379,7 @@ This module is intended to support your personal daily lifestyle habits, nutriti
                   {getDynamicDisclaimer(pendingMode).includes('<') ? (
                     <div
                       className="space-y-2 [&_p]:mb-2 [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4 [&_li]:mb-1"
-                      dangerouslySetInnerHTML={{ __html: getDynamicDisclaimer(pendingMode) }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(getDynamicDisclaimer(pendingMode)) }}
                     />
                   ) : (
                     <div className="whitespace-pre-wrap">{getDynamicDisclaimer(pendingMode)}</div>

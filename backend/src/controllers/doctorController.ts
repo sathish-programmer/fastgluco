@@ -299,7 +299,7 @@ export class DoctorController {
         return res.status(400).json({ message: 'Email and password are required.' });
       }
 
-      const doc = await Doctor.findOne({ email });
+      const doc = await Doctor.findOne({ email: String(email || "").toLowerCase().trim() });
       if (!doc || doc.isDeleted || !doc.isActive) {
         return res.status(401).json({ message: 'Invalid credentials or inactive account.' });
       }

@@ -548,7 +548,7 @@ export class AiChatController {
       if (apiKey) {
         try {
           const genAI = new GoogleGenerativeAI(apiKey);
-          const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+          const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-2.5-flash' });
 
           const langNames: Record<SupportedLang, string> = {
             en: 'English',
@@ -677,7 +677,7 @@ Keep your response concise (2-4 paragraphs maximum).`;
       if (apiKey) {
         try {
           const genAI = new GoogleGenerativeAI(apiKey);
-          const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+          const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-2.5-flash' });
 
           const langNames: Record<SupportedLang, string> = {
             en: 'English',

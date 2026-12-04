@@ -16,7 +16,8 @@ export interface IGlucoseReading extends Document {
 
 const glucoseReadingSchema = new Schema<IGlucoseReading>(
   {
-    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    // No single-field userId index: it's a prefix of the unique {userId, timestamp} index below
+    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     reportId: { type: Schema.Types.ObjectId, ref: 'CGMReport', index: true },
     value: { type: Number, required: true },
     timestamp: { type: Date, required: true, index: true },
@@ -33,8 +34,8 @@ const glucoseReadingSchema = new Schema<IGlucoseReading>(
 
 // Compound index to prevent duplicate readings for a single user at the exact same timestamp
 glucoseReadingSchema.index({ userId: 1, timestamp: 1 }, { unique: true });
-// Fast query index for time range lookups and historical charts
-glucoseReadingSchema.index({ userId: 1, timestamp: -1, isDeleted: 1 });
+// (Removed {userId, timestamp:-1, isDeleted}: all queries are {userId, timestamp range} sorted by
+// timestamp, which the unique {userId, timestamp} index already serves in both directions.)
 glucoseReadingSchema.index({ userId: 1, source: 1, timestamp: -1 });
 
 glucoseReadingSchema.pre('find', function () {

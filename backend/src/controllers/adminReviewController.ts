@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import path from 'path';
 import fs from 'fs';
+import { StorageService } from '../services/storageService';
 import HabitLog from '../models/HabitLog';
 import { User } from '../models/User';
 import DoctorRecommendation from '../models/DoctorRecommendation';
@@ -285,6 +286,7 @@ export const getStainImage = async (req: Request, res: Response) => {
     // Prevent path traversal attacks
     const safeFilename = path.basename(filename);
     const filePath = path.join(process.cwd(), 'uploads', safeFilename);
+    await StorageService.ensureLocal(safeFilename); // restore from R2 if the local cache copy was cleaned up
 
     if (!fs.existsSync(filePath)) {
       return res.status(404).json({ message: 'Image not found' });

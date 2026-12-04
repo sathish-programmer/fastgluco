@@ -68,6 +68,7 @@ import { getNextCheckinDueDate } from '../utils/symptomCheckinHelper';
 import { ModeSwitcher } from '../components/ModeSwitcher';
 import { Dashboard } from './Dashboard';
 import { ExploreFeaturesGrid } from '../components/ExploreFeaturesGrid';
+import { apiFetch } from '../utils/apiFetch';
 
 // Code-split habit screens & clinical modules to eliminate monolithic chunking & preserve old business logic
 const StressLogScreen = lazy(() => import('../screens/HabitScreens/StressLogScreen').then(m => ({ default: m.StressLogScreen })));
@@ -313,7 +314,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
     // Fetch CGM reports to check if user has uploaded reports
     if (token) {
       try {
-        const reportsRes = await fetch(`${apiUrl}/reports`, {
+        const reportsRes = await apiFetch(`${apiUrl}/reports`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (reportsRes.ok) {
@@ -334,7 +335,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
     // Fetch upcoming confirmed appointments
     if (token) {
       try {
-        const res = await fetch(`${apiUrl}/patient/appointments`, {
+        const res = await apiFetch(`${apiUrl}/patient/appointments`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {

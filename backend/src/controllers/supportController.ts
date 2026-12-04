@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { SupportTicket } from '../models/SupportTicket';
 import { FAQ } from '../models/FAQ';
 import { AuthRequest } from '../middlewares/authMiddleware';
+import { listSupportTickets } from './adminController';
 
 export class SupportController {
   /**
@@ -54,13 +55,12 @@ export class SupportController {
 
   // ================= ADMIN METHODS =================
 
+  /**
+   * Legacy (no page/limit): full array. With page/limit: { items, total, page, limit, pages }
+   * filtered by status (comma list), type, search|q.
+   */
   public static async getAllTickets(req: AuthRequest, res: Response) {
-    try {
-      const tickets = await SupportTicket.find().sort({ createdAt: -1 });
-      return res.status(200).json(tickets);
-    } catch (error: any) {
-      return res.status(500).json({ message: error.message || 'Error fetching tickets.' });
-    }
+    return listSupportTickets(req, res);
   }
 
   public static async replyToTicket(req: AuthRequest, res: Response) {

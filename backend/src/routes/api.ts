@@ -1,8 +1,10 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { otpLimiter, otpVerifyLimiter, otpIpLimiter, staffLoginLimiter, supportLimiter } from '../middlewares/rateLimiters';
 import multer from 'multer';
 import path from 'path';
+import { randomBytes } from 'crypto';
 import fs from 'fs';
+import { storeUpload } from '../middlewares/storeUpload';
 import { AuthController } from '../controllers/authController';
 import { ProfileController } from '../controllers/profileController';
 import { FoodController } from '../controllers/foodController';
@@ -121,8 +123,21 @@ const uploadImage = multer({
   limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
 });
 
+// Admin media: images, video, audio, PDF only. Blocks .html/.svg/.js, which would be served
+// from /uploads on the API domain (stored XSS / phishing hosting).
+const MEDIA_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.mp4', '.mov', '.webm', '.m4v', '.mp3', '.m4a', '.wav', '.pdf'];
+const mediaFileFilter = (req: any, file: any, cb: any) => {
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (MEDIA_EXTENSIONS.includes(ext)) {
+    cb(null, true);
+  } else {
+    cb(new Error('Unsupported media type. Allowed: images, video, audio, PDF.'));
+  }
+};
+
 const mediaUpload = multer({
   storage,
+  fileFilter: mediaFileFilter,
   limits: { fileSize: 100 * 1024 * 1024 } // 100MB limit for video files
 });
 
@@ -135,29 +150,29 @@ const prescriptionStorage = multer.diskStorage({
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     const apptId = req.params.appointmentId || 'doc';
-    cb(null, `Prescription-${apptId}-${Date.now()}${ext}`);
+    // Random suffix so prescription URLs can't be guessed from the appointment id + timestamp
+    cb(null, `Prescription-${apptId}-${Date.now()}-${randomBytes(12).toString('hex')}${ext}`);
   }
 });
 
 const prescriptionUpload = multer({
   storage: prescriptionStorage,
+  fileFilter: (req: any, file: any, cb: any) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (['.pdf', '.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PDF or image prescriptions are allowed.'));
+    }
+  },
   limits: { fileSize: 15 * 1024 * 1024 }
 });
 
-router.post('/admin/upload-media', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), mediaUpload.single('file'), (req: any, res) => {
+router.post('/admin/upload-media', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), mediaUpload.single('file'), storeUpload, (req: any, res) => {
   if (!req.file) {
     return res.status(400).json({ message: 'No file uploaded' });
   }
   res.json({ url: `/uploads/${req.file.filename}` });
-});
-
-// Dedicated strict rate limiting for OTP authentication to prevent gateway abuse & brute force
-const otpLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // max 10 OTP requests per 15 mins per IP
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { message: 'Too many verification code attempts. Please wait 15 minutes before trying again.' }
 });
 
 // Cache control helper for static/public data (FAQ, videos, founders, legal)
@@ -169,8 +184,8 @@ const publicCache = (maxAgeSeconds: number = 300) => (req: any, res: any, next: 
 // ==========================================
 // 1. PUBLIC AUTHENTICATION ENDPOINTS
 // ==========================================
-router.post('/auth/send-otp', otpLimiter, AuthController.sendOtp);
-router.post('/auth/verify-otp', otpLimiter, AuthController.verifyOtp);
+router.post('/auth/send-otp', otpIpLimiter, otpLimiter, AuthController.sendOtp);
+router.post('/auth/verify-otp', otpIpLimiter, otpVerifyLimiter, AuthController.verifyOtp);
 router.post('/auth/firebase-login', AuthController.firebaseLogin);
 router.post('/auth/onboard', authenticateToken, AuthController.onboardNewUser);
 
@@ -354,7 +369,7 @@ router.get('/food-library/external', FoodController.searchFoodExternal);
 router.use('/food-logs', authenticateToken, requireRole(['User']));
 router.get('/food-logs', FoodController.getLogs);
 router.post('/food-logs', FoodController.createLog);
-router.post('/food-logs/scan', uploadImage.single('image'), requireSubscriptionFeature('foodScanner'), FoodController.scanFoodImage);
+router.post('/food-logs/scan', uploadImage.single('image'), requireSubscriptionFeature('foodScanner'), storeUpload, FoodController.scanFoodImage);
 router.put('/food-logs/:id', FoodController.updateLog);
 router.post('/food-logs/:id/feedback', FoodController.recordFeedback);
 router.delete('/food-logs/:id', FoodController.deleteLog);
@@ -363,7 +378,7 @@ router.use('/recommended-foods', authenticateToken, requireRole(['User']));
 router.get('/recommended-foods', RecommendedFoodController.getRecommendedFoods);
 
 router.use('/reports', authenticateToken, requireRole(['User']));
-router.post('/reports/upload', upload.single('report'), requireSubscriptionFeature('unlimitedReports'), ReportController.uploadReport);
+router.post('/reports/upload', upload.single('report'), requireSubscriptionFeature('unlimitedReports'), storeUpload, ReportController.uploadReport);
 router.get('/reports/user-pdf', ReportController.downloadUserPDFReport);
 router.get('/reports', ReportController.getHistory);
 router.post('/reports/:id/reprocess', ReportController.reprocess);
@@ -413,7 +428,7 @@ router.post('/coaching/sessions/:id/reply', CoachingController.replyToSession);
 router.post('/coaching/sessions/:id/dismiss', CoachingController.dismissSession);
 
 router.get('/faqs', publicCache(600), SupportController.getPublicFAQs);
-router.post('/support', SupportController.submitTicket);
+router.post('/support', supportLimiter, SupportController.submitTicket);
 router.get('/legal/:type', publicCache(900), AdminController.getLegalDocument);
 router.get('/health-insights/current', authenticateToken, requireRole(['User', 'SuperAdmin', 'Admin', 'Editor']), HealthInsightController.getCurrentInsight);
 router.get('/founders', publicCache(600), FounderController.getAll);
@@ -443,7 +458,7 @@ router.get('/patient/deaddiction-number', authenticateToken, requireRole(['User'
 router.get('/content/educational-videos/:key', EducationalVideoController.getEducationalVideoByKey);
 
 router.use('/habits', authenticateToken, requireRole(['User']));
-router.post('/habits/upload', uploadImage.single('image'), (req: any, res) => {
+router.post('/habits/upload', uploadImage.single('image'), storeUpload, (req: any, res) => {
   if (!req.file) {
     return res.status(400).json({ message: 'No file uploaded' });
   }
@@ -456,15 +471,19 @@ router.delete('/habits/:id', HabitController.deleteHabit);
 // ==========================================
 // 3. ADMIN PORTAL ENDPOINTS
 // ==========================================
-router.post('/admin/auth/login', AdminController.login);
-router.post('/admin/auth/register', AdminController.register);
+router.post('/admin/auth/login', staffLoginLimiter, AdminController.login);
+// Only an existing SuperAdmin may create admin accounts (public self-registration allowed anyone to mint a SuperAdmin)
+router.post('/admin/auth/register', authenticateToken, requireRole(['SuperAdmin']), AdminController.register);
 
 // Doctor/Admin shared review routes (Defined before general admin role check to allow Doctors)
 router.get('/admin/stain-reviews', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor', 'Doctor']), AdminReviewController.getStainReviews);
 router.post('/admin/stain-reviews/:logId/recommendation', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor', 'Doctor']), AdminReviewController.submitRecommendation);
 router.post('/admin/stain-reviews/:logId/assign', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), AdminReviewController.assignStainReviewDoctor);
 router.post('/admin/lab-bookings/:bookingId/assign', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), assignLabBookingDoctor);
-router.get('/admin/patients', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor', 'Doctor']), AdminReviewController.getPatients);
+router.get('/admin/patients', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor', 'Doctor']), AdminController.getPatients);
+// Streaming CSV exports (admins/editors only; doctors must not download the full directory)
+router.get('/admin/patients/export.csv', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), AdminController.exportPatientsCsv);
+router.get('/admin/appointments/export.csv', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), AdminController.exportAppointmentsCsv);
 router.get('/admin/patients/:patientId/activity', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor', 'Doctor']), AdminReviewController.getPatientTimeline);
 router.get('/admin/stain-image/:filename', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor', 'Doctor']), AdminReviewController.getStainImage);
 
@@ -511,7 +530,7 @@ router.delete('/admin/payments/plans/:id', PlanAdminController.deletePlan);
 // Payment Configurations (Admin)
 router.get('/admin/payments/config', PaymentAdminController.getConfig);
 router.put('/admin/payments/config', PaymentAdminController.updateConfig);
-router.post('/admin/branding/upload-logo', uploadImage.single('logo'), async (req: any, res) => {
+router.post('/admin/branding/upload-logo', uploadImage.single('logo'), storeUpload, async (req: any, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: 'No file uploaded.' });
@@ -611,13 +630,13 @@ router.delete('/admin/founders/:id', FounderController.delete);
 // Non-Cancer Features Management (Admin)
 router.get('/admin/shop-products', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), ShopController.getAdminProducts);
 router.post('/admin/shop-products', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), ShopController.createAdminProduct);
-router.post('/admin/shop-products/upload-image', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), uploadImage.single('image'), (req: any, res) => {
+router.post('/admin/shop-products/upload-image', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), uploadImage.single('image'), storeUpload, (req: any, res) => {
   if (!req.file) {
     return res.status(400).json({ message: 'No file uploaded' });
   }
   res.json({ imageUrl: `/uploads/${req.file.filename}` });
 });
-router.post('/admin/shop-products/upload-images', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), uploadImage.array('images', 10), (req: any, res) => {
+router.post('/admin/shop-products/upload-images', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), uploadImage.array('images', 10), storeUpload, (req: any, res) => {
   if (!req.files || req.files.length === 0) {
     return res.status(400).json({ message: 'No files uploaded' });
   }
@@ -751,8 +770,9 @@ router.get('/admin/orders/all', authenticateToken, requireRole(['SuperAdmin', 'A
 });
 
 // --- DOCTOR SIGN IN & PORTAL ROUTES ---
-router.post('/doctor/auth/login', DoctorController.doctorLogin);
-router.post('/doctor/auth/register', DoctorController.adminAddDoctor);
+router.post('/doctor/auth/login', staffLoginLimiter, DoctorController.doctorLogin);
+// Public doctor self-registration issued a Doctor token with access to patient data. Doctors are now created by admins only.
+router.post('/doctor/auth/register', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), DoctorController.adminAddDoctor);
 router.get('/doctor/availability', authenticateToken, requireRole(['Doctor']), DoctorController.getDoctorAvailability);
 router.put('/doctor/availability', authenticateToken, requireRole(['Doctor']), DoctorController.updateDoctorAvailability);
 router.get('/doctor/appointments', authenticateToken, requireRole(['Doctor']), DoctorController.getDoctorAppointments);
@@ -760,7 +780,7 @@ router.post('/doctor/appointments/:appointmentId/accept', authenticateToken, req
 router.post('/doctor/appointments/:appointmentId/reject', authenticateToken, requireRole(['Doctor']), AppointmentController.doctorRejectAppointment);
 router.put('/doctor/appointments/:appointmentId/consultation', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), AppointmentController.updateConsultation);
 router.post('/doctor/appointments/:appointmentId/prescription', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), DoctorController.generatePrescription);
-router.post('/doctor/appointments/:appointmentId/prescription-file', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), prescriptionUpload.single('file'), DoctorController.uploadPrescriptionFile);
+router.post('/doctor/appointments/:appointmentId/prescription-file', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), prescriptionUpload.single('file'), storeUpload, DoctorController.uploadPrescriptionFile);
 router.post('/doctor/appointments/:appointmentId/message', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), DoctorController.sendMessageToPatient);
 router.post('/doctor/patients/:patientId/message', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), DoctorController.sendMessageToPatient);
 router.get('/doctor/profile', authenticateToken, requireRole(['Doctor']), DoctorController.getDoctorProfile);
@@ -775,7 +795,7 @@ router.get('/doctor/assigned-lab-bookings', authenticateToken, requireRole(['Doc
 router.post('/doctor/assigned-lab-bookings/:bookingId/notes', authenticateToken, requireRole(['Doctor']), DoctorController.submitLabBookingNotes);
 
 // --- VENDOR SIGN IN & PORTAL ROUTES ---
-router.post('/vendor/auth/login', VendorController.vendorLogin);
+router.post('/vendor/auth/login', staffLoginLimiter, VendorController.vendorLogin);
 router.get('/vendor/dashboard', authenticateToken, requireRole(['Vendor']), VendorController.vendorDashboard);
 router.get('/vendor/orders', authenticateToken, requireRole(['Vendor']), VendorController.getVendorOrders);
 router.put('/vendor/orders/:orderId/status', authenticateToken, requireRole(['Vendor']), VendorController.updateOrderStatus);

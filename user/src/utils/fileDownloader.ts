@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { apiFetch, UPLOAD_TIMEOUT_MS } from './apiFetch';
 
 export interface DownloadFileOptions {
   url: string;
@@ -26,7 +27,7 @@ export async function downloadFile({
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(url, { headers });
+  const response = await apiFetch(url, { headers, timeoutMs: UPLOAD_TIMEOUT_MS });
 
   if (!response.ok) {
     let errorMsg = `Download failed with status ${response.status}`;

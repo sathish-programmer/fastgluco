@@ -67,7 +67,9 @@ import { ForceUpdateModal } from './components/ForceUpdateModal';
 import { DailyMotivationModal } from './components/DailyMotivationModal';
 import { MotivationService } from './services/motivationService';
 import { telemetryService } from './services/telemetryService';
+import { useVisiblePolling } from './hooks/useVisiblePolling';
 import { initNotificationScheduler } from './utils/notificationScheduler';
+import { apiFetch } from './utils/apiFetch';
 
 const MainAppContent: React.FC = () => {
   const { isAuthenticated, isLoading, token, apiUrl, logout, branding, user, activeMode, isOnline, refreshProfile } = useAuth();
@@ -687,7 +689,8 @@ const MainAppContent: React.FC = () => {
     }
     if (!silent) setCheckingSub(true);
     try {
-      const response = await fetch(`${apiUrl}/subscriptions/current`, {
+      // apiFetch: timeout + GET retries; a 401 is transparently refreshed & retried once
+      const response = await apiFetch(`${apiUrl}/subscriptions/current`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -770,13 +773,17 @@ const MainAppContent: React.FC = () => {
           }
         }
       } else {
-        // Explicit 401, 403, 404 response
+        // 401 (refresh already attempted by apiFetch; if the session is truly dead AuthContext logs out),
+        // 403, 404 etc. are NOT an explicit "no active subscription" answer from the server
+        // (that is a 200 with `subscription: null`, handled above). Never downgrade a cached
+        // paying user to the paywall on these.
+        console.warn(`Subscription check returned ${response.status}. Keeping cached subscription state.`);
         const isAppleReviewer = user?.email === 'review@mitoreboot.in' || (user?.email && user.email.endsWith('@apple.com'));
-        if (isAppleReviewer) {
+        const cachedActive = localStorage.getItem('mito_cached_is_subscribed') === 'true';
+        if (isAppleReviewer || cachedActive) {
           setIsSubscribed(true);
         } else {
           setIsSubscribed(false);
-          localStorage.setItem('mito_cached_is_subscribed', 'false');
           setBasicPlan('Expired');
           setPlanFeatures(null);
         }
@@ -828,72 +835,45 @@ const MainAppContent: React.FC = () => {
   }, [isAuthenticated, user?.name, user?.termsAccepted, isSubscribed, checkSubscription]);
 
   // Active real-time subscription & trial expiration monitor
+  const isAppleReviewerUser = user?.email === 'review@mitoreboot.in' || (user?.email && user.email.endsWith('@apple.com'));
+  const liveSubMonitorEnabled = !!(isAuthenticated && isSubscribed === true && !isAppleReviewerUser);
+
+  const evaluateRealtimeExpiration = useCallback(() => {
+    if (subExpiryRef.current && Date.now() >= subExpiryRef.current) {
+      console.warn('[Live Gating] Subscription/Trial reached zero in real-time. Immediately locking access to subscription screen.');
+      setIsSubscribed(false);
+      setBasicPlan('Expired');
+      setPlanFeatures(null);
+      subExpiryRef.current = null;
+    }
+  }, []);
+
+  // Cheap local (no network) expiry check every 2s for instant cutoff without a page refresh.
+  // Paused while hidden/backgrounded; runs immediately (and on resume) so an expiry that
+  // passed while the app was asleep locks access as soon as the user returns.
+  useVisiblePolling(evaluateRealtimeExpiration, 2000, liveSubMonitorEnabled);
+
+  // Background sync with server every 120s while visible (detects admin-side actions,
+  // cancellations, additions). Also re-syncs immediately whenever the app returns to the
+  // foreground (e.g. after completing payment in an external browser/app).
+  useVisiblePolling(() => checkSubscription(true), 120000, liveSubMonitorEnabled, { immediate: false });
+
+  // Precision timer targeting the exact expiration millisecond
   useEffect(() => {
-    if (!isAuthenticated || isSubscribed !== true) return;
-    const isAppleReviewer = user?.email === 'review@mitoreboot.in' || (user?.email && user.email.endsWith('@apple.com'));
-    if (isAppleReviewer) return;
-
-    const evaluateRealtimeExpiration = () => {
-      if (subExpiryRef.current && Date.now() >= subExpiryRef.current) {
-        console.warn('[Live Gating] Subscription/Trial reached zero in real-time. Immediately locking access to subscription screen.');
-        setIsSubscribed(false);
-        setBasicPlan('Expired');
-        setPlanFeatures(null);
-        subExpiryRef.current = null;
-      }
-    };
-
-    // Immediate check
-    evaluateRealtimeExpiration();
-
-    // Check every 2 seconds for instant cutoff without needing page refresh
-    const liveTicker = setInterval(evaluateRealtimeExpiration, 2000);
-
-    // Background sync with server every 25 seconds (detects admin-side actions, cancellations, additions)
-    const bgSync = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        checkSubscription(true);
-      }
-    }, 25000);
-
-    // Precision timer targeting the exact expiration millisecond
-    let precisionTimer: any = null;
+    if (!liveSubMonitorEnabled) return;
+    let precisionTimer: ReturnType<typeof setTimeout> | null = null;
     if (subExpiryRef.current) {
       const msLeft = subExpiryRef.current - Date.now();
       if (msLeft > 0 && msLeft < 24 * 60 * 60 * 1000) {
-        precisionTimer = setTimeout(() => {
-          evaluateRealtimeExpiration();
-        }, msLeft);
+        precisionTimer = setTimeout(evaluateRealtimeExpiration, msLeft);
       }
     }
-
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        evaluateRealtimeExpiration();
-        checkSubscription(true);
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-
     return () => {
-      clearInterval(liveTicker);
-      clearInterval(bgSync);
-      document.removeEventListener('visibilitychange', handleVisibility);
       if (precisionTimer) clearTimeout(precisionTimer);
     };
-  }, [isAuthenticated, isSubscribed, checkSubscription, user?.email]);
+  }, [liveSubMonitorEnabled, checkSubscription, evaluateRealtimeExpiration]);
 
-  useEffect(() => {
-    if (branding.enableExternalPayments || branding.enableSubscriptions) {
-      if (!document.getElementById('razorpay-script')) {
-        const script = document.createElement('script');
-        script.id = 'razorpay-script';
-        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-        script.async = true;
-        document.body.appendChild(script);
-      }
-    }
-  }, [branding.enableExternalPayments, branding.enableSubscriptions]);
+  // Razorpay checkout.js is now loaded on demand right before checkout opens (see utils/loadRazorpay).
 
   // PRIORITY 1: Mandatory App Version Update Gate
   // When force update is required by admin, block ALL usage and display dedicated Update screen

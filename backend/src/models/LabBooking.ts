@@ -48,4 +48,8 @@ const LabBookingSchema: Schema = new Schema({
   doctorNotes: { type: String, default: '' }
 }, { timestamps: true });
 
+LabBookingSchema.index({ userId: 1, createdAt: -1 });
+LabBookingSchema.index({ laboratoryId: 1, status: 1 });
+LabBookingSchema.index({ assignedDoctorId: 1 });
+
 export default mongoose.model<ILabBooking>('LabBooking', LabBookingSchema);

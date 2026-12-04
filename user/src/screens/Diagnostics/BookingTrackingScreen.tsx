@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ArrowLeft, TestTube2, Check } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { apiFetch } from '../../utils/apiFetch';
 
 interface BookingTrackingScreenProps {
   bookingId: string;
@@ -23,8 +24,8 @@ export const BookingTrackingScreen: React.FC<BookingTrackingScreenProps> = ({ bo
   const fetchData = async () => {
     try {
       const [historyRes, timelineRes] = await Promise.all([
-        fetch(`${apiUrl}/labs/booking/history`, { headers: { Authorization: `Bearer ${token}` } }),
-        fetch(`${apiUrl}/labs/booking/${bookingId}/timeline`, { headers: { Authorization: `Bearer ${token}` } })
+        apiFetch(`${apiUrl}/labs/booking/history`, { headers: { Authorization: `Bearer ${token}` } }),
+        apiFetch(`${apiUrl}/labs/booking/${bookingId}/timeline`, { headers: { Authorization: `Bearer ${token}` } })
       ]);
 
       const historyData = await historyRes.json();

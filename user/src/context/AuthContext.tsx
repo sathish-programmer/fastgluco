@@ -3,6 +3,8 @@ import type { SupportedLanguage } from '../i18n/types';
 import { pushNotificationService } from '../services/pushNotificationService';
 import { telemetryService } from '../services/telemetryService';
 import { HabitsService } from '../services/habitsService';
+import { API_BASE_URL } from '../config/api';
+import { apiFetch, refreshAccessToken, AUTH_EXPIRED_EVENT, AUTH_TOKEN_REFRESHED_EVENT } from '../utils/apiFetch';
 
 export type FocusModeType =
   | 'PREVENTION'
@@ -139,7 +141,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return (localStorage.getItem('fastgluco_active_mode') as FocusModeType) || 'PREVENTION';
   });
 
-  const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5001/api' : 'https://api.mitoreboot.in/api');
+  const apiUrl = API_BASE_URL;
 
   // Monitor network connectivity & app foreground visibility
   useEffect(() => {
@@ -200,10 +202,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return response;
     };
 
+    // apiFetch silently refreshed the access token: keep React state in sync
+    const handleTokenRefreshed = (e: any) => {
+      const next = e?.detail?.accessToken;
+      if (next) setToken(next);
+    };
+
     window.addEventListener('session_expired', handleSessionExpired);
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleSessionExpired);
+    window.addEventListener(AUTH_TOKEN_REFRESHED_EVENT, handleTokenRefreshed);
     window.addEventListener('account_blocked', handleAccountBlocked);
     return () => {
       window.removeEventListener('session_expired', handleSessionExpired);
+      window.removeEventListener(AUTH_EXPIRED_EVENT, handleSessionExpired);
+      window.removeEventListener(AUTH_TOKEN_REFRESHED_EVENT, handleTokenRefreshed);
       window.removeEventListener('account_blocked', handleAccountBlocked);
       window.fetch = originalFetch;
     };
@@ -219,7 +231,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const fetchBranding = async () => {
       try {
-        const res = await fetch(`${apiUrl}/config/public`);
+        const res = await apiFetch(`${apiUrl}/config/public`, { auth: false });
         if (res.ok) {
           const config = await res.json();
           if (config.appName) {
@@ -262,10 +274,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     try {
       let currentToken = token;
-      let response = await fetch(`${apiUrl}/users/profile`, {
+      let response = await apiFetch(`${apiUrl}/users/profile`, {
         headers: {
           'Authorization': `Bearer ${currentToken}`
-        }
+        },
+        refreshOn401: false
       });
 
       if (response.status === 403) {
@@ -288,29 +301,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       if (response.status === 401) {
-        const refreshToken = localStorage.getItem('fastgluco_refresh_token');
         let refreshed = false;
-        if (refreshToken) {
+        // Shared single-flight refresh (POST /auth/refresh); persists 'fastgluco_token' on success
+        const refreshResult = await refreshAccessToken();
+        if (refreshResult.ok) {
           try {
-            const refreshRes = await fetch(`${apiUrl}/auth/refresh`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ refreshToken })
-            });
-            if (refreshRes.ok) {
-              const data = await refreshRes.json();
-              localStorage.setItem('fastgluco_token', data.accessToken);
-              currentToken = data.accessToken;
-              setToken(currentToken);
-              refreshed = true;
+            currentToken = refreshResult.accessToken;
+            setToken(currentToken);
+            refreshed = true;
 
-              // Retry with new token
-              response = await fetch(`${apiUrl}/users/profile`, {
-                headers: {
-                  'Authorization': `Bearer ${currentToken}`
-                }
-              });
-            }
+            // Retry with new token
+            response = await apiFetch(`${apiUrl}/users/profile`, {
+              headers: {
+                'Authorization': `Bearer ${currentToken}`
+              },
+              refreshOn401: false
+            });
           } catch (e) {
             console.error('Refresh token failed:', e);
           }
@@ -360,7 +366,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const isIOS = (meta.platform || '').toLowerCase() === 'ios';
       const shouldRequestSms = sendSms && isIOS;
 
-      const response = await fetch(`${apiUrl}/auth/send-otp`, {
+      const response = await apiFetch(`${apiUrl}/auth/send-otp`, {
+        auth: false,
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -416,7 +423,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setError(null);
     try {
       const meta = await telemetryService.getTelemetryMeta();
-      const response = await fetch(`${apiUrl}/auth/verify-otp`, {
+      const response = await apiFetch(`${apiUrl}/auth/verify-otp`, {
+        auth: false,
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -477,7 +485,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setError(null);
     try {
       const meta = await telemetryService.getTelemetryMeta();
-      const response = await fetch(`${apiUrl}/auth/firebase-login`, {
+      const response = await apiFetch(`${apiUrl}/auth/firebase-login`, {
+        auth: false,
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -541,7 +550,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch(`${apiUrl}/auth/onboard`, {
+      const response = await apiFetch(`${apiUrl}/auth/onboard`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -587,7 +596,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!token) return false;
     setError(null);
     try {
-      const response = await fetch(`${apiUrl}/users/profile`, {
+      const response = await apiFetch(`${apiUrl}/users/profile`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -619,7 +628,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!token) return false;
     setError(null);
     try {
-      const response = await fetch(`${apiUrl}/users/profile/request-edit`, {
+      const response = await apiFetch(`${apiUrl}/users/profile/request-edit`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -648,7 +657,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     setError(null);
     try {
-      const response = await fetch(`${apiUrl}/users/accept-terms`, {
+      const response = await apiFetch(`${apiUrl}/users/accept-terms`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -4,6 +4,7 @@ import { CGMReport } from '../models/CGMReport';
 import HabitLog, { IHabitLog } from '../models/HabitLog';
 import { ReportParserService } from '../services/reportParserService';
 import { GlucoseService } from '../services/glucoseService';
+import { StorageService } from '../services/storageService';
 import fs from 'fs';
 import path from 'path';
 import PDFDocument from 'pdfkit';
@@ -187,6 +188,7 @@ export class ReportController {
       const rootDir = process.cwd();
       const relativePath = report.fileUrl.replace('/uploads/', '');
       const filePath = path.join(rootDir, 'uploads', relativePath);
+      await StorageService.ensureLocal(relativePath); // restore from R2 if the local cache copy was cleaned up
 
       if (!fs.existsSync(filePath)) {
         return res.status(404).json({ message: 'File no longer exists on the server.' });
@@ -215,6 +217,7 @@ export class ReportController {
       const rootDir = process.cwd();
       const relativePath = report.fileUrl.replace('/uploads/', '');
       const filePath = path.join(rootDir, 'uploads', relativePath);
+      await StorageService.ensureLocal(relativePath); // restore from R2 if the local cache copy was cleaned up
 
       if (!fs.existsSync(filePath)) {
         return res.status(404).json({ message: 'Source file no longer exists on local storage.' });
@@ -282,6 +285,7 @@ export class ReportController {
         if (fs.existsSync(filePath)) {
           fs.unlinkSync(filePath);
         }
+        StorageService.deleteObject(relativePath).catch(() => {});
       } catch (_) { /* ignore file deletion errors */ }
 
       await CGMReport.deleteOne({ _id: id });
@@ -306,6 +310,7 @@ export class ReportController {
         const relativePath = report.fileUrl.replace('/uploads/', '');
         const filePath = path.join(rootDir, 'uploads', relativePath);
         if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+        StorageService.deleteObject(relativePath).catch(() => {});
       } catch (_) {}
 
       await CGMReport.deleteOne({ _id: id });

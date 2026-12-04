@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { motion } from 'framer-motion';
+import { apiFetch } from '../utils/apiFetch';
 
 interface FoodLogProps {
   features?: any;
@@ -227,7 +228,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
         end = new Date(year, month - 1, day, 23, 59, 59, 999);
       }
 
-      const response = await fetch(`${apiUrl}/food-logs?startDate=${start.toISOString()}&endDate=${end.toISOString()}`, {
+      const response = await apiFetch(`${apiUrl}/food-logs?startDate=${start.toISOString()}&endDate=${end.toISOString()}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -247,7 +248,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
       return;
     }
     try {
-      const response = await fetch(`${apiUrl}/food-library?q=${encodeURIComponent(searchQuery)}`, {
+      const response = await apiFetch(`${apiUrl}/food-library?q=${encodeURIComponent(searchQuery)}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -258,7 +259,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
           setFatSecretResults([]);
           setIsFatSecretSearching(true);
           try {
-            const fsRes = await fetch(`${apiUrl}/food-library/external?q=${encodeURIComponent(searchQuery)}`, {
+            const fsRes = await apiFetch(`${apiUrl}/food-library/external?q=${encodeURIComponent(searchQuery)}`, {
               headers: { 'Authorization': `Bearer ${token}` }
             });
             if (fsRes.ok) {
@@ -558,7 +559,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
     };
 
     try {
-      const response = await fetch(`${apiUrl}/food-logs/${editingLog._id}`, {
+      const response = await apiFetch(`${apiUrl}/food-logs/${editingLog._id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -730,7 +731,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
     formData.append('image', scanFile);
 
     try {
-      const response = await fetch(`${apiUrl}/food-logs/scan`, {
+      const response = await apiFetch(`${apiUrl}/food-logs/scan`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -859,7 +860,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
           payload.baseServingUnit = item.servingUnit || 'g';
         }
 
-        const response = await fetch(`${apiUrl}/food-logs`, {
+        const response = await apiFetch(`${apiUrl}/food-logs`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -895,7 +896,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
     if (!q || !scanResult) return;
     setIsSearchingMissingItem(true);
     try {
-      const res = await fetch(`${apiUrl}/food/search?q=${encodeURIComponent(q)}`, {
+      const res = await apiFetch(`${apiUrl}/food/search?q=${encodeURIComponent(q)}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json();
@@ -965,7 +966,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
   const handleDeleteLog = async (logId: string) => {
     if (!token) return;
     try {
-      const response = await fetch(`${apiUrl}/food-logs/${logId}`, {
+      const response = await apiFetch(`${apiUrl}/food-logs/${logId}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });

@@ -8,6 +8,8 @@ import {
   Flame, Award, Crown, Sparkles
 } from 'lucide-react';
 import { FALLBACK_EDUCATIONAL_VIDEOS } from '../data/educationalLibrarySeeds';
+import { sanitizeRichHtml } from '../utils/sanitizeHtml';
+import { apiFetch } from '../utils/apiFetch';
 
 export const getPlatformInfo = (url: string) => {
   if (!url) return { name: 'Web Resource', badge: '🌐 Web Resource', actionLabel: 'Open Link' };
@@ -84,7 +86,7 @@ export const Educational: React.FC = () => {
       // Check user subscription status (paid users vs free / trial)
       if (token) {
         try {
-          const subRes = await fetch(`${apiUrl}/subscriptions/current`, {
+          const subRes = await apiFetch(`${apiUrl}/subscriptions/current`, {
             headers: { 'Authorization': `Bearer ${token}` }
           });
           if (subRes.ok) {
@@ -104,14 +106,14 @@ export const Educational: React.FC = () => {
       }
 
       // Fetch guides
-      const guidesRes = await fetch(`${apiUrl}/guides`);
+      const guidesRes = await apiFetch(`${apiUrl}/guides`, { auth: false });
       if (guidesRes.ok) {
         const guidesData = await guidesRes.json();
         setGuides(guidesData);
       }
 
       // Fetch videos (uncached so admin updates to paid/free, topics, or URLs reflect immediately)
-      const videosRes = await fetch(`${apiUrl}/videos?_t=${Date.now()}`);
+      const videosRes = await apiFetch(`${apiUrl}/videos?_t=${Date.now()}`, { auth: false });
       if (videosRes.ok) {
         const videosData = await videosRes.json();
         if (Array.isArray(videosData) && videosData.length > 0) {
@@ -124,7 +126,7 @@ export const Educational: React.FC = () => {
         }
       }
       // Fetch FAQs
-      const faqsRes = await fetch(`${apiUrl}/faqs?platform=App`);
+      const faqsRes = await apiFetch(`${apiUrl}/faqs?platform=App`, { auth: false });
       if (faqsRes.ok) {
         const faqsData = await faqsRes.json();
         setFaqs(faqsData);
@@ -138,7 +140,7 @@ export const Educational: React.FC = () => {
     e.preventDefault();
     setSupportStatus(null);
     try {
-      const response = await fetch(`${apiUrl}/support`, {
+      const response = await apiFetch(`${apiUrl}/support`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(supportForm)
@@ -159,7 +161,7 @@ export const Educational: React.FC = () => {
 
   const handleReadGuide = async (guideId: string) => {
     try {
-      const response = await fetch(`${apiUrl}/guides/${guideId}`);
+      const response = await apiFetch(`${apiUrl}/guides/${guideId}`, { auth: false });
       if (response.ok) {
         const data = await response.json();
         setActiveGuideContent(data);
@@ -689,7 +691,7 @@ export const Educational: React.FC = () => {
                         {isOpen && (
                           <div 
                             className="px-4 pb-4 pt-2 text-xs text-slate-600 dark:text-slate-350 border-t border-slate-50 dark:border-slate-800 leading-relaxed whitespace-pre-line"
-                            dangerouslySetInnerHTML={{ __html: faq.answer }}
+                            dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(faq.answer) }}
                           />
                         )}
                       </div>

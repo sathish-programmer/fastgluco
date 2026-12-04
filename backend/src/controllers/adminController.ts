@@ -46,6 +46,231 @@ const getYoutubeId = (url: string): string | null => {
   return (match && match[2].length === 11) ? match[2] : null;
 };
 
+// ---------------------------------------------------------------------------
+// Shared list / export helpers (pagination, regex escaping, CSV streaming)
+// ---------------------------------------------------------------------------
+
+export const MAX_PAGE_LIMIT = 200;
+
+/** Escape user input so it is matched literally inside a RegExp / $regex. */
+export const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Parse optional pagination params. `paginate` is true only if the caller sent `page` or `limit`,
+ * which lets list endpoints keep their legacy (full array) response for older admin builds.
+ */
+export const parsePaging = (query: any, defaultLimit = 20) => {
+  const paginate = query?.page !== undefined || query?.limit !== undefined;
+  const page = Math.max(1, parseInt(String(query?.page ?? '1'), 10) || 1);
+  const limit = Math.min(MAX_PAGE_LIMIT, Math.max(1, parseInt(String(query?.limit ?? defaultLimit), 10) || defaultLimit));
+  return { paginate, page, limit, skip: (page - 1) * limit };
+};
+
+/** Read the search term from `search` (preferred) or `q` (users-table convention). */
+export const readSearch = (query: any): string => {
+  const raw = query?.search ?? query?.q ?? '';
+  return (Array.isArray(raw) ? String(raw[0] ?? '') : String(raw)).trim().slice(0, 200);
+};
+
+/** Whitelisted sort parsing: `sort=field` or `sort=-field`. */
+export const parseSort = (raw: any, allowed: string[], fallback: Record<string, 1 | -1>): Record<string, 1 | -1> => {
+  if (typeof raw !== 'string' || !raw) return fallback;
+  const desc = raw.startsWith('-');
+  const field = desc ? raw.slice(1) : raw;
+  if (!allowed.includes(field)) return fallback;
+  return { [field]: desc ? -1 : 1, _id: desc ? -1 : 1 };
+};
+
+const listParam = (raw: any): string[] => {
+  if (raw === undefined || raw === null || raw === '') return [];
+  const parts = Array.isArray(raw) ? raw : String(raw).split(',');
+  return parts.map(p => String(p).trim()).filter(p => p && p.toLowerCase() !== 'all');
+};
+
+const isDateStr = (s: any): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+
+export const pagedResponse = (items: any[], total: number, page: number, limit: number) => ({
+  items,
+  total,
+  page,
+  limit,
+  pages: Math.max(1, Math.ceil(total / limit))
+});
+
+/** Escape one CSV field (RFC 4180) and neutralise spreadsheet formula injection. */
+export const csvCell = (value: any): string => {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  let s = value instanceof Date ? value.toISOString() : typeof value === 'object' ? JSON.stringify(value) : String(value);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  if (/[",\r\n]/.test(s)) s = `"${s.replace(/"/g, '""')}"`;
+  return s;
+};
+
+export const csvRow = (values: any[]): string => values.map(csvCell).join(',') + '\r\n';
+
+export const startCsvDownload = (res: Response, filenamePrefix: string) => {
+  const dateStr = new Date().toISOString().split('T')[0];
+  res.status(200);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${filenamePrefix}_${dateStr}.csv"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.write('﻿'); // BOM so Excel opens UTF-8 correctly
+};
+
+/** Write respecting backpressure. */
+const writeChunk = (res: Response, chunk: string): Promise<void> =>
+  new Promise(resolve => {
+    if (res.write(chunk)) return resolve();
+    res.once('drain', () => resolve());
+  });
+
+/**
+ * Iterate a lean Mongoose cursor in batches, so each batch can be enriched with a single
+ * lookup query (avoids per-row queries and avoids loading the whole collection).
+ */
+const streamCursorInBatches = async (
+  cursor: any,
+  batchSize: number,
+  onBatch: (docs: any[]) => Promise<string>,
+  res: Response,
+  isAborted: () => boolean
+) => {
+  let batch: any[] = [];
+  try {
+    for await (const doc of cursor) {
+      if (isAborted()) break;
+      batch.push(doc);
+      if (batch.length >= batchSize) {
+        await writeChunk(res, await onBatch(batch));
+        batch = [];
+      }
+    }
+    if (batch.length && !isAborted()) await writeChunk(res, await onBatch(batch));
+  } finally {
+    await cursor.close().catch(() => undefined);
+  }
+};
+
+/** Build the support-ticket filter shared by the legacy and paginated ticket lists. */
+const buildTicketFilter = (query: any) => {
+  const filter: any = {};
+  const statuses = listParam(query?.status);
+  if (statuses.length) filter.status = { $in: statuses };
+  const types = listParam(query?.type);
+  if (types.length) filter.type = { $in: types };
+  const search = readSearch(query);
+  if (search) {
+    const rx = new RegExp(escapeRegex(search), 'i');
+    filter.$or = [{ name: rx }, { email: rx }, { question: rx }, { subject: rx }, { ticketId: rx }, { relatedId: rx }];
+  }
+  return filter;
+};
+
+/**
+ * GET support tickets. Legacy (no page/limit): full array, newest first.
+ * Paginated: { items, total, page, limit, pages }. Filters: status (comma list), type, search/q, sort.
+ * Shared by AdminController.getTickets and SupportController.getAllTickets.
+ */
+export const listSupportTickets = async (req: Request, res: Response) => {
+  try {
+    const { paginate, page, limit, skip } = parsePaging(req.query);
+    if (!paginate) {
+      const tickets = await SupportTicket.find().sort({ createdAt: -1 }).lean();
+      return res.status(200).json(tickets);
+    }
+    const filter = buildTicketFilter(req.query);
+    const sort = parseSort(req.query.sort, ['createdAt', 'updatedAt', 'status', 'answeredAt'], { createdAt: -1, _id: -1 });
+    const [items, total] = await Promise.all([
+      SupportTicket.find(filter).sort(sort).skip(skip).limit(limit).lean(),
+      SupportTicket.countDocuments(filter)
+    ]);
+    return res.status(200).json(pagedResponse(items, total, page, limit));
+  } catch (err: any) {
+    return res.status(500).json({ message: err.message || 'Error fetching tickets' });
+  }
+};
+
+/** Build the appointment filter from query params (status list, date range, doctor, search). */
+const buildAppointmentFilter = async (query: any) => {
+  const filter: any = {};
+  const statuses = listParam(query?.status);
+  if (statuses.length) filter.status = { $in: statuses };
+
+  const dateFrom = query?.dateFrom;
+  const dateTo = query?.dateTo;
+  if (isDateStr(dateFrom) || isDateStr(dateTo)) {
+    filter.date = {};
+    if (isDateStr(dateFrom)) filter.date.$gte = dateFrom;
+    if (isDateStr(dateTo)) filter.date.$lte = dateTo;
+  }
+
+  if (query?.doctorId && mongoose.isValidObjectId(String(query.doctorId))) {
+    filter.doctorId = new mongoose.Types.ObjectId(String(query.doctorId));
+  }
+
+  const search = readSearch(query);
+  if (search) {
+    const rx = new RegExp(escapeRegex(search), 'i');
+    const [userIds, doctorIds] = await Promise.all([
+      User.find({ $or: [{ name: rx }, { email: rx }, { mobileNumber: rx }] })
+        .setOptions({ includeDeleted: true }).select('_id').limit(2000).lean(),
+      Doctor.find({ $or: [{ name: rx }, { specialty: rx }] }).select('_id').limit(500).lean()
+    ]);
+    const or: any[] = [{ reason: rx }, { status: rx }, { date: rx }];
+    if (userIds.length) or.push({ userId: { $in: userIds.map((u: any) => u._id) } });
+    if (doctorIds.length) or.push({ doctorId: { $in: doctorIds.map((d: any) => d._id) } });
+    if (mongoose.isValidObjectId(search)) or.push({ _id: new mongoose.Types.ObjectId(search) });
+    filter.$or = or;
+  }
+  return filter;
+};
+
+/** Mirrors the legacy `overallStatus` / `tobaccoStatus` computation of the patient directory. */
+const enrichPatients = async (patients: any[]) => {
+  if (!patients.length) return [];
+  const ids = patients.map(p => p._id);
+  const HabitLog = mongoose.model('HabitLog');
+  const [statsAgg, dentalAgg] = await Promise.all([
+    HabitLog.aggregate([
+      { $match: { userId: { $in: ids } } },
+      {
+        $group: {
+          _id: '$userId',
+          totalLogs: { $sum: 1 },
+          lastActive: { $max: '$timestamp' },
+          unreviewedCount: {
+            $sum: {
+              $cond: [{ $and: [{ $eq: ['$type', 'TobaccoStainTracker'] }, { $ne: ['$reviewed', true] }] }, 1, 0]
+            }
+          }
+        }
+      }
+    ]),
+    HabitLog.aggregate([
+      { $match: { userId: { $in: ids }, type: 'Dental' } },
+      { $sort: { userId: 1, timestamp: -1 } },
+      { $group: { _id: '$userId', tobacco: { $first: '$value.tobacco' } } }
+    ])
+  ]);
+  const statsMap = new Map(statsAgg.map((s: any) => [String(s._id), s]));
+  const dentalMap = new Map(dentalAgg.map((d: any) => [String(d._id), d]));
+  return patients.map(p => {
+    const s: any = statsMap.get(String(p._id));
+    const d: any = dentalMap.get(String(p._id));
+    const totalLogs = s?.totalLogs || 0;
+    const unreviewedCount = s?.unreviewedCount || 0;
+    return {
+      ...p,
+      lastActive: s?.lastActive || p.createdAt,
+      totalLogs,
+      unreviewedCount,
+      tobaccoStatus: d ? (d.tobacco === true ? 'Yes' : 'No') : 'No Info',
+      overallStatus: unreviewedCount > 0 ? 'Pending Review' : totalLogs > 0 ? 'Active' : 'New Account'
+    };
+  });
+};
+
 export class AdminController {
   /**
    * Admin Login
@@ -58,7 +283,7 @@ export class AdminController {
         return res.status(400).json({ message: 'Email and password are required.' });
       }
 
-      const admin = await AdminUser.findOne({ email });
+      const admin = await AdminUser.findOne({ email: String(email || "").toLowerCase().trim() });
       if (!admin) {
         return res.status(401).json({ message: 'Invalid admin credentials.' });
       }
@@ -318,108 +543,123 @@ export class AdminController {
   }
 
   /**
+   * Builds the user-directory filter (q + cancerJourney + subStatus) shared by getUsers and exportPatientsCsv.
+   */
+  private static async buildUsersFilter(query: any): Promise<any> {
+    const { q, cancerJourney, subStatus } = query;
+    const filter: any = {};
+
+    if (cancerJourney) {
+      filter.cancerJourney = cancerJourney;
+    }
+
+    if (q) {
+      const cleanQ = String(q).trim();
+      const digitsQ = cleanQ.replace(/[^0-9]/g, '');
+      const safeQ = escapeRegex(cleanQ);
+      const orConditions: any[] = [
+        { name: { $regex: safeQ, $options: 'i' } },
+        { email: { $regex: safeQ, $options: 'i' } },
+        { mobileNumber: { $regex: safeQ, $options: 'i' } }
+      ];
+
+      // Also match clean digits for phone numbers (e.g. 9597042107)
+      if (digitsQ.length >= 4) {
+        orConditions.push({ mobileNumber: { $regex: digitsQ, $options: 'i' } });
+      }
+
+      // Fuzzy helper for email typos (e.g. sathishkumarksk vs sathishkumarsk)
+      if (cleanQ.includes('@')) {
+        const emailPrefix = cleanQ.split('@')[0];
+        if (emailPrefix.length >= 6) {
+          orConditions.push({ email: { $regex: escapeRegex(emailPrefix.slice(0, 8)), $options: 'i' } });
+        }
+      }
+
+      filter.$or = orConditions;
+    }
+
+  const now = new Date();
+
+    // Subscription status filtering
+    if (subStatus && subStatus !== 'all') {
+      let matchingUserIds: any[] = [];
+      if (subStatus === 'active') {
+        const subs = await UserSubscription.find({
+          status: 'active',
+          endDate: { $gte: now },
+          isDeleted: false
+        }).select('userId');
+        matchingUserIds = subs.map(s => s.userId);
+      } else if (subStatus === 'trialing') {
+        const subs = await UserSubscription.find({
+          status: 'trialing',
+          trialEndDate: { $gte: now },
+          isDeleted: false
+        }).select('userId');
+        matchingUserIds = subs.map(s => s.userId);
+      } else if (subStatus === 'trial_expired') {
+        const activeSubs = await UserSubscription.find({
+          status: 'active',
+          endDate: { $gte: now },
+          isDeleted: false
+        }).select('userId');
+        const activeUserIds = new Set(activeSubs.map(s => s.userId.toString()));
+
+        const trialSubs = await UserSubscription.find({
+          trialStartDate: { $exists: true, $ne: null },
+          $or: [
+            { trialEndDate: { $lt: now } },
+            { status: { $in: ['trialing', 'expired'] } }
+          ],
+          isDeleted: false
+        }).select('userId');
+
+        matchingUserIds = trialSubs
+          .map(s => s.userId)
+          .filter(id => !activeUserIds.has(id.toString()));
+      } else if (subStatus === 'cancelled') {
+        const subs = await UserSubscription.find({
+          status: 'cancelled',
+          isDeleted: false
+        }).select('userId');
+        matchingUserIds = subs.map(s => s.userId);
+      } else if (subStatus === 'none') {
+        const anySubs = await UserSubscription.find({
+          isDeleted: false
+        }).select('userId');
+        const subUserIds = anySubs.map(s => s.userId);
+        filter._id = { $nin: subUserIds };
+      } else if (subStatus === 'deleted') {
+        filter.isDeleted = true;
+      }
+
+      if (subStatus !== 'none' && subStatus !== 'deleted') {
+        if (filter._id) {
+          filter._id = { $in: matchingUserIds, ...filter._id };
+        } else {
+          filter._id = { $in: matchingUserIds };
+        }
+      }
+    }
+
+    if (subStatus === 'deleted') {
+      filter.isDeleted = true;
+    }
+    return filter;
+  }
+
+  /**
    * List Users (Paginated & Searchable with Subscription Status)
    */
   public static async getUsers(req: AuthRequest, res: Response) {
     try {
-      const { q, page = '1', limit = '10', cancerJourney, subStatus } = req.query;
-      const filter: any = {};
-
-      if (cancerJourney) {
-        filter.cancerJourney = cancerJourney;
-      }
-
-      if (q) {
-        const cleanQ = (q as string).trim();
-        const digitsQ = cleanQ.replace(/[^0-9]/g, '');
-        const orConditions: any[] = [
-          { name: { $regex: cleanQ, $options: 'i' } },
-          { email: { $regex: cleanQ, $options: 'i' } },
-          { mobileNumber: { $regex: cleanQ, $options: 'i' } }
-        ];
-
-        // Also match clean digits for phone numbers (e.g. 9597042107)
-        if (digitsQ.length >= 4) {
-          orConditions.push({ mobileNumber: { $regex: digitsQ, $options: 'i' } });
-        }
-
-        // Fuzzy helper for email typos (e.g. sathishkumarksk vs sathishkumarsk)
-        if (cleanQ.includes('@')) {
-          const emailPrefix = cleanQ.split('@')[0];
-          if (emailPrefix.length >= 6) {
-            orConditions.push({ email: { $regex: emailPrefix.slice(0, 8), $options: 'i' } });
-          }
-        }
-
-        filter.$or = orConditions;
-      }
-
+      const { page = '1', limit = '10', subStatus } = req.query;
+      const filter: any = await AdminController.buildUsersFilter(req.query);
       const p = Math.max(1, parseInt(page as string, 10) || 1);
-      const l = Math.max(1, parseInt(limit as string, 10) || 10);
+      const l = Math.min(MAX_PAGE_LIMIT, Math.max(1, parseInt(limit as string, 10) || 10));
       const skip = (p - 1) * l;
       const now = new Date();
-
-      // Subscription status filtering
-      if (subStatus && subStatus !== 'all') {
-        let matchingUserIds: any[] = [];
-        if (subStatus === 'active') {
-          const subs = await UserSubscription.find({
-            status: 'active',
-            endDate: { $gte: now },
-            isDeleted: false
-          }).select('userId');
-          matchingUserIds = subs.map(s => s.userId);
-        } else if (subStatus === 'trialing') {
-          const subs = await UserSubscription.find({
-            status: 'trialing',
-            trialEndDate: { $gte: now },
-            isDeleted: false
-          }).select('userId');
-          matchingUserIds = subs.map(s => s.userId);
-        } else if (subStatus === 'trial_expired') {
-          const activeSubs = await UserSubscription.find({
-            status: 'active',
-            endDate: { $gte: now },
-            isDeleted: false
-          }).select('userId');
-          const activeUserIds = new Set(activeSubs.map(s => s.userId.toString()));
-
-          const trialSubs = await UserSubscription.find({
-            trialStartDate: { $exists: true, $ne: null },
-            $or: [
-              { trialEndDate: { $lt: now } },
-              { status: { $in: ['trialing', 'expired'] } }
-            ],
-            isDeleted: false
-          }).select('userId');
-
-          matchingUserIds = trialSubs
-            .map(s => s.userId)
-            .filter(id => !activeUserIds.has(id.toString()));
-        } else if (subStatus === 'cancelled') {
-          const subs = await UserSubscription.find({
-            status: 'cancelled',
-            isDeleted: false
-          }).select('userId');
-          matchingUserIds = subs.map(s => s.userId);
-        } else if (subStatus === 'none') {
-          const anySubs = await UserSubscription.find({
-            isDeleted: false
-          }).select('userId');
-          const subUserIds = anySubs.map(s => s.userId);
-          filter._id = { $nin: subUserIds };
-        } else if (subStatus === 'deleted') {
-          filter.isDeleted = true;
-        }
-
-        if (subStatus !== 'none' && subStatus !== 'deleted') {
-          if (filter._id) {
-            filter._id = { $in: matchingUserIds, ...filter._id };
-          } else {
-            filter._id = { $in: matchingUserIds };
-          }
-        }
-      }
 
       // In Admin patient directory, ALWAYS allow deleted records to be queried so administrators
       // can review soft-deleted accounts in 30-day quarantine, inspect their data, and 1-click restore them.
@@ -1848,7 +2088,21 @@ export class AdminController {
   // --- Profile Edits ---
   public static async getPendingProfileEdits(req: AuthRequest, res: Response) {
     try {
-      const users = await User.find({ pendingProfileEdits: { $ne: null } }).select('-passwordHash').sort({ updatedAt: -1 });
+      const { paginate, page, limit, skip } = parsePaging(req.query);
+      if (paginate) {
+        const filter: any = { pendingProfileEdits: { $ne: null } };
+        const search = readSearch(req.query);
+        if (search) {
+          const rx = new RegExp(escapeRegex(search), 'i');
+          filter.$or = [{ name: rx }, { email: rx }, { mobileNumber: rx }];
+        }
+        const [items, total] = await Promise.all([
+          User.find(filter).select('-passwordHash').sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(),
+          User.countDocuments(filter)
+        ]);
+        return res.status(200).json(pagedResponse(items, total, page, limit));
+      }
+      const users = await User.find({ pendingProfileEdits: { $ne: null } }).select('-passwordHash').sort({ updatedAt: -1 }).lean();
       return res.status(200).json(users);
     } catch (err: any) {
       return res.status(500).json({ message: err.message || 'Error fetching pending profile edits' });
@@ -1959,7 +2213,7 @@ export class AdminController {
       const filter: any = {};
 
       if (q) {
-        filter.name = { $regex: q as string, $options: 'i' };
+        filter.name = { $regex: escapeRegex(String(q)), $options: 'i' };
       }
 
       const p = parseInt(page as string, 10);
@@ -1990,12 +2244,7 @@ export class AdminController {
   // --- ACTIVITY STATS ---
   // --- SUPPORT TICKETS ---
   public static async getTickets(req: AuthRequest, res: Response) {
-    try {
-      const tickets = await SupportTicket.find().sort({ createdAt: -1 });
-      return res.status(200).json(tickets);
-    } catch (err: any) {
-      return res.status(500).json({ message: err.message || 'Error fetching tickets' });
-    }
+    return listSupportTickets(req, res);
   }
 
   public static async answerTicket(req: AuthRequest, res: Response) {
@@ -2092,15 +2341,191 @@ export class AdminController {
     }
   }
 
+  /**
+   * GET /admin/appointments
+   * - No page/limit: legacy full array (optionally narrowed by dateFrom/dateTo/status, used by the calendar).
+   * - page and/or limit: { items, total, page, limit, pages }.
+   * Filters: status (comma list, e.g. pending,confirmed), dateFrom/dateTo (YYYY-MM-DD), doctorId,
+   * search|q (reason, patient name/email/mobile, doctor name/specialty), sort (date|createdAt|status, '-' = desc).
+   */
   public static async getAppointments(req: AuthRequest, res: Response) {
     try {
-      const appointments = await Appointment.find()
+      const { paginate, page, limit, skip } = parsePaging(req.query);
+      const filter = await buildAppointmentFilter(req.query);
+      const sort: any = req.query.sort
+        ? parseSort(req.query.sort, ['date', 'createdAt', 'status'], { date: -1, time: -1 })
+        : { date: -1, time: -1, _id: -1 };
+
+      const baseQuery = () => Appointment.find(filter)
         .populate('doctorId', 'name specialty')
         .populate('userId', 'name email mobileNumber')
-        .sort({ date: -1, time: -1 });
-      return res.status(200).json(appointments);
+        .sort(sort);
+
+      if (!paginate) {
+        const appointments = await baseQuery().lean();
+        return res.status(200).json(appointments);
+      }
+
+      const [items, total] = await Promise.all([
+        baseQuery().skip(skip).limit(limit).lean(),
+        Appointment.countDocuments(filter)
+      ]);
+      return res.status(200).json(pagedResponse(items, total, page, limit));
     } catch (err: any) {
       return res.status(500).json({ message: 'Error fetching appointments.' });
+    }
+  }
+
+  /**
+   * GET /admin/appointments/export.csv — streams appointments as CSV (same filters as getAppointments).
+   */
+  public static async exportAppointmentsCsv(req: AuthRequest, res: Response) {
+    let aborted = false;
+    // Client disconnected before we finished (res 'close' without end) -> stop reading the cursor
+    res.on('close', () => { if (!res.writableEnded) aborted = true; });
+    try {
+      const filter = await buildAppointmentFilter(req.query);
+      const cursor = Appointment.find(filter).sort({ date: -1, time: -1, _id: -1 }).lean().cursor({ batchSize: 500 });
+
+      startCsvDownload(res, 'appointments');
+      res.write(csvRow(['AppointmentId', 'Date', 'Time', 'Status', 'PatientName', 'PatientEmail', 'PatientMobile', 'DoctorName', 'DoctorSpecialty', 'Reason', 'MeetingLink', 'CreatedAt']));
+
+      await streamCursorInBatches(cursor, 500, async (docs) => {
+        const userIds = [...new Set(docs.map(d => String(d.userId || '')).filter(Boolean))];
+        const doctorIds = [...new Set(docs.map(d => String(d.doctorId || '')).filter(Boolean))];
+        const [users, doctors] = await Promise.all([
+          User.find({ _id: { $in: userIds } }).setOptions({ includeDeleted: true }).select('name email mobileNumber').lean(),
+          Doctor.find({ _id: { $in: doctorIds } }).select('name specialty').lean()
+        ]);
+        const uMap = new Map(users.map((u: any) => [String(u._id), u]));
+        const dMap = new Map(doctors.map((d: any) => [String(d._id), d]));
+        return docs.map((a: any) => {
+          const u: any = uMap.get(String(a.userId));
+          const d: any = dMap.get(String(a.doctorId));
+          return csvRow([String(a._id), a.date, a.time, a.status, u?.name, u?.email, u?.mobileNumber, d?.name, d?.specialty, a.reason, a.meetingLink, a.createdAt]);
+        }).join('');
+      }, res, () => aborted);
+      res.end();
+    } catch (err: any) {
+      console.error('Error exporting appointments CSV:', err);
+      if (!res.headersSent) return res.status(500).json({ message: 'Error exporting appointments.' });
+      res.end();
+    }
+  }
+
+  /**
+   * GET /admin/patients (patient activity directory).
+   * - No page/limit: legacy full array [{ _id, name, email, mobileNumber, createdAt, lastActive, totalLogs,
+   *   unreviewedCount, tobaccoStatus, overallStatus }] (computed with 2 aggregations instead of 4 queries/patient).
+   * - page and/or limit: { items, total, page, limit, pages } with
+   *   status (Pending Review | Active | New Account), search|q (name, email, mobile, exact _id), sort (createdAt|name).
+   */
+  public static async getPatients(req: AuthRequest, res: Response) {
+    try {
+      const { paginate, page, limit, skip } = parsePaging(req.query);
+      const filter: any = { isDeleted: { $ne: true } };
+
+      if (!paginate) {
+        const all = await User.find(filter).select('name email mobileNumber createdAt').lean();
+        return res.status(200).json(await enrichPatients(all));
+      }
+
+      const search = readSearch(req.query);
+      if (search) {
+        const rx = new RegExp(escapeRegex(search), 'i');
+        const or: any[] = [{ name: rx }, { email: rx }, { mobileNumber: rx }];
+        if (mongoose.isValidObjectId(search)) or.push({ _id: new mongoose.Types.ObjectId(search) });
+        filter.$or = or;
+      }
+
+      const status = String(req.query.status || 'all');
+      if (status !== 'all') {
+        const HabitLog = mongoose.model('HabitLog');
+        const pendingIds = (await HabitLog.aggregate([
+          { $match: { type: 'TobaccoStainTracker', reviewed: { $ne: true } } },
+          { $group: { _id: '$userId' } }
+        ])).map((r: any) => r._id);
+        if (status === 'Pending Review') {
+          filter._id = { $in: pendingIds };
+        } else {
+          const anyLogIds = (await HabitLog.aggregate([{ $group: { _id: '$userId' } }])).map((r: any) => r._id);
+          if (status === 'Active') {
+            const pendingSet = new Set(pendingIds.map(String));
+            filter._id = { $in: anyLogIds.filter((id: any) => !pendingSet.has(String(id))) };
+          } else if (status === 'New Account') {
+            filter._id = { $nin: anyLogIds };
+          }
+        }
+        if (filter.$or && filter._id) {
+          filter.$and = [{ _id: filter._id }, { $or: filter.$or }];
+          delete filter._id;
+          delete filter.$or;
+        }
+      }
+
+      const sort = parseSort(req.query.sort, ['createdAt', 'name'], { createdAt: -1, _id: -1 });
+      const [docs, total] = await Promise.all([
+        User.find(filter).select('name email mobileNumber createdAt').sort(sort).skip(skip).limit(limit).lean(),
+        User.countDocuments(filter)
+      ]);
+      return res.status(200).json(pagedResponse(await enrichPatients(docs), total, page, limit));
+    } catch (error) {
+      console.error('Error fetching patient list:', error);
+      return res.status(500).json({ message: 'Error fetching patient list' });
+    }
+  }
+
+  /**
+   * GET /admin/patients/export.csv — streams the patient/user directory as CSV.
+   * Honors the same filters as GET /admin/users (q, subStatus, cancerJourney).
+   */
+  public static async exportPatientsCsv(req: AuthRequest, res: Response) {
+    let aborted = false;
+    // Client disconnected before we finished (res 'close' without end) -> stop reading the cursor
+    res.on('close', () => { if (!res.writableEnded) aborted = true; });
+    try {
+      const filter = await AdminController.buildUsersFilter(req.query);
+      const cursor = User.find(filter)
+        .setOptions({ includeDeleted: true })
+        .select('name email mobileNumber role createdAt isDeleted')
+        .sort({ createdAt: -1 })
+        .lean()
+        .cursor({ batchSize: 500 });
+
+      startCsvDownload(res, 'patients_directory');
+      res.write(csvRow(['Name', 'Email', 'Mobile', 'Role', 'SubscriptionStatus', 'SubscriptionPlan', 'JoinedDate', 'Deleted']));
+
+      await streamCursorInBatches(cursor, 500, async (docs) => {
+        const ids = docs.map(d => d._id);
+        const subs = await UserSubscription.find({ userId: { $in: ids }, isDeleted: false })
+          .sort({ createdAt: -1 })
+          .populate('planId', 'name')
+          .select('userId status planId createdAt')
+          .lean();
+        const subMap = new Map<string, any>();
+        for (const sub of subs as any[]) {
+          const k = String(sub.userId);
+          if (!subMap.has(k)) subMap.set(k, sub);
+        }
+        return docs.map((u: any) => {
+          const sub = subMap.get(String(u._id));
+          return csvRow([
+            u.name || 'N/A',
+            u.email || 'N/A',
+            u.mobileNumber || 'N/A',
+            u.role || 'user',
+            sub?.status || 'none',
+            sub?.planId?.name || 'N/A',
+            u.createdAt ? new Date(u.createdAt).toISOString().split('T')[0] : 'N/A',
+            u.isDeleted ? 'Yes' : 'No'
+          ]);
+        }).join('');
+      }, res, () => aborted);
+      res.end();
+    } catch (err: any) {
+      console.error('Error exporting patients CSV:', err);
+      if (!res.headersSent) return res.status(500).json({ message: 'Error exporting patients.' });
+      res.end();
     }
   }
 
@@ -2144,22 +2569,38 @@ export class AdminController {
 
       const sixMonthsAgoStart = new Date(last6Months[0].year, last6Months[0].monthIndex, 1);
 
-      const orders = await ShopOrder.find({
-        createdAt: { $gte: sixMonthsAgoStart }
-      }).lean();
+      // Bucket by month in the server's local timezone (same as the previous in-memory getMonth()).
+      const serverTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      const monthlyAgg: any[] = await ShopOrder.aggregate([
+        { $match: { createdAt: { $gte: sixMonthsAgoStart } } },
+        {
+          $group: {
+            _id: {
+              y: { $year: { date: '$createdAt', timezone: serverTz } },
+              m: { $month: { date: '$createdAt', timezone: serverTz } }
+            },
+            orders: { $sum: 1 },
+            revenue: {
+              $sum: {
+                $cond: [
+                  { $or: [{ $eq: ['$status', 'completed'] }, { $eq: ['$deliveryStatus', 'delivered'] }] },
+                  { $ifNull: ['$totalAmount', 0] },
+                  0
+                ]
+              }
+            }
+          }
+        }
+      ]);
+      const monthlyMap = new Map(monthlyAgg.map(r => [`${r._id.y}-${r._id.m}`, r]));
 
       const revenueTrends = last6Months.map(m => {
-        const ordersInMonth = orders.filter(o => {
-          const od = new Date(o.createdAt);
-          return od.getFullYear() === m.year && od.getMonth() === m.monthIndex;
-        });
-        const revenue = ordersInMonth
-          .filter(o => o.status === 'completed' || o.deliveryStatus === 'delivered')
-          .reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+        const row: any = monthlyMap.get(`${m.year}-${m.monthIndex + 1}`);
+        const revenue = row?.revenue || 0;
         return {
           month: m.month,
           revenue: Math.round(revenue * 100) / 100,
-          orders: ordersInMonth.length
+          orders: row?.orders || 0
         };
       });
 
@@ -2205,13 +2646,27 @@ export class AdminController {
       });
 
       // 3. Partner Vendor Performance / Efficiency (%)
-      const vendors = await Vendor.find().lean();
-      const allOrders = await ShopOrder.find().lean();
+      // Only the first 8 vendors are reported; aggregate their order counts server-side
+      // instead of loading every ShopOrder into memory.
+      const vendors = await Vendor.find().select('name businessName').limit(8).lean();
+      const vendorOrderAgg: any[] = vendors.length ? await ShopOrder.aggregate([
+        { $match: { vendorId: { $in: vendors.map(v => v._id) } } },
+        {
+          $group: {
+            _id: '$vendorId',
+            totalAssigned: { $sum: 1 },
+            delivered: {
+              $sum: { $cond: [{ $or: [{ $eq: ['$deliveryStatus', 'delivered'] }, { $eq: ['$status', 'completed'] }] }, 1, 0] }
+            }
+          }
+        }
+      ]) : [];
+      const vendorOrderMap = new Map(vendorOrderAgg.map(r => [String(r._id), r]));
 
       const vendorEfficiency = vendors.map(v => {
-        const vOrders = allOrders.filter(o => o.vendorId && o.vendorId.toString() === v._id.toString());
-        const totalAssigned = vOrders.length;
-        const delivered = vOrders.filter(o => o.deliveryStatus === 'delivered' || o.status === 'completed').length;
+        const agg: any = vendorOrderMap.get(String(v._id));
+        const totalAssigned = agg?.totalAssigned || 0;
+        const delivered = agg?.delivered || 0;
         const efficiency = totalAssigned > 0 ? Math.round((delivered / totalAssigned) * 100) : 0;
         return {
           name: v.name || v.businessName || 'Vendor',

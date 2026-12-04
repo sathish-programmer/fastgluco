@@ -25,5 +25,8 @@ const webhookEventLogSchema = new Schema<IWebhookEventLog>(
   }
 );
 
+// Auto-delete processed webhook events after 180 days (Razorpay never retries events that old)
+webhookEventLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 180 * 24 * 60 * 60 });
+
 export const WebhookEventLog = model<IWebhookEventLog>('WebhookEventLog', webhookEventLogSchema);
 

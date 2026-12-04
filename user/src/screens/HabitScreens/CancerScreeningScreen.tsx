@@ -9,6 +9,7 @@ import { PaymentScreen } from '../Diagnostics/PaymentScreen';
 import { BookingTrackingScreen } from '../Diagnostics/BookingTrackingScreen';
 import { ReportViewerScreen } from '../Diagnostics/ReportViewerScreen';
 import { EducationalVideoModal, getYouTubeThumbnailUrl } from '../../components/EducationalVideoModal';
+import { apiFetch } from '../../utils/apiFetch';
 
 export const HCG_HOSPITALS_URL = '';
 
@@ -245,7 +246,7 @@ export const CancerScreeningScreen: React.FC<CancerScreeningScreenProps> = ({ on
   useEffect(() => {
     const fetchVideoConfig = async () => {
       try {
-        const res = await fetch(`${apiUrl}/content/educational-videos/breast_self_exam`);
+        const res = await apiFetch(`${apiUrl}/content/educational-videos/breast_self_exam`, { auth: false });
         if (res.ok) {
           const json = await res.json();
           if (json.data) {
@@ -286,7 +287,7 @@ export const CancerScreeningScreen: React.FC<CancerScreeningScreenProps> = ({ on
 
   const fetchTests = async () => {
     try {
-      const res = await fetch(`${apiUrl}/screening/tests`, {
+      const res = await apiFetch(`${apiUrl}/screening/tests`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();

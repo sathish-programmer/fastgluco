@@ -3,6 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ShieldCheck } from 'lucide-react';
 import { CURRENT_TERMS_VERSION } from '../components/TermsAndConditionsAcceptancePage';
+import { escapeHtml, sanitizeRichHtml } from '../utils/sanitizeHtml';
+import { apiFetch } from '../utils/apiFetch';
 
 interface LegalProps {
   type: string;
@@ -25,7 +27,7 @@ export const Legal: React.FC<LegalProps> = ({ type, onBack }) => {
     const fetchContent = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`${apiUrl}/legal/${docType}`);
+        const res = await apiFetch(`${apiUrl}/legal/${docType}`, { auth: false });
         if (res.ok) {
           const data = await res.json();
           if (isMounted && data?.content) {
@@ -111,10 +113,10 @@ export const Legal: React.FC<LegalProps> = ({ type, onBack }) => {
     `
     : '<p>Content not found.</p>';
 
-  const processedContent = rawContent
-    .replace(/Registered Mobile\/Email:\s*([^\n<]*)/g, `Registered Mobile/Email: <strong style="color: #0f172a; font-weight: 800;">${userContactInfo}</strong>`)
-    .replace(/User Name:\s*([^\n<]*)/g, `User Name: <strong style="color: #0f172a; font-weight: 800;">${userDisplayName}</strong>`)
-    .replace(/Date:\s*([^\n<]*)/g, `Date: <strong style="color: #0f172a; font-weight: 800;">${formattedDate}</strong>`)
+  const processedContent = sanitizeRichHtml(rawContent)
+    .replace(/Registered Mobile\/Email:\s*([^\n<]*)/g, `Registered Mobile/Email: <strong style="color: #0f172a; font-weight: 800;">${escapeHtml(userContactInfo)}</strong>`)
+    .replace(/User Name:\s*([^\n<]*)/g, `User Name: <strong style="color: #0f172a; font-weight: 800;">${escapeHtml(userDisplayName)}</strong>`)
+    .replace(/Date:\s*([^\n<]*)/g, `Date: <strong style="color: #0f172a; font-weight: 800;">${escapeHtml(formattedDate)}</strong>`)
     .replace(/Signature \/ Digital Acceptance:\s*([^\n<]*)/g, `Signature / Digital Acceptance: <strong style="color: #0f172a; font-weight: 800;">Confirmed via Authenticated User Session (v${user?.acceptedTermsVersion || CURRENT_TERMS_VERSION})</strong>`)
     .replace(/(?<!Mobile\/)Email:\s*([^\n<]+)/g, `Email: support@gmail.com / mitoreboot@gmail.com`)
     .replace(/Contact:\s*([^\n<]+)/g, `Contact: support@gmail.com / mitoreboot@gmail.com`);

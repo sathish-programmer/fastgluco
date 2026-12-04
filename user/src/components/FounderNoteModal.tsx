@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Stethoscope, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { sanitizeRichHtml } from '../utils/sanitizeHtml';
 
 export const DEFAULT_FOUNDER_NOTE_TEXT = `# A Note from the Founder
 
@@ -44,7 +45,7 @@ export const FounderNoteContent: React.FC<{ rawNote?: string }> = ({ rawNote }) 
     return (
       <div 
         className="founder-note-content prose prose-sm dark:prose-invert max-w-none text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-3"
-        dangerouslySetInnerHTML={{ __html: noteText }}
+        dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(noteText) }}
       />
     );
   }

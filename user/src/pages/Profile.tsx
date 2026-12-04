@@ -43,6 +43,8 @@ import {
   BREATHWORK_NOTIFICATION_ID
 } from '../utils/notificationScheduler';
 import { MotivationService } from '../services/motivationService';
+import { sanitizeRichHtml } from '../utils/sanitizeHtml';
+import { apiFetch } from '../utils/apiFetch';
 
 const defaultNotifPrefs: UserNotificationPreferences = {
   push: {
@@ -382,7 +384,7 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
     if (!token) return;
     setIsDeletingAccount(true);
     try {
-      const response = await fetch(`${apiUrl}/users/profile`, {
+      const response = await apiFetch(`${apiUrl}/users/profile`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -403,7 +405,7 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
     if (!token) return;
     setIsSyncing(true);
     try {
-      const response = await fetch(`${apiUrl}/users/profile/sync-libre`, {
+      const response = await apiFetch(`${apiUrl}/users/profile/sync-libre`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -1541,7 +1543,7 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
             <div
               className="max-h-60 overflow-y-auto pr-1 text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed mb-6 whitespace-pre-line"
               dangerouslySetInnerHTML={{
-                __html: language !== 'en'
+                __html: sanitizeRichHtml(language !== 'en'
                   ? (cancerJourney === 'TREATMENT'
                       ? t('disclaimer.cancerTreatmentText', branding.cancerTreatmentDisclaimer)
                       : cancerJourney === 'SECONDARY_PREVENTION'
@@ -1551,7 +1553,7 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
                       ? branding.cancerTreatmentDisclaimer
                       : cancerJourney === 'SECONDARY_PREVENTION'
                       ? branding.cancerSecondaryDisclaimer
-                      : branding.cancerPreventionDisclaimer)
+                      : branding.cancerPreventionDisclaimer))
               }}
             ></div>
             <div className="flex space-x-3">

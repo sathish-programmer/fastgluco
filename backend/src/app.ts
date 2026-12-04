@@ -1,12 +1,19 @@
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import { globalApiLimiter } from './middlewares/rateLimiters';
 import path from 'path';
+import fs from 'fs';
 import crypto from 'crypto';
 import mongoose from 'mongoose';
-import { compressionMiddleware } from './middlewares/compressionMiddleware';
+import { asyncCompressionMiddleware } from './middlewares/asyncCompressionMiddleware';
 import { cacheService } from './services/cacheService';
+import {
+  StorageService,
+  UPLOADS_ROOT,
+  sanitizeKey as sanitizeUploadKey,
+  isInlineSafe as isInlineSafeUpload
+} from './services/storageService';
 import apiRouter from './routes/api';
 
 const app = express();
@@ -23,17 +30,35 @@ app.use(helmet({
 const allowedOrigins = [
   'https://app.mitoreboot.in',
   'https://mitoreboot.in',
+  'https://www.mitoreboot.in',
+  // Capacitor mobile app webview origins (see user/capacitor.config.ts)
+  'https://localhost',
+  'http://localhost',
+  'capacitor://localhost',
+  'ionic://localhost',
+  // Local development
   'http://localhost:5173',
   'http://localhost:3000'
 ];
 
+const isAllowedOrigin = (origin: string): boolean => {
+  if (allowedOrigins.includes(origin)) return true;
+  try {
+    const { protocol, hostname } = new URL(origin);
+    return protocol === 'https:' && hostname.endsWith('.mitoreboot.in');
+  } catch {
+    return false;
+  }
+};
+
 const corsOptions: cors.CorsOptions = {
   origin: (origin, callback) => {
-    // Allow requests with no origin (like mobile apps, curl, postman)
-    if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.mitoreboot.in')) {
+    // Allow requests with no origin (native mobile HTTP, curl, server-to-server)
+    if (!origin || isAllowedOrigin(origin)) {
       return callback(null, true);
     }
-    return callback(null, true); // Fallback allow all origins to prevent CORS blocks
+    // Unknown browser origin: send no CORS headers so the browser blocks the response
+    return callback(null, false);
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: [
@@ -69,17 +94,7 @@ app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
 
 // 3. Rate Limiter Middleware to avoid DDoS and brute force
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 5000,
-  standardHeaders: true,
-  legacyHeaders: false,
-  keyGenerator: (req) => req.ip || req.socket.remoteAddress || 'unknown',
-  message: {
-    message: 'Too many requests. Try again later.'
-  }
-});
-app.use('/api', limiter);
+app.use('/api', globalApiLimiter);
 
 // 4. Request parsing (support large base64 medical reports and camera images)
 // 4a. Distributed Request Correlation ID (x-request-id)
@@ -91,18 +106,57 @@ app.use((req: any, res: Response, next: NextFunction) => {
 });
 
 // 4b. Native Response Compression (Gzip/Deflate for payloads >= 1KB)
-app.use(compressionMiddleware);
+app.use(asyncCompressionMiddleware);
 
-app.use(express.json({
-  limit: '50mb',
-  verify: (req: any, _res: any, buf: Buffer) => {
+// Keep a raw string copy of the body only for webhook endpoints (HMAC signature checks);
+// copying every request body doubled memory use for large payloads.
+const captureWebhookRawBody = (req: any, _res: any, buf: Buffer) => {
+  if (typeof req.originalUrl === 'string' && req.originalUrl.includes('/webhook')) {
     req.rawBody = buf.toString();
   }
-}));
-app.use(express.urlencoded({ limit: '50mb', extended: true }));
+};
+// Ask Mito patient queries send base64 data-URL attachments (client allows files up to 15MB,
+// ~20MB once base64-encoded), so these routes keep the larger limit.
+app.use('/api/ask-mito/queries', express.json({ limit: '50mb', verify: captureWebhookRawBody }));
+app.use(express.json({ limit: '10mb', verify: captureWebhookRawBody }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
-// 5. Expose uploaded reports folder statically (for file access)
-app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+// 5. Serve uploaded files: local disk first (same as the old express.static), then fall back to a
+// short-lived signed URL on the private R2 bucket when the local copy has been cleaned up.
+app.use('/uploads', async (req: Request, res: Response, next: NextFunction) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(req.path);
+  } catch {
+    return res.status(400).end();
+  }
+  const key = sanitizeUploadKey(decoded);
+  if (!key) return next();
+
+  const fileName = path.basename(key);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  const inline = isInlineSafeUpload(fileName);
+
+  const localPath = path.join(UPLOADS_ROOT, key);
+  if (fs.existsSync(localPath) && fs.statSync(localPath).isFile()) {
+    if (!inline) res.attachment(fileName);
+    return res.sendFile(localPath, { dotfiles: 'deny' }, (err: any) => {
+      if (err && !res.headersSent) next(err.status === 404 ? undefined : err);
+    });
+  }
+
+  if (!StorageService.isEnabled()) return next();
+  try {
+    if (!(await StorageService.exists(key))) return next();
+    const url = await StorageService.getSignedUrl(key, 300, inline ? {} : { attachmentName: fileName });
+    res.setHeader('Cache-Control', 'private, max-age=60');
+    return res.redirect(302, url);
+  } catch (err: any) {
+    console.error(`[Storage] R2 lookup failed for ${key}:`, err?.message || err);
+    return res.status(502).json({ message: 'File temporarily unavailable' });
+  }
+});
 
 // 6. Bind Master Router
 import labRoutes from './routes/labRoutes';

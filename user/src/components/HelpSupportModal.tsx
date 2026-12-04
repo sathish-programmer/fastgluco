@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import { FounderNoteContent } from './FounderNoteModal';
+import { apiFetch } from '../utils/apiFetch';
 
 interface HelpSupportModalProps {
   isOpen: boolean;
@@ -44,7 +45,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ isOpen, onCl
   const fetchMyFeedback = async () => {
     if (!token) return;
     try {
-      const res = await fetch(`${apiUrl}/user/feedback/my`, {
+      const res = await apiFetch(`${apiUrl}/user/feedback/my`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -73,7 +74,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ isOpen, onCl
   const handleDeleteReview = async (id: string) => {
     if (!window.confirm(t('confirmDeleteReview'))) return;
     try {
-      const res = await fetch(`${apiUrl}/user/feedback/${id}`, {
+      const res = await apiFetch(`${apiUrl}/user/feedback/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -102,7 +103,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ isOpen, onCl
       const endpoint = editingFeedbackId ? `${apiUrl}/user/feedback/${editingFeedbackId}` : `${apiUrl}/user/feedback`;
       const method = editingFeedbackId ? 'PUT' : 'POST';
 
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method,
         headers: {
           'Content-Type': 'application/json',
