@@ -88,7 +88,7 @@ export const FeatureBentoGrid: React.FC<{ appName?: string }> = ({ appName = 'Mi
               Specialist Consultations
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-              Book confidential 1-on-1 HD video appointments with certified Radiation Oncologists, Lifestyle Medicine Physicians, and Metabolic Reversal Doctors.
+              Book confidential 1-on-1 HD video appointments with certified Radiation Oncologists, Lifestyle Medicine Physicians, and Metabolic Health Doctors.
             </p>
           </div>
           <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-emerald-700">

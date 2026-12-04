@@ -155,7 +155,7 @@ export const askMito = async (req: Request, res: Response) => {
 
     try {
       const genAI = new GoogleGenerativeAI(apiKey);
-      const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-2.5-flash' });
+      const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-3.5-flash' });
 
       let languageDirective = '';
       if (language === 'ta') {

@@ -74,6 +74,7 @@ export const BrandName: React.FC<{
 
 export default function App() {
   const getInitialTab = (): 'home' | 'privacy-policy' | 'terms-and-conditions' => {
+    if (typeof window === 'undefined') return 'home'; // build-time prerender
     const path = window.location.pathname.toLowerCase();
     if (path.includes('privacy')) return 'privacy-policy';
     if (path.includes('terms')) return 'terms-and-conditions';
@@ -345,7 +346,7 @@ export default function App() {
 
             {/* Description */}
             <p className="text-base sm:text-lg text-slate-600 font-medium leading-relaxed max-w-2xl">
-              Reverse chronic metabolic risk, track real-time Abbott FreeStyle Libre CGM glucose spikes, consult certified radiation oncologists & lifestyle physicians, practice vagus breathwork, and restore your biological balance every day.
+              Understand your metabolic health, track real-time Abbott FreeStyle Libre CGM glucose spikes, consult certified radiation oncologists & lifestyle physicians, practice vagus breathwork, and build healthier daily habits.
             </p>
 
             {/* Key feature pills */}
@@ -507,7 +508,7 @@ export default function App() {
               Consult Top Specialists In-App
             </h2>
             <p className="text-sm sm:text-base text-slate-500 font-medium mt-2">
-              Book live, secure video appointments with certified oncologists, pulmonologists, and lifestyle doctors who treat the root cellular cause of disease.
+              Book live, secure video appointments with certified oncologists, pulmonologists, and lifestyle doctors focused on prevention and long-term health.
             </p>
           </div>
 
@@ -772,7 +773,7 @@ export default function App() {
         <InteractiveBreathworkPacer />
       </section>
 
-      {/* Chronic Disease Reversal & Care Modules Interactive Showcase */}
+      {/* Metabolic Health & Care Modules Interactive Showcase */}
       <section id="modules" className="py-20 px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="text-center max-w-3xl mx-auto mb-14">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full mb-3 border border-blue-200/80">
@@ -906,10 +907,10 @@ export default function App() {
             <div className="grid md:grid-cols-2 gap-8 items-center">
               <div className="space-y-4">
                 <span className="text-[11px] font-black uppercase tracking-wider text-teal-600 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
-                  Metabolic Reversal • Abbott CGM Sync
+                  Metabolic Health • Abbott CGM Sync
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-black text-slate-900">
-                  Type 2 Diabetes Reversal & Abbott FreeStyle Libre Sync
+                  Type 2 Diabetes Lifestyle Support & Abbott FreeStyle Libre Sync
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed font-medium">
                   Continuous glucose monitoring is the cornerstone of metabolic repair. Upload your Abbott CSV or PDF sensor records directly into <BrandName appName={branding.appName} /> to classify meal spikes into Safe, Moderate, or Avoid.
@@ -1865,7 +1866,7 @@ const Footer: React.FC<{
               />
             </div>
             <p className="text-slate-400 text-xs leading-relaxed font-medium">
-              A science-driven cellular health and chronic disease reversal platform. Empowering individuals with continuous glucose telemetry, vagus breathwork, verified doctor video consults, and environmental carcinogen auditing.
+              A science-informed preventive health and lifestyle platform. Empowering individuals with continuous glucose telemetry, vagus breathwork, verified doctor video consults, and environmental carcinogen auditing.
             </p>
             {/* Trademark Legal Notice & Corporate Registered Address */}
             <p className="text-[11px] text-slate-500 font-bold">

@@ -1,4 +1,5 @@
 import express, { Request, Response, NextFunction } from 'express';
+import { signUploadUrlsInJson, stripUploadSignaturesFromBody, isSensitiveUploadKey, verifyUploadSignature } from './utils/signedUploads';
 import cors from 'cors';
 import helmet from 'helmet';
 import { globalApiLimiter } from './middlewares/rateLimiters';
@@ -120,6 +121,9 @@ const captureWebhookRawBody = (req: any, _res: any, buf: Buffer) => {
 app.use('/api/ask-mito/queries', express.json({ limit: '50mb', verify: captureWebhookRawBody }));
 app.use(express.json({ limit: '10mb', verify: captureWebhookRawBody }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
+// Health documents are served only via expiring signed links (see utils/signedUploads.ts)
+app.use(stripUploadSignaturesFromBody);
+app.use('/api', signUploadUrlsInJson);
 
 // 5. Serve uploaded files: local disk first (same as the old express.static), then fall back to a
 // short-lived signed URL on the private R2 bucket when the local copy has been cleaned up.
@@ -136,6 +140,13 @@ app.use('/uploads', async (req: Request, res: Response, next: NextFunction) => {
 
   const fileName = path.basename(key);
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (isSensitiveUploadKey(key)) {
+    if (!verifyUploadSignature(key, req.query.exp, req.query.sig)) {
+      return res.status(403).json({ message: 'This link has expired. Please reopen the file from the app.' });
+    }
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+  }
   const inline = isInlineSafeUpload(fileName);
 
   const localPath = path.join(UPLOADS_ROOT, key);

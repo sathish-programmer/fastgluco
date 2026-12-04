@@ -157,13 +157,13 @@ export const BiomarkerTransformationShowcase: React.FC = () => {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-400/20 text-blue-400 text-xs font-bold uppercase tracking-wider">
             <HeartPulse className="h-3.5 w-3.5" />
-            <span>Clinical Transformation Outcomes</span>
+            <span>Illustrative Biomarker Journey</span>
           </div>
           <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Measurable Biomarker Reversal Timeline
+            Biomarker Tracking Timeline
           </h3>
           <p className="text-sm text-slate-400 max-w-xl font-medium">
-            Real patient averages tracked using continuous glucose monitoring (CGM), precision bloodwork, and circadian lifestyle protocols.
+            An illustrative example of how biomarkers can be tracked with continuous glucose monitoring (CGM), bloodwork and lifestyle habits. Individual results vary; this is not a promise of any medical outcome. Always follow your doctor's advice.
           </p>
         </div>
 

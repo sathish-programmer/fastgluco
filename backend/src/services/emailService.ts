@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { signUploadUrl } from '../utils/signedUploads';
 import fs from 'fs';
 import path from 'path';
 import { PaymentGatewayConfig } from '../models/PaymentGatewayConfig';
@@ -1297,8 +1298,8 @@ export class EmailService {
     } else if (type === 'completed') {
       subject = `Appointment Completed & Invoice Generated`;
       const backendUrl = process.env.BACKEND_URL || 'http://localhost:5001';
-      const invoiceDownload = appt.invoiceUrl ? `<p><strong>Invoice PDF:</strong> <a href="${backendUrl}${appt.invoiceUrl}">Download Invoice</a></p>` : '';
-      const rxDownload = appt.prescriptionUrl ? `<p><strong>Prescription:</strong> <a href="${appt.prescriptionUrl}">Download Prescription</a></p>` : '';
+      const invoiceDownload = appt.invoiceUrl ? `<p><strong>Invoice PDF:</strong> <a href="${signUploadUrl(`${backendUrl}${appt.invoiceUrl}`)}">Download Invoice</a></p>` : '';
+      const rxDownload = appt.prescriptionUrl ? `<p><strong>Prescription:</strong> <a href="${signUploadUrl(appt.prescriptionUrl)}">Download Prescription</a></p>` : '';
       body = `<p>Hi ${appt.userId.name},</p>
               <p>Your consultation with <strong>Dr. ${appt.doctorId.name}</strong> on ${appt.date} has been completed.</p>
               <p><strong>Consultation Notes:</strong> ${appt.notes || 'None provided.'}</p>
@@ -1309,7 +1310,7 @@ export class EmailService {
       subject = `Prescription Shared`;
       body = `<p>Hi ${appt.userId.name},</p>
               <p>Dr. ${appt.doctorId.name} has shared a prescription for your consultation.</p>
-              <p><strong>Download/View:</strong> <a href="${appt.prescriptionUrl}">${appt.prescriptionUrl}</a></p>`;
+              <p><strong>Download/View:</strong> <a href="${signUploadUrl(appt.prescriptionUrl)}">Open prescription</a></p>`;
     } else if (type === 'cancelled') {
       subject = `Appointment Request Declined`;
       body = `<p>Hi ${appt.userId.name},</p>
@@ -1869,7 +1870,7 @@ export class EmailService {
     
     const digitalReportSection = pdfUrl ? `
       <div style="margin-top: 20px;">
-        <a href="${pdfUrl}" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
+        <a href="${signUploadUrl(pdfUrl)}" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
           View Digital Report (PDF)
         </a>
       </div>
