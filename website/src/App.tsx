@@ -35,10 +35,12 @@ import {
   Award,
   ChevronDown,
   QrCode,
-  Search
+  Search,
+  Lock,
+  Crown
 } from 'lucide-react';
 
-const CURRENT_APP_VERSION = 'v6.3.3';
+const CURRENT_APP_VERSION = 'v6.4.3';
 
 const getEmbedUrl = (url: string) => {
   if (!url) return '';
@@ -133,7 +135,6 @@ export default function App() {
   const [privacyData, setPrivacyData] = useState<string>('Loading privacy policy...');
   const [termsData, setTermsData] = useState<string>('Loading terms of service...');
   const [faqsData, setFaqsData] = useState<any[]>([]);
-  const [videosData, setVideosData] = useState<any[]>([]);
   const [foundersData, setFoundersData] = useState<any[]>([]);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [faqSearchQuery, setFaqSearchQuery] = useState<string>('');
@@ -203,11 +204,10 @@ export default function App() {
     const fetchData = async () => {
       try {
         const baseUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5001/api' : 'https://api.mitoreboot.in/api');
-        const [priv, terms, fq, vid, config, fnd] = await Promise.all([
+        const [priv, terms, fq, config, fnd] = await Promise.all([
           fetch(`${baseUrl}/legal/PrivacyPolicy`).then(r => r.json()).catch(() => ({ content: '' })),
           fetch(`${baseUrl}/legal/TermsOfService`).then(r => r.json()).catch(() => ({ content: '' })),
           fetch(`${baseUrl}/faqs?platform=Website`).then(r => r.json()).catch(() => []),
-          fetch(`${baseUrl}/videos`).then(r => r.json()).catch(() => []),
           fetch(`${baseUrl}/config/public`).then(r => r.json()).catch(() => ({})),
           fetch(`${baseUrl}/founders`).then(r => r.json()).catch(() => [])
         ]);
@@ -215,8 +215,6 @@ export default function App() {
         if (terms.content) setTermsData(terms.content);
         setFaqsData(fq && fq.length > 0 ? fq : defaultFaqs);
         setFoundersData(fnd);
-        const webVideos = vid && vid.length > 0 ? vid.filter((v: any) => v.targetPlatform === 'Website' || v.targetPlatform === 'Both') : [];
-        setVideosData(webVideos.length > 0 ? webVideos : vid);
         if (config.appName) {
           const tagline = (!config.appTagline || config.appTagline === 'The circadian fasting app' || config.appTagline === 'Preventive Lifestyle & Cellular Health') ? 'Preventive Lifestyle App' : config.appTagline;
           setBranding({
@@ -1314,28 +1312,28 @@ export default function App() {
 
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4 sm:gap-6">
             {[
-              { title: '1. Secure Access', file: '/screenshot_login.png', desc: 'Encrypted Biometric & OTP Login' },
-              { title: '2. Dashboard', file: '/screenshot_dashboard.png', desc: 'Cellular Damage vs Repair' },
-              { title: '3. CGM Analytics', file: '/screenshot_reports.png', desc: 'Continuous Abbott Telemetry' },
-              { title: '4. Food & Spike Log', file: '/screenshot_foodlog.png', desc: 'Safe vs Dangerous Meals' },
-              { title: '5. Deep Analysis', file: '/screenshot_analysis.png', desc: 'Predictive Glucose Trends' }
+              { title: '1. Secure Access', file: '/screenshot_login_v2.jpg', desc: 'OTP & 5-Language Sign-In' },
+              { title: '2. Cellular Balance', file: '/screenshot_dashboard_v2.jpg', desc: 'Damage vs Repair Gauge' },
+              { title: '3. Health Store', file: '/screenshot_store_v2.jpg', desc: 'Curated Wellness Store' },
+              { title: '4. Cancer Care Mode', file: '/screenshot_cancer_care_v2.jpg', desc: 'Defense Shield & CGM' },
+              { title: '5. AI Food Scanner', file: '/screenshot_food_scanner_v2.jpg', desc: 'Instant Meal & Macro Scan' }
             ].map((scr, idx) => (
               <div
                 key={idx}
                 className="bg-white p-3 sm:p-4 rounded-3xl border border-slate-200 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all"
               >
-                <span className="text-[9px] sm:text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">
+                <span className="text-[9px] sm:text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1.5">
                   {scr.title}
                 </span>
-                <div className="aspect-[9/16] bg-slate-100 border border-slate-200/80 rounded-2xl overflow-hidden shadow-inner relative group">
+                <div className="aspect-[9/20] bg-white border border-slate-200/70 rounded-2xl overflow-hidden relative group">
                   <img
                     src={scr.file}
                     alt={scr.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                     loading="lazy"
                   />
                 </div>
-                <span className="text-[10px] font-bold text-slate-600 block mt-2 text-center truncate">
+                <span className="text-[10px] font-bold text-slate-600 block mt-2.5 text-center truncate">
                   {scr.desc}
                 </span>
               </div>
@@ -1344,42 +1342,142 @@ export default function App() {
         </div>
       </section>
 
-      {/* Video tutorials & Guides */}
-      {videosData.length > 0 && (
-        <section id="tutorials" className="py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-slate-200/60">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full mb-3 border border-blue-200/80">
-              <Play className="h-3.5 w-3.5 fill-blue-600" />
-              <span>Video Instructions</span>
-            </span>
-            <h2 className="text-3xl font-bold text-slate-900">Video Guides & Sensor Setup</h2>
-            <p className="text-sm text-slate-500 font-semibold mt-2">
-              Step-by-step video instructions on applying sensors, logging meals, and interpreting glucose spikes.
-            </p>
-          </div>
+      {/* Video Guides & Sensor Setup (In-App Paid Members Exclusive) */}
+      <section id="tutorials" className="py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-slate-200/60">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-amber-50 text-amber-700 text-xs font-bold rounded-full mb-3 border border-amber-200/80 shadow-2xs">
+            <Lock className="h-3.5 w-3.5 text-amber-600" />
+            <span>In-App Exclusive &bull; Paid Members</span>
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Video Guides &amp; Sensor Setup
+          </h2>
+          <p className="text-sm text-slate-500 font-semibold mt-2.5 leading-relaxed">
+            Step-by-step video instructions on applying CGM sensors, logging meals with AI, and interpreting glucose spikes — unlocked inside the mobile app for paid members.
+          </p>
+        </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
-            {videosData.map((video, idx) => (
-              <div key={idx} className="bg-slate-50 rounded-3xl overflow-hidden border border-slate-200 shadow-soft">
-                <div className="aspect-video bg-slate-200 flex items-center justify-center relative">
-                  <iframe
-                    src={getEmbedUrl(video.url)}
-                    className="w-full h-full border-none"
-                    title={video.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
+        <div className="relative rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white p-6 sm:p-10 border border-slate-800/90 shadow-2xl overflow-hidden">
+          {/* Ambient radial glow */}
+          <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-blue-600/20 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl" />
+
+          <div className="relative grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left: Value Proposition & Open-in-App CTAs */}
+            <div className="lg:col-span-7 space-y-6 text-left">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-[11px] font-black uppercase tracking-wider">
+                <Crown className="h-3.5 w-3.5 text-amber-400" />
+                <span>Premium Member Library &bull; App Only</span>
+              </div>
+
+              <div>
+                <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
+                  Watch Guided Setup &amp; Clinical Videos Inside the App
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-300 font-medium mt-2.5 leading-relaxed max-w-xl">
+                  To protect member-only clinical training, sensor setup tutorials and expert video discussions are not streamed on the public web. Sign in with an active plan on iOS or Android to watch in full HD.
+                </p>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3">
+                {[
+                  { title: 'FreeStyle Libre Sensor Setup', desc: 'Step-by-step sensor placement & LibreLinkUp sync' },
+                  { title: 'AI Food Scan & Spike Guides', desc: 'Meal portioning & post-meal glucose interpretation' },
+                  { title: 'Doctor & Stress Discussions', desc: 'Expert clinical talks on cortisol, sleep & cellular repair' },
+                  { title: '5 Regional Languages', desc: 'Watch seamlessly inside the mobile app' }
+                ].map((item, i) => (
+                  <div
+                    key={i}
+                    className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-sm flex items-start gap-3"
+                  >
+                    <div className="h-7 w-7 rounded-lg bg-blue-500/15 border border-blue-400/25 flex items-center justify-center shrink-0 mt-0.5">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-blue-400" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold text-white leading-snug">{item.title}</p>
+                      <p className="text-[11px] text-slate-400 font-medium mt-0.5 leading-snug">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => openAppOrStore('Educational')}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-black shadow-lg shadow-blue-600/30 transition-all cursor-pointer active:scale-[0.99]"
+                >
+                  <Smartphone className="h-4 w-4" />
+                  <span>Open in <BrandName appName={branding.appName} showTM={false} className="text-white" /> App</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowQRModal(true)}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-bold transition-all cursor-pointer"
+                >
+                  <QrCode className="h-4 w-4 text-blue-300" />
+                  <span>Scan QR to Get App</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Right: Frosted Locked Video Player Mockup */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl bg-slate-900/90 border border-white/10 shadow-2xl overflow-hidden backdrop-blur-xl">
+                <div
+                  onClick={() => openAppOrStore('Educational')}
+                  className="aspect-video relative bg-gradient-to-br from-slate-900 via-indigo-950/90 to-slate-950 flex flex-col items-center justify-center p-6 text-center cursor-pointer group border-b border-white/10"
+                >
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.18),transparent_65%)]" />
+                  <div className="relative h-14 w-14 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                    <Lock className="h-6 w-6 text-amber-300" />
+                  </div>
+                  <p className="relative text-sm font-black text-white mt-3.5 tracking-tight">
+                    Premium Video Library
+                  </p>
+                  <p className="relative text-[11px] text-slate-300 font-medium mt-1 max-w-[230px]">
+                    Unlock with an active membership inside the mobile app
+                  </p>
+                  <span className="relative mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600/90 group-hover:bg-blue-500 text-[10px] font-black uppercase tracking-wider text-white transition-colors">
+                    <Play className="h-2.5 w-2.5 fill-white" />
+                    <span>Open in App</span>
+                  </span>
                 </div>
-                <div className="p-5">
-                  <span className="text-[10px] font-bold text-primary uppercase bg-blue-50 px-2 py-0.5 rounded-full">{video.category}</span>
-                  <h4 className="text-base font-bold text-slate-800 mt-2">{video.title}</h4>
-                  <p className="text-xs text-slate-500 font-semibold mt-1">{video.description}</p>
+
+                <div className="p-4 space-y-2.5">
+                  {[
+                    { num: '01', title: 'CGM Sensor Application & Pairing', tag: 'Sensor Setup' },
+                    { num: '02', title: 'Reading Meal & Cortisol Spikes', tag: 'Analytics' },
+                    { num: '03', title: 'Clinical Stress & Cellular Repair', tag: 'Expert Talk' }
+                  ].map((vid) => (
+                    <button
+                      key={vid.num}
+                      type="button"
+                      onClick={() => openAppOrStore('Educational')}
+                      className="w-full p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="h-7 w-7 rounded-lg bg-slate-800 border border-white/10 text-[10px] font-black text-blue-300 flex items-center justify-center shrink-0">
+                          {vid.num}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-100 truncate">{vid.title}</p>
+                          <p className="text-[10px] text-slate-400 font-semibold">{vid.tag} &bull; Paid Members</p>
+                        </div>
+                      </div>
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-400/10 border border-amber-400/25 text-[10px] font-bold text-amber-300 shrink-0">
+                        <Lock className="h-3 w-3" />
+                        <span>App</span>
+                      </span>
+                    </button>
+                  ))}
                 </div>
               </div>
-            ))}
+            </div>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       {/* Meet Our Founders Section */}
       {foundersData.length > 0 && (

@@ -3517,7 +3517,7 @@ export const kn = {
   "pullToRefresh.syncingLogs": "ಜೀವಕೋಶದ ಲಾಗ್‌ಗಳು ಸಿಂಕ್ ಆಗುತ್ತಿವೆ...",
   "pullToRefresh.recordsUpToDate": "ದಾಖಲೆಗಳು ನವೀಕೃತಗೊಂಡಿವೆ",
 
-  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.3.3) ---
+  // --- WHATS NEW RELEASE HIGHLIGHTS (6.4.3) ---
   "whatsNew.streak.title": "ಸ್ಥಿರತೆ ಸರಣಿ ಮತ್ತು ಮೈಲಿಗಲ್ಲು ಪಯಣ",
   "whatsNew.streak.desc": "ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿಯೇ 7-ದಿನಗಳ ಪ್ರಗತಿ ಬಿಂದುಗಳು ಮತ್ತು ಮೈಲಿಗಲ್ಲು ಬಹುಮಾನಗಳೊಂದಿಗೆ ನಿಮ್ಮ ಅಭ್ಯಾಸದ ಸತತತೆಯನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ.",
   "whatsNew.pullrefresh.title": "ಸುಗಮ ಪುಲ್-ಟು-ರಿಫ್ರೆಶ್ ಮತ್ತು ಹ್ಯಾಪ್ಟಿಕ್ಸ್",

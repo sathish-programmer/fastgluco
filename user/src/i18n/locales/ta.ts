@@ -3518,7 +3518,7 @@ export const ta = {
   "pullToRefresh.syncingLogs": "செல்லுலார் தரவுகள் புதுப்பிக்கப்படுகின்றன...",
   "pullToRefresh.recordsUpToDate": "பதிவுகள் புதுப்பிக்கப்பட்டன",
 
-  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.3.3) ---
+  // --- WHATS NEW RELEASE HIGHLIGHTS (6.4.3) ---
   "whatsNew.streak.title": "தொடர் ஒழுக்கம் & மைல்கல் பயணம்",
   "whatsNew.streak.desc": "உங்கள் முகப்புப்பக்கத்தில் 7-நாள் முன்னேற்றப் புள்ளிகள் மற்றும் மைல்கல் நிலைகளுடன் பழக்கத் தொடர்ச்சியை எளிதாகக் கண்காணிக்கவும்.",
   "whatsNew.pullrefresh.title": "மென்மையான புதுப்பித்தல் & தொடு உணர்வு",

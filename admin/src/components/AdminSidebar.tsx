@@ -68,7 +68,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   pendingEditsCount = 0
 }) => {
   const [sidebarSearch, setSidebarSearch] = useState('');
-  const [currentHash, setCurrentHash] = useState(() => 
+  const [currentHash, setCurrentHash] = useState(() =>
     typeof window !== 'undefined' ? window.location.hash.replace(/^#\/?/, '').split('?')[0] : ''
   );
 
@@ -128,11 +128,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             handleNavClick(viewId);
           }
         }}
-        className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-          isActive
+        className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${isActive
             ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black shadow-sm shadow-blue-500/25 ring-1 ring-white/10'
             : 'text-slate-400 hover:text-white hover:bg-slate-800/70 font-semibold'
-        }`}
+          }`}
       >
         <div className="flex items-center gap-2 truncate">
           {icon ? (
@@ -144,13 +143,12 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         </div>
         {badge && (
           <span
-            className={`text-[9px] font-black px-1.5 py-0.5 rounded border shrink-0 ${
-              badgeColor === 'emerald'
+            className={`text-[9px] font-black px-1.5 py-0.5 rounded border shrink-0 ${badgeColor === 'emerald'
                 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
                 : badgeColor === 'amber'
                   ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
                   : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
-            }`}
+              }`}
           >
             {badge}
           </span>
@@ -174,11 +172,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         type="button"
         onClick={() => handleNavClick(viewId)}
         title={label}
-        className={`w-11 h-11 mx-auto rounded-xl flex items-center justify-center relative transition-all cursor-pointer ${
-          isActive
+        className={`w-11 h-11 mx-auto rounded-xl flex items-center justify-center relative transition-all cursor-pointer ${isActive
             ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/30 ring-1 ring-white/10'
             : 'text-slate-400 hover:text-white hover:bg-slate-800/80'
-        }`}
+          }`}
       >
         {icon}
         {badgeCount !== undefined && badgeCount > 0 && (
@@ -197,14 +194,12 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
   return (
     <aside
-      className={`h-screen sticky top-0 flex flex-col shrink-0 bg-[#0c1322] text-slate-300 border-r border-slate-800/80 shadow-2xl z-30 transition-all duration-300 select-none ${
-        sidebarCollapsed ? 'w-20' : 'w-64'
-      }`}
+      className={`h-screen sticky top-0 flex flex-col shrink-0 bg-[#0c1322] text-slate-300 border-r border-slate-800/80 shadow-2xl z-30 transition-all duration-300 select-none ${sidebarCollapsed ? 'w-20' : 'w-64'
+        }`}
     >
       {/* Brand Header */}
-      <div className={`border-b border-slate-800/80 flex items-center overflow-hidden bg-slate-900/40 shrink-0 ${
-        sidebarCollapsed ? 'flex-col justify-center p-3 gap-2' : 'justify-between p-4 gap-2'
-      }`}>
+      <div className={`border-b border-slate-800/80 flex items-center overflow-hidden bg-slate-900/40 shrink-0 ${sidebarCollapsed ? 'flex-col justify-center p-3 gap-2' : 'justify-between p-4 gap-2'
+        }`}>
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-sm shrink-0">
             {paymentConfig?.appLogoUrl ? (
@@ -260,9 +255,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       )}
 
       {/* Scrollable Navigation Body */}
-      <nav className={`flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-thin ${
-        sidebarCollapsed ? 'p-2 space-y-2 flex flex-col items-center' : 'p-3 space-y-3.5'
-      }`}>
+      <nav className={`flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-thin ${sidebarCollapsed ? 'p-2 space-y-2 flex flex-col items-center' : 'p-3 space-y-3.5'
+        }`}>
         {/* COLLAPSED ICON DOCK (When sidebar is collapsed, show icons for all 9 sections) */}
         {sidebarCollapsed ? (
           <>
@@ -289,11 +283,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               <button
                 type="button"
                 onClick={() => handleNavClick('dashboard')}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeView === 'dashboard'
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeView === 'dashboard'
                     ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25 ring-1 ring-white/10'
                     : 'hover:bg-slate-800/70 text-slate-400 hover:text-white'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-2.5">
                   <LayoutDashboard className="h-4 w-4 shrink-0" />
@@ -304,11 +297,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               <button
                 type="button"
                 onClick={() => handleNavClick('patient-activity')}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeView === 'patient-activity'
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeView === 'patient-activity'
                     ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25 ring-1 ring-white/10'
                     : 'hover:bg-slate-800/70 text-slate-400 hover:text-white'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-2.5">
                   <Activity className="h-4 w-4 shrink-0 text-emerald-400" />
@@ -339,9 +331,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     </span>
                   )}
                   <ChevronDown
-                    className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${
-                      isGroupExpanded('users') ? 'rotate-180' : ''
-                    }`}
+                    className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${isGroupExpanded('users') ? 'rotate-180' : ''
+                      }`}
                   />
                 </div>
               </button>
@@ -375,7 +366,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                               return;
                             }
                           }
-                        } catch {}
+                        } catch { }
                         handleNavClick('doctors-management');
                       } else {
                         handleNavClick('doctors-management');
@@ -405,9 +396,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   </span>
                 </div>
                 <ChevronDown
-                  className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${
-                    isGroupExpanded('appointments') ? 'rotate-180' : ''
-                  }`}
+                  className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${isGroupExpanded('appointments') ? 'rotate-180' : ''
+                    }`}
                 />
               </button>
 
@@ -440,9 +430,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   </span>
                 </div>
                 <ChevronDown
-                  className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${
-                    isGroupExpanded('store') ? 'rotate-180' : ''
-                  }`}
+                  className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${isGroupExpanded('store') ? 'rotate-180' : ''
+                    }`}
                 />
               </button>
 
@@ -476,9 +465,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   </span>
                 </div>
                 <ChevronDown
-                  className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${
-                    isGroupExpanded('revenueAnalytics') ? 'rotate-180' : ''
-                  }`}
+                  className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${isGroupExpanded('revenueAnalytics') ? 'rotate-180' : ''
+                    }`}
                 />
               </button>
 
@@ -513,9 +501,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   </span>
                 </div>
                 <ChevronDown
-                  className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${
-                    isGroupExpanded('reports') ? 'rotate-180' : ''
-                  }`}
+                  className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${isGroupExpanded('reports') ? 'rotate-180' : ''
+                    }`}
                 />
               </button>
 
@@ -551,16 +538,15 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   </span>
                 </div>
                 <ChevronDown
-                  className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${
-                    isGroupExpanded('telemetry') ? 'rotate-180' : ''
-                  }`}
+                  className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${isGroupExpanded('telemetry') ? 'rotate-180' : ''
+                    }`}
                 />
               </button>
 
               {isGroupExpanded('telemetry') && (
                 <div className="pl-2 space-y-0.5 border-l-2 border-slate-800/80 ml-4 my-1">
                   {renderSubItem('app-health', 'App Health Overview', 'Live', 'emerald', <Activity className="w-3.5 h-3.5 text-emerald-400" />)}
-                  {renderSubItem('app-health/versions', 'Version Enforcement Rules', 'v6.3.3', 'blue', <Layers className="w-3.5 h-3.5 text-blue-400" />)}
+                  {renderSubItem('app-health/versions', 'Version Enforcement Rules', '6.4.3', 'blue', <Layers className="w-3.5 h-3.5 text-blue-400" />)}
                   {renderSubItem('app-health/crashes', 'Crash & ANR Diagnostics', undefined, 'amber', <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />)}
                   {renderSubItem('app-health/telemetry', 'Mobile Telemetry & Device Stats')}
                   {renderSubItem('app-health/store-credentials', 'Store Credentials & Keys')}
@@ -585,9 +571,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   </span>
                 </div>
                 <ChevronDown
-                  className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${
-                    isGroupExpanded('settings') ? 'rotate-180' : ''
-                  }`}
+                  className={`h-3 w-3 text-slate-500 transition-transform duration-200 ${isGroupExpanded('settings') ? 'rotate-180' : ''
+                    }`}
                 />
               </button>
 
@@ -608,9 +593,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       </nav>
 
       {/* User Profile & Sign Out Footer (Always Pinned to Bottom) */}
-      <div className={`border-t border-slate-800/80 bg-slate-900/80 shrink-0 mt-auto ${
-        sidebarCollapsed ? 'p-2 flex flex-col items-center gap-2' : 'p-3'
-      }`}>
+      <div className={`border-t border-slate-800/80 bg-slate-900/80 shrink-0 mt-auto ${sidebarCollapsed ? 'p-2 flex flex-col items-center gap-2' : 'p-3'
+        }`}>
         {sidebarCollapsed ? (
           <div
             className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs mb-1"
@@ -636,9 +620,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         <button
           type="button"
           onClick={logout}
-          className={`rounded-xl text-xs font-bold text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 border border-transparent hover:border-rose-900/40 transition-all cursor-pointer flex items-center justify-center ${
-            sidebarCollapsed ? 'w-10 h-10' : 'w-full px-3 py-2 justify-start gap-2.5'
-          }`}
+          className={`rounded-xl text-xs font-bold text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 border border-transparent hover:border-rose-900/40 transition-all cursor-pointer flex items-center justify-center ${sidebarCollapsed ? 'w-10 h-10' : 'w-full px-3 py-2 justify-start gap-2.5'
+            }`}
           title="Sign Out"
         >
           <LogOut className="h-4 w-4 shrink-0" />

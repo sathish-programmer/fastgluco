@@ -3518,7 +3518,7 @@ export const hi = {
   "pullToRefresh.syncingLogs": "डेटा सिंक हो रहा है...",
   "pullToRefresh.recordsUpToDate": "रिकॉर्ड अपडेट हो गए हैं",
 
-  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.3.3) ---
+  // --- WHATS NEW RELEASE HIGHLIGHTS (6.4.3) ---
   "whatsNew.streak.title": "निरंतरता स्ट्रीक और मील का पत्थर यात्रा",
   "whatsNew.streak.desc": "अपने डैशबोर्ड पर ही 7-दिवसीय प्रगति बिंदुओं और मील के पत्थर के स्तर के साथ अपनी आदत की निरंतरता को ट्रैक करें।",
   "whatsNew.pullrefresh.title": "सहज पुल-टू-रिफ्रेश और हैप्टिक्स",

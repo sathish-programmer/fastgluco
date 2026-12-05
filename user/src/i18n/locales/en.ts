@@ -3519,7 +3519,7 @@ export const en = {
   "pullToRefresh.syncingLogs": "Syncing Cellular Logs...",
   "pullToRefresh.recordsUpToDate": "Records Up to Date",
 
-  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.3.3) ---
+  // --- WHATS NEW RELEASE HIGHLIGHTS (6.4.3) ---
   "whatsNew.streak.title": "Consistency Streak & Milestone Journey",
   "whatsNew.streak.desc": "Track your habit consistency with a sleek micro-badge, 7-day progress dots, and milestone level rewards right on your dashboard.",
   "whatsNew.pullrefresh.title": "Smooth Pull-to-Refresh & Haptics",

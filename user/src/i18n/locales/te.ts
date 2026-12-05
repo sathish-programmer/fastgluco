@@ -3518,7 +3518,7 @@ export const te = {
   "pullToRefresh.syncingLogs": "సెల్యులార్ లాగ్‌లు సమకాలీకరించబడుతున్నాయి...",
   "pullToRefresh.recordsUpToDate": "రికార్డులు తాజాగా ఉన్నాయి",
 
-  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.3.3) ---
+  // --- WHATS NEW RELEASE HIGHLIGHTS (6.4.3) ---
   "whatsNew.streak.title": "స్థిరత్వ స్ట్రీక్ & మైలురాయి ప్రయాణం",
   "whatsNew.streak.desc": "మీ డ్యాష్‌బోర్డ్‌లోనే 7-రోజుల పురోగతి చుక్కలు మరియు మైలురాయి రివార్డులతో అలవాటు స్థిరత్వాన్ని ట్రాక్ చేయండి.",
   "whatsNew.pullrefresh.title": "సులభమైన పుల్-టు-రిఫ్రెష్ & హాప్టిక్స్",
