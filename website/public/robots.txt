@@ -22,4 +22,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://mitoreboot.in/sitemap.xml
+Sitemap: https://www.mitoreboot.in/sitemap.xml
