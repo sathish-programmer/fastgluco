@@ -1749,18 +1749,32 @@ export class AdminController {
         const sent = await FCMService.sendPushNotification(resolvedUserId, title, body, 'General');
 
         if (sent) {
-          return res.status(200).json({ message: `Push notification delivered to "${displayName}".` });
+          return res.status(200).json({ message: `Push notification delivered to "${displayName}".`, success: true });
         } else if (!hasToken) {
           return res.status(200).json({
-            message: `Notification saved to in-app inbox for "${displayName}", but this user has not registered a mobile push token yet. They must log in on their mobile device and grant notification permission.`
+            message: `Notification saved to in-app inbox for "${displayName}", but this user has not registered a mobile push token yet. They must log in on their mobile device and grant notification permission.`,
+            success: false
           });
         } else {
-          return res.status(200).json({ message: `Notification processed for "${displayName}".` });
+          return res.status(200).json({
+            message: `Saved to the in-app inbox for "${displayName}", but none of their devices accepted the push (expired tokens were removed). Ask them to reopen the app on their phone.`,
+            success: false
+          });
         }
       } else {
         // Broadcast to all (handled internally by FCMService, creating a single broadcast record)
-        const count = await FCMService.broadcastNotification(title, body);
-        return res.status(200).json({ message: `Broadcasted notification to ${count} devices.` });
+        const r = await FCMService.broadcastNotification(title, body);
+        const noToken = Math.max(r.activeUsers - r.usersWithTokens, 0);
+        const parts = [
+          `Push delivered to ${r.delivered} of ${r.devices} devices (${r.usersReached} of ${r.usersWithTokens} users with the app's notifications on).`
+        ];
+        if (r.prunedTokens > 0) parts.push(`${r.prunedTokens} expired device tokens were removed.`);
+        if (noToken > 0) parts.push(`${noToken} users have no push token and will only see it in the in-app bell.`);
+        return res.status(200).json({
+          message: parts.join(' '),
+          success: r.delivered > 0,
+          result: r
+        });
       }
     } catch (error: any) {
       return res.status(500).json({ message: error.message || 'Error sending push.' });
@@ -2282,23 +2296,35 @@ export class AdminController {
         if (emailRegex.test(userId)) {
           // Find by email when an email string is provided
           user = await User.findOne({ email: userId });
-        } else {
-          // Assume ObjectId otherwise
+        } else if (mongoose.Types.ObjectId.isValid(userId)) {
           user = await User.findById(userId);
         }
-        if (user && user.email) {
-          await EmailService.sendManualAdminEmail(user.email, title, body);
-        }
-      } else {
-        const users = await User.find({ email: { $exists: true, $ne: '' } });
-        for (const u of users) {
-          if (u.email) {
-            await EmailService.sendManualAdminEmail(u.email, title, body);
-          }
-        }
+        if (!user) return res.status(404).json({ message: `No user found for "${userId}".` });
+        if (!user.email) return res.status(400).json({ message: 'This user has no email address.' });
+        const ok = await EmailService.sendManualAdminEmail(user.email, title, body);
+        if (!ok) return res.status(502).json({ message: `The email server rejected the email to ${user.email}. Check the server logs.` });
+        return res.status(200).json({ message: `Email handed to the email server for ${user.email}. If it doesn't arrive, check spam and the Brevo logs.` });
       }
 
-      return res.status(200).json({ message: 'Email(s) sent successfully.' });
+      // Broadcast: only active accounts (not deleted or blocked)
+      const users = await User.find({
+        email: { $exists: true, $ne: '' },
+        isDeleted: { $ne: true },
+        isBlocked: { $ne: true }
+      }).select('email').lean();
+      let sent = 0;
+      let failed = 0;
+      for (const u of users as any[]) {
+        if (!u.email) continue;
+        if (await EmailService.sendManualAdminEmail(u.email, title, body)) sent++;
+        else failed++;
+      }
+      console.log(`[ManualEmail] Broadcast "${title}": ${sent} accepted by the email server, ${failed} rejected.`);
+      return res.status(failed > 0 && sent === 0 ? 502 : 200).json({
+        message: `Email accepted by the email server for ${sent} of ${sent + failed} users${failed ? ` (${failed} rejected, see server logs)` : ''}. Delivery to inboxes is shown in the Brevo logs.`,
+        sent,
+        failed
+      });
     } catch (err: any) {
       return res.status(500).json({ message: err.message || 'Error sending manual email' });
     }

@@ -1151,12 +1151,18 @@ export class EmailService {
   /**
    * Send Manual Admin Email to User
    */
-  public static async sendManualAdminEmail(email: string, title: string, body: string) {
+  public static async sendManualAdminEmail(email: string, title: string, body: string): Promise<boolean> {
     const { appName, appTagline } = await EmailService.getBranding();
     const html = generateEmailTemplate(title, `
       <p>${body.replace(/\n/g, '<br/>')}</p>
     `, appName, appTagline);
-    try { await transporter.sendMail({ from: `"${appName} Admin" <support@mitoreboot.in>`, to: email, subject: title, html }); } catch (err) { console.error(err); }
+    try {
+      await transporter.sendMail({ from: `"${appName} Admin" <support@mitoreboot.in>`, to: email, subject: title, html });
+      return true;
+    } catch (err) {
+      console.error(`[EmailService] Manual admin email to ${email} failed:`, err);
+      return false;
+    }
   }
 
   /**

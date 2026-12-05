@@ -10,6 +10,22 @@ export interface SendPushOptions {
   metadata?: INotificationMetadata;
 }
 
+export interface BroadcastResult {
+  /** Active (not blocked/deleted) users */
+  activeUsers: number;
+  /** Active users with at least one push token */
+  usersWithTokens: number;
+  /** Unique device tokens attempted */
+  devices: number;
+  delivered: number;
+  failed: number;
+  /** Users with at least one device that accepted the push */
+  usersReached: number;
+  prunedTokens: number;
+  /** FCM error code -> count */
+  errors: Record<string, number>;
+}
+
 export class FCMService {
   /**
    * Returns true when the user's push preferences suppress this notification type.
@@ -389,92 +405,141 @@ export class FCMService {
   }
 
   /**
-   * Broadcast push notification to all active users
+   * Broadcast push notification to all active users.
+   * Returns real delivery counts from FCM and prunes tokens FCM reports as dead.
    */
   public static async broadcastNotification(
     title: string,
     body: string,
     extraData?: Record<string, string>
-  ): Promise<number> {
-    try {
-      // 1. Create broadcast in-app notification record
-      await Notification.create({
-        title,
-        body,
-        type: 'General',
-        isRead: false,
-        sentAt: new Date(),
-        isSent: true
+  ): Promise<BroadcastResult> {
+    const result: BroadcastResult = {
+      activeUsers: 0,
+      usersWithTokens: 0,
+      devices: 0,
+      delivered: 0,
+      failed: 0,
+      usersReached: 0,
+      prunedTokens: 0,
+      errors: {}
+    };
+
+    // 1. In-app broadcast record (shown in every user's bell, push or not)
+    await Notification.create({
+      title,
+      body,
+      type: 'General',
+      isRead: false,
+      sentAt: new Date(),
+      isSent: true
+    });
+
+    result.activeUsers = await User.countDocuments({ isBlocked: false, isDeleted: false });
+
+    // 2. Collect tokens per user (a token is sent once even if it appears on two accounts)
+    const users = await User.find({
+      $or: [
+        { 'fcmTokens.0': { $exists: true } },
+        { fcmToken: { $exists: true, $ne: '' } }
+      ],
+      isBlocked: false,
+      isDeleted: false
+    }).select('fcmTokens fcmToken').lean();
+
+    const tokenOwners = new Map<string, Set<string>>();
+    users.forEach((u: any) => {
+      const userId = String(u._id);
+      FCMService.collectTokens(u).forEach((token) => {
+        if (!tokenOwners.has(token)) tokenOwners.set(token, new Set());
+        tokenOwners.get(token)!.add(userId);
       });
+    });
 
-      // 2. Fetch all unique tokens across all active users
-      const users = await User.find({
-        $or: [
-          { 'fcmTokens.0': { $exists: true } },
-          { fcmToken: { $exists: true, $ne: '' } }
-        ],
-        isBlocked: false,
-        isDeleted: false
-      }).select('fcmTokens fcmToken');
-
-      const allTokens = new Set<string>();
-      users.forEach((u) => {
-        if (Array.isArray(u.fcmTokens)) {
-          u.fcmTokens.forEach((dt) => {
-            if (dt && dt.token && dt.token.trim()) allTokens.add(dt.token.trim());
-          });
-        }
-        if (u.fcmToken && u.fcmToken.trim()) {
-          allTokens.add(u.fcmToken.trim());
-        }
-      });
-
-      const tokenList = Array.from(allTokens);
-      if (tokenList.length === 0) {
-        console.log('[FCM Broadcast] No registered tokens found.');
-        return 0;
-      }
-
-      console.log(`[FCM Broadcast] Broadcasting to ${tokenList.length} devices...`);
-
-      // 3. Batch dispatch in chunks of 500 (Firebase Multicast limit)
-      const batchSize = 500;
-      let totalSuccess = 0;
-
-      for (let i = 0; i < tokenList.length; i += batchSize) {
-        const batchTokens = tokenList.slice(i, i + batchSize);
-        const message: admin.messaging.MulticastMessage = {
-          tokens: batchTokens,
-          notification: { title, body },
-          data: {
-            notificationType: 'General',
-            route: 'Notifications',
-            timestamp: new Date().toISOString(),
-            ...(extraData || {})
-          },
-          android: {
-            priority: 'high',
-            notification: {
-              channelId: 'mitoreboot_notifications',
-              sound: 'health_bell',
-              icon: 'ic_stat_notification',
-              color: '#0D9488'
-            }
-          },
-          apns: {
-            headers: { 'apns-priority': '10' },
-            payload: { aps: { sound: 'health_bell.wav' } }
-          }
-        };
-
-        const res = await admin.messaging().sendEachForMulticast(message);
-        totalSuccess += res.successCount;
-      }
-
-      return totalSuccess;
-    } catch (error) {
-      console.error('[FCM Broadcast] Error broadcasting notification:', error);
-      return 0;
+    const tokenList = Array.from(tokenOwners.keys());
+    result.usersWithTokens = users.length;
+    result.devices = tokenList.length;
+    if (tokenList.length === 0) {
+      console.log('[FCM Broadcast] No registered tokens found.');
+      return result;
     }
+
+    console.log(`[FCM Broadcast] Broadcasting to ${tokenList.length} devices of ${users.length} users...`);
+
+    const deadTokens: string[] = [];
+    const reachedUsers = new Set<string>();
+
+    // 3. Batch dispatch in chunks of 500 (Firebase multicast limit)
+    const batchSize = 500;
+    for (let i = 0; i < tokenList.length; i += batchSize) {
+      const batchTokens = tokenList.slice(i, i + batchSize);
+      const message: admin.messaging.MulticastMessage = {
+        tokens: batchTokens,
+        notification: { title, body },
+        data: {
+          notificationType: 'General',
+          route: 'Notifications',
+          timestamp: new Date().toISOString(),
+          ...(extraData || {})
+        },
+        android: {
+          priority: 'high',
+          notification: {
+            channelId: 'mitoreboot_notifications',
+            sound: 'health_bell',
+            icon: 'ic_stat_notification',
+            color: '#0D9488'
+          }
+        },
+        apns: {
+          headers: { 'apns-priority': '10' },
+          payload: { aps: { sound: 'health_bell.wav' } }
+        }
+      };
+
+      try {
+        const res = await admin.messaging().sendEachForMulticast(message);
+        result.delivered += res.successCount;
+        result.failed += res.failureCount;
+        res.responses.forEach((r, idx) => {
+          const token = batchTokens[idx];
+          if (r.success) {
+            tokenOwners.get(token)?.forEach((id) => reachedUsers.add(id));
+            return;
+          }
+          const code = r.error?.code || 'unknown';
+          result.errors[code] = (result.errors[code] || 0) + 1;
+          if (FCMService.DEAD_TOKEN_CODES.includes(code)) deadTokens.push(token);
+        });
+      } catch (error: any) {
+        // Whole batch rejected (e.g. Firebase credentials or quota): count every token as failed
+        const code = error?.code || 'batch-error';
+        console.error('[FCM Broadcast] Batch failed:', error?.message || error);
+        result.failed += batchTokens.length;
+        result.errors[code] = (result.errors[code] || 0) + batchTokens.length;
+      }
+    }
+
+    result.usersReached = reachedUsers.size;
+
+    // 4. Remove dead tokens so future sends don't count them
+    if (deadTokens.length > 0) {
+      try {
+        await User.updateMany(
+          { 'fcmTokens.token': { $in: deadTokens } },
+          { $pull: { fcmTokens: { token: { $in: deadTokens } } } }
+        );
+        await User.updateMany({ fcmToken: { $in: deadTokens } }, { $unset: { fcmToken: 1 } });
+        result.prunedTokens = deadTokens.length;
+      } catch (pruneErr: any) {
+        console.error('[FCM Broadcast] Failed to prune dead tokens:', pruneErr?.message || pruneErr);
+      }
+    }
+
+    console.log(
+      `[FCM Broadcast] Done: ${result.delivered}/${result.devices} devices delivered, ${result.failed} failed, ` +
+      `${result.usersReached}/${result.usersWithTokens} users reached, ${result.prunedTokens} dead tokens removed` +
+      (Object.keys(result.errors).length ? `, errors ${JSON.stringify(result.errors)}` : '')
+    );
+    return result;
   }
 }

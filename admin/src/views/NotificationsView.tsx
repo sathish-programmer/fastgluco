@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import {
   Calendar,
   Send,
-  CheckCircle
+  CheckCircle,
+  AlertTriangle
 } from 'lucide-react';
 
 
@@ -24,10 +25,29 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, to
     title: '',
     body: ''
   });
-  const [pushStatus, setPushStatus] = useState<string | null>(null);
+  type SendStatus = { text: string; ok: boolean } | null;
+  const [pushStatus, setPushStatus] = useState<SendStatus>(null);
+  const [emailStatus, setEmailStatus] = useState<SendStatus>(null);
+  const [sendingPush, setSendingPush] = useState(false);
+  const [sendingEmail, setSendingEmail] = useState(false);
+
+  const StatusBox = ({ status }: { status: SendStatus }) =>
+    status ? (
+      <div
+        className={`p-4 rounded-xl flex items-start space-x-2 text-xs font-semibold border ${
+          status.ok ? 'bg-green-50 border-green-100 text-success' : 'bg-amber-50 border-amber-200 text-amber-800'
+        }`}
+      >
+        {status.ok ? <CheckCircle className="h-5 w-5 shrink-0" /> : <AlertTriangle className="h-5 w-5 shrink-0" />}
+        <span>{status.text}</span>
+      </div>
+    ) : null;
+
   const handleSendPush = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sendingPush) return;
     setPushStatus(null);
+    setSendingPush(true);
     try {
       const isScheduled = !!pushForm.scheduledFor;
       const endpoint = isScheduled ? `${apiUrl}/admin/notifications/schedule` : `${apiUrl}/admin/notifications/send`;
@@ -51,18 +71,25 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, to
       const data = await response.json();
 
       if (response.ok) {
-        setPushStatus(isScheduled ? 'Push notification scheduled successfully!' : 'Push notification broadcasted successfully!');
+        const text = data.message || (isScheduled ? 'Push notification scheduled.' : 'Push notification sent.');
+        // Broadcasts report success=false when no device accepted the push
+        setPushStatus({ text, ok: data.success !== false });
         setPushForm({ userId: '', title: '', body: '', scheduledFor: '' });
       } else {
-        alert(data.message || 'Error occurred.');
+        setPushStatus({ text: data.message || 'Error occurred.', ok: false });
       }
     } catch (e) {
       console.error(e);
+      setPushStatus({ text: 'Could not reach the server. Nothing was sent.', ok: false });
+    } finally {
+      setSendingPush(false);
     }
   };
   const handleSendManualEmail = async (e: React.FormEvent) => {
     e.preventDefault();
-    setPushStatus(null);
+    if (sendingEmail) return;
+    setEmailStatus(null);
+    setSendingEmail(true);
     try {
       const payload = {
         title: emailForm.title,
@@ -81,13 +108,16 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, to
 
       const data = await response.json();
       if (response.ok) {
-        setPushStatus('Email dispatched successfully!');
+        setEmailStatus({ text: data.message || 'Email sent.', ok: !data.failed });
         setEmailForm({ userId: '', title: '', body: '' });
       } else {
-        alert(data.message || 'Error sending email.');
+        setEmailStatus({ text: data.message || 'Error sending email.', ok: false });
       }
     } catch (e) {
       console.error(e);
+      setEmailStatus({ text: 'Could not reach the server. Nothing was sent.', ok: false });
+    } finally {
+      setSendingEmail(false);
     }
   };
 
@@ -99,12 +129,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, to
                   <p className="text-xs text-slate-400 font-semibold mt-0.5">Send custom FCM push alerts immediately or schedule them for the future.</p>
                 </div>
 
-                {pushStatus && (
-                  <div className="p-4 bg-green-50 border border-green-100 text-success rounded-xl flex items-center space-x-2 text-xs font-semibold">
-                    <CheckCircle className="h-5 w-5 shrink-0" />
-                    <span>{pushStatus}</span>
-                  </div>
-                )}
+                <StatusBox status={pushStatus} />
 
                 <form onSubmit={handleSendPush} className="space-y-4">
                   <div>
@@ -157,10 +182,11 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, to
 
                   <button
                     type="submit"
-                    className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3.5 px-4 rounded-xl shadow-soft flex items-center justify-center space-x-2"
+                    disabled={sendingPush}
+                    className="w-full bg-primary hover:bg-primary-dark disabled:opacity-60 disabled:cursor-wait text-white font-bold py-3.5 px-4 rounded-xl shadow-soft flex items-center justify-center space-x-2"
                   >
                     <Send className="h-4.5 w-4.5" />
-                    <span>{pushForm.scheduledFor ? 'Schedule Notification' : 'Broadcast Instantly'}</span>
+                    <span>{sendingPush ? 'Sending…' : pushForm.scheduledFor ? 'Schedule Notification' : 'Broadcast Instantly'}</span>
                   </button>
                 </form>
               </div>
@@ -171,14 +197,16 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, to
                   <p className="text-xs text-slate-400 font-semibold mt-0.5">Send custom email to a specific user or all users.</p>
                 </div>
 
+                <StatusBox status={emailStatus} />
+
                 <form onSubmit={handleSendManualEmail} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Recipient User ID (Optional)</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Recipient (email or user ID - optional)</label>
                     <input
                       type="text"
                       value={emailForm.userId}
                       onChange={(e) => setEmailForm({ ...emailForm, userId: e.target.value })}
-                      placeholder="Broadcast to all users with email if left blank"
+                      placeholder="Enter an email, or leave blank to send to all active users"
                       className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary"
                     />
                   </div>
@@ -208,10 +236,11 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, to
 
                   <button
                     type="submit"
-                    className="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-soft flex items-center justify-center space-x-2"
+                    disabled={sendingEmail}
+                    className="w-full bg-slate-800 hover:bg-slate-700 disabled:opacity-60 disabled:cursor-wait text-white font-bold py-3.5 px-4 rounded-xl shadow-soft flex items-center justify-center space-x-2"
                   >
                     <Send className="h-4.5 w-4.5" />
-                    <span>Send Email</span>
+                    <span>{sendingEmail ? 'Sending…' : 'Send Email'}</span>
                   </button>
                 </form>
               </div>
