@@ -1037,10 +1037,10 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
               <span>Your Health Data is Safe & Never Shared</span>
             </div>
             <p className="text-center text-[11px] text-slate-400 leading-relaxed">
-              By continuing, you agree to our{' '}
-              <button type="button" onClick={() => setLegalDoc('Terms of Service')} className="font-semibold text-slate-500 underline underline-offset-2 hover:text-primary cursor-pointer">Terms</button>
-              {' '}and{' '}
-              <button type="button" onClick={() => setLegalDoc('Privacy Policy')} className="font-semibold text-slate-500 underline underline-offset-2 hover:text-primary cursor-pointer">Privacy Policy</button>.
+              {t('auth.byContinuingAgree', 'By continuing, you agree to our')}{' '}
+              <button type="button" onClick={() => setLegalDoc('Terms of Service')} className="font-semibold text-slate-500 underline underline-offset-2 hover:text-primary cursor-pointer">{t('auth.termsShort', 'Terms')}</button>
+              {' '}{t('common.and', 'and')}{' '}
+              <button type="button" onClick={() => setLegalDoc('Privacy Policy')} className="font-semibold text-slate-500 underline underline-offset-2 hover:text-primary cursor-pointer">{t('profile.privacyPolicy', 'Privacy Policy')}</button>.
             </p>
           </form>
         ) : (
@@ -1184,7 +1184,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                       <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce"></span>
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 font-medium">We'll fill the code when the SMS arrives, or type it below.</p>
+                  <p className="text-[11px] text-slate-500 font-medium">{t('auth.autoReadingSmsDesc', "We'll fill the code when the SMS arrives, or type it below.")}</p>
                 </div>
               </div>
             ) : null}

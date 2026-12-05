@@ -608,7 +608,7 @@ export const EnvironmentalExposuresLogScreen: React.FC<EnvironmentalExposuresLog
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10px] font-black bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
                               <ShieldAlert className="w-3.5 h-3.5 text-rose-500" />
-                              {t('environmental.riskFlagged', `Risk (${score})`)}
+                              {t('environmental.riskFlagged', { score }, `Risk (${score})`)}
                             </span>
                           )}
 

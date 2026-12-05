@@ -292,12 +292,12 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
   ];
 
   const notifRows: { key: keyof NotificationChannelPreferences; title: string; desc: string; time?: [string, (v: string) => void]; locked?: ('push' | 'email' | 'sms')[] }[] = [
-    { key: 'dailyCheckin', title: 'Daily Check-in', desc: 'A daily reminder to log your meals, habits and how you feel', time: [checkinReminderTime, setCheckinReminderTime] },
-    { key: 'dailyMotivation', title: 'Daily Motivation', desc: 'One short health tip a day (skipped if you already saw it in the app)', time: [dailyMotivationTime, setDailyMotivationTime] },
-    { key: 'habitReminders', title: 'Habits & Breathwork', desc: 'Fasting windows, box breathing and stillness reminders', time: [habitsReminderTime, setHabitsReminderTime] },
-    { key: 'healthInsights', title: 'Biomarkers & Spikes', desc: 'Glucose spikes, blood pressure and cycle alerts', time: [biomarkersReminderTime, setBiomarkersReminderTime] },
-    { key: 'reportUpload', title: 'Report Upload Reminders', desc: 'Reminders to upload new blood tests and reports', time: [reportUploadReminderTime, setReportUploadReminderTime] },
-    { key: 'orderUpdates', title: 'Orders & Deliveries', desc: 'Order confirmation, shipping updates and receipts', locked: ['push', 'email'] }
+    { key: 'dailyCheckin', title: t('notif.catDailyCheckinTitle', 'Daily Check-in'), desc: t('notif.catDailyCheckinDesc', 'A daily reminder to log your meals, habits and how you feel'), time: [checkinReminderTime, setCheckinReminderTime] },
+    { key: 'dailyMotivation', title: t('notif.catDailyMotivationTitle', 'Daily Motivation'), desc: t('notif.catDailyMotivationDesc', 'One short health tip a day (skipped if you already saw it in the app)'), time: [dailyMotivationTime, setDailyMotivationTime] },
+    { key: 'habitReminders', title: t('notif.catHabitsTitle', 'Habits & Breathwork'), desc: t('notif.catHabitsDesc', 'Fasting windows, box breathing and stillness reminders'), time: [habitsReminderTime, setHabitsReminderTime] },
+    { key: 'healthInsights', title: t('notif.catBiomarkersTitle', 'Biomarkers & Spikes'), desc: t('notif.catBiomarkersDesc', 'Glucose spikes, blood pressure and cycle alerts'), time: [biomarkersReminderTime, setBiomarkersReminderTime] },
+    { key: 'reportUpload', title: t('notif.catReportUploadTitle', 'Report Upload Reminders'), desc: t('notif.catReportUploadDesc', 'Reminders to upload new blood tests and reports'), time: [reportUploadReminderTime, setReportUploadReminderTime] },
+    { key: 'orderUpdates', title: t('notif.catOrdersTitle', 'Orders & Deliveries'), desc: t('notif.catOrdersDesc', 'Order confirmation, shipping updates and receipts'), locked: ['push', 'email'] }
   ];
 
   // Unsaved-changes tracking for the Save button

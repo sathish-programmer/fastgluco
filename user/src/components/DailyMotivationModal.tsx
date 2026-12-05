@@ -85,7 +85,7 @@ export const DailyMotivationModal: React.FC<DailyMotivationModalProps> = ({
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/60 dark:border-amber-800/50 text-amber-700 dark:text-amber-300 shadow-2xs">
                 <Sun className="h-4 w-4 text-amber-500 animate-spin-slow" />
                 <span className="text-[11px] font-black uppercase tracking-wider">
-                  {t('motivation.dayTracker', `Day ${dayNumber} of 365`)}
+                  {t('motivation.dayTracker', { dayNumber }, `Day ${dayNumber} of 365`)}
                 </span>
               </div>
             </div>
