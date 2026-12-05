@@ -1136,11 +1136,11 @@ const MainAppContent: React.FC = () => {
               className="px-2 py-1 sm:px-2.5 sm:py-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:opacity-95 active:scale-95 text-white rounded-xl transition-all flex items-center gap-1 sm:gap-1.5 shadow-sm border border-white/20 cursor-pointer shrink-0"
               title="Ask expert your medical query at 100 rupees"
             >
-              <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-300 fill-amber-300 shrink-0 animate-pulse" />
+              <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-300 fill-amber-300 shrink-0" />
               <div className="flex flex-col items-start leading-tight text-left">
                 <div className="flex items-center gap-1">
                   <span className="text-[10px] sm:text-xs font-black tracking-tight">{t('nav.askMito', 'Ask Expert')}</span>
-                  <span className="text-[7.5px] sm:text-[8px] font-black px-1.5 py-0.2 bg-amber-400 text-slate-950 rounded font-mono shadow-2xs">
+                  <span className="text-[9px] font-black px-1 py-px bg-amber-400 text-slate-950 rounded font-mono shadow-2xs leading-none">
                     ₹100
                   </span>
                 </div>

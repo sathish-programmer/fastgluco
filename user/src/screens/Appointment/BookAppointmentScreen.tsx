@@ -540,7 +540,8 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                 <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">{t('appointment.selectSpecialist', 'Select Specialist')}</label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   {doctors.map(doc => {
-                    const isRec = isRecommendedDoctor(doc);
+                    // "Recommended" only means something when not every doctor has it
+                    const isRec = isRecommendedDoctor(doc) && doctors.some(d => !isRecommendedDoctor(d));
                     const isSelected = selectedDoctor?._id === doc._id;
                     const avatarSrc = getAvatarUrl(doc.avatar, apiUrl);
                     const effectiveDuration = doc.slotDuration || 30;
@@ -599,6 +600,14 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                         : (isMetabolic && (!doc.sleepEvaluationNote || /restorative sleep/i.test(doc.sleepEvaluationNote)))
                           ? 'Metabolic lifestyle modulation for cancer prevention and cancer therapy'
                           : doc.sleepEvaluationNote;
+                    // Card summary: drop titles/roles ("Founder and Chairman ...") and keep it to the first sentence;
+                    // the full text stays in View Profile
+                    const cardNote = String(noteText || '')
+                      .split(/(?<=[.!?])\s+/)
+                      .filter((sent: string) => sent && !/founder|chairman|\bceo\b|managing director/i.test(sent))
+                      .slice(0, 1)
+                      .join(' ')
+                      .replace(/[.\s]+$/, '');
 
                     return (
                       <button
@@ -649,7 +658,6 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                                   {doc.name.replace(/^(Dr\.?|Ms\.?|Mr\.?)\s+/i, '').charAt(0) || 'D'}
                                 </span>
                               </div>
-                              <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-slate-900 z-10 pointer-events-none" title="Active Specialist" />
                             </div>
 
                             {/* Name & Specialty Info */}
@@ -666,16 +674,10 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                                 </p>
                               )}
 
-                              <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 line-clamp-1 mt-0.5">
+                              <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 line-clamp-2 mt-0.5">
                                 {doc.specialty}
                               </p>
 
-                              {doc.email && (
-                                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5 flex items-center gap-1" title={doc.email}>
-                                  <Mail className="w-3 h-3 text-indigo-500 shrink-0" />
-                                  <span>{doc.email}</span>
-                                </p>
-                              )}
                             </div>
 
                             {/* Radio / Checkmark Selection Button */}
@@ -734,7 +736,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                           </div>
 
                           {/* Specialist Focus Callout */}
-                          {noteText && (
+                          {cardNote && (
                             <div
                               className={`mt-2.5 p-2.5 rounded-xl border text-xs transition-colors ${isDental
                                 ? 'bg-cyan-50/70 dark:bg-cyan-950/20 border-cyan-200/70 dark:border-cyan-900/40'
@@ -756,10 +758,10 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                                   }`}
                               >
                                 <span>{focusIcon}</span>
-                                <span className="truncate">{focusTitle}</span>
+                                <span className="line-clamp-1">{String(focusTitle).replace(/\s*focus\s*$/i, '')}</span>
                               </div>
-                              <p className="text-[11px] leading-snug text-slate-600 dark:text-slate-300 italic line-clamp-2">
-                                "{noteText}"
+                              <p className="text-[11px] leading-snug text-slate-600 dark:text-slate-300 line-clamp-2">
+                                {cardNote}
                               </p>
                             </div>
                           )}
@@ -809,15 +811,10 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                         <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
                           <Video className="w-4 h-4" />
                         </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
-                              Online Video Consultation
-                            </span>
-                            <span className="text-[9px] font-bold uppercase tracking-wider bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 rounded-full">
-                              In-App
-                            </span>
-                          </div>
+                        <div className="min-w-0">
+                          <span className="block text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
+                            {t('appointment.inAppVideoCall', 'In-app video consultation')}
+                          </span>
                           <span className="text-[11px] text-slate-500 dark:text-slate-400">
                             {selectedDoctor.slotDuration || 30} mins call with {selectedDoctor.name}
                           </span>
@@ -862,19 +859,6 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                             )
                           })}
                         </div>
-                      </div>
-
-                      <div className="mb-3">
-                        <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">{t('appointment.reasonForAppt', 'Reason for Appointment')}</label>
-                        <select
-                          value={reason}
-                          onChange={(e) => setReason(e.target.value)}
-                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs focus:outline-none focus:border-indigo-400 font-bold text-slate-800 dark:text-slate-100 cursor-pointer"
-                        >
-                          {reasons.map(r => (
-                            <option key={r} value={r} className="dark:bg-slate-900 dark:text-slate-100">{r}</option>
-                          ))}
-                        </select>
                       </div>
 
                       {date && (
@@ -924,6 +908,25 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                         </div>
                       )}
 
+                      {/* Reason: asked once a time is picked (date -> time -> reason -> notes) */}
+                      {selectedSlot && (
+                        <div className="mt-3">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">{t('appointment.reasonForAppt', 'Reason for Appointment')}</label>
+                        <select
+                          value={reason}
+                          onChange={(e) => setReason(e.target.value)}
+                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs focus:outline-none focus:border-indigo-400 font-bold text-slate-800 dark:text-slate-100 cursor-pointer"
+                        >
+                          {reasons.map(r => (
+                            <option key={r} value={r} className="dark:bg-slate-900 dark:text-slate-100">{r}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                        </div>
+                      )}
+
                       {/* Notes to Doctor — shown after slot selected */}
                       {selectedSlot && (
                         <div className="border border-indigo-100 dark:border-slate-800 bg-indigo-50/40 dark:bg-slate-900/40 rounded-2xl p-3.5 mt-3">
@@ -947,7 +950,13 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                         disabled={loading || !selectedSlot}
                         className="w-full py-3.5 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 transition-all shadow-sm disabled:opacity-50 mt-4 cursor-pointer"
                       >
-                        {loading ? t('appointment.booking', 'Booking...') : t('appointment.confirmBooking', 'Confirm & Book Video Appointment')}
+                        {loading
+                          ? t('appointment.booking', 'Booking...')
+                          : !date
+                            ? t('appointment.pickDateToContinue', 'Pick a date to continue')
+                            : !selectedSlot
+                              ? t('appointment.pickTimeToContinue', 'Pick a time to continue')
+                              : t('appointment.confirmBooking', 'Confirm & Book Video Appointment')}
                       </button>
 
                   {/* Pending appointment warning modal */}
@@ -1285,7 +1294,6 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                   >
                     {profileDoctor.name.replace(/^(Dr\.?|Ms\.?|Mr\.?)\s+/i, '').charAt(0) || 'D'}
                   </span>
-                  <span className="absolute bottom-1 right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-slate-900" />
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -1327,16 +1335,6 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                       <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
                         ⏱️ {profileDoctor.slotDuration} mins session
                       </span>
-                    )}
-                    {profileDoctor.email && (
-                      <a
-                        href={`mailto:${profileDoctor.email}`}
-                        className="px-2.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 font-semibold flex items-center gap-1 hover:underline"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Mail className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
-                        <span>{profileDoctor.email}</span>
-                      </a>
                     )}
                   </div>
                 </div>

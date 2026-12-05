@@ -95,8 +95,8 @@ interface AuthContextType {
   error: string | null;
   isOnline: boolean;
   sendOtp: (mobileNumber: string, email: string, sendSms?: boolean, fallbackReason?: string, failureCategory?: string, fallbackSms?: boolean) => Promise<{ success: boolean; message?: string; method?: string; smsDelivered?: boolean }>;
-  verifyOtp: (mobileNumber: string, otp: string, email: string) => Promise<{ isNewUser: boolean } | null>;
-  loginWithFirebaseToken: (idToken: string, email: string, mobileNumber: string) => Promise<{ isNewUser: boolean } | null>;
+  verifyOtp: (mobileNumber: string, otp: string, email: string, onVerified?: () => Promise<void>) => Promise<{ isNewUser: boolean } | null>;
+  loginWithFirebaseToken: (idToken: string, email: string, mobileNumber: string, onVerified?: () => Promise<void>) => Promise<{ isNewUser: boolean } | null>;
   completeOnboarding: (profileData: Partial<UserProfile>) => Promise<boolean>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
@@ -418,7 +418,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const verifyOtp = async (mobileNumber: string, otp: string, email: string): Promise<{ isNewUser: boolean } | null> => {
+  const verifyOtp = async (mobileNumber: string, otp: string, email: string, onVerified?: () => Promise<void>): Promise<{ isNewUser: boolean } | null> => {
     setIsLoading(true);
     setError(null);
     try {
@@ -465,6 +465,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw new Error(data.message || 'OTP verification failed.');
       }
 
+      // Let the login screen play its "Verified" animation before the app switches screens
+      if (onVerified) await onVerified().catch(() => {});
       localStorage.setItem('fastgluco_token', data.accessToken);
       localStorage.setItem('fastgluco_refresh_token', data.refreshToken);
       setToken(data.accessToken);
@@ -480,7 +482,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const loginWithFirebaseToken = async (idToken: string, email: string, mobileNumber: string): Promise<{ isNewUser: boolean } | null> => {
+  const loginWithFirebaseToken = async (idToken: string, email: string, mobileNumber: string, onVerified?: () => Promise<void>): Promise<{ isNewUser: boolean } | null> => {
     setIsLoading(true);
     setError(null);
     try {
@@ -527,6 +529,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw new Error(data.message || 'Firebase login verification failed.');
       }
 
+      // Let the login screen play its "Verified" animation before the app switches screens
+      if (onVerified) await onVerified().catch(() => {});
       localStorage.setItem('fastgluco_token', data.accessToken);
       localStorage.setItem('fastgluco_refresh_token', data.refreshToken);
       setToken(data.accessToken);

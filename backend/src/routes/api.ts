@@ -429,7 +429,7 @@ router.post('/coaching/sessions/:id/dismiss', CoachingController.dismissSession)
 
 router.get('/faqs', publicCache(600), SupportController.getPublicFAQs);
 router.post('/support', supportLimiter, SupportController.submitTicket);
-router.get('/legal/:type', publicCache(900), AdminController.getLegalDocument);
+router.get('/legal/:type', publicCache(60), AdminController.getLegalDocument);
 router.get('/health-insights/current', authenticateToken, requireRole(['User', 'SuperAdmin', 'Admin', 'Editor']), HealthInsightController.getCurrentInsight);
 router.get('/founders', publicCache(600), FounderController.getAll);
 

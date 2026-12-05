@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft, Search, SlidersHorizontal, Sparkles, AlertCircle, ShoppingCart,
   Package, MapPin, Plus, Minus, ChevronRight, ExternalLink,
-  Check, X, Share2, ShieldCheck, Stethoscope, Truck, Tag, Leaf, Zap, BookOpen
+  Check, X, Share2, Stethoscope, Truck, Tag, BookOpen
 } from 'lucide-react';
 import { BasketScreen } from './BasketScreen';
 import { PincodeDeliveryChecker } from '../../components/PincodeDeliveryChecker';
@@ -601,6 +601,9 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
       .map(name => ({ id: name, label: name, icon: '🏷️' }));
     return [...defaultChips, ...extra];
   }, [categories]);
+
+  // Our own products (not Amazon links): only these use our delivery/pincode
+  const hasOwnProducts = useMemo(() => products.some(p => !p.buyOnAmazonUrl), [products]);
 
   // Instant real-time multi-word client-side filter with smart fallback
   const displayedProducts = useMemo(() => {
@@ -1348,14 +1351,9 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                 <ArrowLeft className="h-4 w-4" />
               </button>
             )}
-            <div>
-              <span className="text-[10px] font-black tracking-widest text-indigo-600 dark:text-indigo-400 uppercase block">
-                {t('shop.storeTitle', 'MitoReboot Clinical Store')}
-              </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 leading-tight">
-                Health & Functional Store
-              </h2>
-            </div>
+            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 leading-tight truncate">
+              {t('shop.healthStore', 'Health Store')}
+            </h2>
           </div>
 
           <div className="flex items-center gap-2">
@@ -1388,7 +1386,8 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
         </div>
       </div>
 
-      {/* Sleek Delivery & Dispatch Utility Strip */}
+      {/* Delivery strip: only relevant for our own products (Amazon handles its own delivery) */}
+      {hasOwnProducts && (
       <div className="bg-slate-50/90 dark:bg-slate-950/70 border-b border-slate-200/70 dark:border-slate-800/70">
         <div className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs">
           <div className="flex items-center gap-2">
@@ -1455,6 +1454,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
           </div>
         )}
       </div>
+      )}
 
       <div className="px-4 max-w-6xl mx-auto pt-4 space-y-4">
 
@@ -1466,10 +1466,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
             </span>
             <div className="min-w-0">
               <span className="text-xs font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-1.5 truncate">
-                <span>Doctor Formulated & Approved</span>
-                <span className="hidden sm:inline-block text-[10px] text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-100 dark:bg-emerald-900/40 px-2 py-0.5 rounded-full">
-                  Clinical Standards
-                </span>
+                <span>{t('shop.curatedByCareTeam', 'Curated by our care team')}</span>
               </span>
             </div>
           </div>
@@ -1478,7 +1475,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
             onClick={() => setShowClinicalInfo(!showClinicalInfo)}
             className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 hover:underline shrink-0 cursor-pointer"
           >
-            {showClinicalInfo ? 'Less info' : 'Quality standards ▾'}
+            {showClinicalInfo ? 'Less info' : 'How we pick ▾'}
           </button>
         </div>
 
@@ -1486,26 +1483,12 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
         {showClinicalInfo && (
           <div className="bg-white dark:bg-slate-900 border border-emerald-200/60 dark:border-slate-800 rounded-2xl p-3.5 space-y-2.5 animate-in fade-in duration-150">
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-              Low-glycemic staples, cold-pressed botanicals, and targeted functional mixes curated by lifestyle medicine physicians to support metabolic health and cellular recovery.
+              Our team picks foods, books and everyday items that fit a healthy lifestyle. Products marked <strong>Dr. Formulated</strong> are made with our doctors.
+              Items marked <strong>Amazon</strong> are partner products sold and delivered by Amazon; they are suggestions, not medical advice.
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
-              <div className="flex items-center gap-1.5 bg-emerald-50/50 dark:bg-slate-950/60 border border-emerald-200/50 dark:border-slate-800 px-2.5 py-1.5 rounded-xl">
-                <Stethoscope className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">Doctor Formulated</span>
-              </div>
-              <div className="flex items-center gap-1.5 bg-emerald-50/50 dark:bg-slate-950/60 border border-emerald-200/50 dark:border-slate-800 px-2.5 py-1.5 rounded-xl">
-                <Leaf className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">100% Whole Food</span>
-              </div>
-              <div className="flex items-center gap-1.5 bg-emerald-50/50 dark:bg-slate-950/60 border border-emerald-200/50 dark:border-slate-800 px-2.5 py-1.5 rounded-xl">
-                <Zap className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">Low Glycemic</span>
-              </div>
-              <div className="flex items-center gap-1.5 bg-emerald-50/50 dark:bg-slate-950/60 border border-emerald-200/50 dark:border-slate-800 px-2.5 py-1.5 rounded-xl">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">Lab Tested & Pure</span>
-              </div>
-            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-500 leading-relaxed">
+              As an Amazon Associate, MitoReboot earns from qualifying purchases. This doesn't change the price you pay.
+            </p>
           </div>
         )}
 
@@ -1719,15 +1702,24 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
             _id: 'default-phalada',
             brandName: 'Phalada Pure & Sure',
             category: 'Pesticide free food',
-            badge: '100% Certified Organic Partner',
+            badge: 'Organic partner brand',
             title: 'Phalada Pure & Sure Organic Superstore Collection',
-            description: '100% Certified Organic Food, Cold-Pressed Oils, Ghee, Spices & Millets. Users can explore and buy directly through your affiliate storefront.',
+            description: 'Organic staples, cold-pressed oils, ghee, spices and millets, sold and delivered by Amazon.',
             storeUrl: 'https://www.amazon.in/s?k=phalada+pure+and+sure&crid=25GK89M1EQDPP&sprefix=phalada+pure+and+sur%2Caps%2C269&linkCode=ll2&tag=mitoreboot-21&linkId=b892246ba32b385014dffd9c2ea460b4&ref_=as_li_ss_tl',
             highlights: ['USDA Organic', 'Cold-Pressed Oils', 'Low-GI Millets', '100% Raw Honey'],
             isActive: true
           };
 
-          const matched = storefronts.find(s => s.isActive && (s.brandName?.toLowerCase().includes('phalada') || s.category === 'Pesticide free food')) || defaultPhalada;
+          const found = storefronts.find(s => s.isActive && (s.brandName?.toLowerCase().includes('phalada') || s.category === 'Pesticide free food'));
+          // Admin-written copy sometimes addresses the store owner ("your affiliate storefront"); fall back to user-facing text
+          const adminWorded = (txt?: string) => !txt || /your (affiliate|storefront)|affiliate storefront/i.test(txt);
+          const matched = found
+            ? {
+                ...found,
+                description: adminWorded(found.description) ? defaultPhalada.description : found.description,
+                badge: !found.badge || /100%\s*certified/i.test(found.badge) ? defaultPhalada.badge : found.badge
+              }
+            : defaultPhalada;
 
           return (
             <div className="bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/30 border border-emerald-200/90 dark:border-emerald-800/40 rounded-3xl p-4 sm:p-5 shadow-xs text-slate-900 dark:text-white relative overflow-hidden group transition-all duration-300">
@@ -1737,11 +1729,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shadow-2xs">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>{matched.badge || '100% Certified Organic Partner'}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 bg-amber-100/90 text-amber-950 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider">
-                      <Sparkles className="h-2.5 w-2.5 text-amber-600 dark:text-amber-400" />
-                      Amazon Official
+                      <span>{matched.badge}</span>
                     </span>
                     <span className="inline-flex items-center bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
                       Pesticide free food
@@ -1780,16 +1768,12 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                     rel="noopener noreferrer"
                     className="w-full md:w-auto px-5 py-3 bg-gradient-to-r from-amber-400 via-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-2xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 active:scale-95 border border-amber-300/80 cursor-pointer"
                   >
-                    <span>Explore Phalada Pure & Sure on Amazon</span>
+                    <span>Shop {matched.brandName || 'Phalada Pure & Sure'} on Amazon</span>
                     <ExternalLink className="h-4 w-4 stroke-[2.5]" />
                   </a>
-                  <div className="flex items-center justify-center md:justify-end gap-2 text-[10px] text-slate-500 dark:text-slate-400 font-semibold tracking-tight">
-                    <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-bold">
-                      <ShieldCheck className="h-3 w-3" /> 100% Certified Organic
-                    </span>
-                    <span>•</span>
-                    <span>⚡ Prime Fast Delivery</span>
-                  </div>
+                  <p className="text-center md:text-right text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                    Opens Amazon. We may earn a small commission.
+                  </p>
                 </div>
               </div>
             </div>
@@ -1874,12 +1858,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                       {/* Clean Packaging Showcase Pedestal */}
                       <div className="w-full aspect-[4/4.5] sm:aspect-square bg-slate-50/80 dark:bg-slate-950/60 rounded-xl mb-2 flex items-center justify-center overflow-hidden relative border border-slate-100 dark:border-slate-800/60 p-1.5">
                         {/* Badge Overlays */}
-                        {isAmazon ? (
-                          <span className="absolute top-2 left-2 z-10 bg-slate-950/85 backdrop-blur-md text-amber-400 text-[8px] font-black px-2 py-0.5 rounded-full shadow-xs flex items-center gap-1 border border-amber-400/30">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                            Amazon
-                          </span>
-                        ) : isOutOfStock ? (
+                        {isAmazon ? null : isOutOfStock ? (
                           <span className="absolute top-2 left-2 z-10 bg-slate-900/90 text-white text-[8px] font-black px-2 py-0.5 rounded-full shadow-2xs backdrop-blur-md flex items-center gap-1">
                             <span className="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
                             Sold Out
@@ -1908,6 +1887,11 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
                       {/* Brand & Category Label */}
                       <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                        {isAmazon && (
+                          <span className="text-[8.5px] font-black px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800/60 shrink-0">
+                            Amazon
+                          </span>
+                        )}
                         <span className="text-[9.5px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest truncate">
                           {item.brand || item.category}
                         </span>
@@ -1927,9 +1911,9 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                     {/* Pricing & ADD Action */}
                     {isAmazon ? (
                       <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 mt-2">
-                        <div className="w-full py-2 px-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-2xs transition-all flex items-center justify-center gap-1.5 group-hover:shadow-md active:scale-95 border border-amber-300/40">
-                          <span>Check on Amazon</span>
-                          <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" />
+                        <div className="w-full py-2 px-2 whitespace-nowrap bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-[11px] sm:text-xs rounded-xl shadow-2xs transition-all flex items-center justify-center gap-1.5 group-hover:shadow-md active:scale-95 border border-amber-300/40">
+                          <span>View on Amazon</span>
+                          <ExternalLink className="h-3 w-3 stroke-[2.5] shrink-0" />
                         </div>
                       </div>
                     ) : (

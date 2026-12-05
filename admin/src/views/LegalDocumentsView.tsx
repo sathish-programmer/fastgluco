@@ -22,8 +22,8 @@ export const LegalDocumentsView: React.FC<LegalDocumentsViewProps> = ({ apiUrl, 
   const fetchLegalDocuments = async () => {
     try {
       const [priv, term] = await Promise.all([
-        fetch(`${apiUrl}/legal/PrivacyPolicy`).then(r => r.json()).catch(() => ({ content: '' })),
-        fetch(`${apiUrl}/legal/TermsOfService`).then(r => r.json()).catch(() => ({ content: '' }))
+        fetch(`${apiUrl}/legal/PrivacyPolicy`, { cache: 'no-store' }).then(r => r.json()).catch(() => ({ content: '' })),
+        fetch(`${apiUrl}/legal/TermsOfService`, { cache: 'no-store' }).then(r => r.json()).catch(() => ({ content: '' }))
       ]);
       if (priv.content) setPrivacyPolicy(priv.content);
       if (term.content) setTermsOfService(term.content);

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { Legal } from './Legal';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import { LanguageSelector } from '../components/LanguageSelector';
@@ -162,6 +163,19 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
   const [isAutoVerifying, setIsAutoVerifying] = useState<boolean>(false);
   const [isInputFocused, setIsInputFocused] = useState<boolean>(true);
   const [autoFillStep, setAutoFillStep] = useState<number>(0);
+  // Brief "Verified" success animation before the app opens
+  const [isVerified, setIsVerified] = useState<boolean>(false);
+  // Terms / Privacy shown in-app (loaded from the API), so they work offline from the website
+  const [legalDoc, setLegalDoc] = useState<'Terms of Service' | 'Privacy Policy' | null>(null);
+  const playVerified = async () => {
+    setIsVerified(true);
+    try { navigator.vibrate?.(40); } catch { /* optional */ }
+    await new Promise(r => setTimeout(r, 1400));
+  };
+  const platform = Capacitor.getPlatform();
+  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  const isValidPhone = country.code === '+91' ? mobileNumber.length === 10 : mobileNumber.length >= 6;
+  const canSendOtp = isValidPhone && isValidEmail;
 
   const mobileNumberRef = useRef(mobileNumber);
   const emailRef = useRef(email);
@@ -231,7 +245,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
         const idTokenRes = await FirebaseAuthentication.getIdToken();
         const e164 = buildE164(mobileNumberRef.current);
         if (idTokenRes.token && e164) {
-          const res = await loginWithFirebaseToken(idTokenRes.token, emailRef.current, e164);
+          const res = await loginWithFirebaseToken(idTokenRes.token, emailRef.current, e164, playVerified);
           if (res) {
             showToast('Authenticated successfully! Welcome.', 'success');
           }
@@ -699,7 +713,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
             idToken = await userCredential.user.getIdToken();
           } catch (fbErr: any) {
             console.warn('[Auth] Firebase confirmation failed, checking backup verification:', fbErr);
-            const ok = await verifyOtp(e164, code, email);
+            const ok = await verifyOtp(e164, code, email, playVerified);
             if (ok) {
               showToast(t('auth.authSuccessWelcome', 'Authenticated successfully! Welcome.'), 'success');
               return;
@@ -720,7 +734,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
           } catch (fbErr: any) {
             console.warn('[Auth] Native Firebase confirmation failed, checking backup verification:', fbErr);
             // Check if code verifies with backend OTP before failing
-            const ok = await verifyOtp(e164, code, email);
+            const ok = await verifyOtp(e164, code, email, playVerified);
             if (ok) {
               showToast(t('auth.authSuccessWelcome', 'Authenticated successfully! Welcome.'), 'success');
               return;
@@ -731,7 +745,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
         }
 
         if (!idToken) {
-          const ok = await verifyOtp(e164, code, email);
+          const ok = await verifyOtp(e164, code, email, playVerified);
           if (ok) {
             showToast(t('auth.authSuccessWelcome', 'Authenticated successfully! Welcome.'), 'success');
             return;
@@ -742,7 +756,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
 
         // Post Firebase ID token to backend for cryptographic verification & session issuance
         console.log('[Auth] Submitting Firebase ID token to /api/auth/firebase-login...');
-        const res = await loginWithFirebaseToken(idToken, email, e164);
+        const res = await loginWithFirebaseToken(idToken, email, e164, playVerified);
         if (res) {
           showToast(t('auth.authSuccessWelcome', 'Authenticated successfully! Welcome.'), 'success');
         } else {
@@ -752,7 +766,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
       } else {
         // --- 2. FAST2SMS / BACKEND OTP FLOW (FALLBACK) ---
         console.log('[Auth] Submitting Fast2SMS OTP to /api/auth/verify-otp...');
-        const ok = await verifyOtp(e164, code, email);
+        const ok = await verifyOtp(e164, code, email, playVerified);
         if (ok) {
           showToast(t('auth.authSuccessWelcome', 'Authenticated successfully! Welcome.'), 'success');
         } else {
@@ -800,13 +814,15 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
   );
 
   return (
-    <div className="h-full w-full overflow-y-auto overflow-x-hidden bg-gradient-to-b from-blue-50/30 via-white to-white flex flex-col justify-between px-6 py-8 relative">
+    <div className="h-full w-full overflow-y-auto overflow-x-hidden bg-white flex flex-col justify-between px-6 py-8 relative">
+      {/* Soft brand glow behind the logo */}
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 w-[520px] h-[360px] rounded-full bg-[radial-gradient(closest-side,rgba(59,130,246,0.10),transparent)]" />
       {/* Top Header Language Selector */}
       <div className="absolute top-[max(1rem,calc(env(safe-area-inset-top,0px)+12px))] right-4 sm:right-6 z-30">
         <LanguageSelector variant="dropdown" />
       </div>
 
-      <div className="w-full max-w-sm mx-auto my-auto py-6">
+      <div className="w-full max-w-sm mx-auto my-auto py-6 relative">
         {/* Brand Header */}
         <div className="flex flex-col items-center justify-center text-center mb-6">
           {/* Emblem Tile */}
@@ -826,11 +842,9 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
             )}
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-start justify-center">
-            <span>{branding.appName || 'Mito_Reboot'}</span>
-            <sup className="text-[10px] font-bold text-primary ml-1 -top-1.5 relative select-none leading-none tracking-tight">
-              TM
-            </sup>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            {branding.appName || 'Mito_Reboot'}
+            <sup className="text-[0.4em] font-bold text-primary ml-0.5 select-none tracking-tight align-super">TM</sup>
           </h1>
           <p className="text-slate-500 mt-1 font-medium text-xs sm:text-sm">
             {branding.appTagline || 'Preventive Lifestyle App'}
@@ -939,18 +953,17 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
 
                 {/* Phone Input */}
                 <div className="relative flex-1">
-                  <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                    <Smartphone className="h-4 w-4" />
-                  </span>
                   <input
                     id="phone-input"
                     type="tel"
+                    autoComplete="tel-national"
+                    maxLength={country.code === '+91' ? 10 : 15}
                     inputMode="numeric"
                     required
                     value={mobileNumber}
                     onChange={(e) => { setMobileNumber(e.target.value.replace(/[^0-9]/g, '')); setPhoneError(''); }}
                     placeholder={t('enterMobileNumberPlaceholder')}
-                    className={`w-full pl-10 pr-4 py-3 rounded-2xl border bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-slate-800 placeholder:text-slate-400 font-bold text-sm tracking-wide transition-all ${phoneError ? 'border-red-400 bg-red-50/50' : 'border-slate-200'}`}
+                    className={`w-full px-4 py-3 rounded-2xl border bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-slate-800 placeholder:text-slate-400 font-bold text-sm tracking-wide transition-all ${phoneError ? 'border-red-400 bg-red-50/50' : 'border-slate-200'}`}
                   />
                 </div>
               </div>
@@ -983,6 +996,10 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                 <input
                   id="email-input"
                   type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
                   required
                   value={email}
                   onChange={(e) => { setEmail(e.target.value.trim()); setEmailError(''); }}
@@ -1004,7 +1021,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
             <button
               id="send-otp-btn"
               type="submit"
-              disabled={loading || authLoading}
+              disabled={loading || authLoading || !canSendOtp}
               className="w-full mt-2 bg-primary hover:bg-primary-dark text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-primary/25 transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed text-sm cursor-pointer"
             >
               {loading || authLoading ? (
@@ -1019,6 +1036,12 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
               <ShieldCheck className="h-3.5 w-3.5 text-primary" />
               <span>Your Health Data is Safe & Never Shared</span>
             </div>
+            <p className="text-center text-[11px] text-slate-400 leading-relaxed">
+              By continuing, you agree to our{' '}
+              <button type="button" onClick={() => setLegalDoc('Terms of Service')} className="font-semibold text-slate-500 underline underline-offset-2 hover:text-primary cursor-pointer">Terms</button>
+              {' '}and{' '}
+              <button type="button" onClick={() => setLegalDoc('Privacy Policy')} className="font-semibold text-slate-500 underline underline-offset-2 hover:text-primary cursor-pointer">Privacy Policy</button>.
+            </p>
           </form>
         ) : (
           /* ── SCREEN 2: OTP Verification ─────────────────────────────────── */
@@ -1146,7 +1169,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                   </p>
                 </div>
               </div>
-            ) : timer > 0 ? (
+            ) : platform === 'android' && timer > 0 ? (
               <div className="p-3 bg-blue-50/70 border border-blue-150 rounded-2xl flex items-center space-x-3 text-slate-700">
                 <div className="relative flex items-center justify-center h-8 w-8 rounded-xl bg-primary/10 shrink-0">
                   <span className="animate-ping absolute inline-flex h-4 w-4 rounded-full bg-primary/30 opacity-75"></span>
@@ -1161,7 +1184,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                       <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce"></span>
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 font-medium">Waiting for incoming SMS to verify automatically...</p>
+                  <p className="text-[11px] text-slate-500 font-medium">We'll fill the code when the SMS arrives, or type it below.</p>
                 </div>
               </div>
             ) : null}
@@ -1207,7 +1230,9 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                     const isActive = isInputFocused && !isAutoVerifying && (otpCode.length === index || (otpCode.length === 6 && index === 5));
 
                     let boxClass = 'border-slate-200 bg-slate-50/70 text-slate-400';
-                    if (otpError) {
+                    if (isVerified) {
+                      boxClass = 'otp-box-verified border-emerald-500 bg-emerald-50 text-emerald-600 ring-2 ring-emerald-500/25';
+                    } else if (otpError) {
                       boxClass = 'border-red-400 bg-red-50/50 text-red-600 ring-2 ring-red-400/20';
                     } else if (isAutoFilled) {
                       boxClass = 'border-emerald-500 bg-emerald-50 text-emerald-600 ring-2 ring-emerald-500/25 shadow-md shadow-emerald-500/10 scale-105';
@@ -1220,9 +1245,12 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                     return (
                       <div
                         key={index}
+                        style={{ ['--i' as any]: index }}
                         className={`h-14 flex-1 rounded-2xl border flex items-center justify-center font-black text-2xl transition-all duration-200 relative ${boxClass}`}
                       >
-                        {isAutoFilled ? (
+                        {isVerified && digit ? (
+                          <span className="text-emerald-600">{digit}</span>
+                        ) : isAutoFilled ? (
                           digit ? (
                             <span className="animate-in zoom-in-75 duration-150">{digit}</span>
                           ) : (
@@ -1249,7 +1277,9 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
               )}
 
               <p className="text-[11px] text-slate-400 mt-2 font-medium text-center">
-                {deliveryMethod === 'email'
+                {platform === 'ios' && deliveryMethod !== 'email'
+                  ? t('auth.enterCodeIosHint', 'Tap the code shown above the keyboard, or type it in.')
+                  : deliveryMethod === 'email'
                   ? t('auth.enterCodeDeliveredEmail', 'Enter the 6-digit code delivered to your Email.')
                   : deliveryMethod === 'sms'
                     ? t('auth.enterCodeDeliveredSms', 'Enter the 6-digit code delivered via SMS.')
@@ -1260,10 +1290,12 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
             <button
               id="verify-otp-btn"
               type="submit"
-              disabled={loading || authLoading || otpCode.length < 6 || isAutoVerifying}
-              className="w-full font-bold py-3.5 px-4 rounded-2xl shadow-lg transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed text-sm cursor-pointer bg-primary hover:bg-primary-dark text-white shadow-primary/25"
+              disabled={loading || authLoading || otpCode.length < 6 || isAutoVerifying || isVerified}
+              className={`w-full font-bold py-3.5 px-4 rounded-2xl shadow-lg transition-all flex items-center justify-center disabled:cursor-not-allowed text-sm cursor-pointer text-white ${isVerified ? 'bg-emerald-500 shadow-emerald-500/25' : 'bg-primary hover:bg-primary-dark shadow-primary/25 disabled:opacity-50'}`}
             >
-              {isAutoVerifying ? (
+              {isVerified ? (
+                <><CheckCircle2 className="h-4 w-4 mr-2 text-white" /> {t('auth.verified', 'Verified')}</>
+              ) : isAutoVerifying ? (
                 <><CheckCircle2 className="h-4 w-4 mr-2 animate-pulse text-white" /> Auto-Verifying SMS...</>
               ) : loading || authLoading ? (
                 <><RefreshCw className="h-4 w-4 animate-spin mr-2" />{t('auth.verifying', 'Verifying...')}</>
@@ -1290,6 +1322,35 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
           </form>
         )}
       </div>
+
+      {legalDoc && (
+        <div className="fixed inset-0 z-50 bg-white flex flex-col" role="dialog" aria-modal="true" aria-label={legalDoc}>
+          <div className="flex items-center gap-3 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top,0px))] border-b border-slate-100">
+            <button type="button" onClick={() => setLegalDoc(null)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>{t('common.back', 'Back')}</span>
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto">
+            <Legal type={legalDoc} />
+          </div>
+        </div>
+      )}
+
+      {isVerified && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/85 backdrop-blur-sm" role="status" aria-live="polite">
+          <div className="relative flex items-center justify-center">
+            <span className="otp-verified-ring absolute h-24 w-24 rounded-full bg-emerald-400/40" />
+            <div className="otp-verified-pop relative h-24 w-24 rounded-full bg-emerald-500 shadow-xl shadow-emerald-500/30 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" className="h-12 w-12" fill="none" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                <path className="otp-check-path" d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            </div>
+          </div>
+          <p className="otp-fade-up mt-6 text-lg font-extrabold text-slate-900">{t('auth.verified', 'Verified')}</p>
+          <p className="otp-fade-up mt-1 text-xs font-medium text-slate-500">{t('auth.signingYouIn', 'Signing you in…')}</p>
+        </div>
+      )}
 
       <div id="recaptcha-container"></div>
     </div>

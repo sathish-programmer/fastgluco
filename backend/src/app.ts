@@ -46,6 +46,8 @@ const isAllowedOrigin = (origin: string): boolean => {
   if (allowedOrigins.includes(origin)) return true;
   try {
     const { protocol, hostname } = new URL(origin);
+    // Local dev servers on any port (website 5174, admin 5175, ...): only pages on the developer's own machine send these
+    if ((protocol === 'http:' || protocol === 'https:') && (hostname === 'localhost' || hostname === '127.0.0.1')) return true;
     return protocol === 'https:' && hostname.endsWith('.mitoreboot.in');
   } catch {
     return false;

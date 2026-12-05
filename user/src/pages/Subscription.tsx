@@ -199,13 +199,26 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     return () => clearInterval(timer);
   }, [activeSub]);
 
+  const formatShortDate = (dateVal: string | Date | undefined) => {
+    if (!dateVal) return 'N/A';
+    const d = new Date(dateVal);
+    return isNaN(d.getTime()) ? 'N/A' : d.toLocaleDateString(activeLocale, { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
+  // Same "original price" fallback the plan cards use, so the headline % always matches the cards
+  const getYearlyDiscountPct = (plan: Plan) => {
+    const price = plan.yearlyPrice;
+    const orig = plan.originalYearlyPrice || (price > 0 ? Math.round(price * 3.5) : 3500);
+    return orig > price ? Math.round(((orig - price) / orig) * 100) : 0;
+  };
+
   const formatSubscriptionDateTime = (dateVal: string | Date | undefined) => {
     if (!dateVal) return 'N/A';
     const d = new Date(dateVal);
     if (isNaN(d.getTime())) return 'N/A';
     const dateStr = d.toLocaleDateString(activeLocale, {
       day: 'numeric',
-      month: 'numeric',
+      month: 'short',
       year: 'numeric'
     });
     const timeStr = d.toLocaleTimeString(activeLocale, {
@@ -778,7 +791,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     const featureLabels = [
       { 
         key: 'doctorQuestions', 
-        label: `${includedQuestions} Free Doctor Consultation Question${includedQuestions > 1 ? 's' : ''} / ${billingCycle === 'yearly' ? 'Year' : 'Month'} (48h Reply SLA)`,
+        label: `${includedQuestions} free question${includedQuestions > 1 ? 's' : ''} to our doctors per ${billingCycle === 'yearly' ? 'year' : 'month'} (reply within 48 hours)`,
         highlight: true,
         alwaysIncluded: true
       },
@@ -1018,7 +1031,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                     ₹{activeSub.billingCycle === 'yearly' ? activePlanDetails.yearlyPrice : activePlanDetails.monthlyPrice}
                   </span>
                   <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold block">
-                    / {activeSub.billingCycle}
+                    / {activeSub.billingCycle === 'yearly' ? 'year' : 'month'}
                   </span>
                 </>
               )}
@@ -1080,7 +1093,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                     <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">Recurring Amount</span>
                     <span className="font-extrabold text-slate-800 dark:text-slate-200 text-xs whitespace-nowrap">
                       ₹{(activeSub.recurringAmount || (activeSub.billingCycle === 'yearly' ? activePlanDetails.yearlyPrice : activePlanDetails.monthlyPrice)).toFixed(2)}
-                      <span className="text-[10px] font-normal text-slate-400 ml-1">/ {activeSub.billingCycle}</span>
+                      <span className="text-[10px] font-normal text-slate-400 ml-1">/ {activeSub.billingCycle === 'yearly' ? 'year' : 'month'}</span>
                     </span>
                   </div>
 
@@ -1088,7 +1101,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                     <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">Next Deduction</span>
                     <span className="font-extrabold text-slate-800 dark:text-slate-200 text-xs whitespace-nowrap">
                       {activeSub.autoPayEnabled
-                        ? new Date(activeSub.nextBillingDate || activeSub.endDate).toLocaleDateString(activeLocale)
+                        ? formatShortDate(activeSub.nextBillingDate || activeSub.endDate)
                         : 'None (Manual)'}
                     </span>
                   </div>
@@ -1231,7 +1244,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
             <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold leading-relaxed mb-5">
               {activeSub.status === 'trialing'
                 ? 'Your free trial auto-renewal will be cancelled and you will not be billed. You will retain access until the 48-hour trial period finishes.'
-                : `Your subscription auto-renewal will be turned off immediately. You will retain full access until ${new Date(activeSub.endDate).toLocaleDateString(activeLocale)}. After this date, you will not be charged again.`
+                : `Your subscription auto-renewal will be turned off immediately. You will retain full access until ${formatShortDate(activeSub.endDate)}. After this date, you will not be charged again.`
               }
             </p>
             <div className="flex space-x-3">
@@ -1271,7 +1284,10 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 self-start sm:self-auto shadow-2xs">
             <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
             <span className="text-[11px] font-black text-indigo-700 dark:text-indigo-300">
-              Save up to 71% with Annual Billing
+              {(() => {
+                const best = plans.reduce((m, p) => Math.max(m, getYearlyDiscountPct(p)), 0);
+                return best > 0 ? `Save up to ${best}% with Annual Billing` : 'Annual billing available';
+              })()}
             </span>
           </div>
         </div>
@@ -1439,10 +1455,12 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                       <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full text-white bg-indigo-600 shadow-xs">
                         {plan.badge || (billingCycle === 'yearly' ? 'Best Value' : 'Flexible')}
                       </span>
-                      <span className="text-[10px] font-black px-2.5 py-0.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 rounded-full flex items-center gap-1">
-                        <Sparkles className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                        <span>{planTrialHours} Hours Free Trial</span>
-                      </span>
+                      {!activeSub && (
+                        <span className="text-[10px] font-black px-2.5 py-0.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 rounded-full flex items-center gap-1">
+                          <Sparkles className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                          <span>{planTrialHours} Hours Free Trial</span>
+                        </span>
+                      )}
                       {hasOriginalPrice && (
                         <span className="text-[10px] font-black px-2.5 py-0.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 rounded-full flex items-center gap-1">
                           <Percent className="h-3 w-3" />
@@ -1499,12 +1517,12 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                       </span>
                       <span className="text-primary font-black">{currencySymbol}{totalToPay.toFixed(2)}</span>
                     </div>
-                    <div className="pt-1 flex items-center justify-between">
+                    {!activeSub && <div className="pt-1 flex items-center justify-between">
                       <span className="text-[10px] font-extrabold text-blue-700 dark:text-blue-300 bg-blue-50/90 dark:bg-blue-900/30 border border-blue-200/80 dark:border-blue-800/40 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
                         <Sparkles className="w-3 h-3 text-blue-600 dark:text-blue-400" />
                         <span>Free for {planTrialHours} hours • Then {currencySymbol}{price} / {cycleText}</span>
                       </span>
-                    </div>
+                    </div>}
                   </div>
 
                   {/* Feature Checklist */}
@@ -1933,7 +1951,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               </div>
               <div className="flex justify-between">
                 <span>{t('sub.billingDate', 'Billing Date:')}</span>
-                <span className="text-slate-800 dark:text-slate-100 font-bold">{new Date(selectedInvoice.createdAt).toLocaleDateString(activeLocale)}</span>
+                <span className="text-slate-800 dark:text-slate-100 font-bold">{formatShortDate(selectedInvoice.createdAt)}</span>
               </div>
               <div className="flex justify-between">
                 <span>{t('sub.billingName', 'Billing Name:')}</span>
@@ -2069,7 +2087,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400 font-medium">Recurring Amount:</span>
                   <span className="font-bold text-slate-800 dark:text-slate-100">
-                    ₹{(activeSub.recurringAmount || (activeSub.billingCycle === 'yearly' ? activePlanDetails.yearlyPrice : activePlanDetails.monthlyPrice)).toFixed(2)} / {activeSub.billingCycle}
+                    ₹{(activeSub.recurringAmount || (activeSub.billingCycle === 'yearly' ? activePlanDetails.yearlyPrice : activePlanDetails.monthlyPrice)).toFixed(2)} / {activeSub.billingCycle === 'yearly' ? 'year' : 'month'}
                   </span>
                 </div>
                 <div className="flex justify-between">

@@ -187,9 +187,6 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
                   <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                     {l.nativeName}
                   </p>
-                  <span className="text-[8px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-700/60 px-1 py-0.5 rounded leading-none">
-                    {l.code.toUpperCase()}
-                  </span>
                 </div>
                 <p className="text-[10.5px] text-slate-400 dark:text-slate-500 font-medium truncate mt-0.5">
                   {l.name}

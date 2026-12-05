@@ -25,7 +25,10 @@ import {
   Mail,
   MessageSquare,
   Smartphone,
-  Volume2
+  Volume2,
+  Check,
+  Clock,
+  Lock
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { CURRENT_APP_VERSION } from '../components/WhatsNewModal';
@@ -232,18 +235,6 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
     }));
   };
 
-  const setAllChannelStatus = (channel: 'push' | 'email' | 'sms', enabled: boolean) => {
-    setNotifPrefs(prev => ({
-      ...prev,
-      [channel]: {
-        dailyCheckin: enabled,
-        habitReminders: enabled,
-        healthInsights: enabled,
-        reportUpload: enabled,
-        orderUpdates: enabled
-      }
-    }));
-  };
 
   const setOnlyChannel = (onlyChannel: 'push' | 'email' | 'sms') => {
     setNotifPrefs({
@@ -285,6 +276,35 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
     return Object.values(notifPrefs[channel]).every(Boolean);
   };
 
+  // Orders & payments are transactional: push + email always stay on
+  const withLockedOrderPrefs = (p: UserNotificationPreferences): UserNotificationPreferences => ({
+    ...p,
+    push: { ...p.push, orderUpdates: true },
+    email: { ...p.email, orderUpdates: true }
+  });
+  const isPrefOn = (channel: 'push' | 'email' | 'sms', key: keyof NotificationChannelPreferences) =>
+    channel === 'push' && key === 'dailyMotivation' ? notifPrefs.push.dailyMotivation !== false : notifPrefs[channel][key] === true;
+
+  const NOTIF_CHANNELS: { id: 'push' | 'email' | 'sms'; label: string; icon: React.ElementType; onClass: string }[] = [
+    { id: 'push', label: t('pushLabel'), icon: Smartphone, onClass: 'bg-primary/10 border-primary/40 text-primary dark:bg-primary/20' },
+    { id: 'email', label: t('emailLabel'), icon: Mail, onClass: 'bg-indigo-50 border-indigo-300 text-indigo-600 dark:bg-indigo-950/50 dark:border-indigo-700 dark:text-indigo-300' },
+    { id: 'sms', label: t('smsLabel'), icon: MessageSquare, onClass: 'bg-emerald-50 border-emerald-300 text-emerald-600 dark:bg-emerald-950/50 dark:border-emerald-700 dark:text-emerald-300' }
+  ];
+
+  const notifRows: { key: keyof NotificationChannelPreferences; title: string; desc: string; time?: [string, (v: string) => void]; locked?: ('push' | 'email' | 'sms')[] }[] = [
+    { key: 'dailyCheckin', title: 'Daily Check-in', desc: 'A daily reminder to log your meals, habits and how you feel', time: [checkinReminderTime, setCheckinReminderTime] },
+    { key: 'dailyMotivation', title: 'Daily Motivation', desc: 'One short health tip a day (skipped if you already saw it in the app)', time: [dailyMotivationTime, setDailyMotivationTime] },
+    { key: 'habitReminders', title: 'Habits & Breathwork', desc: 'Fasting windows, box breathing and stillness reminders', time: [habitsReminderTime, setHabitsReminderTime] },
+    { key: 'healthInsights', title: 'Biomarkers & Spikes', desc: 'Glucose spikes, blood pressure and cycle alerts', time: [biomarkersReminderTime, setBiomarkersReminderTime] },
+    { key: 'reportUpload', title: 'Report Upload Reminders', desc: 'Reminders to upload new blood tests and reports', time: [reportUploadReminderTime, setReportUploadReminderTime] },
+    { key: 'orderUpdates', title: 'Orders & Deliveries', desc: 'Order confirmation, shipping updates and receipts', locked: ['push', 'email'] }
+  ];
+
+  // Unsaved-changes tracking for the Save button
+  const notifSnapshot = JSON.stringify([withLockedOrderPrefs(notifPrefs), checkinReminderTime, dailyMotivationTime, habitsReminderTime, biomarkersReminderTime, reportUploadReminderTime, alarmSoundEnabled]);
+  const [savedNotifSnapshot, setSavedNotifSnapshot] = useState<string>(notifSnapshot);
+  const notifDirty = notifSnapshot !== savedNotifSnapshot;
+
   const isOnlyActiveChannel = (channel: 'push' | 'email' | 'sms') => {
     const isPushOn = Object.values(notifPrefs.push).some(Boolean);
     const isEmailOn = Object.values(notifPrefs.email).some(Boolean);
@@ -316,7 +336,7 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
     setSaveSuccess(false);
 
     // Save notification preferences locally and sync scheduler
-    localStorage.setItem('mito_notification_preferences', JSON.stringify(notifPrefs));
+    localStorage.setItem('mito_notification_preferences', JSON.stringify(withLockedOrderPrefs(notifPrefs)));
     localStorage.setItem('mito_checkin_reminder_enabled', notifPrefs.push.dailyCheckin ? 'true' : 'false');
     localStorage.setItem('mito_checkin_reminder_time', checkinReminderTime);
     localStorage.setItem('mito_report_reminder_enabled', notifPrefs.push.reportUpload ? 'true' : 'false');
@@ -570,326 +590,87 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
           </div>
         </div>
 
-        {/* Matrix Table Card */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft mb-5 space-y-4 transition-colors">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        {/* Per-category channel choices */}
+        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-soft mb-5 transition-colors">
+          <div className="px-5 pt-5 pb-3 flex items-start justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                {t('notif.detailedMatrix', 'Detailed Alert Matrix')}
+                {t('notif.alertsByCategory', 'Alerts by category')}
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                {t('notif.customizeMatrixDesc', 'Customize each category per channel. Click channel header to toggle all.')}
+                {t('notif.chooseChannelsDesc', 'Choose how you want to hear about each one.')}
               </p>
             </div>
-          </div>
-          <div className="bg-slate-50/80 dark:bg-slate-800/50 rounded-2xl p-3 sm:p-4 border border-slate-200/60 dark:border-slate-700/50 space-y-3">
-            
-            {/* Header Row */}
-            <div className="grid grid-cols-12 gap-2 pb-2.5 border-b border-slate-200/60 dark:border-slate-700/50 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider items-center">
-              <span className="col-span-6 sm:col-span-6">{t('profile.alertCategory', 'Alert Category')}</span>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setAllChannelStatus('push', !isChannelFullyActive('push'))}
-                  className="flex items-center justify-center gap-1 px-2 py-1 rounded-lg hover:bg-primary/10 text-primary transition-colors cursor-pointer"
-                  title={t('togglePushTitle')}
-                >
-                  <Smartphone className="h-3.5 w-3.5" />
-                  <span>{t('pushLabel')}</span>
-                </button>
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setAllChannelStatus('email', !isChannelFullyActive('email'))}
-                  className="flex items-center justify-center gap-1 px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-indigo-500 transition-colors cursor-pointer"
-                  title={t('toggleEmailTitle')}
-                >
-                  <Mail className="h-3.5 w-3.5" />
-                  <span>{t('emailLabel')}</span>
-                </button>
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setAllChannelStatus('sms', !isChannelFullyActive('sms'))}
-                  className="flex items-center justify-center gap-1 px-2 py-1 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-emerald-500 transition-colors cursor-pointer"
-                  title={t('toggleSmsTitle')}
-                >
-                  <MessageSquare className="h-3.5 w-3.5" />
-                  <span>{t('smsLabel')}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Row 1: Daily Check-in */}
-            <div className="grid grid-cols-12 gap-2 items-center py-2">
-              <div className="col-span-6 sm:col-span-6 pr-2">
-                <p className="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
-                  Daily Metabolic Check-in
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                  Scheduled prompts for daily oncology & metabolic habit logging
-                </p>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">{t('profile.timeLabel', 'Time:')}</span>
-                  <input
-                    type="time"
-                    value={checkinReminderTime}
-                    onChange={(e) => setCheckinReminderTime(e.target.value)}
-                    className="px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.push.dailyCheckin}
-                  onChange={() => toggleChannelPref('push', 'dailyCheckin')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.email.dailyCheckin}
-                  onChange={() => toggleChannelPref('email', 'dailyCheckin')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.sms.dailyCheckin}
-                  onChange={() => toggleChannelPref('sms', 'dailyCheckin')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-            </div>
-
-            {/* Row: Daily Motivation (365 Days) */}
-            <div className="grid grid-cols-12 gap-2 items-center py-2.5 border-t border-slate-200/50 dark:border-slate-700/50">
-              <div className="col-span-6 sm:col-span-6 pr-2">
-                <p className="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm flex items-center gap-1.5">
-                  <span>Daily Motivation (365 Days)</span>
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                  Sequential daily health guidance one-liners (suppressed if viewed in app)
-                </p>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">{t('profile.timeLabel', 'Time:')}</span>
-                  <input
-                    type="time"
-                    value={dailyMotivationTime}
-                    onChange={(e) => setDailyMotivationTime(e.target.value)}
-                    className="px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.push.dailyMotivation !== false}
-                  onChange={() => toggleChannelPref('push', 'dailyMotivation')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.email.dailyMotivation === true}
-                  onChange={() => toggleChannelPref('email', 'dailyMotivation')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.sms.dailyMotivation === true}
-                  onChange={() => toggleChannelPref('sms', 'dailyMotivation')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-            </div>
-
-            {/* Row 2: Preventive Habits & Breathwork */}
-            <div className="grid grid-cols-12 gap-2 items-center py-2.5 border-t border-slate-200/50 dark:border-slate-700/50">
-              <div className="col-span-6 sm:col-span-6 pr-2">
-                <p className="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
-                  Habits & Breathwork
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                  Fasting windows, Box Breathing & stillness reminders
-                </p>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">{t('profile.timeLabel', 'Time:')}</span>
-                  <input
-                    type="time"
-                    value={habitsReminderTime}
-                    onChange={(e) => setHabitsReminderTime(e.target.value)}
-                    className="px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.push.habitReminders}
-                  onChange={() => toggleChannelPref('push', 'habitReminders')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.email.habitReminders}
-                  onChange={() => toggleChannelPref('email', 'habitReminders')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.sms.habitReminders}
-                  onChange={() => toggleChannelPref('sms', 'habitReminders')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-            </div>
-
-            {/* Row 3: Clinical Health & Biomarkers */}
-            <div className="grid grid-cols-12 gap-2 items-center py-2.5 border-t border-slate-200/50 dark:border-slate-700/50">
-              <div className="col-span-6 sm:col-span-6 pr-2">
-                <p className="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
-                  Biomarkers & Spikes
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                  Glucose curve spikes, blood pressure & cycle alerts
-                </p>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">{t('profile.timeLabel', 'Time:')}</span>
-                  <input
-                    type="time"
-                    value={biomarkersReminderTime}
-                    onChange={(e) => setBiomarkersReminderTime(e.target.value)}
-                    className="px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.push.healthInsights}
-                  onChange={() => toggleChannelPref('push', 'healthInsights')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.email.healthInsights}
-                  onChange={() => toggleChannelPref('email', 'healthInsights')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.sms.healthInsights}
-                  onChange={() => toggleChannelPref('sms', 'healthInsights')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-            </div>
-
-            {/* Row 4: Diagnostic & Medical Reports */}
-            <div className="grid grid-cols-12 gap-2 items-center py-2.5 border-t border-slate-200/50 dark:border-slate-700/50">
-              <div className="col-span-6 sm:col-span-6 pr-2">
-                <p className="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
-                  Report Upload Alerts
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                  Prompts to upload new blood tests & diagnostic records
-                </p>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">{t('profile.timeLabel', 'Time:')}</span>
-                  <input
-                    type="time"
-                    value={reportUploadReminderTime}
-                    onChange={(e) => setReportUploadReminderTime(e.target.value)}
-                    className="px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.push.reportUpload}
-                  onChange={() => toggleChannelPref('push', 'reportUpload')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.email.reportUpload}
-                  onChange={() => toggleChannelPref('email', 'reportUpload')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.sms.reportUpload}
-                  onChange={() => toggleChannelPref('sms', 'reportUpload')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-            </div>
-
-            {/* Row 5: Shop Orders & Deliveries */}
-            <div className="grid grid-cols-12 gap-2 items-center py-2.5 border-t border-slate-200/50 dark:border-slate-700/50">
-              <div className="col-span-6 sm:col-span-6 pr-2">
-                <p className="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
-                  Orders & Deliveries
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                  Order confirmation, shipment tracking & receipts
-                </p>
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.push.orderUpdates}
-                  onChange={() => toggleChannelPref('push', 'orderUpdates')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.email.orderUpdates}
-                  onChange={() => toggleChannelPref('email', 'orderUpdates')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-2 flex justify-center">
-                <input
-                  type="checkbox"
-                  checked={notifPrefs.sms.orderUpdates}
-                  onChange={() => toggleChannelPref('sms', 'orderUpdates')}
-                  className="w-5 h-5 rounded-lg text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-                />
-              </div>
-            </div>
-
+            {notifDirty && (
+              <span className="shrink-0 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800">
+                {t('notif.unsaved', 'Unsaved')}
+              </span>
+            )}
           </div>
 
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            {notifRows.map(row => {
+              const anyOn = NOTIF_CHANNELS.some(ch => isPrefOn(ch.id, row.key));
+              return (
+                <li key={row.key} className="px-5 py-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-bold text-slate-900 dark:text-slate-100 text-sm min-w-0">{row.title}</p>
+                    {row.time && (
+                      <label className={`shrink-0 flex items-center gap-1 transition-opacity ${anyOn ? '' : 'opacity-40'}`}>
+                        <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden />
+                        <input
+                          type="time"
+                          aria-label={`${row.title} time`}
+                          value={row.time[0]}
+                          disabled={!anyOn}
+                          onChange={(e) => row.time![1](e.target.value)}
+                          className="px-2 py-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-primary focus:outline-none disabled:cursor-not-allowed"
+                        />
+                      </label>
+                    )}
+                  </div>
+                  <p className="text-[12px] text-slate-500 dark:text-slate-400 leading-snug mt-1">{row.desc}</p>
+
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {NOTIF_CHANNELS.map(ch => {
+                      const locked = row.locked?.includes(ch.id);
+                      const on = locked || isPrefOn(ch.id, row.key);
+                      const Icon = ch.icon;
+                      return (
+                        <button
+                          key={ch.id}
+                          type="button"
+                          role="switch"
+                          aria-checked={on}
+                          disabled={locked}
+                          onClick={() => toggleChannelPref(ch.id, row.key)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold transition-all active:scale-95 ${
+                            on ? ch.onClass : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+                          } ${locked ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
+                        >
+                          {on ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
+                          <span>{ch.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {row.locked && (
+                    <p className="mt-2 text-[11px] text-slate-400 flex items-center gap-1">
+                      <Lock className="h-3 w-3 shrink-0" />
+                      {t('notif.ordersAlwaysOn', 'Push and email are always on for orders and payments, so you never miss a receipt.')}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="px-5 pb-5">
           {/* Dedicated Save Button */}
           <button
             type="button"
             onClick={async () => {
-              localStorage.setItem('mito_notification_preferences', JSON.stringify(notifPrefs));
+              localStorage.setItem('mito_notification_preferences', JSON.stringify(withLockedOrderPrefs(notifPrefs)));
               localStorage.setItem('mito_checkin_reminder_enabled', notifPrefs.push.dailyCheckin ? 'true' : 'false');
               localStorage.setItem('mito_checkin_reminder_time', checkinReminderTime);
               localStorage.setItem('mito_daily_motivation_time', dailyMotivationTime);
@@ -930,7 +711,7 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
 
               const success = await updateProfile({
                 notificationPreferences: {
-                  ...notifPrefs,
+                  ...withLockedOrderPrefs(notifPrefs),
                   checkinReminderTime,
                   dailyMotivationTime,
                   habitsReminderTime,
@@ -946,18 +727,20 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
                 reportUploadReminderTime
               } as any);
 
+              setSavedNotifSnapshot(notifSnapshot);
               if (success) {
                 showToast('Notification preferences saved successfully!', 'success');
               } else {
                 showToast('Preferences saved locally.', 'info');
               }
             }}
-            disabled={isLoading}
-            className="w-full bg-primary hover:bg-primary/95 dark:bg-primary-dark text-white font-bold py-3.5 rounded-2xl shadow-soft flex items-center justify-center space-x-2 transition-all hover:shadow-md disabled:opacity-50 mt-4 cursor-pointer"
+            disabled={isLoading || !notifDirty}
+            className="w-full bg-primary hover:bg-primary/95 dark:bg-primary-dark text-white font-bold py-3.5 rounded-2xl shadow-soft flex items-center justify-center space-x-2 transition-all hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            <Save className="h-4 w-4" />
-            <span>{t('saveNotificationPrefs')}</span>
+            {notifDirty ? <Save className="h-4 w-4" /> : <Check className="h-4 w-4" />}
+            <span>{notifDirty ? t('saveNotificationPrefs') : t('notif.allSaved', 'All changes saved')}</span>
           </button>
+          </div>
         </div>
       </div>
     );
@@ -1439,20 +1222,20 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
       >
         <h4 className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center space-x-1.5">
           <ShieldCheck className="h-4 w-4 text-primary dark:text-primary-light" />
-          <span>{t('profile.legalAgreements', 'Legal & Agreement')}</span>
+          <span>{t('profile.aboutAndLegal', 'About & Legal')}</span>
         </h4>
         <div className="space-y-2">
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('open_whats_new'))}
-            className="w-full flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-blue-50/70 to-indigo-50/70 dark:from-blue-950/30 dark:to-indigo-950/30 hover:from-blue-100 hover:to-indigo-100 text-xs font-bold text-blue-900 dark:text-blue-200 transition-all border border-blue-200/60 dark:border-blue-800/60 text-left cursor-pointer shadow-2xs"
+            className="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all border border-slate-200/60 dark:border-slate-700/60 text-left cursor-pointer"
           >
             <div className="flex items-center space-x-2.5">
-              <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
-              <span>{t('whatsNew.openWhatsNew', { version: CURRENT_APP_VERSION }, `What's New in ${CURRENT_APP_VERSION}`)}</span>
+              <Sparkles className="h-4 w-4 text-primary shrink-0" />
+              <span>{t('profile.whatsNew', "What's New")}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-white/80 dark:bg-slate-800 px-2 py-0.5 rounded-full border border-blue-200/80 dark:border-blue-700">
+              <span className="text-[10px] font-bold text-slate-400">
                 {CURRENT_APP_VERSION}
               </span>
               <ChevronRight className="h-4 w-4 text-slate-400 shrink-0" />
@@ -1461,10 +1244,10 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
           <button
             type="button"
             onClick={() => setShowFounderModal(true)}
-            className="w-full flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-rose-500/5 via-amber-500/5 to-rose-500/5 hover:from-rose-500/10 hover:to-amber-500/10 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all border border-rose-200/60 dark:border-rose-900/40 text-left cursor-pointer"
+            className="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all border border-slate-200/60 dark:border-slate-700/60 text-left cursor-pointer"
           >
             <div className="flex items-center space-x-2.5">
-              <span className="text-base">👑</span>
+              <Heart className="h-4 w-4 text-rose-500 shrink-0" />
               <div>
                 <span className="block">{t('founderMessageTitle', 'A Note from the Founder')}</span>
                 <span className="text-[10px] text-slate-400 font-normal">Dr. Krithikaa Sekar • Founder & Chairman</span>
@@ -1479,7 +1262,18 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
           >
             <div className="flex items-center space-x-2.5">
               <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
-              <span>{t('profile.masterDisclaimer', 'Master Disclaimer, Privacy Notice & Terms of Use')}</span>
+              <span>{t('profile.termsOfUse', 'Terms of Use & Disclaimer')}</span>
+            </div>
+            <ChevronRight className="h-4 w-4 text-slate-400 shrink-0" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateToTab?.('Privacy Policy')}
+            className="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all border border-slate-200/60 dark:border-slate-700/60 text-left cursor-pointer"
+          >
+            <div className="flex items-center space-x-2.5">
+              <Lock className="h-4 w-4 text-primary shrink-0" />
+              <span>{t('profile.privacyPolicy', 'Privacy Policy')}</span>
             </div>
             <ChevronRight className="h-4 w-4 text-slate-400 shrink-0" />
           </button>
