@@ -93,8 +93,21 @@ const corsOptions: cors.CorsOptions = {
   optionsSuccessStatus: 200
 };
 
-app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
+// Public, browser-cached GETs (legal, founders, FAQs, guides) answer every origin with the same
+// "Access-Control-Allow-Origin: *". With a per-origin value, a copy Chrome cached while on
+// admin.mitoreboot.in was reused on www.mitoreboot.in and blocked there. These endpoints return
+// no user data and no frontend sends cookies, so the wildcard (without credentials) is safe.
+const PUBLIC_CACHED_GET = /^\/api\/(legal\/[^/]+|founders|faqs|guides(\/[^/]+)?)\/?$/;
+const publicCorsOptions: cors.CorsOptions = { ...corsOptions, origin: '*', credentials: false };
+
+const corsDelegate = (req: cors.CorsRequest, callback: (err: Error | null, options?: cors.CorsOptions) => void) => {
+  const path = ((req as any).path || (req as any).url || '').split('?')[0];
+  const isPublicGet = (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') && PUBLIC_CACHED_GET.test(path);
+  callback(null, isPublicGet ? publicCorsOptions : corsOptions);
+};
+
+app.use(cors(corsDelegate));
+app.options('*', cors(corsDelegate));
 
 // 3. Rate Limiter Middleware to avoid DDoS and brute force
 app.use('/api', globalApiLimiter);
