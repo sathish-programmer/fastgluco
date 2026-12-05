@@ -3781,5 +3781,7 @@ export const hi = {
   "shop.stepPreparing": "प्रेषण के लिए तैयार हो रहा है",
   "shop.healthStore": "हेल्थ स्टोर",
   "shop.curatedByCareTeam": "हमारी देखभाल टीम द्वारा चयनित",
+  "sub.planPriceInclTax": "प्लान मूल्य (कर सहित)",
+  "sub.taxableBasePrice": "कर योग्य आधार मूल्य",
 
 } as const;

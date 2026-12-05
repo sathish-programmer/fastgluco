@@ -3781,5 +3781,7 @@ export const te = {
   "shop.stepPreparing": "పంపడానికి సిద్ధమవుతోంది",
   "shop.healthStore": "హెల్త్ స్టోర్",
   "shop.curatedByCareTeam": "మా సంరక్షణ బృందం ఎంపిక చేసినది",
+  "sub.planPriceInclTax": "ప్లాన్ ధర (పన్ను సహా)",
+  "sub.taxableBasePrice": "పన్ను విధించదగిన బేస్ ధర",
 
 } as const;

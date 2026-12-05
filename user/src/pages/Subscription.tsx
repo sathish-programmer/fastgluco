@@ -1490,19 +1490,35 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                       </div>
                     </div>
 
-                    <div className="flex justify-between">
-                      <span>{subscriptionGstInclusive ? t('basePlanPriceExclLabel', 'Base Plan Price (Excl. Tax)') : t('basePlanPriceLabel', 'Base Plan Price')}</span>
-                      <span className="text-slate-800 dark:text-slate-200 font-extrabold flex items-center gap-1.5">
-                        {discount === 0 && hasOriginalPrice && (
-                          <span className="line-through text-slate-400 text-[11px] font-normal">{currencySymbol}{origPrice}</span>
-                        )}
-                        <span>{currencySymbol}{taxableBase.toFixed(2)}</span>
-                      </span>
-                    </div>
-                    {discount > 0 && (
-                      <div className="flex justify-between text-rose-500 text-[10px] font-bold">
-                        <span>Coupon Discount ({appliedCoupon?.code}):</span>
-                        <span>-{currencySymbol}{discount}</span>
+                    {discount > 0 ? (
+                      <>
+                        <div className="flex justify-between">
+                          <span>{subscriptionGstInclusive ? t('sub.planPriceInclTax', 'Plan Price (Incl. Tax)') : t('basePlanPriceLabel', 'Base Plan Price:')}</span>
+                          <span className="text-slate-800 dark:text-slate-200 font-extrabold flex items-center gap-1.5">
+                            {hasOriginalPrice && (
+                              <span className="line-through text-slate-400 text-[11px] font-normal">{currencySymbol}{origPrice}</span>
+                            )}
+                            <span>{currencySymbol}{price.toFixed(2)}</span>
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-rose-500 text-[10px] font-bold">
+                          <span>Coupon Discount ({appliedCoupon?.code}):</span>
+                          <span>-{currencySymbol}{discount.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-[11px]">
+                          <span>{t('sub.taxableBasePrice', 'Taxable Base Price')}:</span>
+                          <span className="text-slate-800 dark:text-slate-200 font-bold">{currencySymbol}{taxableBase.toFixed(2)}</span>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex justify-between">
+                        <span>{subscriptionGstInclusive ? t('basePlanPriceExclLabel', 'Base Plan Price (Excl. Tax)') : t('basePlanPriceLabel', 'Base Plan Price')}</span>
+                        <span className="text-slate-800 dark:text-slate-200 font-extrabold flex items-center gap-1.5">
+                          {hasOriginalPrice && (
+                            <span className="line-through text-slate-400 text-[11px] font-normal">{currencySymbol}{origPrice}</span>
+                          )}
+                          <span>{currencySymbol}{taxableBase.toFixed(2)}</span>
+                        </span>
                       </div>
                     )}
                     <div className="flex justify-between text-[11px]">

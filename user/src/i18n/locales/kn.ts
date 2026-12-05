@@ -3780,5 +3780,7 @@ export const kn = {
   "shop.stepPreparing": "ಕಳುಹಿಸಲು ಸಿದ್ಧವಾಗುತ್ತಿದೆ",
   "shop.healthStore": "ಹೆಲ್ತ್ ಸ್ಟೋರ್",
   "shop.curatedByCareTeam": "ನಮ್ಮ ಆರೈಕೆ ತಂಡದಿಂದ ಆಯ್ಕೆಯಾಗಿದೆ",
+  "sub.planPriceInclTax": "ಯೋಜನೆ ಬೆಲೆ (ತೆರಿಗೆ ಸಹಿತ)",
+  "sub.taxableBasePrice": "ತೆರಿಗೆಗೆ ಒಳಪಡುವ ಮೂಲ ಬೆಲೆ",
 
 } as const;

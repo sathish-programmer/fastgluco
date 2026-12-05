@@ -3767,5 +3767,7 @@ export const en = {
   "shop.stepPreparing": "Preparing for Dispatch",
   "shop.healthStore": "Health Store",
   "shop.curatedByCareTeam": "Curated by our care team",
+  "sub.planPriceInclTax": "Plan Price (Incl. Tax)",
+  "sub.taxableBasePrice": "Taxable Base Price",
 
 } as const;

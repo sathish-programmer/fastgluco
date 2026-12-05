@@ -3781,5 +3781,7 @@ export const ta = {
   "shop.stepPreparing": "அனுப்பத் தயாராகிறது",
   "shop.healthStore": "ஆரோக்கியக் கடை",
   "shop.curatedByCareTeam": "எங்கள் மருத்துவக் குழுவால் தேர்ந்தெடுக்கப்பட்டது",
+  "sub.planPriceInclTax": "திட்ட விலை (வரி உட்பட)",
+  "sub.taxableBasePrice": "வரி விதிக்கப்படும் அடிப்படை விலை",
 
 } as const;
