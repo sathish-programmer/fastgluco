@@ -408,7 +408,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
           handler: async (response: any) => {
             setLoading(true);
             try {
-              const verifyRes = await apiFetch(`${apiUrl}/patient/appointments/verify-payment`, { timeoutMs: 60000,
+              const verifyRes = await apiFetch(`${apiUrl}/patient/appointments/verify-payment`, { timeoutMs: 180000,
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',

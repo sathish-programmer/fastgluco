@@ -65,6 +65,9 @@ function safeUrl(value: string, protocols: string[]): string | null {
     const url = new URL(cleaned);
     return protocols.includes(url.protocol) ? value.trim() : null;
   } catch {
+    // Not an absolute URL: allow same-site paths/anchors and bare "www.x.com" links (made https).
+    if (/^(\/(?!\/)|#)/.test(cleaned)) return value.trim();
+    if (/^www\.[a-z0-9.-]+\.[a-z]{2,}([/?#].*)?$/i.test(cleaned)) return `https://${value.trim()}`;
     return null;
   }
 }
@@ -115,7 +118,7 @@ function cleanNode(node: Node, outParent: Node, doc: Document): void {
     if (!GLOBAL_ATTRS.has(name) && !(tagAttrs && tagAttrs.has(name))) continue;
 
     if (tag === 'a' && name === 'href') {
-      const href = safeUrl(attr.value, ['http:', 'https:', 'mailto:']);
+      const href = safeUrl(attr.value, ['http:', 'https:', 'mailto:', 'tel:']);
       if (href) out.setAttribute('href', href);
       continue;
     }

@@ -69,8 +69,8 @@ const signInString = (s: string, ttl?: number): string =>
     return `/uploads/${key}${rest === '?' ? '' : rest}${sep}exp=${exp}&sig=${sig}`;
   });
 
-/** Signs a sensitive /uploads link (relative or absolute) for use outside the API, e.g. emails (default 30 days). */
-export const signUploadUrl = (url: string, ttlSecondsOverride = 30 * 24 * 3600): string =>
+/** Signs a sensitive /uploads link (relative or absolute) for use outside the API, e.g. emails (default 1 year). */
+export const signUploadUrl = (url: string, ttlSecondsOverride = 365 * 24 * 3600): string =>
   url ? signInString(url, ttlSecondsOverride) : url;
 
 /** Express middleware: signs sensitive /uploads links in JSON responses. */

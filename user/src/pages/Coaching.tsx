@@ -56,7 +56,7 @@ export const Coaching: React.FC<CoachingProps> = () => {
     setSendingId(sessionId);
     try {
       const response = await apiFetch(`${apiUrl}/coaching/sessions/${sessionId}/reply`, {
-        timeoutMs: 90000, // AI / large-payload request: allow longer than the 20s default
+        timeoutMs: 180000, // AI / large-payload request: allow longer than the 20s default
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

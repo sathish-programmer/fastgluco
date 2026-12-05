@@ -12,7 +12,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // so raw is kept up to 35 days to keep those stats exact (~3.4k docs at 15-min CGM cadence).
 const RAW_MAX_SPAN_MS = 35 * DAY_MS;
 const HOURLY_MAX_SPAN_MS = 90 * DAY_MS;
-const RAW_HARD_CAP = 20000; // safety cap on raw documents per response
+const RAW_HARD_CAP = 100000; // safety cap on raw documents per response
 const READING_FIELDS = '_id value timestamp source isTimestampEstimated';
 
 /** Build the {userId, timestamp} filter shared by list + export. Returns null on invalid dates. */
@@ -122,7 +122,10 @@ export class GlucoseController {
       }
       const span = spanEnd - spanStart;
 
-      if (span <= RAW_MAX_SPAN_MS) {
+      // Downsampling is opt-in (?downsample=1). Without it every client gets raw readings as before,
+      // so dashboard time-in-range / average / spike stats are computed from the real points.
+      const wantsDownsample = ['1', 'true'].includes(String(req.query.downsample || '').toLowerCase());
+      if (!wantsDownsample || span <= RAW_MAX_SPAN_MS) {
         // Raw points, chronological; served by the {userId:1, timestamp:1} index.
         const readings = await GlucoseReading.find(filter)
           .select(READING_FIELDS)

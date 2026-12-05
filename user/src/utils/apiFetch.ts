@@ -220,6 +220,17 @@ export async function apiFetch(input: string, init: ApiFetchInit = {}): Promise<
 
   if (res.status !== 401 || !attachAuth || !refreshOn401 || !sentToken) return res;
 
+  // Only a rejected token (auth middleware sends tokenExpired: true) ends the session. Other 401s
+  // (e.g. "this record is not yours") are returned to the caller as ordinary errors, as before.
+  let tokenRejected = false;
+  try {
+    const body = await res.clone().json();
+    tokenRejected = body?.tokenExpired === true;
+  } catch {
+    tokenRejected = false;
+  }
+  if (!tokenRejected) return res;
+
   // Another request may have refreshed the token while this one was in flight.
   const latest = getAccessToken();
   if (latest && latest !== sentToken) {

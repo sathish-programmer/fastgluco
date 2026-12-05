@@ -135,8 +135,11 @@ export const otpIpLimiter = make('rl:otp:ip:', {
 // Staff logins (admin / doctor / vendor)
 export const staffLoginLimiter = make('rl:staff-login:', {
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  // Keyed by IP + email: the admin console tries admin -> doctor -> vendor -> lab in turn, so a
+  // shared office IP must not lock out other staff. Still caps guessing on any one account.
+  max: 30,
   skipSuccessfulRequests: true,
+  keyGenerator: (req) => `${clientIp(req)}:${String((req.body && req.body.email) || '').toLowerCase().trim() || 'noemail'}`,
   message: { message: 'Too many login attempts. Please wait 15 minutes before trying again.' }
 });
 
@@ -150,7 +153,10 @@ export const supportLimiter = make('rl:support:', {
 // Lab staff logins
 export const labLoginLimiter = make('rl:lab-login:', {
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  // Keyed by IP + email: the admin console tries admin -> doctor -> vendor -> lab in turn, so a
+  // shared office IP must not lock out other staff. Still caps guessing on any one account.
+  max: 30,
   skipSuccessfulRequests: true,
+  keyGenerator: (req) => `${clientIp(req)}:${String((req.body && req.body.email) || '').toLowerCase().trim() || 'noemail'}`,
   message: { message: 'Too many login attempts. Please wait 15 minutes before trying again.' }
 });

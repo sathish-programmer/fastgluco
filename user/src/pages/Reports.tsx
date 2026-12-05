@@ -222,7 +222,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
     setReprocessingId(reportId);
     try {
       const response = await apiFetch(`${apiUrl}/reports/${reportId}/reprocess`, {
-        timeoutMs: 90000, // AI / large-payload request: allow longer than the 20s default
+        timeoutMs: 180000, // AI / large-payload request: allow longer than the 20s default
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });

@@ -481,7 +481,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
           },
           handler: async (response: any) => {
             try {
-              const verifyRes = await apiFetch(`${apiUrl}/shop/verify-payment`, { timeoutMs: 60000,
+              const verifyRes = await apiFetch(`${apiUrl}/shop/verify-payment`, { timeoutMs: 180000,
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',

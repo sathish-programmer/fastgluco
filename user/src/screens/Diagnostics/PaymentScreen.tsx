@@ -72,7 +72,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({ bookingData, testP
           order_id: data.razorpayOrderId,
           handler: async function (response: any) {
             try {
-              const verifyRes = await apiFetch(`${apiUrl}/labs/booking/verify-payment`, { timeoutMs: 60000,
+              const verifyRes = await apiFetch(`${apiUrl}/labs/booking/verify-payment`, { timeoutMs: 180000,
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',

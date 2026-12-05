@@ -352,7 +352,7 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
 
     try {
       const res = await apiFetch(`${apiUrl}/ai/de-stress-chat`, {
-        timeoutMs: 90000, // AI / large-payload request: allow longer than the 20s default
+        timeoutMs: 180000, // AI / large-payload request: allow longer than the 20s default
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

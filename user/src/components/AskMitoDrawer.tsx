@@ -278,7 +278,7 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
     setSubmitSuccessMsg(null);
     try {
       const res = await apiFetch(`${apiUrl}/ask-mito/queries`, {
-        timeoutMs: 90000, // AI / large-payload request: allow longer than the 20s default
+        timeoutMs: 180000, // AI / large-payload request: allow longer than the 20s default
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

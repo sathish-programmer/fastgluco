@@ -91,7 +91,7 @@ export const GlobalAICoachPopup: React.FC = () => {
 
     try {
       const response = await apiFetch(`${apiUrl}/coaching/sessions/${activeSession._id}/reply`, {
-        timeoutMs: 90000, // AI / large-payload request: allow longer than the 20s default
+        timeoutMs: 180000, // AI / large-payload request: allow longer than the 20s default
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

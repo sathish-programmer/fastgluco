@@ -76,7 +76,8 @@ const bootstrap = async () => {
     // Connect to database
     await connectDB();
 
-    const runBootTasks = IS_PRIMARY_WORKER && await CronLockService.acquire('bootSeedTasks', 60000);
+    const bootLock = IS_PRIMARY_WORKER ? await CronLockService.acquireHandle('bootSeedTasks', 60000) : null;
+    const runBootTasks = !!bootLock;
     if (!runBootTasks) {
       console.log(`[Init] Skipping boot seeding/backfills on worker ${process.env.NODE_APP_INSTANCE}`);
     }
@@ -139,6 +140,9 @@ const bootstrap = async () => {
     } catch (invErr) {
       console.error('[Init] Error backfilling invoices:', invErr);
     }
+
+    // Release the boot lock so a quick restart (e.g. a deploy within 60s) still runs the boot tasks
+    if (bootLock) await CronLockService.release(bootLock).catch(() => {});
 
     httpServer = app.listen(PORT, () => {
       console.log(`===================================================`);

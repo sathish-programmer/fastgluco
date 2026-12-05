@@ -545,7 +545,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
         return;
       } else if (orderData.gateway === 'mock') {
         // Handle mock payment verification immediately
-        const verifyRes = await apiFetch(`${apiUrl}/subscriptions/mock-verify`, { timeoutMs: 60000,
+        const verifyRes = await apiFetch(`${apiUrl}/subscriptions/mock-verify`, { timeoutMs: 180000,
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -577,7 +577,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
           handler: async (response: any) => {
             setActionLoading(true);
             try {
-              const verifyRes = await apiFetch(`${apiUrl}/subscriptions/verify-payment`, { timeoutMs: 60000,
+              const verifyRes = await apiFetch(`${apiUrl}/subscriptions/verify-payment`, { timeoutMs: 180000,
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -667,7 +667,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       if (!res.ok) throw new Error(data.message || 'Failed to setup AutoPay mandate.');
 
       if (data.gateway === 'mock') {
-        const verifyRes = await apiFetch(`${apiUrl}/subscriptions/autopay/mock-verify-mandate`, { timeoutMs: 60000,
+        const verifyRes = await apiFetch(`${apiUrl}/subscriptions/autopay/mock-verify-mandate`, { timeoutMs: 180000,
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -692,7 +692,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
           handler: async (response: any) => {
             setAutoPayActionLoading(true);
             try {
-              const verifyRes = await apiFetch(`${apiUrl}/subscriptions/autopay/verify-mandate`, { timeoutMs: 60000,
+              const verifyRes = await apiFetch(`${apiUrl}/subscriptions/autopay/verify-mandate`, { timeoutMs: 180000,
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',

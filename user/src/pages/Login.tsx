@@ -450,15 +450,15 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
     // Apple Reviewer Account Bypass (Strictly for Apple App Store review credentials or @apple.com addresses)
     const pDigits = e164.replace(/[^0-9]/g, '');
     const cleanEmail = email.toLowerCase().trim();
-    const isAppleDomain = cleanEmail.endsWith('@apple.com') || cleanEmail === 'review@mitoreboot.in';
-    const isKnownReviewCredentials =
-      (pDigits.endsWith('9597042107') && cleanEmail === 'sathishkumarksk007@gmail.com') ||
-      pDigits.endsWith('9999999999') ||
-      pDigits.endsWith('15555555555') ||
+    // Must match the server rule (backend authController isReviewerLogin): a reviewer phone AND a
+    // reviewer / @apple.com email. Any other combination uses the normal OTP flow.
+    const reviewerPhone =
+      ['9597042107', '9597042108', '9999999999', '15555555555'].some(sfx => pDigits.endsWith(sfx)) ||
       pDigits === '5555555555';
-
-    // Bypass if running with official reviewer credentials or Apple reviewer domain
-    const isReviewAccount = isKnownReviewCredentials || isAppleDomain;
+    const reviewerEmail =
+      /^[^@\s]+@apple\.com$/.test(cleanEmail) ||
+      ['review@mitoreboot.in', 'sathishkumarsk007@gmail.com', 'sathishkumarksk007@gmail.com', 'sathishkumar@gmail.com'].includes(cleanEmail);
+    const isReviewAccount = reviewerPhone && reviewerEmail;
 
     if (isReviewAccount) {
       console.log('[Auth] Reviewer / Demo Account detected. Skipping Firebase SMS flow and using direct verification.');

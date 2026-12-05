@@ -1141,9 +1141,11 @@ export const verifyPayment = async (req: Request, res: Response) => {
 
     // Atomically claim the pending -> completed transition so concurrent verify calls
     // cannot both run the fulfilment side effects below.
+    // The payment id is saved in the same atomic step, so a completed order always has it.
+    const previousStatus = order.status;
     const claimed = await ShopOrder.findOneAndUpdate(
       { _id: order._id, status: { $ne: 'completed' } },
-      { $set: { status: 'completed' } },
+      { $set: { status: 'completed', razorpayPaymentId: razorpay_payment_id, razorpaySignature: razorpay_signature } },
       { new: true }
     );
     if (!claimed) {
@@ -1175,7 +1177,13 @@ export const verifyPayment = async (req: Request, res: Response) => {
       comment: 'Payment verified, order confirmed'
     });
 
-    await order.save();
+    try {
+      await order.save();
+    } catch (saveErr) {
+      // Undo the claim so the client's retry runs the full confirmation flow again
+      await ShopOrder.updateOne({ _id: order._id }, { $set: { status: previousStatus } }).catch(() => {});
+      throw saveErr;
+    }
 
     // Auto-assign and submit to Vendor if order contains vendor items (e.g. Arivu Foods)
     // Run this BEFORE sending the email so vendorOrderId is fully populated & synced

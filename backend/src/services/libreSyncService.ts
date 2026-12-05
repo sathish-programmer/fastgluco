@@ -187,12 +187,14 @@ export class LibreSyncService {
         return { success: true, count: 0, error: 'No connected patients found in this LibreLinkUp account.' };
       }
 
-      // Only readings newer than the latest stored CGM reading are written
-      const last = await GlucoseReading.findOne({ userId: user._id, source: 'CGM' })
+      // Skip readings older than 24h before the latest stored CGM reading (LibreLinkUp's graph covers
+      // ~12h). Late-arriving history points inside that window are still saved; the upsert below
+      // ignores ones we already have. Future-dated rows (bad imports) are ignored for the cutoff.
+      const last = await GlucoseReading.findOne({ userId: user._id, source: 'CGM', timestamp: { $lte: new Date(Date.now() + 10 * 60 * 1000) } })
         .sort({ timestamp: -1 })
         .select('timestamp')
         .lean();
-      const lastTs = last?.timestamp ? new Date(last.timestamp).getTime() : 0;
+      const lastTs = last?.timestamp ? new Date(last.timestamp).getTime() - 24 * 60 * 60 * 1000 : 0;
 
       const readingsByTs = new Map<number, number>();
 
