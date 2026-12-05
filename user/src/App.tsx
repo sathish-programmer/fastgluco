@@ -1054,7 +1054,13 @@ const MainAppContent: React.FC = () => {
           } else if (featureKey === 'environmental') {
             window.dispatchEvent(new CustomEvent('navigateToHabitScreen', { detail: 'Environmental' }));
           } else if (featureKey === 'shop') {
-            setActiveTab('Store');
+            setActiveTab('Shop');
+          } else if (featureKey === 'notif_prefs') {
+            setActiveTab('Profile');
+          } else if (featureKey === 'signed_links') {
+            setActiveTab('Reports');
+          } else if (featureKey === 'care_sync' || featureKey === 'auth_polish') {
+            setActiveTab('Home');
           }
         }}
       />

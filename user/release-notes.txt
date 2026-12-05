@@ -1,14 +1,14 @@
 <en-US>
-• Doctor Ratings & Reviews: Real patient ratings and consultation review counts are now visible right on doctor profiles and booking cards.
-• Instant Push Notifications: Tapping on consultation reminders, lab updates, or doctor advice now seamlessly opens directly to the right screen.
-• Enhanced Digital Prescriptions: Doctors can now issue comprehensive, formatted medical prescriptions with detailed dosage and lifestyle guidance.
-• Calendar & Appointment Improvements: Smoother schedule navigation and quick consultation notes access.
-• Performance & Stability: Enhanced connectivity, fast sync, and overall app reliability fixes.
+• Refined Sign-In & Verification: Cleaner login header, instant Verified animation, and in-app Terms & Privacy viewer.
+• Granular Notification Preferences: Customize Push, Email, or SMS/WhatsApp per health alert category with custom reminder timings.
+• Encrypted Health File Links: CGM reports, lab tests, prescriptions, and invoices now use expiring cryptographic signed links.
+• Smarter CGM Sync & Performance: 24-hour LibreLinkUp catch-up sync, on-demand regional language loading, and Capacitor 7 runtime upgrades.
+• Store, Booking & Plan Polish: Clearer doctor booking steps, honest wellness store curation, accurate annual plan savings, and About & Legal in Profile.
 </en-US>
 <en-IN>
-• Doctor Ratings & Reviews: Real patient ratings and consultation review counts are now visible right on doctor profiles and booking cards.
-• Instant Push Notifications: Tapping on consultation reminders, lab updates, or doctor advice now seamlessly opens directly to the right screen.
-• Enhanced Digital Prescriptions: Doctors can now issue comprehensive, formatted medical prescriptions with detailed dosage and lifestyle guidance.
-• Calendar & Appointment Improvements: Smoother schedule navigation and quick consultation notes access.
-• Performance & Stability: Enhanced connectivity, fast sync, and overall app reliability fixes.
+• Refined Sign-In & Verification: Cleaner login header, instant Verified animation, and in-app Terms & Privacy viewer.
+• Granular Notification Preferences: Customize Push, Email, or SMS/WhatsApp per health alert category with custom reminder timings.
+• Encrypted Health File Links: CGM reports, lab tests, prescriptions, and invoices now use expiring cryptographic signed links.
+• Smarter CGM Sync & Performance: 24-hour LibreLinkUp catch-up sync, on-demand regional language loading, and Capacitor 7 runtime upgrades.
+• Store, Booking & Plan Polish: Clearer doctor booking steps, honest wellness store curation, accurate annual plan savings, and About & Legal in Profile.
 </en-IN>

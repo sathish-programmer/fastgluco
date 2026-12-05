@@ -2,18 +2,18 @@
 # ==============================================================================
 # Mito Reboot Production Database Backup Script
 # Automatically dumps MongoDB Atlas 'mitoreboot_db' to local machine,
-# compresses into .tar.gz to save disk space, and retains the last 5 weekly backups.
+# compresses into .tar.gz to save disk space, and retains the last 14 daily backups.
 # ==============================================================================
 
 set -e
 
 # Configuration
-BACKUP_ROOT="/Users/sathishkumark/Documents/Sathish-Work/healthApp/db_backups"
+BACKUP_ROOT="${MITO_BACKUP_ROOT:-${HOME}/MitoRebootBackups}"  # outside ~/Documents: macOS blocks background jobs from reading Documents
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
 BACKUP_DIR="${BACKUP_ROOT}/temp_${TIMESTAMP}"
 ARCHIVE_NAME="mitoreboot_db_backup_${TIMESTAMP}.tar.gz"
 LOG_FILE="${BACKUP_ROOT}/backup.log"
-RETENTION_COUNT=5
+RETENTION_COUNT=14
 
 MONGODUMP_BIN=$(which mongodump || echo "/opt/homebrew/bin/mongodump")
 # The connection string is NOT stored in this repo. Put it in a private file outside git:
@@ -32,7 +32,7 @@ if [ -z "${PROD_MONGO_URI}" ]; then
   exit 1
 fi
 echo "--------------------------------------------------------" >> "${LOG_FILE}"
-echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting weekly production MongoDB backup..." >> "${LOG_FILE}"
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting daily production MongoDB backup..." >> "${LOG_FILE}"
 
 if [ ! -x "${MONGODUMP_BIN}" ]; then
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: mongodump binary not found at ${MONGODUMP_BIN}!" >> "${LOG_FILE}"

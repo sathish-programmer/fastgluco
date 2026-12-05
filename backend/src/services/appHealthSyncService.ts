@@ -23,22 +23,22 @@ export class AppHealthSyncService {
         googleStatus: 'AUTHENTICATED',
         appleStatus: 'AUTHENTICATED',
         androidVersionRules: {
-          latestReleasedVersion: '6.4.2',
-          latestBuildNumber: '134',
+          latestReleasedVersion: '6.4.3',
+          latestBuildNumber: '135',
           minSupportedVersion: '5.20.0',
-          recommendedVersion: '6.4.2',
+          recommendedVersion: '6.4.3',
           forceUpdate: false,
           updateUrl: 'https://play.google.com/store/apps/details?id=com.mitoreboot.app',
-          releaseNotes: 'Enhanced iOS authentication verification reliability, silent APNs token diagnostics, and performance optimizations.'
+          releaseNotes: 'Refined login & instant verification, granular notification channel controls, encrypted signed health file links, smarter 24h CGM sync, and Capacitor 7 performance upgrades.'
         },
         iosVersionRules: {
-          latestReleasedVersion: '6.4.2',
-          latestBuildNumber: '134',
+          latestReleasedVersion: '6.4.3',
+          latestBuildNumber: '135',
           minSupportedVersion: '5.20.0',
-          recommendedVersion: '6.4.2',
+          recommendedVersion: '6.4.3',
           forceUpdate: false,
           updateUrl: 'https://apps.apple.com/app/mitoreboot/id6783705985',
-          releaseNotes: 'Enhanced iOS authentication verification reliability, silent APNs token diagnostics, and performance optimizations.'
+          releaseNotes: 'Refined login & instant verification, granular notification channel controls, encrypted signed health file links, smarter 24h CGM sync, and Capacitor 7 performance upgrades.'
         }
       });
     }

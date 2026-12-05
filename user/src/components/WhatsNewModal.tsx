@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, X, ChevronRight, Check, Languages, Flame, Pill, Bell, Utensils } from 'lucide-react';
+import { Sparkles, X, ChevronRight, Check, Languages, ShieldCheck, Bell, CheckCircle2, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { SupportedLanguage } from '../i18n/types';
 
-export const CURRENT_APP_VERSION = 'v6.4.2';
+export const CURRENT_APP_VERSION = 'v6.4.3';
 
 interface WhatsNewModalProps {
   isOpen?: boolean;
@@ -46,42 +46,42 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
 
   if (!isOpen && !shouldShow) return null;
 
-  // v6.4.2 Release Features
+  // v6.4.3 Release Features
   const features = [
     {
-      key: 'food_scanner',
-      badge: 'AI VISION',
+      key: 'auth_polish',
+      badge: 'SIGN-IN',
       badgeColor: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-      title: t('whatsNew.foodScanner.title', 'Smart AI Food Scanner & Modern Meal Details'),
-      description: t('whatsNew.foodScanner.desc', 'Enhanced multi-dish and sauce recognition with full uncropped meal previews, intuitive serving steppers, and vibrant macronutrient analytics.'),
-      icon: <Utensils className="h-5 w-5 text-emerald-500" />,
+      title: t('whatsNew.authPolish.title', 'Refined Login, Instant Verification & In-App Legal'),
+      description: t('whatsNew.authPolish.desc', 'Smoother sign-in with an instant Verified animation, Android-only SMS auto-read notice, and an in-app Terms & Privacy sheet.'),
+      icon: <CheckCircle2 className="h-5 w-5 text-emerald-500" />,
       bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
     },
     {
-      key: 'gentle_sound',
-      badge: 'AUDIO & TIMING',
+      key: 'notif_prefs',
+      badge: 'ALERTS',
       badgeColor: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30',
-      title: t('whatsNew.gentleSound.title', 'Gentle Reminder Sound & Custom Alert Times'),
-      description: t('whatsNew.gentleSound.desc', 'Customize your preferred alert times for daily check-ins, morning motivation, and habits, accompanied by a soothing meditation bell chime.'),
+      title: t('whatsNew.notifPrefs.title', 'Granular Notification Channel Controls'),
+      description: t('whatsNew.notifPrefs.desc', 'Choose Push, Email, or SMS/WhatsApp per health alert category with custom reminder timings and locked transactional order updates.'),
       icon: <Bell className="h-5 w-5 text-blue-500" />,
       bg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
     },
     {
-      key: 'prescription',
-      badge: 'CLINICAL',
+      key: 'signed_links',
+      badge: 'PRIVACY',
       badgeColor: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
-      title: t('whatsNew.prescription.title', 'Digital Medical Prescriptions'),
-      description: t('whatsNew.prescription.desc', 'View and download official medical prescriptions with detailed medicine timings, dosages, and doctor advice directly in your appointment history.'),
-      icon: <Pill className="h-5 w-5 text-indigo-500" />,
+      title: t('whatsNew.signedLinks.title', 'Encrypted Signed Links for Health Files'),
+      description: t('whatsNew.signedLinks.desc', 'Your CGM reports, lab tests, medical prescriptions, and invoices are now protected with expiring cryptographic signed links.'),
+      icon: <ShieldCheck className="h-5 w-5 text-indigo-500" />,
       bg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
     },
     {
-      key: 'streak',
-      badge: 'HABITS',
+      key: 'care_sync',
+      badge: 'UPGRADED',
       badgeColor: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30',
-      title: t('whatsNew.streak.title', 'Consistency Streak & Milestone Journey'),
-      description: t('whatsNew.streak.desc', 'Track your habit consistency with a sleek micro-badge, 7-day progress dots, and milestone level rewards right on your dashboard.'),
-      icon: <Flame className="h-5 w-5 text-purple-500" />,
+      title: t('whatsNew.careSync.title', 'Faster Engine, Smarter CGM Sync & UI Polish'),
+      description: t('whatsNew.careSync.desc', 'Upgraded mobile runtime with on-demand regional languages, 24h LibreLinkUp glucose catch-up sync, and polished Shop, Booking & Subscription screens.'),
+      icon: <Zap className="h-5 w-5 text-purple-500" />,
       bg: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
     }
   ];

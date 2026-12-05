@@ -3526,4 +3526,14 @@ export const en = {
   "whatsNew.pullrefresh.desc": "Pull down anywhere on your dashboard to instantly refresh data with smooth tactile animations and live status feedback.",
   "whatsNew.autopay.title": "Automated Membership AutoPay",
   "whatsNew.autopay.desc": "Seamless automated membership renewals via UPI and Card mandates. Manage, enable, or pause AutoPay anytime with zero lock-in.",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.3) ---
+  "whatsNew.authPolish.title": "Refined Login, Instant Verification & In-App Legal",
+  "whatsNew.authPolish.desc": "Smoother sign-in with an instant Verified animation, Android-only SMS auto-read notice, and an in-app Terms & Privacy sheet.",
+  "whatsNew.notifPrefs.title": "Granular Notification Channel Controls",
+  "whatsNew.notifPrefs.desc": "Choose Push, Email, or SMS/WhatsApp per health alert category with custom reminder timings and locked transactional order updates.",
+  "whatsNew.signedLinks.title": "Encrypted Signed Links for Health Files",
+  "whatsNew.signedLinks.desc": "Your CGM reports, lab tests, medical prescriptions, and invoices are now protected with expiring cryptographic signed links.",
+  "whatsNew.careSync.title": "Faster Engine, Smarter CGM Sync & UI Polish",
+  "whatsNew.careSync.desc": "Upgraded mobile runtime with on-demand regional languages, 24h LibreLinkUp glucose catch-up sync, and polished Shop, Booking & Subscription screens.",
 } as const;
