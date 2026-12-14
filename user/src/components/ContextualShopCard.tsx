@@ -73,13 +73,13 @@ export const ContextualShopCard: React.FC<ContextualShopCardProps> = ({
     <div className="w-full my-4">
       <div className="relative overflow-hidden rounded-3xl bg-blue-50 dark:bg-slate-900 border border-blue-100 dark:border-slate-800 text-slate-900 dark:text-white p-4">
         <HealthBandPattern className="!text-primary dark:!text-blue-400" />
-        <div className="relative flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="relative flex items-start justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="h-9 w-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
               <ShoppingBag className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <h4 className="text-[15px] font-semibold leading-snug text-slate-900 dark:text-white">
+              <h4 className="text-sm font-semibold leading-snug text-slate-900 dark:text-white">
                 {t('explore.recommendedProducts', 'Recommended Healthcare Support Products')}
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -92,7 +92,7 @@ export const ContextualShopCard: React.FC<ContextualShopCardProps> = ({
           </span>
         </div>
 
-        <div className="relative mt-4 -mx-4 px-4 scroll-px-4 flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
+        <div className="relative mt-4 -mx-4 px-4 scroll-px-4 flex gap-2.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
           {filteredItems.map(item => (
             <button
               key={item.id}
@@ -106,7 +106,7 @@ export const ContextualShopCard: React.FC<ContextualShopCardProps> = ({
                 <ChevronRight className="h-4 w-4 text-slate-400 dark:text-slate-500 group-hover:text-primary transition-colors" />
               </div>
               <div className="min-w-0">
-                <h5 className="text-[13px] font-semibold leading-snug text-slate-900 dark:text-slate-100 line-clamp-2 min-h-[36px]">
+                <h5 className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100 line-clamp-2 min-h-[36px]">
                   {item.title}
                 </h5>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug line-clamp-2 mt-1">

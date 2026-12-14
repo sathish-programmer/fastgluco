@@ -156,13 +156,13 @@ export const PincodeDeliveryChecker: React.FC<PincodeDeliveryCheckerProps> = ({
 
   return (
     <div className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 font-sans text-slate-800 dark:text-slate-100 ${className}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3 min-w-0">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex items-start gap-2.5 min-w-0">
           <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center shrink-0">
             <MapPin className="h-[18px] w-[18px]" />
           </div>
           <div className="min-w-0">
-            <h4 className="text-[15px] font-semibold leading-tight text-slate-900 dark:text-white">
+            <h4 className="text-sm font-semibold leading-tight text-slate-900 dark:text-white">
               {t('deliveryShippingPincode', 'Delivery & Shipping Pincode')}
             </h4>
             {loading ? (
@@ -201,7 +201,7 @@ export const PincodeDeliveryChecker: React.FC<PincodeDeliveryCheckerProps> = ({
             setPincode(e.target.value.replace(/\D/g, ''));
             if (gpsStatus) setGpsStatus(null);
           }}
-          className="w-full h-11 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-[104px] text-[14px] font-semibold tracking-[0.08em] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-medium placeholder:tracking-normal placeholder:text-[13px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all tabular-nums"
+          className="w-full h-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-[104px] text-[13px] font-semibold tracking-[0.08em] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-medium placeholder:tracking-normal placeholder:text-xs focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all tabular-nums"
         />
         <button
           type="submit"
@@ -266,7 +266,7 @@ export const PincodeDeliveryChecker: React.FC<PincodeDeliveryCheckerProps> = ({
                     ? t('shopUi.notServiceable', 'Not serviceable')
                     : t('shopUi.deliverable', 'Deliverable')}
                 </span>
-                <p className="mt-1 leading-snug font-semibold text-[13px] text-slate-900 dark:text-slate-100 break-words">
+                <p className="mt-1 leading-snug font-semibold text-xs text-slate-900 dark:text-slate-100 break-words">
                   {result.serviceable
                     ? (() => {
                         const displayLocality = (result.localityName && !result.localityName.startsWith('Delivery Area'))

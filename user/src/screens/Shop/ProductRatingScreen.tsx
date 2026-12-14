@@ -142,8 +142,8 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
           <span className="mx-auto h-16 w-16 rounded-2xl bg-rose-50 text-rose-500 dark:bg-rose-500/10 dark:text-rose-300 flex items-center justify-center">
             <X className="h-8 w-8" />
           </span>
-          <h3 className="mt-4 font-semibold text-slate-900 dark:text-white text-base">{t('shop.invalidReviewSession', 'Invalid Review Session')}</h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+          <h3 className="mt-4 font-semibold text-slate-900 dark:text-white text-sm">{t('shop.invalidReviewSession', 'Invalid Review Session')}</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
             {t('shop.orderNotFoundForReview', 'We could not locate this order or it is not eligible for product feedback.')}
           </p>
           <button
@@ -162,11 +162,11 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
       
       {/* Sticky Header */}
       <div className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/70 dark:border-slate-800 text-slate-900 dark:text-white">
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-3">
+        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-2.5">
           <button 
             onClick={onBack}
             aria-label={t('common.back', 'Back')}
-            className="h-10 w-10 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0"
+            className="h-9 w-9 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
@@ -174,7 +174,7 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
             <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-none truncate">
               {t('shop.storeTitle', 'MitoReboot Store')}
             </p>
-            <h1 className="text-[17px] font-semibold text-slate-900 dark:text-white leading-tight mt-1 truncate">
+            <h1 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight mt-1 truncate">
               {t('shop.rateYourProducts', 'Rate Your Products')}
             </h1>
           </div>
@@ -184,20 +184,20 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
         </div>
       </div>
 
-      <div className="pb-28 pt-3 px-4 max-w-2xl mx-auto space-y-4">
+      <div className="pb-28 pt-3 px-4 max-w-2xl mx-auto space-y-3">
 
       {/* Order header band (soft band under the white header) */}
-      <section className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-5 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
+      <section className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-4 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
         <HealthBandPattern className="!text-primary dark:!text-blue-400" />
-        <div className="relative flex items-start gap-3">
-          <span className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 bg-primary text-white">
+        <div className="relative flex items-start gap-2.5">
+          <span className="h-10 w-11 rounded-2xl flex items-center justify-center shrink-0 bg-primary text-white">
             <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white leading-tight">
               {t('shop.rateYourProducts', 'Rate Your Products')}
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
               {t('shop.deliveredOrderFeedback', 'Rate your delivered items to help us improve clinical product recommendations.')}
             </p>
           </div>
@@ -229,8 +229,8 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
           const state = reviewsState[pId] || { rating: 5, comment: '', submitting: false, submitted: false };
 
           return (
-            <section key={pId} className={`${cardCls} p-4 space-y-4`}>
-              <div className="flex items-center gap-3">
+            <section key={pId} className={`${cardCls} p-4 space-y-3`}>
+              <div className="flex items-center gap-2.5">
                 <div className="h-16 w-16 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 flex items-center justify-center overflow-hidden shrink-0 p-1.5">
                   <ProductImage src={pImage || '💊'} apiUrl={apiUrl} className="h-full w-full object-contain" textClassName="text-2xl" />
                 </div>
@@ -245,7 +245,7 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
               </div>
 
               {state.submitted ? (
-                <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 p-3 flex items-center gap-3 animate-in fade-in duration-200">
+                <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 p-3 flex items-center gap-2.5 animate-in fade-in duration-200">
                   <span className="h-9 w-9 rounded-xl bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
                     <CheckCircle className="h-[18px] w-[18px]" />
                   </span>
@@ -273,7 +273,7 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
                               [pId]: { ...prev[pId], rating: star }
                             }));
                           }}
-                          className="h-12 w-12 rounded-xl flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 transition-transform hover:scale-110 active:scale-90 cursor-pointer"
+                          className="h-10 w-10 rounded-xl flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 transition-transform hover:scale-110 active:scale-90 cursor-pointer"
                         >
                           <Star
                             className={`h-8 w-8 transition-colors ${
@@ -300,7 +300,7 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
                       }}
                       placeholder={t('explainReviewPlaceholder', 'Tell us about your experience with this formulation...')}
                       rows={3}
-                      className="w-full rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary dark:focus:border-blue-500 transition"
+                      className="w-full rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary dark:focus:border-blue-500 transition"
                     />
                   </div>
 

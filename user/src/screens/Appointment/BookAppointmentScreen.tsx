@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { Calendar as CalendarIcon, Clock, ArrowLeft, Star, Sparkles, Globe, Video, Building2, Download, FileText, Loader2, Check, Info, X, Mail } from 'lucide-react';
+import { Calendar as CalendarIcon, Clock, ArrowLeft, Star, Globe, Video, Building2, Download, FileText, Loader2, Check, Info, X, Mail, Stethoscope, GraduationCap, Timer, Sunrise, Sun, Moon, ClipboardList, MessageSquareText, ChevronDown, ShieldCheck, CreditCard, AlertTriangle, Lock, BadgeCheck } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useConsultation } from '../../context/ConsultationContext';
 import { downloadFile } from '../../utils/fileDownloader';
 import { ensureRazorpay } from '../../utils/loadRazorpay';
 import { apiFetch } from '../../utils/apiFetch';
+import HealthBandPattern from '../../components/ui/HealthBandPattern';
 
 
 
@@ -57,6 +59,34 @@ const getAvatarUrl = (avatarPath?: string, apiUrl?: string): string | null => {
   const baseUrl = (apiUrl || '').replace(/\/api\/?$/, '');
   return `${baseUrl}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
 };
+
+// ---- Presentational helpers (display only) ----
+type SlotPeriod = 'morning' | 'afternoon' | 'evening' | 'other';
+
+// Buckets a slot label like "09:30" / "5:00 PM" into a time-of-day group for display.
+const getSlotPeriod = (time: string): SlotPeriod => {
+  const raw = String(time || '');
+  if (raw.indexOf(':') < 0) return 'other';
+  let hour = Number(raw.split(':')[0]);
+  if (!Number.isFinite(hour)) return 'other';
+  if (/pm/i.test(raw) && hour < 12) hour += 12;
+  if (/am/i.test(raw) && hour === 12) hour = 0;
+  if (hour < 12) return 'morning';
+  if (hour < 17) return 'afternoon';
+  return 'evening';
+};
+
+const SectionTitle = ({ icon: Icon, title, hint, tone = 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300' }: { icon: React.ElementType; title: string; hint?: string; tone?: string }) => (
+  <div className="flex items-center gap-2.5 mb-4">
+    <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${tone}`}>
+      <Icon className="h-[18px] w-[18px]" />
+    </span>
+    <div className="min-w-0">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">{title}</h3>
+      {hint && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{hint}</p>}
+    </div>
+  </div>
+);
 
 export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ onBack }) => {
   const { t, language } = useLanguage();
@@ -160,6 +190,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
   const upcomingDates = Array.from({ length: 14 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() + i);
+    // Local calendar date (toISOString() is UTC: before 05:30 IST it gave yesterday's date)
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   });
 
@@ -346,7 +377,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
 
   const handleBook = async () => {
     if (!selectedDoctor || !date || !selectedSlot || !reason) {
-      showToast('Please fill all appointment details', 'error');
+      showToast(t('appt.fillAllDetails', 'Please fill all appointment details'), 'error');
       return;
     }
 
@@ -542,672 +573,858 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
       showToast('Server error during feedback save', 'error');
     }
   };
+  // ---- Display-only helpers (presentation; no business logic) ----
+  const cardCls = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm';
+  const labelCls = 'flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2';
+  const modalBackdropCls = 'fixed inset-0 bg-slate-950/55 flex items-end sm:items-center justify-center z-50 p-3 sm:p-4';
+  const modalPanelCls = 'bg-white dark:bg-slate-900 rounded-2xl w-full border border-slate-200 dark:border-slate-800 shadow-lg';
+  const bookingSteps = [
+    { label: t('apptUi.stepDoctor', 'Doctor'), done: Boolean(selectedDoctor) },
+    { label: t('apptUi.stepDate', 'Date'), done: Boolean(date) },
+    { label: t('apptUi.stepTime', 'Time'), done: Boolean(selectedSlot) },
+    { label: t('apptUi.stepConfirm', 'Confirm'), done: false }
+  ];
+  const activeStepIdx = bookingSteps.findIndex(s => !s.done);
 
   return (
-    <div className="pb-24 pt-6 px-4 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors duration-300">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <span className="text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">{t('appointment.consultation', 'Consultation')}</span>
-          <h2 className="text-2xl font-sans font-bold text-slate-800 dark:text-slate-100 leading-none mt-1">{t('appointment.bookAppointment', 'Book Appointment')}</h2>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+      className="pb-28 pt-3 px-4 max-w-2xl mx-auto min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100"
+    >
+      {/* Hero */}
+      <motion.section
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+        className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-4 pt-5 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800"
+      >
+        <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+        <div className="relative flex items-start justify-between gap-2.5">
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-primary dark:text-blue-300 text-xs font-medium">
+              <Stethoscope className="h-3.5 w-3.5" />
+              {t('appointment.consultation', 'Consultation')}
+            </span>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white leading-tight mt-2">{t('appointment.bookAppointment', 'Book Appointment')}</h2>
+            <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <Video className="h-3.5 w-3.5 shrink-0" />
+              <span>{t('appointment.inAppVideoCall', 'In-app video consultation')}</span>
+            </p>
+          </div>
+          {onBack && (
+            <button
+              onClick={onBack}
+              aria-label={t('common.back', 'Back')}
+              className="h-9 w-9 shrink-0 rounded-xl bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center justify-center transition-colors"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+          )}
         </div>
-        {onBack && (
-          <button onClick={onBack} className="h-10 w-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition-all">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-        )}
-      </div>
+      </motion.section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Side: Booking Form */}
-        <div className="lg:col-span-2 min-w-0 space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-3xl p-5 transition-colors duration-300">
-            <h3 className="font-bold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
-              <CalendarIcon className="h-5 w-5 text-indigo-500" /> {t('appointment.appointmentSchedule', 'Appointment Schedule')}
-            </h3>
+      {/* Step indicator card overlapping the band (derived from current selections; display only) */}
+      <motion.section
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.08, duration: 0.35 }}
+        className="relative z-10 -mt-10 mb-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 px-2 py-3.5 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)]"
+      >
+        <div className="grid grid-cols-4 gap-1.5">
+          {bookingSteps.map((step, i) => {
+            const isActive = i === activeStepIdx;
+            return (
+              <div
+                key={step.label + i}
+                className="min-w-0"
+              >
+                <div className="flex flex-col items-center gap-1 min-w-0">
+                  <span
+                    className={`h-7 w-7 shrink-0 rounded-full flex items-center justify-center text-xs font-semibold ${step.done
+                      ? 'bg-emerald-500 text-white'
+                      : isActive
+                        ? 'bg-primary dark:bg-blue-500 text-white ring-4 ring-blue-100 dark:ring-blue-500/25'
+                        : 'border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
+                      }`}
+                  >
+                    {step.done ? <Check className="h-3.5 w-3.5 stroke-[3]" /> : i + 1}
+                  </span>
+                  <span className={`max-w-full text-[11px] font-medium truncate leading-tight ${step.done || isActive ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`}>{step.label}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </motion.section>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">{t('appointment.selectSpecialist', 'Select Specialist')}</label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  {doctors.map(doc => {
-                    // "Recommended" only means something when not every doctor has it
-                    const isRec = isRecommendedDoctor(doc) && doctors.some(d => !isRecommendedDoctor(d));
-                    const isSelected = selectedDoctor?._id === doc._id;
-                    const avatarSrc = getAvatarUrl(doc.avatar, apiUrl);
-                    const effectiveDuration = doc.slotDuration || 30;
+      <div className="space-y-4">
+        {/* Step 1: Choose doctor */}
+        <motion.section
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1, duration: 0.35 }}
+          className={`${cardCls} p-4`}
+        >
+          <SectionTitle
+            icon={Stethoscope}
+            tone="bg-cyan-50 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-300"
+            title={t('appointment.selectSpecialist', 'Select Specialist')}
+            hint={t('apptUi.selectSpecialistHint', 'Tap a card to select. Tap the photo for the full profile.')}
+          />
+          <div className="grid grid-cols-1 gap-2.5">
+            {doctors.map(doc => {
+              // "Recommended" only means something when not every doctor has it
+              const isRec = isRecommendedDoctor(doc) && doctors.some(d => !isRecommendedDoctor(d));
+              const isSelected = selectedDoctor?._id === doc._id;
+              const avatarSrc = getAvatarUrl(doc.avatar, apiUrl);
+              const effectiveDuration = doc.slotDuration || 30;
 
-                    const isDental = Boolean(
-                      (doc.specialty && /dent|oral/i.test(doc.specialty)) ||
-                      (doc.qualification && /bds|mds|dent/i.test(doc.qualification)) ||
-                      (doc.focusTitle && /dent|oral/i.test(doc.focusTitle))
-                    );
+              const isDental = Boolean(
+                (doc.specialty && /dent|oral/i.test(doc.specialty)) ||
+                (doc.qualification && /bds|mds|dent/i.test(doc.qualification)) ||
+                (doc.focusTitle && /dent|oral/i.test(doc.focusTitle))
+              );
 
-                    const isMetabolic = Boolean(
-                      (doc.specialty && /metabolic|cancer|oncol|radiation/i.test(doc.specialty)) ||
-                      (doc.qualification && /oncology|metabolic/i.test(doc.qualification)) ||
-                      (doc.focusTitle && /metabolic|cancer/i.test(doc.focusTitle))
-                    );
+              const isMetabolic = Boolean(
+                (doc.specialty && /metabolic|cancer|oncol|radiation/i.test(doc.specialty)) ||
+                (doc.qualification && /oncology|metabolic/i.test(doc.qualification)) ||
+                (doc.focusTitle && /metabolic|cancer/i.test(doc.focusTitle))
+              );
 
-                    const isPsychological = Boolean(
-                      (doc.specialty && /psycho|counsel|mental|addiction/i.test(doc.specialty)) ||
-                      (doc.qualification && /psycho|counsel|mental/i.test(doc.qualification)) ||
-                      (doc.focusTitle && /psycho|mental|counsel/i.test(doc.focusTitle))
-                    );
+              const isPsychological = Boolean(
+                (doc.specialty && /psycho|counsel|mental|addiction/i.test(doc.specialty)) ||
+                (doc.qualification && /psycho|counsel|mental/i.test(doc.qualification)) ||
+                (doc.focusTitle && /psycho|mental|counsel/i.test(doc.focusTitle))
+              );
 
-                    const isSleep = Boolean(
-                      (doc.specialty && /sleep|pulmon|respiratory/i.test(doc.specialty)) ||
-                      (doc.focusTitle && /sleep/i.test(doc.focusTitle))
-                    );
+              const isSleep = Boolean(
+                (doc.specialty && /sleep|pulmon|respiratory/i.test(doc.specialty)) ||
+                (doc.focusTitle && /sleep/i.test(doc.focusTitle))
+              );
 
-                    const focusTitle = doc.focusTitle || (
-                      isDental
-                        ? 'Preventive Dentistry Focus'
-                        : isMetabolic
-                          ? 'Metabolic Lifestyle Modulation Focus'
-                          : isPsychological
-                            ? 'Psychological Support Focus'
-                            : isSleep
-                              ? 'Sleep Evaluation Focus'
-                              : 'Specialist Consultation Focus'
-                    );
+              const focusTitle = doc.focusTitle || (
+                isDental
+                  ? 'Preventive Dentistry Focus'
+                  : isMetabolic
+                    ? 'Metabolic Lifestyle Modulation Focus'
+                    : isPsychological
+                      ? 'Psychological Support Focus'
+                      : isSleep
+                        ? 'Sleep Evaluation Focus'
+                        : 'Specialist Consultation Focus'
+              );
 
-                    const focusIcon = doc.focusIcon || (
-                      isDental
-                        ? '🦷'
-                        : isMetabolic
-                          ? '🎗️'
-                          : isPsychological
-                            ? '🧠'
-                            : isSleep
-                              ? '🌙'
-                              : '🩺'
-                    );
+              const focusIcon = doc.focusIcon || (
+                isDental
+                  ? '🦷'
+                  : isMetabolic
+                    ? '🎗️'
+                    : isPsychological
+                      ? '🧠'
+                      : isSleep
+                        ? '🌙'
+                        : '🩺'
+              );
 
-                    const noteText = (isDental && (!doc.sleepEvaluationNote || /restorative sleep/i.test(doc.sleepEvaluationNote)))
-                      ? 'Oral health & preventive dentistry for systemic wellness, early screening, and cavity prevention'
-                      : (isPsychological && (!doc.sleepEvaluationNote || /restorative sleep/i.test(doc.sleepEvaluationNote)))
-                        ? 'for emotional wellbeing, coping strategies, and psychological support'
-                        : (isMetabolic && (!doc.sleepEvaluationNote || /restorative sleep/i.test(doc.sleepEvaluationNote)))
-                          ? 'Metabolic lifestyle modulation for cancer prevention and cancer therapy'
-                          : doc.sleepEvaluationNote;
-                    // Card summary: drop titles/roles ("Founder and Chairman ...") and keep it to the first sentence;
-                    // the full text stays in View Profile
-                    const cardNote = String(noteText || '')
-                      .split(/(?<=[.!?])\s+/)
-                      .filter((sent: string) => sent && !/founder|chairman|\bceo\b|managing director/i.test(sent))
-                      .slice(0, 1)
-                      .join(' ')
-                      .replace(/[.\s]+$/, '');
+              const noteText = (isDental && (!doc.sleepEvaluationNote || /restorative sleep/i.test(doc.sleepEvaluationNote)))
+                ? 'Oral health & preventive dentistry for systemic wellness, early screening, and cavity prevention'
+                : (isPsychological && (!doc.sleepEvaluationNote || /restorative sleep/i.test(doc.sleepEvaluationNote)))
+                  ? 'for emotional wellbeing, coping strategies, and psychological support'
+                  : (isMetabolic && (!doc.sleepEvaluationNote || /restorative sleep/i.test(doc.sleepEvaluationNote)))
+                    ? 'Metabolic lifestyle modulation for cancer prevention and cancer therapy'
+                    : doc.sleepEvaluationNote;
+              // Card summary: drop titles/roles ("Founder and Chairman ...") and keep it to the first sentence;
+              // the full text stays in View Profile
+              // (no regex lookbehind: unsupported on iOS < 16.4 Safari/WKWebView)
+              const cardNote = String(noteText || '')
+                .replace(/([.!?])\s+/g, '$1\u0000')
+                .split('\u0000')
+                .filter((sent: string) => sent && !/founder|chairman|\bceo\b|managing director/i.test(sent))
+                .slice(0, 1)
+                .join(' ')
+                .replace(/[.\s]+$/, '');
 
-                    return (
+              const pillCls = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium';
+              const neutralPillCls = `${pillCls} bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300`;
+
+              return (
+                <div
+                  key={doc._id}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedDoctor(doc);
+                    }
+                  }}
+                  onClick={() => setSelectedDoctor(doc)}
+                  className={`group relative text-left p-3.5 rounded-xl border transition-colors duration-200 flex flex-col cursor-pointer w-full min-w-0 overflow-hidden ${isSelected
+                    ? 'border-primary dark:border-blue-500 bg-blue-50/50 dark:bg-blue-500/10 ring-1 ring-primary dark:ring-blue-500'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+                    }`}
+                >
+                  <div className="w-full min-w-0">
+                    {/* Header: Avatar + Details + Selection indicator */}
+                    <div className="flex items-start gap-2.5 w-full min-w-0">
+                      {/* Avatar (tap opens full profile) */}
                       <div
-                        key={doc._id}
-                        role="button"
-                        tabIndex={0}
-                        aria-pressed={isSelected}
-                        onClick={() => setSelectedDoctor(doc)}
-                        onKeyDown={(e) => {
-                          if (e.target !== e.currentTarget) return;
-                          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDoctor(doc); }
+                        className="relative shrink-0 cursor-pointer group/avatar"
+                        style={{ width: 56, height: 56, minWidth: 56, minHeight: 56, maxWidth: 56, maxHeight: 56 }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setProfileDoctor(doc);
                         }}
-                        className={`group relative text-left p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between cursor-pointer w-full min-w-0 overflow-hidden ${isSelected
-                          ? 'border-indigo-600 dark:border-indigo-500 bg-white dark:bg-slate-900 shadow-md ring-2 ring-indigo-500/20'
-                          : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs'
-                          }`}
+                        title="Click to view full doctor profile"
                       >
-                        <div className="w-full min-w-0">
-                          {/* Header: Avatar + Details + Radio Indicator */}
-                          <div className="flex items-start gap-3 w-full min-w-0">
-                            {/* Avatar */}
-                            <div
-                              className="relative shrink-0 w-14 h-14 cursor-pointer group/avatar"
-                              style={{ width: 56, height: 56, minWidth: 56, minHeight: 56, maxWidth: 56, maxHeight: 56 }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setProfileDoctor(doc);
+                        <div
+                          className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-500/10 ring-1 ring-slate-200 dark:ring-slate-700 flex items-center justify-center font-semibold text-primary dark:text-blue-300 overflow-hidden group-hover/avatar:ring-2 group-hover/avatar:ring-primary/40 transition-all"
+                          style={{ width: 56, height: 56, minWidth: 56, minHeight: 56, maxWidth: 56, maxHeight: 56 }}
+                        >
+                          {avatarSrc ? (
+                            <img
+                              src={avatarSrc}
+                              alt={doc.name}
+                              loading="lazy"
+                              className="w-full h-full object-cover rounded-xl block"
+                              style={{ width: 56, height: 56, minWidth: 56, minHeight: 56, maxWidth: 56, maxHeight: 56, objectFit: 'cover' }}
+                              onError={(e) => {
+                                const target = e.currentTarget as HTMLImageElement;
+                                target.style.display = 'none';
+                                if (target.nextElementSibling) {
+                                  (target.nextElementSibling as HTMLElement).style.display = 'flex';
+                                }
                               }}
-                              title="Click to view full doctor profile"
-                            >
-                              <div
-                                className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-50 to-slate-100 dark:from-slate-800 dark:to-slate-850 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center font-bold text-indigo-600 dark:text-indigo-400 text-sm overflow-hidden shadow-2xs group-hover/avatar:ring-2 group-hover/avatar:ring-indigo-400/50 transition-all"
-                                style={{ width: 56, height: 56, minWidth: 56, minHeight: 56, maxWidth: 56, maxHeight: 56 }}
-                              >
-                                {avatarSrc ? (
-                                  <img
-                                    src={avatarSrc}
-                                    alt={doc.name}
-                                    className="w-full h-full object-cover rounded-2xl block"
-                                    style={{ width: 56, height: 56, minWidth: 56, minHeight: 56, maxWidth: 56, maxHeight: 56, objectFit: 'cover' }}
-                                    onError={(e) => {
-                                      const target = e.currentTarget as HTMLImageElement;
-                                      target.style.display = 'none';
-                                      if (target.nextElementSibling) {
-                                        (target.nextElementSibling as HTMLElement).style.display = 'flex';
-                                      }
-                                    }}
-                                  />
-                                ) : null}
-                                <span
-                                  className="w-full h-full items-center justify-center font-black select-none text-base"
-                                  style={{ display: avatarSrc ? 'none' : 'flex' }}
-                                >
-                                  {doc.name.replace(/^(Dr\.?|Ms\.?|Mr\.?)\s+/i, '').charAt(0) || 'D'}
-                                </span>
-                              </div>
-                            </div>
+                            />
+                          ) : null}
+                          <span
+                            className="w-full h-full items-center justify-center font-semibold select-none text-base"
+                            style={{ display: avatarSrc ? 'none' : 'flex' }}
+                          >
+                            {doc.name.replace(/^(Dr\.?|Ms\.?|Mr\.?)\s+/i, '').charAt(0) || 'D'}
+                          </span>
+                        </div>
+                        <span className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 flex items-center justify-center text-white">
+                          <Video className="h-2.5 w-2.5" />
+                        </span>
+                      </div>
 
-                            {/* Name & Specialty Info */}
-                            <div className="flex-1 min-w-0 pr-6">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <h4 className="font-bold text-slate-900 dark:text-slate-100 text-[14px] leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                                  {doc.name}
-                                </h4>
-                              </div>
+                      {/* Name & Specialty */}
+                      <div className="flex-1 min-w-0 pr-7">
+                        <h4 className="font-semibold text-slate-900 dark:text-white text-sm leading-snug">
+                          {doc.name}
+                        </h4>
+                        <p className="text-xs font-medium text-primary dark:text-blue-300 line-clamp-2 mt-0.5">
+                          {doc.specialty}
+                        </p>
+                        {doc.qualification && (
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5" title={doc.qualification}>
+                            {doc.qualification}
+                          </p>
+                        )}
+                      </div>
 
-                              {doc.qualification && (
-                                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5" title={doc.qualification}>
-                                  {doc.qualification}
-                                </p>
-                              )}
-
-                              <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 line-clamp-2 mt-0.5">
-                                {doc.specialty}
-                              </p>
-
-                            </div>
-
-                            {/* Radio / Checkmark Selection Button */}
-                            <div className="absolute top-3.5 right-3.5 shrink-0">
-                              <div
-                                className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${isSelected
-                                  ? 'bg-indigo-600 text-white shadow-xs ring-2 ring-indigo-200 dark:ring-indigo-900/60'
-                                  : 'border-2 border-slate-300 dark:border-slate-700 bg-transparent group-hover:border-slate-400'
-                                  }`}
-                              >
-                                {isSelected && (
-                                  <Check className="w-3 h-3 stroke-[3]" />
-                                )}
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Pills Row: Recommended + Rating + Experience + Duration + Hospital */}
-                          <div className="flex items-center gap-1.5 mt-2.5 flex-wrap text-[10px]">
-                            {isRec && (
-                              <span className="font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 text-amber-700 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/60 flex items-center gap-1 shadow-2xs">
-                                <Sparkles className="h-2.5 w-2.5 text-amber-600 dark:text-amber-400 fill-amber-500/20" />
-                                {t('appointment.recommended', 'Recommended')}
-                              </span>
-                            )}
-
-                            {doc.avgRating != null && doc.avgRating > 0 && (
-                              <span className="font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/60 flex items-center gap-1 shadow-2xs">
-                                <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-500" />
-                                <span>{doc.avgRating.toFixed(1)}</span>
-                                <span className="text-[9px] text-amber-600/80 dark:text-amber-400/80 font-medium">({doc.ratingCount || 1})</span>
-                              </span>
-                            )}
-
-                            {doc.experience != null && (
-                              <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border border-slate-200/60 dark:border-slate-700/80">
-                                🎓 {doc.experience} {t('appointment.yrsExpLabel', 'yrs exp')}
-                              </span>
-                            )}
-
-                            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border border-slate-200/60 dark:border-slate-700/80">
-                              ⏱️ {effectiveDuration}m
-                            </span>
-
-                            {doc.hospitalName && (
-                              <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium border border-slate-200/60 dark:border-slate-700/80 truncate max-w-[140px]" title={`Affiliated with ${doc.hospitalName}`}>
-                                🏥 {doc.hospitalName}
-                              </span>
-                            )}
-
-                            {doc.languagesKnown && doc.languagesKnown.length > 0 && (
-                              <span className="text-slate-400 font-medium text-[10px] hidden sm:inline-flex items-center gap-1 ml-auto">
-                                <Globe className="h-2.5 w-2.5 inline" /> {doc.languagesKnown.join(', ')}
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Specialist Focus Callout */}
-                          {cardNote && (
-                            <div
-                              className={`mt-2.5 p-2.5 rounded-xl border text-xs transition-colors ${isDental
-                                ? 'bg-cyan-50/70 dark:bg-cyan-950/20 border-cyan-200/70 dark:border-cyan-900/40'
-                                : isMetabolic
-                                  ? 'bg-rose-50/70 dark:bg-rose-950/20 border-rose-200/70 dark:border-rose-900/40'
-                                  : isPsychological
-                                    ? 'bg-purple-50/70 dark:bg-purple-950/20 border-purple-200/70 dark:border-purple-900/40'
-                                    : 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-200/70 dark:border-amber-900/40'
-                                }`}
-                            >
-                              <div
-                                className={`font-bold text-[10px] uppercase tracking-wider flex items-center gap-1.5 mb-0.5 ${isDental
-                                  ? 'text-cyan-700 dark:text-cyan-400'
-                                  : isMetabolic
-                                    ? 'text-rose-700 dark:text-rose-400'
-                                    : isPsychological
-                                      ? 'text-purple-700 dark:text-purple-400'
-                                      : 'text-amber-700 dark:text-amber-400'
-                                  }`}
-                              >
-                                <span>{focusIcon}</span>
-                                <span className="line-clamp-1">{String(focusTitle).replace(/\s*focus\s*$/i, '')}</span>
-                              </div>
-                              <p className="text-[11px] leading-snug text-slate-600 dark:text-slate-300 line-clamp-2">
-                                {cardNote}
-                              </p>
-                            </div>
+                      {/* Selection indicator */}
+                      <div className="absolute top-3.5 right-3.5 shrink-0">
+                        <div
+                          className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${isSelected
+                            ? 'bg-primary text-white'
+                            : 'border-2 border-slate-300 dark:border-slate-600 bg-transparent group-hover:border-slate-400'
+                            }`}
+                        >
+                          {isSelected && (
+                            <Check className="w-3.5 h-3.5 stroke-[3]" />
                           )}
                         </div>
-
-                        {/* Pricing & Policy Footer */}
-                        <div className="mt-3 pt-2.5 border-t border-slate-150 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap w-full">
-                          <div className="flex items-baseline gap-1">
-                            <span className="text-sm font-extrabold text-slate-900 dark:text-white">
-                              ₹{getDoctorFee(doc)}
-                            </span>
-                            <span className="text-[10px] font-medium text-slate-400">
-                              / {effectiveDuration}m
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-1.5 ml-auto">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setProfileDoctor(doc);
-                              }}
-                              className="px-2 py-0.5 rounded-md text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-800/80 flex items-center gap-1 transition-all cursor-pointer hover:shadow-2xs"
-                              title="View doctor credentials, bio, and consultation info"
-                            >
-                              <Info className="w-2.5 h-2.5" />
-                              <span>View Profile</span>
-                            </button>
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-200/60 dark:border-emerald-800/60">
-                              <Video className="w-2.5 h-2.5" /> Video Call
-                            </span>
-                          </div>
-                        </div>
                       </div>
-                    );
+                    </div>
+
+                    {/* Chips: Recommended + Rating + Experience + Duration + Hospital + Languages */}
+                    <div className="flex items-center gap-1.5 mt-3 flex-wrap">
+                      {isRec && (
+                        <span className={`${pillCls} bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300`}>
+                          <BadgeCheck className="h-3 w-3" />
+                          {t('appointment.recommended', 'Recommended')}
+                        </span>
+                      )}
+
+                      {doc.avgRating != null && doc.avgRating > 0 && (
+                        <span className={`${pillCls} bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200`}>
+                          <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
+                          <span>{doc.avgRating.toFixed(1)}</span>
+                          <span className="text-slate-500 dark:text-slate-400">({doc.ratingCount || 1})</span>
+                        </span>
+                      )}
+
+                      {doc.experience != null && (
+                        <span className={neutralPillCls}>
+                          <GraduationCap className="h-3 w-3" /> {doc.experience} {t('appointment.yrsExpLabel', 'yrs exp')}
+                        </span>
+                      )}
+
+                      <span className={neutralPillCls}>
+                        <Timer className="h-3 w-3" /> {effectiveDuration}m
+                      </span>
+
+                      {doc.hospitalName && (
+                        <span className={`${neutralPillCls} max-w-[160px]`} title={`Affiliated with ${doc.hospitalName}`}>
+                          <Building2 className="h-3 w-3 shrink-0" />
+                          <span className="truncate">{doc.hospitalName}</span>
+                        </span>
+                      )}
+
+                      {doc.languagesKnown && doc.languagesKnown.length > 0 && (
+                        <span className={`${neutralPillCls} max-w-full`}>
+                          <Globe className="h-3 w-3 shrink-0" />
+                          <span className="truncate">{doc.languagesKnown.join(', ')}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Specialist focus callout */}
+                    {cardNote && (
+                      <div
+                        className="mt-3 p-3 rounded-lg text-xs bg-slate-50 dark:bg-slate-800/50"
+                      >
+                        <div
+                          className="font-semibold text-xs flex items-center gap-1.5 mb-0.5 text-slate-700 dark:text-slate-200"
+                        >
+                          <span>{focusIcon}</span>
+                          <span className="line-clamp-1">{String(focusTitle).replace(/\s*focus\s*$/i, '')}</span>
+                        </div>
+                        <p className="text-xs leading-snug text-slate-600 dark:text-slate-300 line-clamp-2">
+                          {cardNote}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Fee & actions footer */}
+                  <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 w-full">
+                    <div className="flex items-baseline gap-1 min-w-0 whitespace-nowrap">
+                      <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                        ₹{getDoctorFee(doc)}
+                      </span>
+                      <span className="text-xs font-medium text-slate-400">
+                        / {effectiveDuration}m
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 ml-auto">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setProfileDoctor(doc);
+                        }}
+                        className="h-8 px-3 whitespace-nowrap rounded-lg text-xs font-semibold text-primary dark:text-blue-300 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-blue-500/10 flex items-center gap-1 transition-colors cursor-pointer"
+                        title="View doctor credentials, bio, and consultation info"
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                        <span>{t('apptUi.viewProfile', 'View Profile')}</span>
+                      </button>
+                      <span className="h-8 hidden min-[400px]:inline-flex items-center gap-1 px-3 whitespace-nowrap rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800">
+                        <Video className="w-3.5 h-3.5" /> {t('apptUi.videoCall', 'Video Call')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </motion.section>
+
+        {selectedDoctor && (
+          <>
+            {/* Step 2: Date & time */}
+            <section className={`${cardCls} p-4`}>
+              <SectionTitle
+                icon={CalendarIcon}
+                tone="bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300"
+                title={t('appointment.appointmentSchedule', 'Appointment Schedule')}
+                hint={t('apptUi.scheduleHint', 'Pick a day, then an available time')}
+              />
+
+              {/* Online Video Consultation Info */}
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-blue-50 text-primary dark:bg-blue-500/10 dark:text-blue-300 flex items-center justify-center shrink-0">
+                    <Video className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100 leading-tight">
+                      {t('appointment.inAppVideoCall', 'In-app video consultation')}
+                    </span>
+                    <span className="block text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      {selectedDoctor.slotDuration || 30} mins call with {selectedDoctor.name}
+                    </span>
+                  </div>
+                </div>
+                <span className="text-sm font-semibold text-slate-900 dark:text-white shrink-0">
+                  ₹{getDoctorFee(selectedDoctor)}
+                </span>
+              </div>
+
+              {/* Date strip */}
+              <div className="mt-4">
+                <label className={labelCls}>
+                  <CalendarIcon className="h-3.5 w-3.5 text-slate-400" /> {t('appointment.chooseDate', 'Choose a Date')}
+                </label>
+                <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 no-scrollbar no-scrollbar snap-x">
+                  {upcomingDates.map(d => {
+                    const dateObj = new Date(`${d}T00:00:00`);
+                    const isSelected = date === d;
+                    const isHoliday = (selectedDoctor?.holidays || []).includes(d);
+                    const dayIdx = dateObj.getDay();
+                    const dayKey = dayIdx === 0 ? 'sun' : dayIdx === 1 ? 'mon' : dayIdx === 2 ? 'tue' : dayIdx === 3 ? 'wed' : dayIdx === 4 ? 'thu' : dayIdx === 5 ? 'fri' : 'sat';
+                    const dayLabel = t(`appointment.${dayKey}`, dateObj.toLocaleDateString('en-US', { weekday: 'short' }));
+                    const monthLabel = dateObj.toLocaleDateString(activeLocale, { month: 'short' });
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => { if (!isHoliday) setDate(d); }}
+                        disabled={isHoliday}
+                        className={`snap-start flex-shrink-0 flex flex-col items-center justify-center w-[60px] h-[78px] rounded-xl border transition-colors cursor-pointer ${isHoliday
+                          ? 'border-rose-100 dark:border-rose-500/20 bg-rose-50 dark:bg-rose-500/10 opacity-60 cursor-not-allowed'
+                          : isSelected
+                            ? 'border-primary bg-primary text-white'
+                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
+                          }`}
+                      >
+                        <span className={`text-[11px] font-semibold ${isHoliday ? 'text-rose-400' : isSelected ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}>
+                          {dayLabel}
+                        </span>
+                        <span className={`text-xl font-semibold leading-tight ${isHoliday ? 'text-rose-600 dark:text-rose-400 line-through' : ''}`}>
+                          {dateObj.getDate()}
+                        </span>
+                        <span className={`text-[11px] font-medium ${isHoliday ? 'text-rose-400' : isSelected ? 'text-blue-100' : 'text-slate-400 dark:text-slate-500'}`}>
+                          {monthLabel}
+                        </span>
+                      </button>
+                    )
                   })}
                 </div>
               </div>
 
-              {selectedDoctor && (
-                <>
-                  {/* Online Video Consultation Info Card */}
-                  <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-                    <div className="p-3 rounded-2xl border border-indigo-200/80 dark:border-indigo-800/60 bg-gradient-to-br from-indigo-50/80 to-white dark:from-slate-800 dark:to-slate-850 flex items-center justify-between shadow-2xs">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                          <Video className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="block text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
-                            {t('appointment.inAppVideoCall', 'In-app video consultation')}
-                          </span>
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                            {selectedDoctor.slotDuration || 30} mins call with {selectedDoctor.name}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-xs font-extrabold text-slate-900 dark:text-slate-100 block">
-                          ₹{getDoctorFee(selectedDoctor)}
-                        </span>
-                      </div>
+              {date && (
+                <div className="mt-4">
+                  <label className={labelCls}>
+                    <Clock className="h-3.5 w-3.5 text-slate-400" /> {t('appointment.selectTime', 'Select Consultation Time')}
+                  </label>
+                  {availableSlots.length === 0 ? (
+                    <div className="flex items-start gap-2.5 bg-amber-50 dark:bg-amber-500/10 rounded-xl p-3 text-xs text-amber-800 dark:text-amber-300 font-medium">
+                      <Info className="h-4 w-4 shrink-0 mt-px" />
+                      <span>{t('appointment.noSlotsAvailable', 'No slots available on this day. Please pick another date.')}</span>
                     </div>
-                  </div>
-                      <div className="mt-3 mb-3">
-                        <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-                          <CalendarIcon className="h-3.5 w-3.5 text-indigo-500" /> {t('appointment.chooseDate', 'Choose a Date')}
-                        </label>
-                        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-                          {upcomingDates.map(d => {
-                            const dateObj = new Date(`${d}T00:00:00`);
-                            const isSelected = date === d;
-                            const isHoliday = (selectedDoctor?.holidays || []).includes(d);
-                            const dayIdx = dateObj.getDay();
-                            const dayKey = dayIdx === 0 ? 'sun' : dayIdx === 1 ? 'mon' : dayIdx === 2 ? 'tue' : dayIdx === 3 ? 'wed' : dayIdx === 4 ? 'thu' : dayIdx === 5 ? 'fri' : 'sat';
-                            const dayLabel = t(`appointment.${dayKey}`, dateObj.toLocaleDateString('en-US', { weekday: 'short' }));
-                            return (
-                              <button
-                                key={d}
-                                type="button"
-                                onClick={() => { if (!isHoliday) setDate(d); }}
-                                disabled={isHoliday}
-                                className={`flex-shrink-0 flex flex-col items-center justify-center p-2.5 rounded-xl border-2 min-w-[65px] transition-all cursor-pointer ${isHoliday ? 'border-rose-100 dark:border-rose-950/30 bg-rose-50 dark:bg-rose-950/20 opacity-60 cursor-not-allowed' :
-                                  isSelected ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs' : 'border-slate-100 dark:border-slate-850 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-slate-200 dark:hover:border-slate-700'
-                                  }`}
-                              >
-                                <span className={`text-[10px] uppercase font-bold tracking-widest ${isHoliday ? 'text-rose-400' : isSelected ? 'text-indigo-200' : 'text-slate-400 dark:text-slate-500'}`}>
-                                  {dayLabel}
-                                </span>
-                                <span className={`text-lg font-black mt-0.5 ${isHoliday ? 'text-rose-700 dark:text-rose-400' : ''}`}>
-                                  {dateObj.getDate()}
-                                </span>
-                              </button>
-                            )
-                          })}
-                        </div>
-                      </div>
+                  ) : (() => {
+                    const renderSlot = (slotObj: any, idx: number) => {
+                      const slotTime = slotObj.time || slotObj;
+                      let isAvailable = slotObj.isAvailable !== false;
 
-                      {date && (
-                        <div className="space-y-2 mt-2">
-                          <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">{t('appointment.selectTime', 'Select Consultation Time')}</label>
-                          {availableSlots.length === 0 ? (
-                            <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/30 rounded-xl p-3 text-xs text-amber-600 dark:text-amber-450 font-bold">
-                              {t('appointment.noSlotsAvailable', 'No slots available on this day. Please pick another date.')}
-                            </div>
-                          ) : (
-                            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                              {availableSlots.map((slotObj: any, idx) => {
-                                const slotTime = slotObj.time || slotObj;
-                                let isAvailable = slotObj.isAvailable !== false;
+                      // If date is today, disable past timeslots
+                      const todayStr = getLocalDateString();
+                      if (date === todayStr) {
+                        const [sHour, sMin] = slotTime.split(':').map(Number);
+                        const now = new Date();
+                        const currentHour = now.getHours();
+                        const currentMin = now.getMinutes();
+                        if (sHour < currentHour || (sHour === currentHour && sMin < currentMin)) {
+                          isAvailable = false;
+                        }
+                      }
 
-                                // If date is today, disable past timeslots
-                                const todayStr = getLocalDateString();
-                                if (date === todayStr) {
-                                  const [sHour, sMin] = slotTime.split(':').map(Number);
-                                  const now = new Date();
-                                  const currentHour = now.getHours();
-                                  const currentMin = now.getMinutes();
-                                  if (sHour < currentHour || (sHour === currentHour && sMin < currentMin)) {
-                                    isAvailable = false;
-                                  }
-                                }
-
-                                return (
-                                  <button
-                                    key={`${slotTime}-${idx}`}
-                                    type="button"
-                                    disabled={!isAvailable}
-                                    onClick={() => setSelectedSlot(slotTime)}
-                                    className={`py-2.5 rounded-xl border text-xs font-bold transition-all text-center flex items-center justify-center gap-1 cursor-pointer shadow-2xs ${!isAvailable
-                                      ? 'bg-slate-100 dark:bg-slate-950 border-slate-200 dark:border-slate-800/80 text-slate-400 dark:text-slate-650 cursor-not-allowed opacity-60'
-                                      : selectedSlot === slotTime
-                                        ? 'bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-100 dark:ring-indigo-950/50'
-                                        : 'bg-slate-50 dark:bg-slate-900 border-slate-200/60 dark:border-slate-800 text-slate-700 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-850'
-                                      }`}
-                                  >
-                                    <Clock className="w-3 h-3 opacity-65" /> {slotTime} {!isAvailable && (slotObj.isAvailable === false ? `(${t('appointment.booked', 'Booked')})` : `(${t('appointment.past', 'Past')})`)}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Reason: asked once a time is picked (date -> time -> reason -> notes) */}
-                      {selectedSlot && (
-                        <div className="mt-3">
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">{t('appointment.reasonForAppt', 'Reason for Appointment')}</label>
-                        <select
-                          value={reason}
-                          onChange={(e) => setReason(e.target.value)}
-                          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs focus:outline-none focus:border-indigo-400 font-bold text-slate-800 dark:text-slate-100 cursor-pointer"
+                      return (
+                        <button
+                          key={`${slotTime}-${idx}`}
+                          type="button"
+                          disabled={!isAvailable}
+                          onClick={() => setSelectedSlot(slotTime)}
+                          className={`min-h-[40px] px-1 py-2 rounded-xl border text-sm font-medium transition-colors text-center flex flex-col items-center justify-center leading-tight cursor-pointer ${!isAvailable
+                            ? 'bg-slate-50 dark:bg-slate-800/40 border-dashed border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                            : selectedSlot === slotTime
+                              ? 'bg-primary text-white border-primary'
+                              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-primary/50 dark:hover:border-blue-500/50'
+                            }`}
                         >
-                          {reasons.map(r => (
-                            <option key={r} value={r} className="dark:bg-slate-900 dark:text-slate-100">{r}</option>
-                          ))}
-                        </select>
+                          <span className={!isAvailable ? 'line-through decoration-slate-300 dark:decoration-slate-600' : ''}>{slotTime}</span>
+                          {!isAvailable && (
+                            <span className="text-[11px] font-medium no-underline">
+                              {slotObj.isAvailable === false ? t('appointment.booked', 'Booked') : t('appointment.past', 'Past')}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    };
+
+                    // Display-only grouping by time of day (order inside each group is unchanged)
+                    const groups: Record<SlotPeriod, { slotObj: any; idx: number }[]> = { morning: [], afternoon: [], evening: [], other: [] };
+                    availableSlots.forEach((slotObj: any, idx) => {
+                      groups[getSlotPeriod(String(slotObj?.time || slotObj))].push({ slotObj, idx });
+                    });
+                    const groupMeta: { key: SlotPeriod; label: string; icon: React.ElementType }[] = [
+                      { key: 'morning', label: t('apptUi.morning', 'Morning'), icon: Sunrise },
+                      { key: 'afternoon', label: t('apptUi.afternoon', 'Afternoon'), icon: Sun },
+                      { key: 'evening', label: t('apptUi.evening', 'Evening'), icon: Moon },
+                      { key: 'other', label: '', icon: Clock }
+                    ];
+
+                    return (
+                      <div className="space-y-3.5">
+                        {groupMeta.filter(g => groups[g.key].length > 0).map(g => {
+                          const GroupIcon = g.icon;
+                          return (
+                            <div key={g.key}>
+                              {g.label && (
+                                <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                                  <GroupIcon className="h-3.5 w-3.5" />
+                                  {g.label}
+                                  <span className="text-slate-300 dark:text-slate-600">·</span>
+                                  <span className="font-medium text-slate-400 dark:text-slate-500">{groups[g.key].length}</span>
+                                </p>
+                              )}
+                              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                                {groups[g.key].map(({ slotObj, idx }) => renderSlot(slotObj, idx))}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-
-                        </div>
-                      )}
-
-                      {/* Notes to Doctor — shown after slot selected */}
-                      {selectedSlot && (
-                        <div className="border border-indigo-100 dark:border-slate-800 bg-indigo-50/40 dark:bg-slate-900/40 rounded-2xl p-3.5 mt-3">
-                          <label className="block text-xs font-bold text-indigo-400 dark:text-indigo-300 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                            📝 {t('appointment.notesToDoctor', 'Notes for the Doctor (Optional)')}
-                          </label>
-                          <textarea
-                            value={patientNotes}
-                            onChange={e => setPatientNotes(e.target.value)}
-                            placeholder={t('appointment.notesPlaceholder', 'Share any symptoms, concerns or context the doctor should know before your visit...')}
-                            rows={2}
-                            maxLength={500}
-                            className="w-full bg-white dark:bg-slate-950 border border-indigo-100 dark:border-slate-800 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-950/50 focus:border-indigo-400 text-slate-700 dark:text-slate-200 resize-none leading-relaxed"
-                          />
-                          <p className="text-[10px] text-slate-300 dark:text-slate-500 text-right mt-0.5">{patientNotes.length}/500</p>
-                        </div>
-                      )}
-
-                      <button
-                        onClick={handleBook}
-                        disabled={loading || !selectedSlot}
-                        className="w-full py-3.5 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 transition-all shadow-sm disabled:opacity-50 mt-4 cursor-pointer"
-                      >
-                        {loading
-                          ? t('appointment.booking', 'Booking...')
-                          : !date
-                            ? t('appointment.pickDateToContinue', 'Pick a date to continue')
-                            : !selectedSlot
-                              ? t('appointment.pickTimeToContinue', 'Pick a time to continue')
-                              : t('appointment.confirmBooking', 'Confirm & Book Video Appointment')}
-                      </button>
-
-                  {/* Pending appointment warning modal */}
-                  {showPendingWarning && (
-                    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                      <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl p-6 text-center">
-                        <div className="h-14 w-14 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-4">
-                          <span className="text-3xl">⚠️</span>
-                        </div>
-                        <h3 className="text-base font-bold text-slate-800 mb-2">{t('diag.pendingApptExists', 'Pending Appointment Exists')}</h3>
-                        <p className="text-sm text-slate-500 mb-6 leading-relaxed">
-                          {t('appt.alreadyHaveA', 'You already have a')} <strong className="text-amber-600">{t('appt.pendingApptWord', 'pending appointment')}</strong> {t('appt.waitingApprovalConfirm', 'waiting for doctor approval. Are you sure you want to book another one?')}
-                        </p>
-                        <div className="flex gap-3">
-                          <button
-                            onClick={() => setShowPendingWarning(false)}
-                            className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-bold text-slate-600 transition-colors cursor-pointer"
-                          >
-                            {t('common.cancel', 'Cancel')}
-                          </button>
-                          <button
-                            onClick={() => { setShowPendingWarning(false); confirmBook(); }}
-                            className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 rounded-xl text-sm font-bold text-white shadow-sm transition-colors cursor-pointer"
-                          >
-                            {t('appt.bookAnyway', 'Book Anyway')}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Side: Appointment List & Feedback */}
-        <div className="lg:col-span-1 min-w-0 space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-3xl p-5 transition-colors duration-300">
-            <h3 className="font-bold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
-              <Clock className="h-5 w-5 text-indigo-500" /> {t('appointment.upcomingAndPastVisits', 'Upcoming & Past Visits')}
-            </h3>
-
-            <div className="space-y-3 overflow-y-auto max-h-[500px]">
-              {appointments.map(appt => (
-                <div key={appt._id} className="border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/60 rounded-2xl p-4 space-y-2">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h4 className="font-bold text-slate-800 dark:text-slate-100 text-sm">
-                        {appt.doctorId?.name
-                          ? (/^(Dr|Ms|Mr|Mrs)\.?/i.test(appt.doctorId.name) ? appt.doctorId.name : `Dr. ${appt.doctorId.name}`)
-                          : (appt.doctorName || 'Doctor')}
-                      </h4>
-                      <p className="text-[10px] text-slate-400 uppercase font-mono tracking-wide">{formatDate(appt.date)} {t('common.at', 'at')} {appt.time}</p>
-                    </div>
-                    <div className="flex flex-col items-end gap-1">
-                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${appt.paymentStatus === 'failed'
-                        ? 'bg-rose-50 dark:bg-rose-950/20 text-rose-600 border border-rose-100 dark:border-rose-900/30'
-                        : (appt.status === 'pending' || appt.status === 'confirmed') && isExpired(appt.date, appt.time)
-                          ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 border border-slate-250 dark:border-slate-700'
-                          : appt.status === 'confirmed'
-                            ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400'
-                            : appt.status === 'completed'
-                              ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400'
-                              : appt.status === 'cancelled'
-                                ? 'bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-450'
-                                : 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400'
-                        }`}>
-                        {appt.paymentStatus === 'failed'
-                          ? t('appointment.paymentFailed', 'Payment Failed')
-                          : (appt.status === 'pending' || appt.status === 'confirmed') && isExpired(appt.date, appt.time)
-                            ? t('appointment.expired', 'Expired')
-                            : appt.status === 'confirmed'
-                              ? t('appointment.confirmed', 'Confirmed')
-                              : appt.status === 'completed'
-                                ? t('appointment.completed', 'Completed')
-                                : appt.status === 'cancelled'
-                                  ? t('appointment.cancelled', 'Cancelled')
-                                  : t('appointment.pending', 'Pending')}
-                      </span>
-                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase ${appt.type === 'online' ? 'bg-teal-50 dark:bg-teal-950/20 text-teal-600' : 'bg-purple-50 dark:bg-purple-950/20 text-purple-600'}`}>
-                        {appt.type === 'online' ? t('appointment.online', 'Online') : t('appointment.offline', 'Offline')}
-                      </span>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-slate-655 dark:text-slate-350"><strong className="text-slate-400">{t('diag.reason', 'Reason:')}</strong> {getLocalizedReason(appt.reason)}</p>
-
-                  {appt.patientNotes?.trim() && (
-                    <div className="bg-indigo-50/40 dark:bg-indigo-950/10 border border-indigo-100/50 dark:border-indigo-900/30 rounded-xl p-3">
-                      <p className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider mb-1">{t('appt.myNotesToDoctor', '📝 My Notes to Doctor:')}</p>
-                      <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{appt.patientNotes}</p>
-                    </div>
-                  )}
-
-                  {appt.meetingLink && appt.status === 'confirmed' && (
-                    appt.type === 'online' ? (
-                      <a
-                        href={appt.meetingLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block text-center w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold shadow-sm transition-all"
-                      >
-                        {appt.meetingLink.includes('calendar.app.google') || appt.meetingLink.includes('calendar.google.com')
-                          ? t('appt.openCalendarInvite', 'Open Google Calendar Invite')
-                          : t('appt.joinGoogleMeet', 'Join Google Meet')}
-                      </a>
-                    ) : (
-                      <div className="bg-purple-50 border border-purple-100 rounded-xl p-3 space-y-1.5">
-                        <p className="text-[9px] font-bold text-purple-400 uppercase tracking-wider">{t('appt.clinicInstructions', '🏥 Clinic Instructions from Doctor:')}</p>
-                        <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">{appt.meetingLink}</p>
-                      </div>
-                    )
-                  )}
-
-                  {appt.notes && (
-                    <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-2.5 text-xs text-slate-655 dark:text-slate-300 mt-2">
-                      <strong className="text-slate-500">{t('diag.consultationNotes', 'Consultation Notes:')}</strong>
-                      <p className="mt-1 font-mono leading-relaxed">{appt.notes}</p>
-                    </div>
-                  )}
-
-                  {appt.prescriptionText && (
-                    <div className="bg-slate-100/80 dark:bg-slate-800 border border-slate-200/50 dark:border-slate-700/60 rounded-xl p-2.5 text-xs text-slate-700 dark:text-slate-300 mt-2 font-sans leading-relaxed">
-                      <strong className="text-slate-500">{t('diag.prescriptionNotes', 'Prescription Notes:')}</strong>
-                      <p className="mt-1 font-medium">{appt.prescriptionText}</p>
-                    </div>
-                  )}
-
-                  {appt.prescriptionUrl && (
-                    <button
-                      onClick={() => handleDownloadPrescription(appt._id, appt.prescriptionUrl)}
-                      disabled={downloadingPrescriptionId === appt._id}
-                      className="flex items-center justify-center gap-2 w-full py-2 bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-white rounded-lg text-xs font-bold mt-2 shadow-sm transition-all"
-                    >
-                      {downloadingPrescriptionId === appt._id ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>{t('common.downloading', 'Downloading...')}</span>
-                        </>
-                      ) : (
-                        <>
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>{t('diag.viewPrescriptionAttachment', 'Download Prescription Attachment')}</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-
-                  {(appt.invoiceUrl || appt.status === 'completed' || appt.paymentStatus === 'paid') && (
-                    <button
-                      onClick={() => handleDownloadAppointmentInvoice(appt._id)}
-                      disabled={downloadingApptInvoiceId === appt._id}
-                      className="flex items-center justify-center gap-2 w-full py-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white rounded-lg text-xs font-bold mt-2 shadow-sm transition-all"
-                    >
-                      {downloadingApptInvoiceId === appt._id ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>{t('common.downloading', 'Downloading...')}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Download className="w-3.5 h-3.5" />
-                          <span>{t('diag.downloadInvoicePdf', 'Download Invoice PDF')}</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-
-                  {appt.status === 'completed' && !appt.hasFeedback && (
-                    <button
-                      onClick={() => setRatingApptId(appt._id)}
-                      className="w-full py-2 text-xs font-bold text-indigo-500 bg-indigo-50 dark:bg-indigo-950/20 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900 transition-colors mt-2"
-                    >
-                      {t('diag.giveFeedbackRating', 'Give Feedback & Rating')}
-                    </button>
-                  )}
-
-                  {appt.feedback && (
-                    <div className="bg-amber-50/60 dark:bg-amber-950/10 border border-amber-100 dark:border-amber-900/30 rounded-xl p-2.5 text-xs text-slate-700 dark:text-slate-350 mt-2">
-                      <div className="flex items-center gap-1 text-amber-500 font-bold mb-1">
-                        <span>{'★'.repeat(appt.feedback.rating)}{'☆'.repeat(5 - appt.feedback.rating)}</span>
-                        <span className="text-[10px] text-slate-400 font-bold">({appt.feedback.rating}/5)</span>
-                      </div>
-                      <p className="italic text-slate-655 dark:text-slate-400">"{appt.feedback.feedbackText}"</p>
-                    </div>
-                  )}
+                    );
+                  })()}
                 </div>
-              ))}
-
-              {appointments.length === 0 && (
-                <p className="text-xs text-slate-400 text-center py-6">{t('diag.noApptHistory', 'No appointment history found.')}</p>
               )}
+            </section>
+
+            {/* Step 3: Details — asked once a time is picked (date -> time -> reason -> notes) */}
+            {selectedSlot && (
+              <section className={`${cardCls} p-4`}>
+                <SectionTitle
+                  icon={ClipboardList}
+                  tone="bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300"
+                  title={t('apptUi.visitDetails', 'Visit details')}
+                  hint={t('apptUi.visitDetailsHint', 'Help the doctor prepare for your call')}
+                />
+                <div>
+                  <label className={labelCls}>{t('appointment.reasonForAppt', 'Reason for Appointment')}</label>
+                  <div className="relative">
+                    <select
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      className="w-full h-10 pl-3.5 pr-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors cursor-pointer"
+                    >
+                      {reasons.map(r => (
+                        <option key={r} value={r} className="dark:bg-slate-900 dark:text-slate-100">{r}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  </div>
+                </div>
+
+                {/* Notes to Doctor — shown after slot selected */}
+                <div className="mt-4">
+                  <label className={labelCls}>
+                    <MessageSquareText className="h-3.5 w-3.5 text-slate-400" /> {t('appointment.notesToDoctor', 'Notes for the Doctor (Optional)')}
+                  </label>
+                  <textarea
+                    value={patientNotes}
+                    onChange={e => setPatientNotes(e.target.value)}
+                    placeholder={t('appointment.notesPlaceholder', 'Share any symptoms, concerns or context the doctor should know before your visit...')}
+                    rows={3}
+                    maxLength={500}
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none leading-relaxed transition-colors"
+                  />
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500 text-right mt-1">{patientNotes.length}/500</p>
+                </div>
+              </section>
+            )}
+
+            {/* Booking summary (display only) */}
+            {selectedSlot && (
+              <section className={`${cardCls} p-4`}>
+                <SectionTitle
+                  icon={ShieldCheck}
+                  title={t('apptUi.summaryTitle', 'Booking summary')}
+                  hint={t('apptUi.summaryHint', 'Check the details before you confirm')}
+                />
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <div className="flex items-center justify-between gap-2.5 py-2.5">
+                    <span className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><Stethoscope className="h-3.5 w-3.5" />{t('apptUi.stepDoctor', 'Doctor')}</span>
+                    <span className="text-sm font-medium text-slate-900 dark:text-slate-100 text-right truncate">{selectedDoctor.name}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2.5 py-2.5">
+                    <span className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><CalendarIcon className="h-3.5 w-3.5" />{t('apptUi.stepDate', 'Date')}</span>
+                    <span className="text-sm font-medium text-slate-900 dark:text-slate-100 text-right">{formatDate(date)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2.5 py-2.5">
+                    <span className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><Clock className="h-3.5 w-3.5" />{t('apptUi.stepTime', 'Time')}</span>
+                    <span className="text-sm font-medium text-slate-900 dark:text-slate-100 text-right">{selectedSlot} · {selectedDoctor.slotDuration || 30}m</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2.5 py-2.5">
+                    <span className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><ClipboardList className="h-3.5 w-3.5" />{t('apptUi.reasonShort', 'Reason')}</span>
+                    <span className="text-sm font-medium text-slate-900 dark:text-slate-100 text-right truncate">{getLocalizedReason(reason)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2.5 pt-3">
+                    <span className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><CreditCard className="h-3.5 w-3.5" />{t('apptUi.consultationFee', 'Consultation fee')}</span>
+                    <span className="text-base font-semibold text-primary dark:text-blue-300">₹{getDoctorFee(selectedDoctor)}</span>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* Primary CTA — sticks above the bottom nav */}
+            <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-[5] -mx-1 px-1 pt-1">
+              <button
+                onClick={handleBook}
+                disabled={loading || !selectedSlot}
+                className="w-full h-12 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold disabled:bg-slate-300 dark:disabled:bg-slate-700 transition-colors flex items-center justify-center gap-2 px-4 cursor-pointer"
+              >
+                {loading && <Loader2 className="h-4 w-4 animate-spin shrink-0" />}
+                <span className="truncate">
+                  {loading
+                    ? t('appointment.booking', 'Booking...')
+                    : !date
+                      ? t('appointment.pickDateToContinue', 'Pick a date to continue')
+                      : !selectedSlot
+                        ? t('appointment.pickTimeToContinue', 'Pick a time to continue')
+                        : t('appointment.confirmBooking', 'Confirm & Book Video Appointment')}
+                </span>
+              </button>
             </div>
+
+            {/* Pending appointment warning modal */}
+            {showPendingWarning && (
+              <div className={modalBackdropCls}>
+                <div className={`${modalPanelCls} max-w-sm p-5 text-center`}>
+                  <div className="h-10 w-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center mx-auto mb-4 text-amber-600 dark:text-amber-300">
+                    <AlertTriangle className="h-7 w-7" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-2">{t('diag.pendingApptExists', 'Pending Appointment Exists')}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+                    {t('appt.alreadyHaveA', 'You already have a')} <strong className="text-amber-600 dark:text-amber-400">{t('appt.pendingApptWord', 'pending appointment')}</strong> {t('appt.waitingApprovalConfirm', 'waiting for doctor approval. Are you sure you want to book another one?')}
+                  </p>
+                  <div className="flex gap-2.5">
+                    <button
+                      onClick={() => setShowPendingWarning(false)}
+                      className="flex-1 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      {t('common.cancel', 'Cancel')}
+                    </button>
+                    <button
+                      onClick={() => { setShowPendingWarning(false); confirmBook(); }}
+                      className="flex-1 h-10 rounded-xl bg-primary hover:bg-primary-dark text-sm font-semibold text-white transition-colors cursor-pointer"
+                    >
+                      {t('appt.bookAnyway', 'Book Anyway')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* Appointment history */}
+        <section className={`${cardCls} p-4`}>
+          <div className="flex items-start justify-between gap-2">
+            <SectionTitle
+              icon={Clock}
+              tone="bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+              title={t('appointment.upcomingAndPastVisits', 'Upcoming & Past Visits')}
+            />
+            {appointments.length > 0 && (
+              <span className="mt-2 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">{appointments.length}</span>
+            )}
           </div>
-        </div>
+
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {appointments.map(appt => (
+              <div key={appt._id} className="py-4 first:pt-0 last:pb-0 space-y-2.5">
+                <div className="flex justify-between items-start gap-2.5">
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-slate-900 dark:text-white text-sm leading-snug">
+                      {appt.doctorId?.name
+                        ? (/^(Dr|Ms|Mr|Mrs)\.?/i.test(appt.doctorId.name) ? appt.doctorId.name : `Dr. ${appt.doctorId.name}`)
+                        : (appt.doctorName || 'Doctor')}
+                    </h4>
+                    <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
+                      <span>{formatDate(appt.date)} {t('common.at', 'at')} {appt.time}</span>
+                    </p>
+                  </div>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${appt.paymentStatus === 'failed'
+                      ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                      : (appt.status === 'pending' || appt.status === 'confirmed') && isExpired(appt.date, appt.time)
+                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                        : appt.status === 'confirmed'
+                          ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                          : appt.status === 'completed'
+                            ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300'
+                            : appt.status === 'cancelled'
+                              ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                              : 'bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300'
+                      }`}>
+                      {appt.paymentStatus === 'failed'
+                        ? t('appointment.paymentFailed', 'Payment Failed')
+                        : (appt.status === 'pending' || appt.status === 'confirmed') && isExpired(appt.date, appt.time)
+                          ? t('appointment.expired', 'Expired')
+                          : appt.status === 'confirmed'
+                            ? t('appointment.confirmed', 'Confirmed')
+                            : appt.status === 'completed'
+                              ? t('appointment.completed', 'Completed')
+                              : appt.status === 'cancelled'
+                                ? t('appointment.cancelled', 'Cancelled')
+                                : t('appointment.pending', 'Pending')}
+                    </span>
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${appt.type === 'online' ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
+                      {appt.type === 'online' ? <Video className="h-3 w-3" /> : <Building2 className="h-3 w-3" />}
+                      {appt.type === 'online' ? t('appointment.online', 'Online') : t('appointment.offline', 'Offline')}
+                    </span>
+                  </div>
+                </div>
+
+                <p className="text-xs text-slate-600 dark:text-slate-300"><span className="font-semibold text-slate-500 dark:text-slate-400">{t('diag.reason', 'Reason:')}</span> {getLocalizedReason(appt.reason)}</p>
+
+                {appt.patientNotes?.trim() && (
+                  <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-3">
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">{t('appt.myNotesToDoctor', '📝 My Notes to Doctor:')}</p>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{appt.patientNotes}</p>
+                  </div>
+                )}
+
+                {appt.meetingLink && appt.status === 'confirmed' && (
+                  appt.type === 'online' ? (
+                    <a
+                      href={appt.meetingLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 w-full h-10 bg-primary hover:bg-primary-dark text-white rounded-xl text-sm font-semibold transition-colors"
+                    >
+                      <Video className="h-4 w-4" />
+                      {appt.meetingLink.includes('calendar.app.google') || appt.meetingLink.includes('calendar.google.com')
+                        ? t('appt.openCalendarInvite', 'Open Google Calendar Invite')
+                        : t('appt.joinGoogleMeet', 'Join Google Meet')}
+                    </a>
+                  ) : (
+                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-3 space-y-1.5">
+                      <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('appt.clinicInstructions', '🏥 Clinic Instructions from Doctor:')}</p>
+                      <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">{appt.meetingLink}</p>
+                    </div>
+                  )
+                )}
+
+                {appt.notes && (
+                  <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-3 text-xs text-slate-600 dark:text-slate-300">
+                    <p className="font-semibold text-slate-500 dark:text-slate-400">{t('diag.consultationNotes', 'Consultation Notes:')}</p>
+                    <p className="mt-1 font-mono leading-relaxed">{appt.notes}</p>
+                  </div>
+                )}
+
+                {appt.prescriptionText && (
+                  <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <p className="font-semibold text-slate-500 dark:text-slate-400">{t('diag.prescriptionNotes', 'Prescription Notes:')}</p>
+                    <p className="mt-1 font-medium">{appt.prescriptionText}</p>
+                  </div>
+                )}
+
+                {appt.prescriptionUrl && (
+                  <button
+                    onClick={() => handleDownloadPrescription(appt._id, appt.prescriptionUrl)}
+                    disabled={downloadingPrescriptionId === appt._id}
+                    className="flex items-center justify-center gap-2 w-full h-10 bg-primary hover:bg-primary-dark disabled:opacity-50 text-white rounded-xl text-sm font-semibold transition-colors"
+                  >
+                    {downloadingPrescriptionId === appt._id ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>{t('common.downloading', 'Downloading...')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <FileText className="w-4 h-4" />
+                        <span>{t('diag.viewPrescriptionAttachment', 'Download Prescription Attachment')}</span>
+                      </>
+                    )}
+                  </button>
+                )}
+
+                {(appt.invoiceUrl || appt.status === 'completed' || appt.paymentStatus === 'paid') && (
+                  <button
+                    onClick={() => handleDownloadAppointmentInvoice(appt._id)}
+                    disabled={downloadingApptInvoiceId === appt._id}
+                    className="flex items-center justify-center gap-2 w-full h-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-semibold transition-all"
+                  >
+                    {downloadingApptInvoiceId === appt._id ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>{t('common.downloading', 'Downloading...')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-4 h-4 text-primary dark:text-blue-300" />
+                        <span>{t('diag.downloadInvoicePdf', 'Download Invoice PDF')}</span>
+                      </>
+                    )}
+                  </button>
+                )}
+
+                {appt.status === 'completed' && !appt.hasFeedback && (
+                  <button
+                    onClick={() => setRatingApptId(appt._id)}
+                    className="flex items-center justify-center gap-2 w-full h-10 text-sm font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 rounded-xl hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors"
+                  >
+                    <Star className="h-4 w-4" />
+                    {t('diag.giveFeedbackRating', 'Give Feedback & Rating')}
+                  </button>
+                )}
+
+                {appt.feedback && (
+                  <div className="bg-amber-50 dark:bg-amber-500/10 rounded-lg p-3 text-xs text-slate-700 dark:text-slate-300">
+                    <div className="flex items-center gap-1.5 text-amber-500 font-bold mb-1">
+                      <span>{'★'.repeat(appt.feedback.rating)}{'☆'.repeat(5 - appt.feedback.rating)}</span>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">({appt.feedback.rating}/5)</span>
+                    </div>
+                    <p className="italic text-slate-600 dark:text-slate-400">"{appt.feedback.feedbackText}"</p>
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {appointments.length === 0 && (
+              <div className="flex flex-col items-center text-center py-8">
+                <div className="h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-3">
+                  <CalendarIcon className="h-6 w-6" />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t('diag.noApptHistory', 'No appointment history found.')}</p>
+              </div>
+            )}
+          </div>
+        </section>
       </div>
 
       {/* Feedback Modal */}
       {ratingApptId && (
-        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md p-6 shadow-xl border border-slate-100 dark:border-slate-800">
-            <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-slate-800 dark:text-slate-100">
-              <Star className="h-5 w-5 text-amber-500 fill-amber-500" /> {t('diag.consultationFeedback', 'Consultation Feedback')}
-            </h3>
+        <div className={modalBackdropCls}>
+          <div className={`${modalPanelCls} max-w-md p-5`}>
+            <div className="flex items-center gap-2.5 mb-5">
+              <span className="h-9 w-9 rounded-xl flex items-center justify-center bg-amber-50 dark:bg-amber-500/10 shrink-0">
+                <Star className="h-5 w-5 text-amber-500 fill-amber-500" />
+              </span>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t('diag.consultationFeedback', 'Consultation Feedback')}</h3>
+            </div>
             <form onSubmit={handleFeedbackSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-500 mb-2">{t('diag.ratingLabel', 'Rating')}</label>
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">{t('diag.ratingLabel', 'Rating')}</label>
                 <div className="flex gap-2 justify-center py-2">
                   {[1, 2, 3, 4, 5].map(star => (
                     <button
                       type="button"
                       key={star}
                       onClick={() => setRatingVal(star)}
-                      className={`text-3xl transition-transform hover:scale-110 ${star <= ratingVal ? 'text-amber-500' : 'text-slate-200'}`}
+                      className={`text-4xl leading-none transition-transform hover:scale-110 active:scale-95 ${star <= ratingVal ? 'text-amber-400' : 'text-slate-200 dark:text-slate-700'}`}
                     >
                       ★
                     </button>
@@ -1215,27 +1432,27 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-500 mb-1">{t('diag.yourReview', 'Your review')}</label>
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">{t('diag.yourReview', 'Your review')}</label>
                 <textarea
                   required
                   value={feedbackText}
                   onChange={(e) => setFeedbackText(e.target.value)}
                   placeholder={t('shareExperiencePlaceholder')}
-                  className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-indigo-400 font-bold"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
                   rows={3}
                 ></textarea>
               </div>
-              <div className="flex justify-end gap-2 mt-6">
+              <div className="flex gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setRatingApptId(null)}
-                  className="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold text-slate-600"
+                  className="flex-1 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors"
                 >
                   {t('common.cancel', 'Cancel')}
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-indigo-600 rounded-xl text-sm font-bold text-white shadow-sm hover:bg-indigo-700"
+                  className="flex-1 h-10 rounded-xl bg-primary hover:bg-primary-dark text-sm font-semibold text-white transition-colors"
                 >
                   {t('common.submit', 'Submit')}
                 </button>
@@ -1247,27 +1464,35 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
 
       {/* Payment Disclaimer Modal */}
       {showPaymentDisclaimer && (
-        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl w-full max-w-md p-6 shadow-xl border border-slate-100 space-y-4">
-            <div className="h-12 w-12 rounded-full bg-indigo-50 flex items-center justify-center text-2xl">
-              💳
+        <div className={modalBackdropCls}>
+          <div className={`${modalPanelCls} max-w-md p-5 space-y-3`}>
+            <div className="flex items-center gap-2.5">
+              <span className="h-9 w-9 rounded-xl bg-blue-50 text-primary dark:bg-blue-500/10 dark:text-blue-300 flex items-center justify-center shrink-0">
+                <CreditCard className="h-5 w-5" />
+              </span>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-snug">{t('diag.redirectingPayment', 'Redirecting to Payment Gateway')}</h3>
             </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-800">{t('diag.redirectingPayment', 'Redirecting to Payment Gateway')}</h3>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                To confirm your online video consultation with <strong>Dr. {selectedDoctor?.name}</strong>, {t('paymentRedirectNote')} <strong>Rs. {getDoctorFee(selectedDoctor)}</strong>.
-              </p>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {t('apptUi.paymentConfirmPrefix', 'To confirm your online video consultation with')} <strong className="text-slate-900 dark:text-white">{/^(Dr|Ms|Mr|Mrs)\.?\s/i.test(String(selectedDoctor?.name || '')) ? selectedDoctor?.name : `Dr. ${selectedDoctor?.name}`}</strong>, {t('paymentRedirectNote')} <strong className="text-slate-900 dark:text-white">Rs. {getDoctorFee(selectedDoctor)}</strong>.
+            </p>
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 px-3.5 py-3 flex items-center justify-between gap-2.5">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{selectedDoctor?.name}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{formatDate(date)} · {selectedSlot}</p>
+              </div>
+              <span className="text-base font-semibold text-slate-900 dark:text-white shrink-0">₹{getDoctorFee(selectedDoctor)}</span>
             </div>
-            <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 text-[10px] text-slate-400 font-medium leading-relaxed">
-              ⚠️ Please do not close the window or hit back while the payment gateway loads. Once payment is confirmed, your appointment request will be saved as pending doctor's confirmation.
+            <div className="flex items-start gap-2.5 bg-amber-50 dark:bg-amber-500/10 p-3 rounded-xl text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-px text-amber-500" />
+              <span>{t('apptUi.paymentDoNotClose', "Please do not close the window or hit back while the payment gateway loads. Once payment is confirmed, your appointment request will be saved as pending doctor's confirmation.")}</span>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => setShowPaymentDisclaimer(false)}
-                className="px-4 py-2 bg-slate-100 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors"
+                className="flex-1 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors"
               >
-                Cancel
+                {t('common.cancel', 'Cancel')}
               </button>
               <button
                 type="button"
@@ -1275,9 +1500,10 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                   setShowPaymentDisclaimer(false);
                   confirmBook();
                 }}
-                className="px-4 py-2 bg-indigo-600 rounded-xl text-xs font-bold text-white shadow hover:bg-indigo-700 transition-colors"
+                className="flex-1 h-10 rounded-xl bg-primary hover:bg-primary-dark text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2"
               >
-                Accept & Pay
+                <Lock className="h-4 w-4" />
+                {t('apptUi.acceptAndPay', 'Accept & Pay')}
               </button>
             </div>
           </div>
@@ -1287,33 +1513,33 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
       {/* Doctor Full Profile Inspection Modal */}
       {profileDoctor && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
+          className={`${modalBackdropCls} animate-in fade-in duration-200`}
           onClick={() => setProfileDoctor(null)}
         >
           <div
-            className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-xl max-h-[90vh] shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden"
+            className={`${modalPanelCls} max-w-xl max-h-[90vh] flex flex-col overflow-hidden`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header Banner */}
-            <div className="relative p-6 bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent border-b border-slate-100 dark:border-slate-800">
+            <div className="relative p-4 border-b border-slate-100 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setProfileDoctor(null)}
-                className="absolute top-4 right-4 h-9 w-9 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center transition-all cursor-pointer shadow-xs"
+                className="absolute top-4 right-4 h-9 w-9 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
 
               <div className="flex items-start gap-4 pr-10">
                 <div
-                  className="w-18 h-18 min-w-[72px] min-h-[72px] rounded-2xl bg-gradient-to-br from-indigo-50 to-slate-100 dark:from-slate-800 dark:to-slate-850 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-indigo-600 dark:text-indigo-400 text-xl overflow-hidden shadow-sm shrink-0 relative"
+                  className="rounded-xl bg-blue-50 dark:bg-blue-500/10 ring-1 ring-slate-200 dark:ring-slate-700 flex items-center justify-center font-semibold text-primary dark:text-blue-300 text-xl overflow-hidden shrink-0 relative"
                   style={{ width: 72, height: 72, minWidth: 72, minHeight: 72 }}
                 >
                   {getAvatarUrl(profileDoctor.avatar, apiUrl) ? (
                     <img
                       src={getAvatarUrl(profileDoctor.avatar, apiUrl)!}
                       alt={profileDoctor.name}
-                      className="w-full h-full object-cover rounded-2xl block"
+                      className="w-full h-full object-cover rounded-xl block"
                       style={{ width: 72, height: 72, objectFit: 'cover' }}
                       onError={(e) => {
                         const target = e.currentTarget as HTMLImageElement;
@@ -1325,7 +1551,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                     />
                   ) : null}
                   <span
-                    className="w-full h-full items-center justify-center font-black select-none text-2xl"
+                    className="w-full h-full items-center justify-center font-semibold select-none text-2xl"
                     style={{ display: getAvatarUrl(profileDoctor.avatar, apiUrl) ? 'none' : 'flex' }}
                   >
                     {profileDoctor.name.replace(/^(Dr\.?|Ms\.?|Mr\.?)\s+/i, '').charAt(0) || 'D'}
@@ -1333,58 +1559,55 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 leading-tight">
-                      {profileDoctor.name}
-                    </h3>
-                    {isRecommendedDoctor(profileDoctor) && (
-                      <span className="font-bold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-[11px] flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-amber-500" /> Recommended
-                      </span>
-                    )}
-                  </div>
-
-                  {profileDoctor.qualification && (
-                    <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1">
-                      🎓 {profileDoctor.qualification}
-                    </p>
-                  )}
-
-                  <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white leading-tight">
+                    {profileDoctor.name}
+                  </h3>
+                  <p className="text-xs font-medium text-primary dark:text-blue-300 mt-1">
                     {profileDoctor.specialty}
                   </p>
-
-                  <div className="flex items-center gap-2 mt-2 flex-wrap text-[11px]">
-                    {profileDoctor.avgRating != null && profileDoctor.avgRating > 0 && (
-                      <span className="px-2.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/60 font-bold flex items-center gap-1 shadow-2xs">
-                        <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
-                        <span>{profileDoctor.avgRating.toFixed(1)}</span>
-                        <span className="text-slate-500 dark:text-slate-400 font-medium">({profileDoctor.ratingCount} {profileDoctor.ratingCount === 1 ? 'review' : 'reviews'})</span>
-                      </span>
-                    )}
-                    {profileDoctor.experience != null && (
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
-                        ⏳ {profileDoctor.experience} yrs experience
-                      </span>
-                    )}
-                    {profileDoctor.slotDuration && (
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
-                        ⏱️ {profileDoctor.slotDuration} mins session
-                      </span>
-                    )}
-                  </div>
+                  {profileDoctor.qualification && (
+                    <p className="flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      <GraduationCap className="h-3.5 w-3.5 shrink-0 mt-px" />
+                      <span>{profileDoctor.qualification}</span>
+                    </p>
+                  )}
                 </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 mt-4 flex-wrap">
+                {isRecommendedDoctor(profileDoctor) && (
+                  <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300">
+                    <BadgeCheck className="w-3 h-3" /> {t('appointment.recommended', 'Recommended')}
+                  </span>
+                )}
+                {profileDoctor.avgRating != null && profileDoctor.avgRating > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                    <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
+                    <span>{profileDoctor.avgRating.toFixed(1)}</span>
+                    <span className="text-slate-500 dark:text-slate-400">({profileDoctor.ratingCount} {profileDoctor.ratingCount === 1 ? t('apptUi.review', 'review') : t('apptUi.reviews', 'reviews')})</span>
+                  </span>
+                )}
+                {profileDoctor.experience != null && (
+                  <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                    <GraduationCap className="h-3 w-3" /> {profileDoctor.experience} {t('apptUi.yrsExperience', 'yrs experience')}
+                  </span>
+                )}
+                {profileDoctor.slotDuration && (
+                  <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                    <Timer className="h-3 w-3" /> {profileDoctor.slotDuration} {t('apptUi.minsSession', 'mins session')}
+                  </span>
+                )}
               </div>
             </div>
 
             {/* Modal Content - Scrollable */}
-            <div className="p-6 space-y-5 overflow-y-auto max-h-[60vh] text-slate-700 dark:text-slate-200 text-sm">
+            <div className="p-4 space-y-4 overflow-y-auto max-h-[60vh] text-slate-700 dark:text-slate-200 text-xs">
               {/* Focus Banner */}
               {(profileDoctor.focusTitle || profileDoctor.sleepEvaluationNote) && (
-                <div className="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
-                  <div className="flex items-center gap-1.5 font-bold text-xs uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
+                <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-500/10">
+                  <div className="flex items-center gap-1.5 font-semibold text-xs text-blue-700 dark:text-blue-300 mb-1">
                     <span>{profileDoctor.focusIcon || '🩺'}</span>
-                    <span>{profileDoctor.focusTitle || 'Clinical Focus Area'}</span>
+                    <span>{profileDoctor.focusTitle || t('apptUi.clinicalFocusArea', 'Clinical Focus Area')}</span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed italic">
                     "{profileDoctor.sleepEvaluationNote || profileDoctor.focusTitle}"
@@ -1395,10 +1618,10 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
               {/* Clinical Biography / About */}
               {profileDoctor.description && (
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-indigo-500" /> About Specialist
+                  <h4 className={labelCls}>
+                    <FileText className="w-3.5 h-3.5 text-slate-400" /> {t('apptUi.aboutSpecialist', 'About Specialist')}
                   </h4>
-                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line bg-slate-50/60 dark:bg-slate-800/40 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl">
                     {profileDoctor.description}
                   </p>
                 </div>
@@ -1407,29 +1630,29 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
               {/* Hospital & Clinical Affiliation (if available) */}
               {(profileDoctor.hospitalName || profileDoctor.address) && (
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                    <Building2 className="w-3.5 h-3.5 text-indigo-500" /> Hospital & Clinical Affiliation
+                  <h4 className={labelCls}>
+                    <Building2 className="w-3.5 h-3.5 text-slate-400" /> {t('apptUi.hospitalAffiliation', 'Hospital & Clinical Affiliation')}
                   </h4>
-                  <div className="bg-slate-50/70 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/70 space-y-2 text-xs">
+                  <div className="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl space-y-2 text-xs">
                     {profileDoctor.hospitalName && (
                       <div className="flex items-start gap-2">
-                        <span className="font-semibold text-slate-500 dark:text-slate-400 shrink-0">🏥 Primary Affiliation:</span>
-                        <span className="font-bold text-slate-800 dark:text-slate-200">{profileDoctor.hospitalName}</span>
+                        <span className="font-semibold text-slate-500 dark:text-slate-400 shrink-0">🏥 {t('apptUi.primaryAffiliation', 'Primary Affiliation:')}</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">{profileDoctor.hospitalName}</span>
                       </div>
                     )}
                     {profileDoctor.address && (
                       <div className="flex items-start gap-2 text-slate-500 dark:text-slate-400">
-                        <span className="font-semibold shrink-0">📍 Location:</span>
+                        <span className="font-semibold shrink-0">📍 {t('apptUi.location', 'Location:')}</span>
                         <span>{profileDoctor.address}</span>
                       </div>
                     )}
 
                     {/* Notice Clarifying In-Person Visits */}
-                    <div className="mt-2 p-2.5 rounded-xl bg-amber-500/10 dark:bg-amber-950/30 border border-amber-500/20 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                    <div className="mt-2 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
                       <Info className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                       <div className="leading-relaxed">
-                        <strong className="block font-bold text-amber-950 dark:text-amber-100">Physical Clinic Notice</strong>
-                        Doctor's hospital affiliation is shown for professional credentials. For physical check-ups, biopsies, or surgical procedures, please visit the doctor's hospital directly or consult a cancer specialist in your town.
+                        <strong className="block font-semibold text-amber-900 dark:text-amber-100">{t('appt.physicalClinicNotice', 'Physical Clinic Notice')}</strong>
+                        {t('appt.physicalClinicNoticeBody', "Doctor's hospital affiliation is shown for professional credentials. For physical check-ups, biopsies, or surgical procedures, please visit the doctor's hospital directly or consult a cancer specialist in your town.")}
                       </div>
                     </div>
                   </div>
@@ -1439,16 +1662,16 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
               {/* Specialist Contact Email */}
               {profileDoctor.email && (
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-indigo-500" /> Specialist Email
+                  <h4 className={labelCls}>
+                    <Mail className="w-3.5 h-3.5 text-slate-400" /> {t('apptUi.specialistEmail', 'Specialist Email')}
                   </h4>
                   <a
                     href={`mailto:${profileDoctor.email}`}
-                    className="flex items-center gap-2 bg-slate-50/70 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-700/70 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                    className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/50 h-10 px-3.5 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-primary dark:hover:text-blue-300 transition-colors"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Mail className="w-4 h-4 text-indigo-500 shrink-0" />
-                    <span>{profileDoctor.email}</span>
+                    <Mail className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span className="truncate">{profileDoctor.email}</span>
                   </a>
                 </div>
               )}
@@ -1456,16 +1679,16 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
               {/* Languages Spoken */}
               {profileDoctor.languagesKnown && profileDoctor.languagesKnown.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                    <Globe className="w-3.5 h-3.5 text-indigo-500" /> Languages Spoken
+                  <h4 className={labelCls}>
+                    <Globe className="w-3.5 h-3.5 text-slate-400" /> {t('apptUi.languagesSpoken', 'Languages Spoken')}
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
                     {profileDoctor.languagesKnown.map((lang: string) => (
                       <span
                         key={lang}
-                        className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs border border-slate-200/60 dark:border-slate-700"
+                        className="rounded-full px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs"
                       >
-                        🗣️ {lang}
+                        {lang}
                       </span>
                     ))}
                   </div>
@@ -1474,40 +1697,37 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
 
               {/* Consultation Format & Fees */}
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-indigo-500" /> Consultation Format & Fee
+                <h4 className={labelCls}>
+                  <Clock className="w-3.5 h-3.5 text-slate-400" /> {t('apptUi.consultationFormatFee', 'Consultation Format & Fee')}
                 </h4>
 
-                <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/90 via-emerald-50/40 to-white dark:from-emerald-950/30 dark:via-slate-850 dark:to-slate-850 border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 px-2 py-0.5 rounded-md uppercase tracking-wider">
-                          <Video className="w-3 h-3" /> Online Video Consultation
-                        </span>
-                        <span className="text-[10px] font-bold text-slate-400">IN-APP</span>
-                      </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 font-medium">
-                        1-on-1 private video session with {profileDoctor.name}
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-500/10">
+                        <Video className="w-3 h-3" /> {t('apptUi.onlineVideoConsultation', 'Online Video Consultation')}
+                      </span>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 font-medium">
+                        {t('apptUi.privateSessionWith', { name: profileDoctor.name }, `1-on-1 private video session with ${profileDoctor.name}`)}
                       </p>
-                      <span className="text-[10px] text-emerald-700/80 dark:text-emerald-400 font-semibold block mt-0.5">
-                        Duration: {profileDoctor.slotDuration || 30} mins
+                      <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block mt-0.5">
+                        {t('apptUi.durationMins', { mins: profileDoctor.slotDuration || 30 }, `Duration: ${profileDoctor.slotDuration || 30} mins`)}
                       </span>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="text-xl font-black text-slate-900 dark:text-white">
+                      <span className="text-xl font-semibold text-slate-900 dark:text-white">
                         ₹{getDoctorFee(profileDoctor)}
                       </span>
-                      <span className="block text-[10px] font-medium text-slate-400">
-                        per session
+                      <span className="block text-[11px] font-medium text-slate-400">
+                        {t('apptUi.perSession', 'per session')}
                       </span>
                     </div>
                   </div>
 
                   {(profileDoctor.feePolicy || profileDoctor.extraFeePer15Min) && (
-                    <div className="mt-2.5 pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40 text-[10px] text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-                      <span className="text-amber-500">ℹ️</span>
+                    <div className="mt-2.5 pt-2 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 flex items-start gap-1.5">
+                      <Info className="h-3.5 w-3.5 text-amber-500 shrink-0 mt-px" />
                       <span>
                         {profileDoctor.feePolicy || `Additional ₹${profileDoctor.extraFeePer15Min}/- per 15 minutes applies if session exceeds ${profileDoctor.slotDuration || 30} mins.`}
                       </span>
@@ -1516,24 +1736,24 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                 </div>
 
                 {/* Patient Guidance Note */}
-                <div className="mt-2.5 p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 text-[11px] text-indigo-900 dark:text-indigo-200 flex items-start gap-2.5">
-                  <span className="text-base leading-none shrink-0 mt-0.5">💡</span>
+                <div className="mt-2.5 p-3 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-xs text-slate-700 dark:text-slate-200 flex items-start gap-2.5">
+                  <Info className="h-4 w-4 shrink-0 mt-px text-primary dark:text-blue-300" />
                   <div className="leading-relaxed">
-                    <strong className="block font-bold text-indigo-950 dark:text-indigo-100 mb-0.5">All In-App Bookings are Online Video Calls</strong>
-                    Appointments scheduled through this app are delivered via secure online video calls. For physical examinations, biopsies, or in-person treatments, please consult a cancer specialist in your town or visit your local hospital.
+                    <strong className="block font-semibold text-slate-900 dark:text-white mb-0.5">{t('apptUi.allBookingsOnlineTitle', 'All In-App Bookings are Online Video Calls')}</strong>
+                    {t('apptUi.allBookingsOnlineBody', 'Appointments scheduled through this app are delivered via secure online video calls. For physical examinations, biopsies, or in-person treatments, please consult a cancer specialist in your town or visit your local hospital.')}
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Modal Actions */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div className="p-4 pb-[calc(env(safe-area-inset-bottom,0px)+16px)] sm:pb-4 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setProfileDoctor(null)}
-                className="px-4 py-2.5 rounded-xl font-bold text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 cursor-pointer transition-all"
+                className="h-10 px-4 rounded-xl font-semibold text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors"
               >
-                Close
+                {t('apptUi.close', 'Close')}
               </button>
               <button
                 type="button"
@@ -1541,15 +1761,15 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                   setSelectedDoctor(profileDoctor);
                   setProfileDoctor(null);
                 }}
-                className="flex-1 py-2.5 px-4 rounded-xl font-bold text-xs text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"
+                className="flex-1 h-10 px-4 rounded-xl font-semibold text-sm text-white bg-primary hover:bg-primary-dark flex items-center justify-center gap-2 cursor-pointer transition-colors min-w-0"
               >
-                <Check className="w-4 h-4 stroke-[2.5]" />
-                <span>Select Specialist & Choose Slot</span>
+                <Check className="w-4 h-4 stroke-[2.5] shrink-0" />
+                <span className="truncate">{t('apptUi.selectAndChooseSlot', 'Select Specialist & Choose Slot')}</span>
               </button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 };

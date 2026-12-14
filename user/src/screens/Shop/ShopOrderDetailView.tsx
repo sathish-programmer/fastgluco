@@ -253,11 +253,11 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
       <div 
         className={`sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/70 dark:border-slate-800 text-slate-900 dark:text-white px-4 py-2.5`}
       >
-        <div className="max-w-2xl mx-auto flex items-center gap-3">
+        <div className="max-w-2xl mx-auto flex items-center gap-2.5">
           <button 
             onClick={onBack}
             aria-label={t('shopUi.backToOrders', 'Back to orders')}
-            className="h-10 w-10 shrink-0 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer active:scale-95"
+            className="h-9 w-9 shrink-0 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer active:scale-95"
           >
             <ArrowLeft className="h-[18px] w-[18px]" />
           </button>
@@ -265,7 +265,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
             <span className={`text-[11px] font-semibold block leading-none text-slate-500 dark:text-slate-400`}>
               {t('shop.storeTitle', 'MitoReboot Store')}
             </span>
-            <h1 className="text-[17px] font-semibold text-slate-900 dark:text-white leading-tight mt-0.5 truncate">
+            <h1 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight mt-0.5 truncate">
               Order Details
             </h1>
           </div>
@@ -301,13 +301,13 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
         </div>
       </div>
 
-      <div className="pt-3 px-4 max-w-2xl mx-auto space-y-4">
+      <div className="pt-3 px-4 max-w-2xl mx-auto space-y-3">
 
         {/* Order Overview band (soft status tint, under the white header) */}
-        <motion.section {...fadeUp(0)} className={`relative overflow-hidden ${heroTone.bg} text-slate-900 dark:text-white -mx-4 -mt-3 px-5 pt-3 pb-14 rounded-b-[20px]`}>
+        <motion.section {...fadeUp(0)} className={`relative overflow-hidden ${heroTone.bg} text-slate-900 dark:text-white -mx-4 -mt-3 px-4 pt-3 pb-14 rounded-b-[20px]`}>
           <HealthBandPattern className={heroTone.pattern} />
-          <div className="relative flex items-start gap-3">
-            <span className={`h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 ${heroTone.tile}`}>
+          <div className="relative flex items-start gap-2.5">
+            <span className={`h-10 w-11 rounded-2xl flex items-center justify-center shrink-0 ${heroTone.tile}`}>
               <statusMeta.icon className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
@@ -316,7 +316,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                 {t('shopUi.orderStatus', 'Order status')}
               </span>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white leading-tight mt-1.5">{statusMeta.label}</h2>
-              <p className={`text-sm mt-0.5 leading-snug ${heroTone.sub}`}>{statusMeta.desc}</p>
+              <p className={`text-xs mt-0.5 leading-snug ${heroTone.sub}`}>{statusMeta.desc}</p>
             </div>
           </div>
         </motion.section>
@@ -329,7 +329,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                 <span className="text-xs block text-slate-500 dark:text-slate-400">
                   {t('shop.orderId', 'Order ID')}
                 </span>
-                <span className="text-[15px] font-semibold font-mono text-slate-900 dark:text-white block truncate">
+                <span className="text-sm font-semibold font-mono text-slate-900 dark:text-white block truncate">
                   #{order.vendorOrderId || order._id}
                 </span>
               </div>
@@ -402,12 +402,12 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
               ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/20 text-rose-900 dark:text-rose-200'
               : 'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/20 text-amber-900 dark:text-amber-200'
           }`}>
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-2.5">
               <span className="h-9 w-9 rounded-xl bg-white dark:bg-slate-900 flex items-center justify-center shrink-0">
                 <AlertTriangle className="h-[18px] w-[18px] text-amber-600 dark:text-amber-400" />
               </span>
               <div className="min-w-0 flex-1">
-                <span className="text-[13px] font-semibold block leading-snug">
+                <span className="text-xs font-semibold block leading-snug">
                   {order.cancellationRequest.type === 'cancellation' ? 'Order Cancellation' : order.cancellationRequest.type === 'return' ? 'Order Return' : 'Refund'} Request: {order.cancellationRequest.status}
                 </span>
                 <span className="text-[11px] font-semibold opacity-75 block mt-0.5">
@@ -430,8 +430,8 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
             )}
           </motion.div>
         ) : !isCancelled ? (
-          <motion.div {...fadeUp(0.05)} className={`${orderCardCls} p-3.5 flex items-center justify-between gap-3`}>
-            <div className="flex items-center gap-3 min-w-0">
+          <motion.div {...fadeUp(0.05)} className={`${orderCardCls} p-3.5 flex items-center justify-between gap-2.5`}>
+            <div className="flex items-center gap-2.5 min-w-0">
               <span className="h-9 w-9 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300 flex items-center justify-center shrink-0">
                 <RotateCcw className="h-[18px] w-[18px]" />
               </span>
@@ -456,7 +456,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
 
         {/* Visual Fulfillment Timeline Card */}
         {!isCancelled && (
-          <motion.section {...fadeUp(0.1)} className={`${orderCardCls} p-4 sm:p-5 space-y-4`}>
+          <motion.section {...fadeUp(0.1)} className={`${orderCardCls} p-4 sm:p-4 space-y-3`}>
             <OrderSectionTitle
               icon={Truck}
               tone="bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300"
@@ -485,7 +485,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                 const lineFilled = currentStepIndex > idx;
 
                 return (
-                  <li key={step.key} className="relative flex gap-3 pb-4 last:pb-0">
+                  <li key={step.key} className="relative flex gap-2.5 pb-4 last:pb-0">
                     {!isLast && (
                       <span
                         aria-hidden
@@ -548,7 +548,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                     <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">
                       Shipment & Tracking Information
                     </span>
-                    <span className="text-[13px] font-semibold text-slate-900 dark:text-white block truncate">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-white block truncate">
                       {order.vendorId?.name || 'Arivu Foods'} Direct Dispatch
                     </span>
                   </div>
@@ -578,7 +578,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                       Tracking ID:
                     </span>
                     <div className="flex items-center justify-between gap-2 mt-0.5">
-                      <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 text-[13px] break-all">
+                      <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 text-xs break-all">
                         {order.trackingDetails.trackingId}
                       </span>
                       <button
@@ -623,7 +623,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                         <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">
                           Fulfilment & Tracking Note
                         </span>
-                        <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 mt-0.5 leading-snug">
+                        <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-0.5 leading-snug">
                           {latestTrackingNote}
                         </p>
                       </div>
@@ -641,7 +641,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-primary dark:text-blue-300" />
-                    <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       Tracking Updates & Dispatch History
                     </span>
                   </div>
@@ -658,7 +658,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                         <div key={item._id || idx} className="relative">
                           <span className={`absolute -left-5 top-1 h-2.5 w-2.5 rounded-full ring-4 ring-white dark:ring-slate-900 ${idx === 0 ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-600'}`} />
                           <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                            <span className={`text-[13px] font-semibold capitalize ${idx === 0 ? 'text-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'}`}>
+                            <span className={`text-xs font-semibold capitalize ${idx === 0 ? 'text-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'}`}>
                               {item.status?.replace(/_/g, ' ')}
                             </span>
                             <span className="text-[11px] text-slate-400 font-medium">{dateStr}</span>
@@ -679,7 +679,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
         )}
 
         {isCancelled && (
-          <motion.section {...fadeUp(0.1)} className={`${orderCardCls} p-4 sm:p-5 space-y-4`}>
+          <motion.section {...fadeUp(0.1)} className={`${orderCardCls} p-4 sm:p-4 space-y-3`}>
             <OrderSectionTitle
               icon={AlertCircle}
               tone="bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"
@@ -688,7 +688,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
             />
 
             <div className="text-xs space-y-1">
-              <p className="font-semibold text-[13px] text-rose-900 dark:text-rose-200 leading-snug">
+              <p className="font-semibold text-xs text-rose-900 dark:text-rose-200 leading-snug">
                 {isFullyRefunded 
                   ? `This order was cancelled and a full refund of ${currencySymbol}${order.totalRefundedAmount || order.totalAmount} was processed.`
                   : 'This order was cancelled. Dispatch and shipping have been halted.'}
@@ -706,7 +706,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-rose-500 dark:text-rose-400" />
-                    <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       Tracking Updates & Dispatch History
                     </span>
                   </div>
@@ -723,7 +723,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                         <div key={idx} className="relative text-xs">
                           <span className={`absolute -left-5 top-1 h-2.5 w-2.5 rounded-full ring-4 ring-white dark:ring-slate-900 ${idx === 0 ? 'bg-rose-500' : 'bg-rose-200 dark:bg-rose-500/40'}`} />
                           <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                            <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-200 capitalize">
+                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 capitalize">
                               {item.status?.replace(/_/g, ' ')}
                             </span>
                             <span className="text-[11px] text-slate-400 font-medium">{dateStr}</span>
@@ -744,7 +744,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
         )}
 
         {/* Ordered Items Full Details Table / Cards */}
-        <motion.section {...fadeUp(0.15)} className={`${orderCardCls} p-4 sm:p-5`}>
+        <motion.section {...fadeUp(0.15)} className={`${orderCardCls} p-4 sm:p-4`}>
           <OrderSectionTitle
             icon={Package}
             tone="bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300"
@@ -771,7 +771,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
               const itemTotal = unitPrice * p.qty;
 
               return (
-                <div key={idx} className="py-3 first:pt-1 last:pb-0 flex items-start gap-3">
+                <div key={idx} className="py-3 first:pt-1 last:pb-0 flex items-start gap-2.5">
                   <div className="h-16 w-16 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 flex items-center justify-center overflow-hidden shrink-0 p-1.5">
                     <ProductImage 
                       src={pImage} 
@@ -823,7 +823,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
         <div className="grid grid-cols-1 gap-4">
 
           {/* Delivery & Destination Address Card */}
-          <motion.section {...fadeUp(0.2)} className={`${orderCardCls} p-4 sm:p-5 space-y-3`}>
+          <motion.section {...fadeUp(0.2)} className={`${orderCardCls} p-4 sm:p-4 space-y-3`}>
             <OrderSectionTitle
               icon={MapPin}
               tone="bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300"
@@ -849,10 +849,10 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
 
                 <div className={order.patientName ? 'pt-2.5 border-t border-slate-100 dark:border-slate-800' : ''}>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Address</span>
-                  <p className="text-[13px] text-slate-700 dark:text-slate-300 font-medium leading-relaxed mt-0.5">
+                  <p className="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed mt-0.5">
                     {order.shippingAddress.line1}
                   </p>
-                  <p className="text-[13px] text-slate-700 dark:text-slate-300 font-medium">
+                  <p className="text-xs text-slate-700 dark:text-slate-300 font-medium">
                     {order.shippingAddress.city ? `${order.shippingAddress.city}, ` : ''}
                     {order.shippingAddress.state} - <span className="font-mono font-semibold text-slate-900 dark:text-white">{order.shippingAddress.postalCode}</span>
                   </p>
@@ -886,7 +886,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
           </motion.section>
 
           {/* Payment & Price Summary Card */}
-          <motion.section {...fadeUp(0.25)} className={`${orderCardCls} p-4 sm:p-5 space-y-4`}>
+          <motion.section {...fadeUp(0.25)} className={`${orderCardCls} p-4 sm:p-4 space-y-3`}>
             <OrderSectionTitle
               icon={Receipt}
               tone="bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"
@@ -894,7 +894,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
               hint="Billing Summary"
             />
 
-            <div className="space-y-2.5 text-[13px]">
+            <div className="space-y-2.5 text-xs">
               <div className="flex justify-between text-slate-600 dark:text-slate-400 font-medium">
                 <span>Items Subtotal</span>
                 <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
@@ -925,7 +925,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
 
               <div className="border-t border-slate-100 dark:border-slate-800" />
 
-              <div className="flex justify-between items-end gap-3">
+              <div className="flex justify-between items-end gap-2.5">
                 <div>
                   <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 block">
                     Total Amount Paid
@@ -959,12 +959,12 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                   </button>
                 )
               ) : (
-                <div className="p-3 bg-amber-50 dark:bg-amber-500/10 rounded-xl flex items-start gap-3 text-xs text-amber-800 dark:text-amber-300">
+                <div className="p-3 bg-amber-50 dark:bg-amber-500/10 rounded-xl flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-300">
                   <span className="h-9 w-9 rounded-xl bg-white dark:bg-slate-900 flex items-center justify-center shrink-0">
                     <Clock className="h-[18px] w-[18px] text-amber-600 dark:text-amber-400" />
                   </span>
                   <div className="min-w-0">
-                    <span className="text-[13px] font-semibold block">Tax Invoice upon Delivery</span>
+                    <span className="text-xs font-semibold block">Tax Invoice upon Delivery</span>
                     <p className="text-xs text-amber-700/90 dark:text-amber-400/90 leading-relaxed mt-0.5">
                       Your official GST tax invoice will be generated and available for download right here once this shipment is marked Delivered.
                     </p>
@@ -985,13 +985,13 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
             <div className="sm:hidden flex justify-center pt-2.5">
               <span className="h-1.5 w-10 rounded-full bg-slate-200 dark:bg-slate-700" />
             </div>
-            <div className="px-5 pt-4 pb-3 flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
+            <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <span className="h-9 w-9 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300 flex items-center justify-center shrink-0">
                   <AlertCircle className="h-[18px] w-[18px]" />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">
                     {cancelType === 'cancellation' ? 'Request Order Cancellation' : cancelType === 'return' ? 'Request Return' : 'Request Refund'}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 truncate">Order #{order.vendorOrderId || order._id.slice(-8).toUpperCase()}</p>
@@ -1007,7 +1007,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
               </button>
             </div>
 
-            <form onSubmit={handleSubmitCancelRequest} className="px-5 pb-5 pt-1 space-y-4 text-xs">
+            <form onSubmit={handleSubmitCancelRequest} className="px-4 pb-5 pt-1 space-y-3 text-xs">
               <div>
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
                   Request Type
@@ -1037,7 +1037,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                 <select
                   value={cancelReasonPreset}
                   onChange={(e) => setCancelReasonPreset(e.target.value)}
-                  className="w-full h-11 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-sm text-slate-900 dark:text-slate-100 font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer"
+                  className="w-full h-10 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-sm text-slate-900 dark:text-slate-100 font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer"
                 >
                   <option value="">-- Select a reason --</option>
                   <option value="Ordered by mistake">Ordered by mistake</option>
@@ -1060,7 +1060,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                   value={cancelReasonText}
                   onChange={(e) => setCancelReasonText(e.target.value)}
                   placeholder="Please provide any additional comments or context for our team..."
-                  className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
+                  className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
                 />
               </div>
 
@@ -1073,14 +1073,14 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCancelModal(false)}
-                  className="flex-1 h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-semibold transition"
+                  className="flex-1 h-10 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-semibold transition"
                 >
                   Close
                 </button>
                 <button
                   type="submit"
                   disabled={submittingCancel || (!cancelReasonPreset && !cancelReasonText.trim())}
-                  className="flex-1 h-11 bg-primary hover:bg-primary-dark text-white rounded-xl text-sm font-semibold transition disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 h-10 bg-primary hover:bg-primary-dark text-white rounded-xl text-sm font-semibold transition disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {submittingCancel && <span className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />}
                   {submittingCancel ? 'Submitting...' : 'Submit Request'}

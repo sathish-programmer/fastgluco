@@ -992,10 +992,10 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
 
   const cardCls = 'rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]';
   const labelCls = 'block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5';
-  const inputCls = 'w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
+  const inputCls = 'w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
   const pickerCls = `${inputCls} cursor-pointer`;
-  const primaryBtnCls = 'inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold whitespace-nowrap transition-colors active:scale-[0.98] disabled:opacity-50';
-  const secondaryBtnCls = 'inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold whitespace-nowrap transition-colors';
+  const primaryBtnCls = 'inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold whitespace-nowrap transition-colors active:scale-[0.98] disabled:opacity-50';
+  const secondaryBtnCls = 'inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold whitespace-nowrap transition-colors';
   const overlayCls = 'fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 sm:p-4 animate-in fade-in duration-200';
   const sheetCls = 'w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-[0_-8px_30px_-12px_rgba(15,23,42,0.25)] max-h-[92vh] overflow-y-auto text-slate-800 dark:text-slate-100';
   const energyPct = (grams: number, kcalPerGram: number) =>
@@ -1027,7 +1027,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1, duration: 0.4 }}
-          className="mb-5 flex items-center justify-between gap-3"
+          className="mb-5 flex items-center justify-between gap-2.5"
         >
           <div className="min-w-0">
             <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">{t('foodLog.dietLog', 'Diet Log')}</h2>
@@ -1035,7 +1035,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
               {t('foodLog.identifySpikes', 'Identify meal items causing glucose spikes')}
             </p>
           </div>
-          <div className="h-10 w-10 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-400 flex items-center justify-center">
+          <div className="h-9 w-9 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-400 flex items-center justify-center">
             <Utensils className="h-5 w-5" />
           </div>
         </motion.div>
@@ -1055,9 +1055,9 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
           <button
             type="button"
             onClick={handleOpenScanner}
-            className={`${cardCls} w-full p-4 flex items-center gap-3 text-left hover:border-primary/40 transition-colors`}
+            className={`${cardCls} w-full p-4 flex items-center gap-2.5 text-left hover:border-primary/40 transition-colors`}
           >
-            <div className="h-10 w-10 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-400 flex items-center justify-center">
+            <div className="h-9 w-9 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-400 flex items-center justify-center">
               <Camera className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -1080,11 +1080,11 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
           className={`${cardCls} p-4 mb-6`}
         >
           <form onSubmit={handleLogSubmit} className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 shrink-0 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 shrink-0 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                 <Plus className="h-5 w-5" />
               </div>
-              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t('foodLog.logAMeal', 'Log a Meal')}</h3>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('foodLog.logAMeal', 'Log a Meal')}</h3>
             </div>
             <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
               <button
@@ -1137,7 +1137,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                         <div
                           key={food._id}
                           onClick={() => handleSelectLibraryFood(food, false)}
-                          className="min-h-[48px] px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer flex justify-between items-center gap-3 transition-colors"
+                          className="min-h-[42px] px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer flex justify-between items-center gap-2.5 transition-colors"
                         >
                           <div className="min-w-0">
                             <span className="block text-sm font-medium text-slate-800 dark:text-slate-100 truncate">{food.name}</span>
@@ -1161,7 +1161,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                         <span className="text-[11px] text-slate-500 dark:text-slate-400">Not in local DB — showing verified external results</span>
                       </div>
                       {isFatSecretSearching && (
-                        <div className="px-3 py-3 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                        <div className="px-3 py-3 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                           <Loader2 className="h-4 w-4 animate-spin" />
                           {t('foodLog.searchingFatSecret', 'Searching FatSecret...')}
                         </div>
@@ -1177,7 +1177,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                               handleSelectLibraryFood(food, true);
                             }
                           }}
-                          className="min-h-[48px] px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer flex justify-between items-center gap-3 transition-colors"
+                          className="min-h-[42px] px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer flex justify-between items-center gap-2.5 transition-colors"
                         >
                           <span className="min-w-0 text-sm font-medium text-slate-800 dark:text-slate-100 truncate">{food.name}</span>
                           <span className="shrink-0 text-[11px] font-medium text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-500/10 px-2 py-0.5 rounded-full whitespace-nowrap">
@@ -1192,7 +1192,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
 
                 {selectedLibraryFood ? (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
+                    <div className="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
                       <div className="min-w-0">
                         <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${isExternalFood ? 'text-blue-600 dark:text-blue-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                           {isExternalFood ? <Globe className="h-3 w-3" /> : <ShieldCheck className="h-3 w-3" />}
@@ -1209,7 +1209,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2.5">
                       <div className="min-w-0">
                         <label className={labelCls}>{t('foodLog.dateOfMeal', 'Date of Meal')}</label>
                         <input
@@ -1313,7 +1313,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                   </div>
                 ) : (
                   <div className="flex flex-col items-center text-center py-6 px-4 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
-                    <div className="h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mb-2">
+                    <div className="h-9 w-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mb-2">
                       <Search className="h-5 w-5" />
                     </div>
                     <span className="text-xs text-slate-500 dark:text-slate-400 max-w-[260px]">{t('foodLog.searchFoodPrompt', 'Search and select a food template from the library above to get started...')}</span>
@@ -1336,7 +1336,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   <div className="min-w-0">
                     <label className={labelCls}>{t('foodLog.dateOfMeal', 'Date of Meal')}</label>
                     <input
@@ -1359,7 +1359,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   <div className="min-w-0">
                     <label className={labelCls}>{t('foodLog.mealPeriod', 'Meal Period')}</label>
                     <select
@@ -1446,7 +1446,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   <div className="min-w-0">
                     <label className={labelCls}>{t('foodLog.servingQty', 'Serving Qty')}</label>
                     <input
@@ -1490,8 +1490,8 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
           transition={{ delay: 0.5, duration: 0.4 }}
         >
           <div className="mb-4">
-            <div className="flex items-center justify-between gap-3 mb-3">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 min-w-0 truncate">{t('foodLog.mealLogHistory', 'Meal Log History')}</h3>
+            <div className="flex items-center justify-between gap-2.5 mb-3">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 min-w-0 truncate">{t('foodLog.mealLogHistory', 'Meal Log History')}</h3>
               <div className="shrink-0 flex items-center gap-1.5 h-10 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-xl px-2.5">
                 <Calendar className="h-4 w-4 text-slate-500 dark:text-slate-400 shrink-0" />
                 <input
@@ -1550,15 +1550,15 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
 
           {logs.length > 0 && (
             <div className={`${cardCls} p-4 mb-4`}>
-              <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-3">{t('foodLog.dailyNutrientsSummary', 'Daily Nutrients Summary')}</h4>
-              <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-orange-50/70 dark:bg-orange-500/10 border border-orange-200/80 dark:border-orange-500/25 mb-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="h-10 w-10 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+              <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">{t('foodLog.dailyNutrientsSummary', 'Daily Nutrients Summary')}</h4>
+              <div className="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-orange-50/70 dark:bg-orange-500/10 border border-orange-200/80 dark:border-orange-500/25 mb-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="h-9 w-9 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 flex items-center justify-center">
                     <Flame className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">
                     <span className="block text-xs font-medium text-orange-700 dark:text-orange-300 truncate">{t('foodLog.calories', 'Calories')}</span>
-                    <span className="text-[26px] leading-none font-semibold text-slate-900 dark:text-slate-100">{totalCalories}</span>
+                    <span className="text-xl leading-none font-semibold text-slate-900 dark:text-slate-100">{totalCalories}</span>
                     <span className="ml-1 text-xs text-slate-500 dark:text-slate-400">kcal</span>
                   </div>
                 </div>
@@ -1591,10 +1591,10 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
           <div className="space-y-3">
             {logs.length === 0 ? (
               <div className={`${cardCls} flex flex-col items-center text-center px-6 py-8`}>
-                <div className="h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mb-3">
+                <div className="h-9 w-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mb-3">
                   <Utensils className="h-5 w-5" />
                 </div>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                 {t('food.noFoodsLoggedForDate', { date: new Date(selectedViewDate + 'T12:00:00').toLocaleDateString(activeLocale, { dateStyle: 'medium' }), defaultValue: `No foods logged for ${new Date(selectedViewDate + 'T12:00:00').toLocaleDateString(activeLocale, { dateStyle: 'medium' })}.` })}
                 </p>
               </div>
@@ -1606,11 +1606,11 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                 const SectionIcon = section.Icon;
                 return (
                   <div key={section.key} className={`${cardCls} overflow-hidden`}>
-                    <div className="flex items-center gap-3 px-4 pt-4 pb-3">
-                      <div className={`h-10 w-10 shrink-0 rounded-xl flex items-center justify-center ${section.chip}`}>
+                    <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
+                      <div className={`h-9 w-9 shrink-0 rounded-xl flex items-center justify-center ${section.chip}`}>
                         <SectionIcon className="h-5 w-5" />
                       </div>
-                      <h4 className="flex-1 min-w-0 text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{section.title}</h4>
+                      <h4 className="flex-1 min-w-0 text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{section.title}</h4>
                       <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-500/10 px-2 py-0.5 rounded-full whitespace-nowrap">
                         <Flame className="h-3 w-3" />
                         {sectionKcal} kcal
@@ -1620,10 +1620,10 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
               {sectionLogs.map((log) => (
                 <div
                   key={log._id}
-                  className="px-4 py-3 flex items-start gap-3"
+                  className="px-4 py-3 flex items-start gap-2.5"
                 >
                     {log.imageUrl ? (
-                      <div className="w-10 h-10 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800">
+                      <div className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800">
                         <img
                           src={log.imageUrl.startsWith('http') ? log.imageUrl : `${apiUrl.replace(/\/api\/?$/, '')}${log.imageUrl}`}
                           alt={log.name}
@@ -1635,7 +1635,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                         />
                       </div>
                     ) : (
-                      <div className={`h-10 w-10 border rounded-xl shrink-0 flex items-center justify-center ${getCategoryIconContainerClass(log.category)}`}>
+                      <div className={`h-9 w-9 border rounded-xl shrink-0 flex items-center justify-center ${getCategoryIconContainerClass(log.category)}`}>
                         {getCategoryIcon(log.category)}
                       </div>
                     )}
@@ -1695,9 +1695,9 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
           transition={{ delay: 0.2, duration: 0.4 }}
           type="button"
           onClick={() => onNavigateToTab?.('Recommended Foods')}
-          className={`${cardCls} w-full p-4 mt-4 flex items-center gap-3 text-left hover:border-emerald-300 dark:hover:border-emerald-500/40 transition-colors`}
+          className={`${cardCls} w-full p-4 mt-4 flex items-center gap-2.5 text-left hover:border-emerald-300 dark:hover:border-emerald-500/40 transition-colors`}
         >
-          <div className="h-10 w-10 shrink-0 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="h-9 w-9 shrink-0 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
             <Salad className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -1717,13 +1717,13 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
           <div className={overlayCls}>
             <div className={`${sheetCls} animate-in slide-in-from-bottom sm:zoom-in-95 duration-200`}>
               {/* Header */}
-              <div className="sticky top-0 z-10 px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-white dark:bg-slate-900">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="h-10 w-10 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-400 flex items-center justify-center">
+              <div className="sticky top-0 z-10 px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2.5 bg-white dark:bg-slate-900">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="h-9 w-9 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-400 flex items-center justify-center">
                     <Pencil className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{t('foodLog.editFoodLog', 'Edit Food Log')}</h3>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{t('foodLog.editFoodLog', 'Edit Food Log')}</h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{t('foodLog.modifyMealDetails', 'Modify meal entry details')}</p>
                   </div>
                 </div>
@@ -1736,7 +1736,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                 </button>
               </div>
 
-              <form onSubmit={handleEditSubmit} className="p-4 space-y-4">
+              <form onSubmit={handleEditSubmit} className="p-4 space-y-3">
                 {/* Full Uncropped Meal Photo Preview */}
                 {editingLog.imageUrl && (
                   <div className="relative w-full rounded-xl overflow-hidden border border-slate-200/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
@@ -1793,7 +1793,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                 </div>
 
                 {/* Date & Time of Meal */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   <div className="min-w-0">
                     <label className={labelCls}>{t('foodLog.dateOfMeal', 'Date of Meal')}</label>
                     <input
@@ -1817,12 +1817,12 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                 </div>
 
                 {/* Serving Quantity with Stepper & Food Category */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   <div className="min-w-0">
                     <label className={`${labelCls} truncate`}>
                       {t('foodLog.servingQty', 'Serving Qty')} ({editUnit || 'serving'})
                     </label>
-                    <div className="flex items-center h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1">
+                    <div className="flex items-center h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1">
                       <button
                         type="button"
                         onClick={() => {
@@ -1888,9 +1888,9 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                   </div>
 
                   {/* Calorie tile */}
-                  <div className="mb-2 p-3 rounded-xl bg-orange-50/70 dark:bg-orange-500/10 border border-orange-200/80 dark:border-orange-500/25 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-10 w-10 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                  <div className="mb-2 p-3 rounded-xl bg-orange-50/70 dark:bg-orange-500/10 border border-orange-200/80 dark:border-orange-500/25 flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="h-9 w-9 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 flex items-center justify-center">
                         <Flame className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
@@ -1971,7 +1971,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                 </div>
 
                 {/* Action Buttons */}
-                <div className="grid grid-cols-2 gap-3 pt-2">
+                <div className="grid grid-cols-2 gap-2.5 pt-2">
                   <button
                     type="button"
                     onClick={() => { setIsEditModalOpen(false); setEditingLog(null); }}
@@ -1995,18 +1995,18 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
         {isUpgradeModalOpen && (
           <div className={overlayCls.replace('z-50', 'z-[999]')}>
             <div className={`${sheetCls} sm:max-w-sm animate-in slide-in-from-bottom sm:zoom-in-95 duration-200`}>
-              <div className="p-5 text-center">
-                <div className="h-12 w-12 mx-auto mb-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <div className="p-4 text-center">
+                <div className="h-10 w-10 mx-auto mb-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                   <Lock className="h-6 w-6" />
                 </div>
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1.5">{isIOSAppStoreBlocked ? 'Feature Unavailable' : 'Premium Food Scanner Locked'}</h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-[280px] mx-auto">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5">{isIOSAppStoreBlocked ? 'Feature Unavailable' : 'Premium Food Scanner Locked'}</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-[280px] mx-auto">
                   {isIOSAppStoreBlocked
                     ? 'This feature is currently unavailable on iOS.'
                     : 'Food Scanner is exclusive to our Premium Plan subscribers. Upgrade to get instant macro estimates and calorie counts from meal photos.'}
                 </p>
               </div>
-              <div className="px-5 pb-5 space-y-2">
+              <div className="px-4 pb-5 space-y-2">
                 {!isIOSAppStoreBlocked && (
                   <button
                     onClick={() => {
@@ -2036,13 +2036,13 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className={`${sheetCls} relative p-4 sm:p-5 animate-in slide-in-from-bottom sm:zoom-in-95 duration-200`}
+              className={`${sheetCls} relative p-4 sm:p-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-200`}
             >
-              <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div className="h-10 w-10 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-400 flex items-center justify-center">
+              <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="h-9 w-9 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-400 flex items-center justify-center">
                   <ScanLine className="h-5 w-5" />
                 </div>
-                <h3 className="flex-1 min-w-0 text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{t('foodLog.foodScanner', 'Food Scanner')}</h3>
+                <h3 className="flex-1 min-w-0 text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{t('foodLog.foodScanner', 'Food Scanner')}</h3>
                 <button
                   type="button"
                   onClick={() => setIsScannerOpen(false)}
@@ -2063,7 +2063,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                      disabled={!hasAiConsent}
                    />
                    <div className="flex flex-col items-center text-center border border-dashed border-slate-200 dark:border-slate-700 rounded-xl px-4 py-6 bg-slate-50 dark:bg-slate-800/40">
-                     <div className="h-12 w-12 bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-400 rounded-xl flex items-center justify-center mb-3">
+                     <div className="h-10 w-10 bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-400 rounded-xl flex items-center justify-center mb-3">
                        <Camera className="h-6 w-6" />
                      </div>
                      <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 block mb-4">{t('foodLog.mealScanningOptions', 'Meal Scanning Options')}</span>
@@ -2098,7 +2098,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                      </div>
                    </div>
 
-                  <div className="bg-white dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200/70 dark:border-slate-700 text-left flex items-start gap-3">
+                  <div className="bg-white dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200/70 dark:border-slate-700 text-left flex items-start gap-2.5">
                     <input
                       type="checkbox"
                       id="ai-consent"
@@ -2162,7 +2162,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                   </div>
 
                   {scanError && (
-                    <div className="p-3 bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 rounded-xl text-rose-700 dark:text-rose-300 text-sm flex items-start gap-2">
+                    <div className="p-3 bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 rounded-xl text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2">
                       <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                       <span>{scanError}</span>
                     </div>
@@ -2244,7 +2244,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                     /* SCAN RESULTS */
                     <div className="space-y-4 animate-in slide-in-from-bottom duration-200">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                           {t('foodLog.detectedItemsInPlate', 'Detected Items in Plate')}
                         </span>
                         <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 px-2 py-0.5 rounded-full whitespace-nowrap">
@@ -2278,7 +2278,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                             >
                               {/* Header: Checkbox, Name, Match Badge, Calories */}
                               <div className="flex items-center justify-between gap-2">
-                                <label className="flex items-center gap-3 cursor-pointer select-none min-w-0">
+                                <label className="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
                                   <input
                                     type="checkbox"
                                     checked={itemState.enabled}
@@ -2493,7 +2493,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                           <button
                             type="button"
                             onClick={() => setShowAddMissingItem(true)}
-                            className="w-full h-11 px-3 border border-dashed border-primary/40 hover:border-primary bg-blue-50/50 dark:bg-blue-500/10 hover:bg-blue-50 dark:hover:bg-blue-500/15 rounded-xl text-sm font-semibold text-primary dark:text-blue-300 flex items-center justify-center gap-1.5 transition-colors min-w-0"
+                            className="w-full h-10 px-3 border border-dashed border-primary/40 hover:border-primary bg-blue-50/50 dark:bg-blue-500/10 hover:bg-blue-50 dark:hover:bg-blue-500/15 rounded-xl text-sm font-semibold text-primary dark:text-blue-300 flex items-center justify-center gap-1.5 transition-colors min-w-0"
                           >
                             <Plus className="w-4 h-4 shrink-0" />
                             <span className="truncate">Add missing item (e.g. Sweet Potato, Sambar)</span>
@@ -2567,9 +2567,9 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                         return (
                           <div className="space-y-2">
                             {/* Combined Energy tile */}
-                            <div className="p-3 rounded-xl bg-orange-50/70 dark:bg-orange-500/10 border border-orange-200/80 dark:border-orange-500/25 flex items-center justify-between gap-3">
-                              <div className="flex items-center gap-3 min-w-0">
-                                <div className="w-10 h-10 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                            <div className="p-3 rounded-xl bg-orange-50/70 dark:bg-orange-500/10 border border-orange-200/80 dark:border-orange-500/25 flex items-center justify-between gap-2.5">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="w-9 h-9 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 flex items-center justify-center">
                                   <Flame className="w-5 h-5" />
                                 </div>
                                 <div className="min-w-0">
@@ -2590,19 +2590,19 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                             <div className="grid grid-cols-4 gap-2 text-center">
                               <div className="bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 px-1 py-2 rounded-xl min-w-0">
                                 <span className="text-[11px] font-medium text-amber-700 dark:text-amber-300 block truncate">Carbs</span>
-                                <span className="text-base font-semibold text-slate-900 dark:text-slate-100">{Math.round(totalCarb)}g</span>
+                                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{Math.round(totalCarb)}g</span>
                               </div>
                               <div className="bg-blue-50/70 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-500/25 px-1 py-2 rounded-xl min-w-0">
                                 <span className="text-[11px] font-medium text-blue-700 dark:text-blue-300 block truncate">Protein</span>
-                                <span className="text-base font-semibold text-slate-900 dark:text-slate-100">{Math.round(totalProt)}g</span>
+                                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{Math.round(totalProt)}g</span>
                               </div>
                               <div className="bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 px-1 py-2 rounded-xl min-w-0">
                                 <span className="text-[11px] font-medium text-rose-700 dark:text-rose-300 block truncate">Fat</span>
-                                <span className="text-base font-semibold text-slate-900 dark:text-slate-100">{Math.round(totalFatVal)}g</span>
+                                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{Math.round(totalFatVal)}g</span>
                               </div>
                               <div className="bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 px-1 py-2 rounded-xl min-w-0">
                                 <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 block truncate">Fiber</span>
-                                <span className="text-base font-semibold text-slate-900 dark:text-slate-100">{Math.round(totalFib)}g</span>
+                                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{Math.round(totalFib)}g</span>
                               </div>
                             </div>
                           </div>
@@ -2639,7 +2639,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                         </div>
 
                         {/* Date & Time Picker with Local Timezone Support */}
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 gap-2.5">
                           <div className="min-w-0">
                             <label className={labelCls}>
                               {t('foodLog.dateOfMeal', 'Date of Meal')}
@@ -2703,13 +2703,13 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
       {fatSecretVariants && (
         <div className={overlayCls}>
           <div className={`${sheetCls} sm:max-w-sm animate-in slide-in-from-bottom sm:zoom-in-95 duration-200`}>
-            <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
+            <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-2.5">
               <div className="min-w-0">
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-500/25 px-2 py-0.5 rounded-full">
                   <Globe className="h-3 w-3" />
                   FatSecret
                 </span>
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mt-1.5">{t('foodLog.selectCorrectVariant', 'Select Correct Variant')}</h3>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mt-1.5">{t('foodLog.selectCorrectVariant', 'Select Correct Variant')}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">{t('foodLog.multipleMatches', 'Multiple matches found. Pick the closest one.')}</p>
               </div>
               <button
@@ -2725,7 +2725,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                 <div
                   key={idx}
                   onClick={() => handleSelectLibraryFood(food, true)}
-                  className="px-4 py-3 min-h-[48px] hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors flex items-center gap-3"
+                  className="px-4 py-3 min-h-[42px] hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors flex items-center gap-2.5"
                 >
                   <div className="flex-1 min-w-0">
                     <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 block truncate">{food.name}</span>
@@ -2747,13 +2747,13 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
       {/* FOOD LOG CUSTOM DATE RANGE MODAL */}
       {showFoodRangeModal && (
         <div className={overlayCls}>
-          <div className={`${sheetCls} sm:max-w-sm p-5 animate-in slide-in-from-bottom sm:zoom-in-95 duration-200`}>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="h-10 w-10 shrink-0 bg-blue-50 dark:bg-blue-500/10 rounded-xl text-primary dark:text-blue-400 flex items-center justify-center">
+          <div className={`${sheetCls} sm:max-w-sm p-4 animate-in slide-in-from-bottom sm:zoom-in-95 duration-200`}>
+            <div className="flex items-center gap-2.5 mb-2">
+              <div className="h-9 w-9 shrink-0 bg-blue-50 dark:bg-blue-500/10 rounded-xl text-primary dark:text-blue-400 flex items-center justify-center">
                 <CalendarDays className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t('foodLog.filterHistoryRange', 'Filter Meal History Range')}</h3>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('foodLog.filterHistoryRange', 'Filter Meal History Range')}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">{t('foodLog.selectDatesHistory', 'Select start and end dates to view past logged meals.')}</p>
               </div>
             </div>
@@ -2784,7 +2784,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowFoodRangeModal(false)}

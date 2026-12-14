@@ -154,7 +154,7 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
             alt={productName}
             referrerPolicy="no-referrer"
             onError={() => setImageError(true)}
-            className="h-full w-full object-contain p-6 sm:p-8 select-none transition-transform duration-300 ease-out will-change-transform"
+            className="h-full w-full object-contain p-5 sm:p-8 select-none transition-transform duration-300 ease-out will-change-transform"
             style={
               isHovered ? {
                 transform: 'scale(1.35)',
@@ -168,11 +168,11 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
         ) : isEmoji ? (
           <span className="text-8xl select-none drop-shadow-sm">{activeImageSrc}</span>
         ) : (
-          <div className="h-full w-full flex flex-col items-center justify-center p-6 text-center">
-            <div className="h-14 w-14 rounded-xl bg-blue-50 text-primary dark:bg-blue-500/10 dark:text-blue-300 flex items-center justify-center mb-3">
+          <div className="h-full w-full flex flex-col items-center justify-center p-5 text-center">
+            <div className="h-12 w-12 rounded-xl bg-blue-50 text-primary dark:bg-blue-500/10 dark:text-blue-300 flex items-center justify-center mb-3">
               <BadgeCheck className="h-6 w-6" />
             </div>
-            <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               {category || 'Clinical Nutrition'}
             </span>
           </div>
@@ -228,7 +228,7 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
                   setImageError(false);
                   onSelectImageIndex(idx);
                 }}
-                className={`h-14 w-14 shrink-0 rounded-xl overflow-hidden bg-white dark:bg-slate-900 p-1.5 transition-all cursor-pointer active:scale-95 ${
+                className={`h-12 w-12 shrink-0 rounded-xl overflow-hidden bg-white dark:bg-slate-900 p-1.5 transition-all cursor-pointer active:scale-95 ${
                   activeImageIndex === idx
                     ? 'ring-2 ring-primary'
                     : 'ring-1 ring-slate-200 dark:ring-slate-800 opacity-60 hover:opacity-100'
@@ -238,7 +238,7 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
                 {thumbUrl ? (
                   <img src={thumbUrl} alt="" className="h-full w-full object-contain" />
                 ) : (
-                  <span className="text-base flex items-center justify-center h-full">📦</span>
+                  <span className="text-sm flex items-center justify-center h-full">📦</span>
                 )}
               </button>
             );
@@ -269,21 +269,21 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
         >
           {/* Header */}
           <div 
-            className="px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] flex items-center justify-between gap-3 shrink-0"
+            className="px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] flex items-center justify-between gap-2.5 shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setIsLightboxOpen(false)}
-                className="h-10 w-10 shrink-0 rounded-full bg-slate-900/5 hover:bg-slate-900/10 text-slate-800 dark:bg-white/10 dark:hover:bg-white/15 dark:text-white flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                className="h-9 w-9 shrink-0 rounded-full bg-slate-900/5 hover:bg-slate-900/10 text-slate-800 dark:bg-white/10 dark:hover:bg-white/15 dark:text-white flex items-center justify-center transition-all cursor-pointer active:scale-90"
                 aria-label={t('shopUi.closeEsc', 'Close (Esc)')}
                 title={t('shopUi.closeEsc', 'Close (Esc)')}
               >
                 <X className="h-5 w-5" />
               </button>
               <div className="min-w-0">
-                <h4 className="text-slate-900 dark:text-white text-[15px] font-semibold truncate max-w-[180px] sm:max-w-md">
+                <h4 className="text-slate-900 dark:text-white text-sm font-semibold truncate max-w-[180px] sm:max-w-md">
                   {productName}
                 </h4>
                 <p className="text-slate-500 dark:text-slate-400 text-[11px] font-medium">
@@ -372,7 +372,7 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
                       setLightboxScale(1.6);
                       setLightboxOffset({ x: 0, y: 0 });
                     }}
-                    className={`h-14 w-14 shrink-0 rounded-xl overflow-hidden bg-white dark:bg-slate-800 p-1.5 transition-all cursor-pointer ${
+                    className={`h-12 w-12 shrink-0 rounded-xl overflow-hidden bg-white dark:bg-slate-800 p-1.5 transition-all cursor-pointer ${
                       activeImageIndex === idx 
                         ? 'ring-2 ring-primary' 
                         : 'ring-1 ring-slate-200 dark:ring-slate-700 opacity-60 hover:opacity-100'
@@ -381,7 +381,7 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
                     {thumbUrl ? (
                       <img src={thumbUrl} alt="" className="h-full w-full object-contain" />
                     ) : (
-                      <span className="text-sm flex items-center justify-center h-full">📦</span>
+                      <span className="text-xs flex items-center justify-center h-full">📦</span>
                     )}
                   </button>
                 );

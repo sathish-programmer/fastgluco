@@ -43,7 +43,7 @@ export const ProductImage: React.FC<{
   textClassName?: string;
   title?: string;
   category?: string;
-}> = ({ src, apiUrl, className = "h-10 w-10 object-contain rounded-xl", textClassName = "text-3xl", title = "", category = "" }) => {
+}> = ({ src, apiUrl, className = "h-9 w-9 object-contain rounded-xl", textClassName = "text-3xl", title = "", category = "" }) => {
   const [error, setError] = useState(false);
   const { t } = useLanguage();
 
@@ -157,7 +157,7 @@ export interface ShopItem {
 
 // ---------- Presentation-only style tokens (shared design language) ----------
 const SHOP_CARD = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm';
-const SHOP_INPUT = 'w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
+const SHOP_INPUT = 'w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 const SELECT_ARROW: React.CSSProperties = { backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" };
 const DETAIL_TAB_BASE = 'h-9 px-3.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap';
 const DETAIL_TAB_ACTIVE = 'bg-white dark:bg-slate-900 text-primary dark:text-blue-300 shadow-sm';
@@ -169,12 +169,12 @@ const ShopSectionTitle: React.FC<{ icon: React.ElementType; title: string; hint?
   hint,
   tone = 'text-primary bg-blue-50 dark:text-blue-300 dark:bg-blue-500/10'
 }) => (
-  <div className="flex items-center gap-3 mb-4 min-w-0">
+  <div className="flex items-center gap-2.5 mb-4 min-w-0">
     <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${tone}`}>
       <Icon className="h-[18px] w-[18px]" />
     </span>
     <div className="min-w-0">
-      <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">{title}</h3>
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">{title}</h3>
       {hint && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{hint}</p>}
     </div>
   </div>
@@ -827,7 +827,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
               <span className="text-[11px] font-semibold text-primary dark:text-blue-300 block truncate leading-tight">
                 {selectedProduct.category}
               </span>
-              <p className="text-[15px] font-bold text-slate-900 dark:text-slate-100 truncate leading-tight">
+              <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate leading-tight">
                 {selectedProduct.name}
               </p>
             </div>
@@ -866,7 +866,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
           </div>
         </div>
 
-        <div className="px-4 max-w-5xl mx-auto pt-3 space-y-4">
+        <div className="px-4 max-w-5xl mx-auto pt-3 space-y-3">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
 
             {/* Left Column: Image Showcase */}
@@ -886,7 +886,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
             {/* Right Column: Information, Pricing, & Controls */}
             <div className="lg:col-span-7 flex flex-col gap-4">
-              <div className={`${SHOP_CARD} p-4 sm:p-5`}>
+              <div className={`${SHOP_CARD} p-4 sm:p-4`}>
                 {/* Brand & Category Navigation Pill */}
                 <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
                   <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-500/10 px-2 py-0.5 rounded-md">
@@ -916,7 +916,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                 </div>
 
                 {/* Product Name */}
-                <h1 className="text-[22px] sm:text-[24px] font-semibold text-slate-900 dark:text-white leading-tight">
+                <h1 className="text-base sm:text-xl font-semibold text-slate-900 dark:text-white leading-tight">
                   {selectedProduct.name}
                 </h1>
 
@@ -962,7 +962,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
                 {/* Concise 1-2 sentence lead (full description in Overview tab) */}
                 {selectedProduct.shortDescription && (
-                  <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-3 leading-relaxed line-clamp-2">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 leading-relaxed line-clamp-2">
                     {selectedProduct.shortDescription.replace(/<[^>]*>/g, '')}
                   </p>
                 )}
@@ -971,10 +971,10 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
               {/* Clean Modern Price & Purchase Box */}
               <div className={`${SHOP_CARD} overflow-hidden`}>
                 {/* Price and Stock row */}
-                <div className="bg-blue-50 dark:bg-slate-900 border-b border-blue-100 dark:border-slate-800 text-slate-900 dark:text-white p-4 sm:p-5 flex items-start justify-between flex-wrap gap-2">
+                <div className="bg-blue-50 dark:bg-slate-900 border-b border-blue-100 dark:border-slate-800 text-slate-900 dark:text-white p-4 sm:p-4 flex items-start justify-between flex-wrap gap-2">
                   <div className="min-w-0">
                     <div className="flex items-baseline flex-wrap gap-x-2.5 gap-y-1">
-                      <span className="text-[32px] font-bold text-slate-900 dark:text-white leading-none tabular-nums">
+                      <span className="text-2xl font-bold text-slate-900 dark:text-white leading-none tabular-nums">
                         {curr}{finalPrice.toFixed(0)}
                       </span>
                       {discountPercent > 0 && (
@@ -1018,7 +1018,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                   </span>
                 </div>
 
-                <div className="p-4 sm:p-5 space-y-4 empty:hidden">
+                <div className="p-4 sm:p-4 space-y-3 empty:hidden">
                 {/* Pack / Variant Selector */}
                 {selectedProduct.variants && selectedProduct.variants.length > 0 && (
                   <div className="space-y-2.5">
@@ -1036,7 +1036,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                             key={idx}
                             type="button"
                             onClick={() => setSelectedVariant(v)}
-                            className={`min-h-[44px] px-3.5 py-2 rounded-xl text-left border transition-all cursor-pointer flex items-center gap-2 active:scale-95 ${
+                            className={`min-h-[40px] px-3.5 py-2 rounded-xl text-left border transition-all cursor-pointer flex items-center gap-2 active:scale-95 ${
                               isSelected
                                 ? 'bg-blue-50 dark:bg-blue-500/10 border-primary dark:border-blue-400 text-primary dark:text-blue-200'
                                 : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
@@ -1056,19 +1056,19 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
                 {/* Immediate Action Buttons (Add to Cart & Buy Now) — all widths; phones also get the sticky bar below */}
                 {branding.enableExternalPayments !== false && (
-                  <div className="flex flex-row gap-2.5 sm:gap-3">
+                  <div className="flex flex-row gap-2.5 sm:gap-2.5">
                     {selectedProduct.buyOnAmazonUrl ? (
                       <a
                         href={selectedProduct.buyOnAmazonUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 h-11 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                        className="flex-1 h-10 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                       >
                         <span>{t('shopUi.buyOnAmazon', 'Buy on Amazon')}</span>
                         <ExternalLink className="h-4 w-4" />
                       </a>
                     ) : isOutOfStock ? (
-                      <div className="flex-1 h-11 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+                      <div className="flex-1 h-10 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
                         <AlertCircle className="h-4 w-4" />
                         <span>{t('shopUi.currentlyOutOfStock', 'Currently Out of Stock')}</span>
                       </div>
@@ -1160,7 +1160,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                 </div>
 
                 {/* Tab Content Display */}
-                <div className="px-1 pb-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
+                <div className="px-1 pb-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                   {activeDetailTab === 'overview' && (
                     selectedProduct.detailedDescription ? (
                       <div
@@ -1219,7 +1219,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                   {activeDetailTab === 'nutrition' && selectedProduct.nutritionFacts && (
                     <div className="divide-y divide-slate-100 dark:divide-slate-800">
                       {Object.entries(selectedProduct.nutritionFacts).map(([k, val]) => (
-                        <div key={k} className="py-2 flex items-center justify-between gap-3">
+                        <div key={k} className="py-2 flex items-center justify-between gap-2.5">
                           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium capitalize">{k.replace(/([A-Z])/g, ' $1')}</span>
                           <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{String(val)}</span>
                         </div>
@@ -1240,7 +1240,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
           </div>
 
           {/* Customer Reviews Section */}
-          <div className={`${SHOP_CARD} p-4 sm:p-6`}>
+          <div className={`${SHOP_CARD} p-4 sm:p-5`}>
             <ShopSectionTitle
               icon={Star}
                             title={t('shopUi.reviewsTitle', 'Patient Reviews & Clinical Experience')}
@@ -1249,7 +1249,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
             {productReviews.length === 0 ? (
               <div className="text-center py-6 px-4">
-                <span className="h-10 w-10 rounded-lg bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center mx-auto mb-2.5">
+                <span className="h-9 w-9 rounded-lg bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center mx-auto mb-2.5">
                   <Star className="h-5 w-5 text-amber-500" />
                 </span>
                 <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{t('shop.noReviewsYet', 'No approved reviews yet')}</p>
@@ -1284,7 +1284,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                     </div>
 
                     {r.comment && (
-                      <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                         "{r.comment}"
                       </p>
                     )}
@@ -1301,7 +1301,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
             <div className="min-w-0 shrink-0">
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block leading-tight">{t('shopUi.totalPrice', 'Total Price')}</span>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
+                <span className="text-base font-bold text-slate-900 dark:text-white leading-tight">
                   {curr}{finalPrice.toFixed(0)}
                 </span>
                 {discountPercent > 0 && (
@@ -1322,13 +1322,13 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                   href={selectedProduct.buyOnAmazonUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 h-11 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-transform"
+                  className="flex-1 h-10 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-transform"
                 >
                   <span>{t('shopUi.amazon', 'Amazon')}</span>
                   <ExternalLink className="h-4 w-4" />
                 </a>
               ) : isOutOfStock ? (
-                <div className="flex-1 h-11 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5">
+                <div className="flex-1 h-10 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5">
                   <AlertCircle className="h-4 w-4" />
                   <span>{t('shopUi.outOfStock', 'Out of Stock')}</span>
                 </div>
@@ -1338,7 +1338,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                     type="button"
                     onClick={() => addToBasket(selectedProduct, selectedVariant?.name)}
                     aria-label={t('shop.addToOrderBasket', 'Add to Cart')}
-                    className="flex-1 min-w-0 h-11 px-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+                    className="flex-1 min-w-0 h-10 px-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
                   >
                     <ShoppingCart className="h-4 w-4 shrink-0" />
                     <span className="truncate">{t('shop.addToOrderBasket', 'Add to Cart')}</span>
@@ -1350,7 +1350,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                       addToBasket(selectedProduct, selectedVariant?.name);
                       setShowBasket(true);
                     }}
-                    className="flex-1 min-w-0 h-11 px-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
+                    className="flex-1 min-w-0 h-10 px-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
                   >
                     <span className="truncate">{t('shopUi.buyNow', 'Buy Now')}</span>
                   </button>
@@ -1373,19 +1373,19 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
       {/* Sticky Shop Header + Search */}
       <div className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/70 dark:border-slate-800 text-slate-900 dark:text-white">
         <div className="max-w-5xl mx-auto px-4 pt-3 pb-3 space-y-3">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
               {onBack && (
                 <button
                   onClick={onBack}
                   aria-label={t('shopUi.back', 'Back')}
-                  className="h-10 w-10 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 rounded-xl flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+                  className="h-9 w-9 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 rounded-xl flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
                 >
                   <ArrowLeft className="h-[18px] w-[18px]" />
                 </button>
               )}
               <div className="min-w-0">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-tight truncate">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white leading-tight truncate">
                   {t('shop.healthStore', 'Health Store')}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
@@ -1435,7 +1435,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                 placeholder={t('shopUi.searchPlaceholder', 'Search products, books, supplements...')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-11 pl-10 pr-10 bg-slate-100 dark:bg-slate-900 border border-transparent dark:border-slate-800 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-200 focus:ring-2 focus:ring-primary/20 transition-all"
+                className="w-full h-10 pl-10 pr-10 bg-slate-100 dark:bg-slate-900 border border-transparent dark:border-slate-800 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-200 focus:ring-2 focus:ring-primary/20 transition-all"
               />
               {search && (
                 <button
@@ -1456,7 +1456,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
               type="button"
               onClick={() => setShowFiltersPanel(!showFiltersPanel)}
               aria-label={t('shopUi.filters', 'Filters')}
-              className={`relative h-11 min-w-[44px] px-3 border rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
+              className={`relative h-10 min-w-[44px] px-3 border rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
                 showFiltersPanel || minPrice || maxPrice || selectedBrand !== 'All'
                   ? 'bg-blue-50 border-blue-200 text-primary dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-blue-300'
                   : 'bg-slate-100 border-transparent text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
@@ -1472,17 +1472,17 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
         </div>
       </div>
 
-      <div className="px-4 max-w-5xl mx-auto pt-3 space-y-4">
+      <div className="px-4 max-w-5xl mx-auto pt-3 space-y-3">
 
         {/* Store band: curated-by-care-team (soft band under the white sticky header) */}
-        <div className={`relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-5 pt-2 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800 ${hasOwnProducts ? 'pb-14' : 'pb-6'}`}>
+        <div className={`relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-4 pt-2 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800 ${hasOwnProducts ? 'pb-14' : 'pb-6'}`}>
           <HealthBandPattern className="!text-primary dark:!text-blue-400" />
-          <div className="relative flex items-start gap-3">
-            <span className="h-10 w-10 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0">
+          <div className="relative flex items-start gap-2.5">
+            <span className="h-9 w-9 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0">
               <Stethoscope className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-lg font-bold text-slate-900 dark:text-white leading-tight">{t('shop.curatedByCareTeam', 'Curated by our care team')}</p>
+              <p className="text-base font-bold text-slate-900 dark:text-white leading-tight">{t('shop.curatedByCareTeam', 'Curated by our care team')}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">{t('shopUi.heroHint', 'Picked to fit a healthy lifestyle')}</p>
             </div>
             <button
@@ -1498,7 +1498,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
           {/* Collapsible Clinical Info Panel */}
           {showClinicalInfo && (
             <div className="relative mt-4 rounded-2xl bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 p-3.5 space-y-2">
-              <p className="text-[13px] text-slate-700 dark:text-slate-200 leading-relaxed">
+              <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
                 Our team picks foods, books and everyday items that fit a healthy lifestyle. Products marked <strong>Dr. Formulated</strong> are made with our doctors.
                 Items marked <strong>Amazon</strong> are partner products sold and delivered by Amazon; they are suggestions, not medical advice.
               </p>
@@ -1513,12 +1513,12 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
         {/* Delivery card overlapping the band: only relevant for our own products (Amazon handles its own delivery) */}
         {hasOwnProducts && (
             <div className="relative z-10 !-mt-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-3.5 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)]">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <span className="h-9 w-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
                   <MapPin className="h-[18px] w-[18px]" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] text-slate-500 dark:text-slate-400 truncate leading-snug">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate leading-snug">
                     {t('shopUi.deliverTo', 'Deliver to')}{' '}
                     <strong className="text-slate-900 dark:text-white font-mono font-bold">{userDeliveryPincode}</strong>{' '}
                     {deliveryLocality ? `(${deliveryLocality})` : ''}
@@ -1565,13 +1565,13 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                     value={tempPincodeInput}
                     onChange={(e) => setTempPincodeInput(e.target.value.replace(/\D/g, ''))}
                     inputMode="numeric"
-                    className="flex-1 min-w-0 h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-mono font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors"
+                    className="flex-1 min-w-0 h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-mono font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => handleApplyPincode()}
                     disabled={checkingPincode || tempPincodeInput.length < 6}
-                    className="h-11 px-5 bg-primary hover:bg-primary-dark text-white rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                    className="h-10 px-4 bg-primary hover:bg-primary-dark text-white rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                   >
                     {checkingPincode ? t('shopUi.checking', 'Checking...') : t('shopUi.apply', 'Apply')}
                   </button>
@@ -1592,7 +1592,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                   setSelectedCategory(cat.id);
                   if (cat.id !== 'Books') setBookSubcategory('All');
                 }}
-                className={`h-9 flex items-center gap-1.5 pl-1.5 pr-3 rounded-full text-[13px] font-medium border transition-all duration-200 whitespace-nowrap cursor-pointer active:scale-95 ${
+                className={`h-9 flex items-center gap-1.5 pl-1.5 pr-3 rounded-full text-xs font-medium border transition-all duration-200 whitespace-nowrap cursor-pointer active:scale-95 ${
                   isSelected
                     ? 'bg-primary text-white border-primary'
                     : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
@@ -1651,7 +1651,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
         {/* Expandable Advanced Filter Panel */}
         {showFiltersPanel && (
           <div className={`${SHOP_CARD} p-4`}>
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-2.5">
               <ShopSectionTitle
                 icon={SlidersHorizontal}
                 title={t('shopUi.filterByPriceBrand', 'Filter by Price & Brand')}
@@ -1672,7 +1672,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {distinctBrands.length > 0 && (
                 <div>
                   <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">{t('shopUi.brand', 'Brand')}</label>
@@ -1722,7 +1722,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                 <span className="h-9 w-9 rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-300 flex items-center justify-center shrink-0">
                   <BookOpen className="h-[18px] w-[18px]" />
                 </span>
-                <span className="text-[15px] font-semibold text-slate-900 dark:text-white truncate">
+                <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                   {t('shopUi.curatedBookCollections', 'Curated Book Collections')}
                 </span>
               </div>
@@ -1784,7 +1784,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
             : defaultPhalada;
 
           return (
-            <div className={`${SHOP_CARD} p-4 sm:p-5`}>
+            <div className={`${SHOP_CARD} p-4 sm:p-4`}>
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div className="space-y-2.5 max-w-2xl min-w-0">
                   {/* Badges Row */}
@@ -1799,10 +1799,10 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                   </div>
 
                   {/* Title & Description */}
-                  <h3 className="text-[15px] sm:text-base font-semibold text-slate-900 dark:text-white leading-snug">
+                  <h3 className="text-sm sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug">
                     {matched.title}
                   </h3>
-                  <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                     {matched.description}
                   </p>
 
@@ -1828,7 +1828,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                     href={matched.storeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full md:w-auto h-11 px-5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm rounded-xl transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
+                    className="w-full md:w-auto h-10 px-4 bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm rounded-xl transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
                   >
                     <span className="truncate">{t('shopUi.shopBrandOnAmazon', { brand: matched.brandName || 'Phalada Pure & Sure' }, 'Shop {{brand}} on Amazon')}</span>
                     <ExternalLink className="h-4 w-4 stroke-[2.5] shrink-0" />
@@ -1844,7 +1844,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
         {/* Product Cards Grid (2 cols mobile, 3 tablet, 4 desktop) */}
         {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3" aria-busy="true">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5" aria-busy="true">
             <p className="sr-only">{t('shop.refreshingProducts', 'Loading products...')}</p>
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className={`${SHOP_CARD} p-2.5 animate-pulse`}>
@@ -1857,10 +1857,10 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
           </div>
         ) : displayedProducts.length === 0 ? (
           <div className={`${SHOP_CARD} text-center py-12 px-6 space-y-3`}>
-            <span className="h-12 w-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto">
+            <span className="h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto">
               <Search className="h-6 w-6 text-slate-400" />
             </span>
-            <h3 className="font-semibold text-slate-900 dark:text-white text-[15px]">
+            <h3 className="font-semibold text-slate-900 dark:text-white text-sm">
               {search.trim() ? t('shopUi.noProductsMatching', { query: search }, 'No products matching "{{query}}"') : t('shop.noItemsAvailable', 'No products found')}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
@@ -1874,7 +1874,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                 setOnlyDoctorRecommended(false);
                 setOnlyAvailable(false);
               }}
-              className="h-11 px-5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-all cursor-pointer active:scale-[0.98]"
+              className="h-10 px-4 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-all cursor-pointer active:scale-[0.98]"
             >
               {search.trim() ? t('shopUi.clearSearchAndReset', 'Clear Search & Reset') : t('shopUi.resetFilters', 'Reset Filters')}
             </button>
@@ -1882,7 +1882,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
         ) : (
           <div>
             {search.trim() && (
-              <div className="mb-3 flex items-center justify-between gap-3 bg-blue-50 dark:bg-blue-500/10 px-3.5 py-2.5 rounded-xl">
+              <div className="mb-3 flex items-center justify-between gap-2.5 bg-blue-50 dark:bg-blue-500/10 px-3.5 py-2.5 rounded-xl">
                 <span className="text-xs text-slate-600 dark:text-slate-300 min-w-0 truncate">
                   {t('shopUi.showingResults', { count: displayedProducts.length }, 'Showing {{count}}')} {displayedProducts.length === 1 ? t('shopUi.product', 'product') : t('shopUi.products', 'products')} {t('shopUi.forQuery', 'for')} "<span className="font-bold text-slate-900 dark:text-white">{search}</span>"
                 </span>
@@ -1896,7 +1896,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
               </div>
             )}
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
               {displayedProducts.map(item => {
                 const { regularPrice, finalPrice, discountPercent } = getProductPrices(item);
                 const itemTotalStock = (item.variants && item.variants.length > 0)
@@ -1967,7 +1967,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                     </div>
 
                     {/* Product Name */}
-                    <h3 className="font-semibold text-slate-900 dark:text-white text-[13px] leading-snug line-clamp-2 min-h-[36px]">
+                    <h3 className="font-semibold text-slate-900 dark:text-white text-xs leading-snug line-clamp-2 min-h-[36px]">
                       {item.name ? item.name.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"') : ''}
                     </h3>
 
@@ -1994,7 +1994,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                         <>
                           <div className="min-w-0 mb-2">
                             <div className="flex items-baseline gap-1.5 flex-wrap">
-                              <span className="font-bold text-slate-900 dark:text-white text-base leading-none tabular-nums">
+                              <span className="font-bold text-slate-900 dark:text-white text-sm leading-none tabular-nums">
                                 {curr}{finalPrice.toFixed(0)}
                               </span>
                               {discountPercent > 0 && (

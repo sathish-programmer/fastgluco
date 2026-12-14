@@ -411,7 +411,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
 
   const renderSupportModal = () => {
     if (!showSupportModal) return null;
-    const fieldCls = 'w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
+    const fieldCls = 'w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
     const labelCls = 'block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5';
     return (
       <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 z-50 flex items-end sm:items-center justify-center sm:p-4">
@@ -419,13 +419,13 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
           <div className="sm:hidden flex justify-center pt-2.5">
             <span className="h-1.5 w-10 rounded-full bg-slate-200 dark:bg-slate-700" />
           </div>
-          <div className="px-5 pt-4 pb-3 flex justify-between items-start gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className="px-4 pt-4 pb-3 flex justify-between items-start gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
               <span className="h-9 w-9 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300 flex items-center justify-center shrink-0">
                 <HelpCircle className="h-[18px] w-[18px]" />
               </span>
               <div className="min-w-0">
-                <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">Support & Helpdesk</h3>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">Support & Helpdesk</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">We respond within 24 hours.</p>
               </div>
             </div>
@@ -438,7 +438,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
             </button>
           </div>
           
-          <form onSubmit={handleSupportSubmit} className="px-5 pb-5 pt-1 space-y-4">
+          <form onSubmit={handleSupportSubmit} className="px-4 pb-5 pt-1 space-y-3">
             <div>
               <label className={labelCls}>Your Name</label>
               <input 
@@ -536,12 +536,12 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
       <div 
         className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/70 dark:border-slate-800 text-slate-900 dark:text-white px-4 py-2.5"
       >
-        <div className="max-w-2xl mx-auto flex items-center gap-3">
+        <div className="max-w-2xl mx-auto flex items-center gap-2.5">
           {onBack && (
             <button 
               onClick={onBack} 
               aria-label={t('shopUi.back', 'Back')}
-              className="h-10 w-10 shrink-0 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer active:scale-95"
+              className="h-9 w-9 shrink-0 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer active:scale-95"
             >
               <ArrowLeft className="h-[18px] w-[18px]" />
             </button>
@@ -550,7 +550,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
             <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block leading-none">
               {t('shop.storeTitle', 'MitoReboot Store')}
             </span>
-            <h2 className="text-[17px] font-semibold text-slate-900 dark:text-white leading-tight mt-0.5 truncate">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight mt-0.5 truncate">
               {t('shop.myOrdersHistory', 'Order History')}
             </h2>
           </div>
@@ -560,13 +560,13 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
         </div>
       </div>
 
-      <div className="pt-3 px-4 max-w-2xl mx-auto space-y-4">
+      <div className="pt-3 px-4 max-w-2xl mx-auto space-y-3">
 
         {/* My Orders band (soft band under the white header) */}
-        <section className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-5 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
+        <section className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-4 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
           <HealthBandPattern className="!text-primary dark:!text-blue-400" />
-          <div className="relative flex items-center gap-3">
-            <span className="h-11 w-11 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0">
+          <div className="relative flex items-center gap-2.5">
+            <span className="h-10 w-11 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0">
               <ShoppingBag className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
@@ -593,7 +593,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                       : 'bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300'
                 }`}
               >
-                <p className="text-lg font-semibold tabular-nums leading-tight">{stat.value}</p>
+                <p className="text-base font-semibold tabular-nums leading-tight">{stat.value}</p>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5">{stat.label}</p>
               </div>
             ))}
@@ -610,7 +610,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative h-10 rounded-lg text-[13px] font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+                className={`relative h-10 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                   isActive
                     ? 'text-slate-900 dark:text-white'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -674,8 +674,8 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
             <p className="sr-only">{t('shop.loadingHistory', 'Loading order history...')}</p>
             {[0, 1, 2].map(i => (
               <div key={i} className={`${orderCardCls} p-4 animate-pulse`}>
-                <div className="flex items-center gap-3">
-                  <div className="h-14 w-14 rounded-xl bg-slate-100 dark:bg-slate-800" />
+                <div className="flex items-center gap-2.5">
+                  <div className="h-12 w-12 rounded-xl bg-slate-100 dark:bg-slate-800" />
                   <div className="flex-1 space-y-2">
                     <div className="h-3.5 w-2/5 rounded-full bg-slate-100 dark:bg-slate-800" />
                     <div className="h-3 w-3/5 rounded-full bg-slate-100 dark:bg-slate-800" />
@@ -692,19 +692,19 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
         ) : activeTab === 'products' ? (
           filteredOrders.length === 0 ? (
             <div className={`${orderCardCls} px-6 py-12 text-center`}>
-              <div className="mx-auto h-14 w-14 rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center">
+              <div className="mx-auto h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center">
                 <Package className="h-7 w-7" />
               </div>
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white mt-4">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white mt-4">
                 {statusFilter === 'all' ? t('shop.noOrdersYet', 'No orders placed yet') : 'No orders in this status'}
               </h3>
-              <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-1.5 max-w-xs mx-auto leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-xs mx-auto leading-relaxed">
                 {t('shop.firstOrderHelp', 'Browse our medical store for certified supplements, diagnostic tests, and health kits.')}
               </p>
               {onBack && statusFilter === 'all' && (
                 <button
                   onClick={onBack}
-                  className="mt-5 h-11 px-5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors active:scale-[0.98] inline-flex items-center gap-2 cursor-pointer"
+                  className="mt-5 h-10 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors active:scale-[0.98] inline-flex items-center gap-2 cursor-pointer"
                 >
                   <ShoppingBag className="h-4 w-4" />
                   Explore Store
@@ -744,7 +744,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                     className={`${orderCardCls} p-4 cursor-pointer group transition-all hover:border-slate-300 dark:hover:border-slate-700 active:scale-[0.995]`}
                   >
                     {/* Top Row: thumbnails, order id, date, status */}
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-2.5">
                       {/* Product thumbnail collage (up to 4) */}
                       <div className="relative h-16 w-16 shrink-0 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 overflow-hidden">
                         <div className={`h-full w-full grid gap-0.5 p-1 ${(order.products?.length || 0) > 1 ? 'grid-cols-2 grid-rows-2' : 'grid-cols-1'}`}>
@@ -759,7 +759,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                                 apiUrl={apiUrl} 
                                 title={p.name} 
                                 className="h-full w-full object-contain" 
-                                textClassName={(order.products?.length || 0) > 1 ? 'text-[11px]' : 'text-lg'} 
+                                textClassName={(order.products?.length || 0) > 1 ? 'text-[11px]' : 'text-base'} 
                               />
                             </div>
                           ))}
@@ -775,7 +775,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-1 min-w-0">
-                            <span className="text-[15px] font-semibold text-slate-900 dark:text-white truncate tabular-nums">
+                            <span className="text-sm font-semibold text-slate-900 dark:text-white truncate tabular-nums">
                               #{order.vendorOrderId || order._id.slice(-8).toUpperCase()}
                             </span>
                             <button
@@ -836,7 +836,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                     {(productNames || order.shippingAddress || order.vendorOrderId) && (
                       <div className="mt-3 space-y-1">
                         {productNames && (
-                          <p className="text-[13px] font-medium text-slate-700 dark:text-slate-200 leading-snug line-clamp-2">
+                          <p className="text-xs font-medium text-slate-700 dark:text-slate-200 leading-snug line-clamp-2">
                             {productNames}
                           </p>
                         )}
@@ -858,12 +858,12 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                     )}
 
                     {/* Bottom Row: Total Amount & Actions */}
-                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2.5">
                       <div className="min-w-0">
                         <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">
                           {t('shopUi.orderTotal', 'Order total')}
                         </span>
-                        <span className="text-base font-semibold text-slate-900 dark:text-white leading-tight tabular-nums">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-white leading-tight tabular-nums">
                           {currencySymbol}{order.totalAmount.toFixed(2)}
                         </span>
                       </div>
@@ -875,7 +875,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                           e.stopPropagation();
                           setSelectedOrder(order);
                         }}
-                        className="h-11 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer active:scale-[0.98] shrink-0"
+                        className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer active:scale-[0.98] shrink-0"
                       >
                         <span>{t('shopUi.viewDetails', 'View details')}</span>
                         <ChevronRight className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -927,7 +927,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-primary dark:text-blue-300 text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                            className="h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-primary dark:text-blue-300 text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                           >
                             <Truck className="h-3.5 w-3.5" />
                             <span>Track Package</span>
@@ -957,11 +957,11 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
           /* Lab Test Bookings */
           labBookings.length === 0 ? (
             <div className={`${orderCardCls} px-6 py-12 text-center`}>
-              <div className="mx-auto h-14 w-14 rounded-2xl bg-cyan-50 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-300 flex items-center justify-center">
+              <div className="mx-auto h-12 w-12 rounded-2xl bg-cyan-50 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-300 flex items-center justify-center">
                 <Beaker className="h-7 w-7" />
               </div>
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white mt-4">{t('shop.noTestHistory', 'No test history')}</h3>
-              <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-1.5">{t('shop.bookTestHelp', 'Book a lab test to see your history here.')}</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white mt-4">{t('shop.noTestHistory', 'No test history')}</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">{t('shop.bookTestHelp', 'Book a lab test to see your history here.')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -969,13 +969,13 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                 const reportReady = booking.status === 'REPORT_READY' || booking.status === 'COMPLETED';
                 return (
                   <div key={booking._id} className={`${orderCardCls} p-4`}>
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-2.5">
                       <span className="h-9 w-9 rounded-xl bg-cyan-50 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-300 flex items-center justify-center shrink-0">
                         <Beaker className="h-[18px] w-[18px]" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <h4 className="font-semibold text-slate-900 dark:text-white text-[15px] leading-snug line-clamp-2">
+                          <h4 className="font-semibold text-slate-900 dark:text-white text-sm leading-snug line-clamp-2">
                             {booking.labTestId?.cancerScreeningTestId?.name || booking.labTestId?.name || 'Diagnostic Health Test'}
                           </h4>
                         </div>
@@ -997,7 +997,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                         <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 flex items-center gap-1">
                           <Calendar className="h-3 w-3" /> {booking.preferredTime}
                         </span>
-                        <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 block mt-0.5 truncate">
+                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 block mt-0.5 truncate">
                           {new Date(booking.preferredDate).toLocaleDateString(activeLocale, { year: 'numeric', month: 'short', day: 'numeric' })}
                         </span>
                       </div>
@@ -1005,22 +1005,22 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                         <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 flex items-center gap-1">
                           {booking.collectionType === 'HOME' ? <Home className="h-3 w-3" /> : <Building2 className="h-3 w-3" />} Collection
                         </span>
-                        <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 block mt-0.5 truncate">
+                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 block mt-0.5 truncate">
                           {booking.collectionType === 'HOME' ? 'Home Collection' : 'Lab Visit'}
                         </span>
                       </div>
                     </div>
 
-                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2.5">
                       <div>
                         <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Total Paid</span>
-                        <span className="text-base font-semibold text-slate-900 dark:text-white leading-tight tabular-nums">₹{booking.totalAmount.toFixed(2)}</span>
+                        <span className="text-sm font-semibold text-slate-900 dark:text-white leading-tight tabular-nums">₹{booking.totalAmount.toFixed(2)}</span>
                       </div>
                       {reportReady ? (
                         <button 
                           onClick={() => handleDownloadReport(booking._id)}
                           disabled={downloadingLabReportId === booking._id}
-                          className="h-11 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer active:scale-[0.98]"
+                          className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer active:scale-[0.98]"
                         >
                           {downloadingLabReportId === booking._id ? (
                             <span className="h-3.5 w-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />

@@ -273,7 +273,7 @@ export const Educational: React.FC = () => {
 
   const CARD = 'rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]';
   const pillCls = (active: boolean) =>
-    `shrink-0 whitespace-nowrap h-9 px-4 rounded-full text-[13px] font-semibold transition-colors border ${
+    `shrink-0 whitespace-nowrap h-9 px-4 rounded-full text-xs font-semibold transition-colors border ${
       active
         ? 'bg-primary text-white border-primary'
         : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -283,10 +283,10 @@ export const Educational: React.FC = () => {
       active ? `bg-white dark:bg-slate-700 shadow-sm ${activeText}` : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
     }`;
   const SectionHeader: React.FC<{ icon: React.ReactNode; tint: string; title: string; caption?: string; right?: React.ReactNode }> = ({ icon, tint, title, caption, right }) => (
-    <div className="flex items-center gap-3 mb-3">
-      <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${tint}`}>{icon}</div>
+    <div className="flex items-center gap-2.5 mb-3">
+      <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${tint}`}>{icon}</div>
       <div className="min-w-0 flex-1">
-        <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{title}</h3>
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{title}</h3>
         {caption && <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{caption}</p>}
       </div>
       {right}
@@ -296,12 +296,12 @@ export const Educational: React.FC = () => {
   return (
     <div className="pb-24 pt-4 px-4 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen transition-colors duration-300">
       {/* Page header */}
-      <div className={`${CARD} p-4 mb-4 flex items-center gap-3`}>
-        <div className="h-11 w-11 rounded-xl bg-blue-50 text-primary dark:bg-blue-500/15 dark:text-blue-300 flex items-center justify-center shrink-0">
+      <div className={`${CARD} p-4 mb-4 flex items-center gap-2.5`}>
+        <div className="h-10 w-11 rounded-xl bg-blue-50 text-primary dark:bg-blue-500/15 dark:text-blue-300 flex items-center justify-center shrink-0">
           <GraduationCap className="h-5 w-5" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100 truncate">{t('learn.pageTitle', 'Learn')}</h2>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{t('learn.pageTitle', 'Learn')}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{t('learn.pageCaption', 'Guides, videos and answers to help you understand your health')}</p>
         </div>
       </div>
@@ -342,7 +342,7 @@ export const Educational: React.FC = () => {
 
       {/* Guide Detail Modal / Sub-view */}
       {activeGuideId && activeGuideContent ? (
-        <div className={`${CARD} p-5`}>
+        <div className={`${CARD} p-4`}>
           <button
             onClick={() => setActiveGuideId(null)}
             className="inline-flex items-center gap-1 h-9 px-3 -ml-1 mb-4 rounded-xl text-sm font-semibold text-primary hover:bg-blue-50 dark:hover:bg-blue-500/10 whitespace-nowrap"
@@ -362,7 +362,7 @@ export const Educational: React.FC = () => {
           </div>
           <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mt-3 mb-4 leading-snug">{localizeEducationText(activeGuideContent.title)}</h3>
 
-          <div className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line space-y-4">
+          <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line space-y-3">
             {activeGuideContent.content}
           </div>
         </div>
@@ -380,11 +380,11 @@ export const Educational: React.FC = () => {
               />
 
               {guides.length === 0 ? (
-                <div className={`${CARD} p-6 text-center`}>
-                  <div className="mx-auto h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-2">
+                <div className={`${CARD} p-5 text-center`}>
+                  <div className="mx-auto h-9 w-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-2">
                     <FileText className="h-5 w-5" />
                   </div>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.noDataFound', 'No guide documents available.')}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('common.noDataFound', 'No guide documents available.')}</p>
                 </div>
               ) : (
                 <div className={`${CARD} divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden`}>
@@ -392,9 +392,9 @@ export const Educational: React.FC = () => {
                     <div
                       key={guide._id}
                       onClick={() => handleReadGuide(guide._id)}
-                      className="flex items-center gap-3 p-3 min-h-[72px] cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                      className="flex items-center gap-2.5 p-3 min-h-[72px] cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
                     >
-                      <div className="h-12 w-12 rounded-xl bg-blue-50 text-primary dark:bg-blue-500/15 dark:text-blue-300 flex items-center justify-center shrink-0">
+                      <div className="h-10 w-10 rounded-xl bg-blue-50 text-primary dark:bg-blue-500/15 dark:text-blue-300 flex items-center justify-center shrink-0">
                         <FileText className="h-5 w-5" />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -441,7 +441,7 @@ export const Educational: React.FC = () => {
                     value={videoSearchTerm}
                     onChange={(e) => setVideoSearchTerm(e.target.value)}
                     placeholder={t('learn.searchPlaceholder', 'Search topics, clinicians, podcasts...')}
-                    className="w-full h-11 pl-10 pr-10 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
+                    className="w-full h-10 pl-10 pr-10 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
                   />
                   {videoSearchTerm && (
                     <button
@@ -458,7 +458,7 @@ export const Educational: React.FC = () => {
                   <select
                     value={selectedTopic}
                     onChange={(e) => setSelectedTopic(e.target.value)}
-                    className="w-full h-11 px-3 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-slate-800 dark:text-slate-100 font-medium truncate"
+                    className="w-full h-10 px-3 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-slate-800 dark:text-slate-100 font-medium truncate"
                   >
                     <option value="all">{t('learn.allTopics', 'All topics')} ({availableTopics.length})</option>
                     {availableTopics.map((top) => (
@@ -474,7 +474,7 @@ export const Educational: React.FC = () => {
               <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-2 -mx-4 px-4 no-scrollbar">
                 <button
                   onClick={() => setVideoFilterCategory('all')}
-                  className={`shrink-0 whitespace-nowrap h-9 px-3.5 rounded-full text-[13px] font-semibold transition-colors border ${
+                  className={`shrink-0 whitespace-nowrap h-9 px-3.5 rounded-full text-xs font-semibold transition-colors border ${
                     videoFilterCategory === 'all'
                       ? 'bg-primary text-white border-primary'
                       : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'
@@ -484,7 +484,7 @@ export const Educational: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setVideoFilterCategory('damage')}
-                  className={`shrink-0 whitespace-nowrap h-9 px-3.5 rounded-full text-[13px] font-semibold transition-colors border inline-flex items-center gap-1.5 ${
+                  className={`shrink-0 whitespace-nowrap h-9 px-3.5 rounded-full text-xs font-semibold transition-colors border inline-flex items-center gap-1.5 ${
                     videoFilterCategory === 'damage'
                       ? 'bg-rose-600 text-white border-rose-600'
                       : 'bg-rose-50/70 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300 border-rose-200/80 dark:border-rose-500/25'
@@ -495,7 +495,7 @@ export const Educational: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setVideoFilterCategory('repair')}
-                  className={`shrink-0 whitespace-nowrap h-9 px-3.5 rounded-full text-[13px] font-semibold transition-colors border inline-flex items-center gap-1.5 ${
+                  className={`shrink-0 whitespace-nowrap h-9 px-3.5 rounded-full text-xs font-semibold transition-colors border inline-flex items-center gap-1.5 ${
                     videoFilterCategory === 'repair'
                       ? 'bg-emerald-600 text-white border-emerald-600'
                       : 'bg-emerald-50/70 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/25'
@@ -532,11 +532,11 @@ export const Educational: React.FC = () => {
               {/* Educational Video Topics & Resources (Mirrors MitoReboot Damage & Repair Library Doc) */}
               <div className="space-y-4">
                 {topicGroups.length === 0 ? (
-                  <div className={`${CARD} p-6 text-center`}>
-                    <div className="mx-auto h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-2">
+                  <div className={`${CARD} p-5 text-center`}>
+                    <div className="mx-auto h-9 w-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-2">
                       <Search className="h-5 w-5" />
                     </div>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.noDataFound', 'No educational video links match your filter.')}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t('common.noDataFound', 'No educational video links match your filter.')}</p>
                     <button
                       onClick={() => { setVideoFilterCategory('all'); setVideoSearchTerm(''); setSelectedTopic('all'); setVideoAccessFilter('all'); }}
                       className="mt-3 h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-primary whitespace-nowrap hover:bg-slate-50 dark:hover:bg-slate-800"
@@ -571,7 +571,7 @@ export const Educational: React.FC = () => {
                           </div>
 
                           {/* Topic Title & Scientific Focus */}
-                          <h4 className="mt-2 text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2">
+                          <h4 className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2">
                             {group.topicNumber ? `${group.topicNumber}. ` : ''}{group.topic}
                           </h4>
                           {group.focus && (
@@ -596,8 +596,8 @@ export const Educational: React.FC = () => {
                                   key={res._id || `res-${group.topicNumber || 0}-${rIdx}`}
                                   className="p-3 bg-amber-50/40 dark:bg-amber-500/5"
                                 >
-                                  <div className="flex items-start gap-3">
-                                    <div className="h-12 w-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/80 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/25 flex items-center justify-center shrink-0">
+                                  <div className="flex items-start gap-2.5">
+                                    <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/80 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/25 flex items-center justify-center shrink-0">
                                       <Lock className="h-5 w-5" />
                                     </div>
                                     <div className="flex-1 min-w-0">
@@ -637,9 +637,9 @@ export const Educational: React.FC = () => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`${res.title} (${platform.actionLabel})`}
-                                className="flex items-center gap-3 p-3 min-h-[72px] hover:bg-slate-50 dark:hover:bg-slate-800/60 active:bg-slate-100 dark:active:bg-slate-800 transition-colors"
+                                className="flex items-center gap-2.5 p-3 min-h-[72px] hover:bg-slate-50 dark:hover:bg-slate-800/60 active:bg-slate-100 dark:active:bg-slate-800 transition-colors"
                               >
-                                <span className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 ${
+                                <span className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                                   isVideo ? 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300' : 'bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-300'
                                 }`}>
                                   {isVideo ? <PlayCircle className="h-5 w-5" /> : <Headphones className="h-5 w-5" />}
@@ -691,11 +691,11 @@ export const Educational: React.FC = () => {
                 title={t('modals.faq', 'Frequently Asked Questions')}
               />
               {faqs.length === 0 ? (
-                <div className={`${CARD} p-6 text-center`}>
-                  <div className="mx-auto h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-2">
+                <div className={`${CARD} p-5 text-center`}>
+                  <div className="mx-auto h-9 w-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-2">
                     <HelpCircle className="h-5 w-5" />
                   </div>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.noDataFound', 'No FAQs available.')}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('common.noDataFound', 'No FAQs available.')}</p>
                 </div>
               ) : (
                 <div className={`${CARD} divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden`}>
@@ -705,14 +705,14 @@ export const Educational: React.FC = () => {
                       <div key={faq._id}>
                         <button
                           onClick={() => setOpenFaqId(isOpen ? null : faq._id)}
-                          className="w-full flex justify-between items-center gap-3 px-4 py-3 min-h-[48px] text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors focus:outline-none"
+                          className="w-full flex justify-between items-center gap-2.5 px-4 py-3 min-h-[42px] text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors focus:outline-none"
                         >
                           <span className="text-sm font-medium text-slate-800 dark:text-slate-100">{faq.question}</span>
                           <ChevronDown className={`h-4 w-4 text-slate-400 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                         </button>
                         {isOpen && (
                           <div
-                            className="px-4 pb-4 pt-0 text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"
+                            className="px-4 pb-4 pt-0 text-xs text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"
                             dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(faq.answer) }}
                           />
                         )}
@@ -740,17 +740,17 @@ export const Educational: React.FC = () => {
               <form onSubmit={handleSupportSubmit} className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">{t('profile.fullName', 'Your Name')}</label>
-                  <input type="text" required value={supportForm.name} onChange={e => setSupportForm({...supportForm, name: e.target.value})} className="w-full h-11 px-3 border border-slate-200 dark:border-slate-800 rounded-xl text-sm bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
+                  <input type="text" required value={supportForm.name} onChange={e => setSupportForm({...supportForm, name: e.target.value})} className="w-full h-10 px-3 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">{t('profile.emailAddress', 'Email')}</label>
-                  <input type="email" required value={supportForm.email} onChange={e => setSupportForm({...supportForm, email: e.target.value})} className="w-full h-11 px-3 border border-slate-200 dark:border-slate-800 rounded-xl text-sm bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
+                  <input type="email" required value={supportForm.email} onChange={e => setSupportForm({...supportForm, email: e.target.value})} className="w-full h-10 px-3 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">{t('common.details', 'Question')}</label>
-                  <textarea required value={supportForm.question} onChange={e => setSupportForm({...supportForm, question: e.target.value})} className="w-full px-3 py-2.5 border border-slate-200 dark:border-slate-800 rounded-xl text-sm h-32 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
+                  <textarea required value={supportForm.question} onChange={e => setSupportForm({...supportForm, question: e.target.value})} className="w-full px-3 py-2.5 border border-slate-200 dark:border-slate-800 rounded-xl text-xs h-32 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
                 </div>
-                <button type="submit" className="w-full h-11 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl flex justify-center items-center gap-2 whitespace-nowrap">
+                <button type="submit" className="w-full h-10 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl flex justify-center items-center gap-2 whitespace-nowrap">
                   <Send className="h-4 w-4" />
                   <span>{t('common.submit', 'Submit Question')}</span>
                 </button>

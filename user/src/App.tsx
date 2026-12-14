@@ -934,18 +934,24 @@ const MainAppContent: React.FC = () => {
   if (isLoading || checkingSub) {
     const logoSrc = branding.appLogoUrl 
       ? (branding.appLogoUrl.startsWith('http') ? branding.appLogoUrl : `${apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl}${branding.appLogoUrl.startsWith('/') ? '' : '/'}${branding.appLogoUrl}`)
-      : '/icon.png';
+      : '/icon-192.png';
     return (
       <div className="min-h-screen flex items-center justify-center bg-white dark:bg-slate-950">
         <div className="flex flex-col items-center space-y-4">
-          <div className="p-4 bg-primary-light text-primary rounded-[2.5rem] shadow-soft animate-pulse">
-            <img 
-              src={logoSrc} 
-              alt={t('logoAlt')} 
-              className="h-24 w-24 object-contain rounded-3xl" 
-            />
+          <img
+            src={logoSrc}
+            alt={t('logoAlt')}
+            width={128}
+            height={128}
+            className="h-32 w-32 object-contain rounded-[28px] bg-white shadow-[0_10px_30px_-10px_rgba(15,23,42,0.25)] ring-1 ring-slate-200/70 dark:ring-slate-700"
+          />
+          <div className="flex flex-col items-center gap-1 pt-2">
+            <span className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">{branding.appName}</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">{branding.appTagline}</span>
           </div>
-          <span className="font-extrabold text-slate-700 dark:text-slate-200 text-sm tracking-wide animate-pulse">{branding.appName}</span>
+          <div className="mt-3 h-1 w-24 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="h-full w-1/3 rounded-full bg-primary animate-[splashbar_1.2s_ease-in-out_infinite]" />
+          </div>
         </div>
       </div>
     );

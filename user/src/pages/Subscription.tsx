@@ -122,12 +122,12 @@ const SectionTitle: React.FC<{
   tone?: string;
   right?: React.ReactNode;
 }> = ({ icon: Icon, title, hint, tone = 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300', right }) => (
-  <div className="flex items-center gap-3">
+  <div className="flex items-center gap-2.5">
     <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${tone}`}>
       <Icon className="h-[18px] w-[18px]" />
     </span>
     <div className="min-w-0 flex-1">
-      <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">{title}</h3>
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">{title}</h3>
       {hint && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{hint}</p>}
     </div>
     {right}
@@ -855,7 +855,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                 </span>
               )}
               <div className="flex-1 flex flex-wrap items-center justify-between gap-1.5 min-w-0">
-                <span className={`text-[13px] leading-snug ${
+                <span className={`text-xs leading-snug ${
                   hasFeature
                     ? isHighlighted
                       ? 'font-semibold text-blue-700 dark:text-blue-300'
@@ -880,8 +880,8 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
   if (loading) {
     return (
       <div className="min-h-full bg-slate-50 dark:bg-slate-950 flex flex-col pt-12 pb-24 px-4">
-        <div className="w-full max-w-2xl mx-auto flex-1 flex flex-col justify-center items-center gap-3">
-          <div className="h-14 w-14 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-center">
+        <div className="w-full max-w-2xl mx-auto flex-1 flex flex-col justify-center items-center gap-2.5">
+          <div className="h-12 w-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-center">
             <Loader2 className="h-6 w-6 text-primary animate-spin" />
           </div>
           <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">{t('sub.fetchingPlans', 'Fetching plans and billing data...')}</span>
@@ -900,21 +900,21 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     <div className="pb-28 px-4 max-w-2xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-full h-full overflow-y-auto w-full font-sans antialiased text-slate-800 dark:text-slate-100">
       {/* Sticky Header */}
       <div
-        className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/70 dark:border-slate-800 text-slate-900 dark:text-white -mx-4 px-4 pb-3 flex items-center justify-between gap-3"
+        className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/70 dark:border-slate-800 text-slate-900 dark:text-white -mx-4 px-4 pb-3 flex items-center justify-between gap-2.5"
         style={isBlocking ? { paddingTop: 'calc(env(safe-area-inset-top, 24px) + 12px)' } : { paddingTop: '12px' }}
       >
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           {!isBlocking && (
             <button
               onClick={onBack}
-              className="h-10 w-10 shrink-0 rounded-xl flex items-center justify-center bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
+              className="h-9 w-9 shrink-0 rounded-xl flex items-center justify-center bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
               title={t('goBackTitle')}
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
           )}
           <div className="min-w-0">
-            <h1 className="text-lg font-semibold leading-tight text-slate-900 dark:text-white truncate">
+            <h1 className="text-base font-semibold leading-tight text-slate-900 dark:text-white truncate">
               Subscription & Plans
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
@@ -949,9 +949,9 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       {/* Active Subscription Hero + Management */}
       {activeSub && activePlanDetails ? (
         <>
-          <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 px-5 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
+          <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 px-4 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
             <HealthBandPattern className="!text-primary dark:!text-blue-400" />
-            <div className="relative flex items-start justify-between gap-3">
+            <div className="relative flex items-start justify-between gap-2.5">
               <div className="min-w-0">
                 <span className={`${pillBase} bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-primary dark:text-blue-300`}>
                   {activeSub.status === 'trialing' ? <Gift className="h-3 w-3" /> : <Crown className="h-3 w-3" />}
@@ -1008,29 +1008,29 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
 
           {/* Overlapping plan details card */}
           <motion.section {...fadeUp(0.08)} className="relative z-10 -mt-10 mb-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)]">
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               {activeSub.status === 'trialing'
                 ? `You are currently in your 48-Hour Free Trial period with complimentary access to ${activePlanDetails.name} features. No payment was charged. You may explore the app freely, or subscribe below to keep uninterrupted access once your trial ends.`
                 : activePlanDetails.description}
             </p>
 
             <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
-              <div className="flex items-center justify-between gap-3 py-3">
+              <div className="flex items-center justify-between gap-2.5 py-3">
                 <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">
                   <Calendar className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                   <span>{t('startDateLabel', 'Start Date')}</span>
                 </span>
-                <span className="text-[13px] font-medium text-slate-900 dark:text-white text-right">
+                <span className="text-xs font-medium text-slate-900 dark:text-white text-right">
                   {formatSubscriptionDateTime(activeSub.startDate)}
                 </span>
               </div>
               <div className="pt-3">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-2.5">
                   <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">
                     <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                     <span>{activeSub.status === 'trialing' ? t('sub.trialExpiry', 'Trial Expiry') : activeSub.cancelAtPeriodEnd ? t('sub.expiryDate', 'Expiry Date') : t('sub.renewalDate', 'Renewal Date')}</span>
                   </span>
-                  <span className="text-[13px] font-medium text-slate-900 dark:text-white text-right">
+                  <span className="text-xs font-medium text-slate-900 dark:text-white text-right">
                     {formatSubscriptionDateTime(activeSub.status === 'trialing' && activeSub.trialEndDate ? activeSub.trialEndDate : activeSub.endDate)}
                   </span>
                 </div>
@@ -1050,10 +1050,10 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
         </>
       ) : (
         <>
-          <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 px-5 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
+          <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 px-4 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
             <HealthBandPattern className="!text-primary dark:!text-blue-400" />
-            <div className="relative flex items-start gap-3">
-              <span className="h-10 w-10 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
+            <div className="relative flex items-start gap-2.5">
+              <span className="h-9 w-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
                 <Crown className="h-5 w-5" />
               </span>
               <div className="min-w-0">
@@ -1061,11 +1061,11 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               </div>
             </div>
           </motion.section>
-          <motion.section {...fadeUp(0.08)} className="relative z-10 -mt-10 mb-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)] flex items-start gap-3">
+          <motion.section {...fadeUp(0.08)} className="relative z-10 -mt-10 mb-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)] flex items-start gap-2.5">
             <span className="h-9 w-9 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300 flex items-center justify-center shrink-0">
               <Info className="h-4 w-4" />
             </span>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               Choose a premium tier to upload CGM reports, calculate insights, and receive spike alerts.
             </p>
           </motion.section>
@@ -1074,7 +1074,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
 
       {/* Dynamic Top Banner: Trial Active Welcome vs. Full Access Locked */}
       {isTrialActive ? (
-        <motion.section {...fadeUp(0.02)} className={`${cardCls} mb-4 p-5`}>
+        <motion.section {...fadeUp(0.02)} className={`${cardCls} mb-4 p-4`}>
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span className={`${pillBase} ${pillTone.emerald}`}>
@@ -1087,11 +1087,11 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               </span>
             </div>
 
-            <h2 className="text-base font-semibold leading-snug text-slate-900 dark:text-white">
+            <h2 className="text-sm font-semibold leading-snug text-slate-900 dark:text-white">
               Welcome to {branding.appName}! You&apos;re on Free Trial
             </h2>
 
-            <p className="text-[13px] text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
               You currently have full, complimentary access to explore all premium features—CGM spike analysis, meal logs, food scanner, and doctor consultations.
             </p>
 
@@ -1110,7 +1110,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   if (onSuccess) onSuccess();
                   else if (onBack) onBack();
                 }}
-                className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[42px] py-3 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Compass className="w-4 h-4" />
                 <span>Explore App Now (Free Access)</span>
@@ -1120,7 +1120,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
           </div>
         </motion.section>
       ) : isBlocking ? (
-        <motion.section {...fadeUp(0.02)} className="mb-4 rounded-2xl p-4 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 flex items-start gap-3">
+        <motion.section {...fadeUp(0.02)} className="mb-4 rounded-2xl p-4 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 flex items-start gap-2.5">
           <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
             <Lock className="h-4 w-4" />
           </span>
@@ -1128,7 +1128,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
             <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">
               {t('subPay.fullAccessLocked', 'Full Access Locked')}
             </p>
-            <h2 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-snug mt-0.5">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white leading-snug mt-0.5">
               {t('subPay.unlockUnlimited', { app: branding.appName }, `Unlock Unlimited ${branding.appName} Access`)}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
@@ -1139,7 +1139,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       ) : null}
 
       {error && (
-        <div className="mb-4 p-3.5 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 text-sm font-medium rounded-xl border border-rose-200 dark:border-rose-500/25 flex items-center justify-between gap-3">
+        <div className="mb-4 p-3.5 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 text-sm font-medium rounded-xl border border-rose-200 dark:border-rose-500/25 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 min-w-0">
             <AlertTriangle className="h-4 w-4 shrink-0 text-rose-500" />
             <span className="truncate">{error}</span>
@@ -1181,14 +1181,14 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               />
 
               <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
-                <div className="flex items-center justify-between gap-3 py-3">
+                <div className="flex items-center justify-between gap-2.5 py-3">
                   <span className="text-xs text-slate-500 dark:text-slate-400">Recurring Amount</span>
                   <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
                     ₹{(activeSub.recurringAmount || (activeSub.billingCycle === 'yearly' ? activePlanDetails.yearlyPrice : activePlanDetails.monthlyPrice)).toFixed(2)}
                     <span className="text-xs font-medium text-slate-400 ml-1">/ {activeSub.billingCycle === 'yearly' ? 'year' : 'month'}</span>
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-3 py-3">
+                <div className="flex items-center justify-between gap-2.5 py-3">
                   <span className="text-xs text-slate-500 dark:text-slate-400">Next Deduction</span>
                   <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                     {activeSub.autoPayEnabled
@@ -1197,7 +1197,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   </span>
                 </div>
                 {activeSub.mandateDetails && (
-                  <div className="flex items-center justify-between gap-3 py-3">
+                  <div className="flex items-center justify-between gap-2.5 py-3">
                     <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">Payment Method</span>
                     <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 text-right flex items-center gap-1.5 min-w-0">
                       <CreditCard className="h-3.5 w-3.5 text-slate-400 shrink-0" />
@@ -1226,7 +1226,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   <button
                     onClick={() => setShowDisableAutoPayModal(true)}
                     disabled={autoPayActionLoading}
-                    className="w-full h-11 px-4 rounded-xl bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-500/30 text-sm font-semibold transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
+                    className="w-full h-10 px-4 rounded-xl bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-500/30 text-sm font-semibold transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
                   >
                     {autoPayActionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
                     <span>Turn Off AutoPay</span>
@@ -1235,7 +1235,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   <button
                     onClick={() => setShowEnableAutoPayModal(true)}
                     disabled={autoPayActionLoading}
-                    className="w-full h-11 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
+                    className="w-full h-10 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
                   >
                     {autoPayActionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
                     <span>Enable AutoPay (Recurring Renewal)</span>
@@ -1246,13 +1246,13 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
           )}
 
           {activeSub.cancelAtPeriodEnd ? (
-            <motion.section {...fadeUp(0.12)} className={`${cardCls} p-4 mb-6 space-y-4`}>
-              <div className="flex items-start gap-3">
+            <motion.section {...fadeUp(0.12)} className={`${cardCls} p-4 mb-6 space-y-3`}>
+              <div className="flex items-start gap-2.5">
                 <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300">
                   <AlertTriangle className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">Subscription Cancelled</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">Subscription Cancelled</p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                     Auto-renewal is turned off. Your premium features remain active until {formatSubscriptionDateTime(activeSub.status === 'trialing' && activeSub.trialEndDate ? activeSub.trialEndDate : activeSub.endDate)}.
                   </p>
@@ -1261,7 +1261,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               <button
                 onClick={handleReactivateSubscription}
                 disabled={actionLoading}
-                className="w-full h-11 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full h-10 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
               >
                 {actionLoading ? t('common.processing', 'Processing...') : 'Reactivate Subscription'}
               </button>
@@ -1274,7 +1274,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                     if (onSuccess) onSuccess();
                     else if (onBack) onBack();
                   }}
-                  className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full min-h-[42px] py-3 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Compass className="w-4 h-4" />
                   <span>Explore App Now (Trial Active)</span>
@@ -1284,7 +1284,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               <button
                 onClick={() => setShowCancelConfirmModal(true)}
                 disabled={actionLoading}
-                className="w-full h-11 rounded-xl bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 text-sm font-semibold transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
+                className="w-full h-10 rounded-xl bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 text-sm font-semibold transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
                 <X className="w-4 h-4" />
                 <span>{actionLoading ? 'Processing...' : (activeSub.status === 'trialing' ? 'Cancel Free Trial' : 'Cancel Subscription')}</span>
@@ -1295,13 +1295,13 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       ) : (
         <>
           {cancelledSub && (
-            <motion.section {...fadeUp(0.04)} className="mb-4 p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 flex items-start gap-3">
+            <motion.section {...fadeUp(0.04)} className="mb-4 p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 flex items-start gap-2.5">
               <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300">
                 <AlertTriangle className="h-4 w-4" />
               </span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[15px] font-semibold text-rose-900 dark:text-rose-200 leading-tight">Subscription Cancelled</span>
+                  <span className="text-sm font-semibold text-rose-900 dark:text-rose-200 leading-tight">Subscription Cancelled</span>
                   <span className={`${pillBase} ${pillTone.rose} shrink-0`}>Inactive</span>
                 </div>
                 <p className="text-xs mt-1 leading-relaxed text-rose-800/90 dark:text-rose-300/90">
@@ -1323,14 +1323,14 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       {/* Modern Cancel Auto-Renewal Modal */}
       {showCancelConfirmModal && activeSub && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 w-full max-w-sm border border-slate-200 dark:border-slate-800 shadow-lg animate-scaleIn text-slate-800 dark:text-slate-100 text-center">
-            <div className="mx-auto w-12 h-12 bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-xl flex items-center justify-center mb-3">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 w-full max-w-sm border border-slate-200 dark:border-slate-800 shadow-lg animate-scaleIn text-slate-800 dark:text-slate-100 text-center">
+            <div className="mx-auto w-10 h-10 bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-xl flex items-center justify-center mb-3">
               <AlertTriangle className="h-6 w-6" />
             </div>
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-1.5">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1.5">
               {activeSub.status === 'trialing' ? 'Cancel Free Trial?' : 'Cancel Subscription?'}
             </h3>
-            <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
               {activeSub.status === 'trialing'
                 ? 'Your free trial auto-renewal will be cancelled and you will not be billed. You will retain access until the 48-hour trial period finishes.'
                 : `Your subscription auto-renewal will be turned off immediately. You will retain full access until ${formatShortDate(activeSub.endDate)}. After this date, you will not be charged again.`
@@ -1340,14 +1340,14 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               <button
                 type="button"
                 onClick={() => setShowCancelConfirmModal(false)}
-                className="flex-1 h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
+                className="flex-1 h-10 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
               >
                 Keep Active
               </button>
               <button
                 type="button"
                 onClick={confirmCancelAutoRenew}
-                className="flex-1 h-11 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition-colors"
+                className="flex-1 h-10 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition-colors"
               >
                 Confirm Cancel
               </button>
@@ -1437,7 +1437,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   if (couponError) setCouponError(null);
                 }}
                 disabled={couponLoading || !!appliedCoupon}
-                className="w-full h-11 pl-3.5 pr-28 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder:normal-case placeholder:tracking-normal placeholder:font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white dark:focus:bg-slate-800 disabled:opacity-60 transition-colors"
+                className="w-full h-10 pl-3.5 pr-28 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder:normal-case placeholder:tracking-normal placeholder:font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white dark:focus:bg-slate-800 disabled:opacity-60 transition-colors"
               />
               {appliedCoupon ? (
                 <button
@@ -1538,10 +1538,10 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
 
                 <div className="p-4">
                   {/* Plan name + badge */}
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0">
                       <h4
-                        className="text-lg font-semibold leading-tight text-slate-900 dark:text-white"
+                        className="text-base font-semibold leading-tight text-slate-900 dark:text-white"
                         style={plan.color && plan.color.toLowerCase() !== '#4f46e5' ? { color: plan.color } : undefined}
                       >
                         {plan.name}
@@ -1556,7 +1556,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   </div>
 
                   {/* Price headline */}
-                  <div className="mt-4 flex items-end justify-between gap-3">
+                  <div className="mt-4 flex items-end justify-between gap-2.5">
                     <div className="min-w-0">
                       {hasOriginalPrice && (
                         <span className="block text-xs font-medium text-slate-400 line-through">{currencySymbol}{origPrice}</span>
@@ -1589,14 +1589,14 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   </div>
 
                   {/* Price breakdown receipt: Base, Coupon, GST, Total */}
-                  <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-[13px] text-slate-600 dark:text-slate-400 space-y-2">
+                  <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-2">
                     <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-1">
                       <Receipt className="h-3.5 w-3.5" />
                       {t('subscriptionUi.priceBreakdown', 'Price breakdown')}
                     </p>
                     {discount > 0 ? (
                       <>
-                        <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center justify-between gap-2.5">
                           <span>{subscriptionGstInclusive ? t('sub.planPriceInclTax', 'Plan Price (Incl. Tax)') : t('basePlanPriceLabel', 'Base Plan Price:')}</span>
                           <span className="text-slate-800 dark:text-slate-200 font-semibold flex items-center gap-1.5 tabular-nums">
                             {hasOriginalPrice && (
@@ -1605,20 +1605,20 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                             <span>{currencySymbol}{price.toFixed(2)}</span>
                           </span>
                         </div>
-                        <div className="flex items-center justify-between gap-3 text-emerald-600 dark:text-emerald-400 font-semibold">
+                        <div className="flex items-center justify-between gap-2.5 text-emerald-600 dark:text-emerald-400 font-semibold">
                           <span className="flex items-center gap-1.5 min-w-0">
                             <Ticket className="h-3.5 w-3.5 shrink-0" />
                             <span className="truncate">Coupon Discount ({appliedCoupon?.code}):</span>
                           </span>
                           <span className="tabular-nums shrink-0">-{currencySymbol}{discount.toFixed(2)}</span>
                         </div>
-                        <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center justify-between gap-2.5">
                           <span>{t('sub.taxableBasePrice', 'Taxable Base Price')}:</span>
                           <span className="text-slate-800 dark:text-slate-200 font-semibold tabular-nums">{currencySymbol}{taxableBase.toFixed(2)}</span>
                         </div>
                       </>
                     ) : (
-                      <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center justify-between gap-2.5">
                         <span>{subscriptionGstInclusive ? t('basePlanPriceExclLabel', 'Base Plan Price (Excl. Tax)') : t('basePlanPriceLabel', 'Base Plan Price')}</span>
                         <span className="text-slate-800 dark:text-slate-200 font-semibold flex items-center gap-1.5 tabular-nums">
                           {hasOriginalPrice && (
@@ -1628,17 +1628,17 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                         </span>
                       </div>
                     )}
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center justify-between gap-2.5">
                       <span>GST ({gstPercentage}%{subscriptionGstInclusive ? ' Included' : ''}):</span>
                       <span className="text-slate-800 dark:text-slate-200 font-semibold tabular-nums">{currencySymbol}{gstAmount.toFixed(2)}</span>
                     </div>
                     <div className="border-t border-dashed border-slate-300 dark:border-slate-700 !my-3" />
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center justify-between gap-2.5">
                       <span className="flex items-baseline gap-1">
                         <span className="text-sm font-semibold text-slate-900 dark:text-white">Total Price</span>
                         <span className="text-xs font-medium text-slate-400 dark:text-slate-500">/ {cycleText}</span>
                       </span>
-                      <span className="text-lg font-semibold text-primary dark:text-blue-400 tabular-nums">{currencySymbol}{totalToPay.toFixed(2)}</span>
+                      <span className="text-base font-semibold text-primary dark:text-blue-400 tabular-nums">{currencySymbol}{totalToPay.toFixed(2)}</span>
                     </div>
                     {!activeSub && <div className="pt-1">
                       <span className={`${pillBase} ${pillTone.blue}`}>
@@ -1663,7 +1663,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                         ? 'bg-blue-50 dark:bg-blue-500/10'
                         : 'bg-slate-50 dark:bg-slate-800/50'
                     }`}>
-                      <div className="flex items-start gap-3">
+                      <div className="flex items-start gap-2.5">
                         <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
                           enableAutoPay
                             ? 'bg-white text-primary dark:bg-slate-900 dark:text-blue-300'
@@ -1708,7 +1708,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   {/* Action Buttons */}
                   <div className="mt-4 space-y-2">
                     {isActivePlan ? (
-                      <div className="min-h-[44px] py-2.5 px-4 text-sm text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl font-semibold flex items-center justify-center gap-2">
+                      <div className="min-h-[40px] py-2.5 px-4 text-sm text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl font-semibold flex items-center justify-center gap-2">
                         <BadgeCheck className="h-4 w-4 text-emerald-500" />
                         <span>Active {activeSub?.billingCycle === 'yearly' ? 'Annual' : 'Monthly'} Subscription</span>
                       </div>
@@ -1726,7 +1726,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                         <button
                           onClick={() => handleSubscribe(plan._id)}
                           disabled={actionLoading}
-                          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
+                          className="w-full min-h-[40px] py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
                         >
                           {enableAutoPay ? <RefreshCw className="h-4 w-4 shrink-0" /> : <CreditCard className="h-4 w-4 shrink-0" />}
                           <span>
@@ -1739,7 +1739,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                         </button>
                       </div>
                     ) : isIOSAppStoreBlocked ? (
-                      <div className="min-h-[44px] py-2.5 px-4 text-sm text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 rounded-xl font-medium flex items-center justify-center text-center">
+                      <div className="min-h-[40px] py-2.5 px-4 text-sm text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 rounded-xl font-medium flex items-center justify-center text-center">
                         <span>{t('sub.iosIapSoon', 'In-App Purchases coming soon to iOS')}</span>
                       </div>
                     ) : canStartTrial ? (
@@ -1747,7 +1747,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                         <button
                           onClick={handleStartTrial}
                           disabled={trialLoading || actionLoading}
-                          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
+                          className="w-full min-h-[40px] py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
                         >
                           {trialLoading ? (
                             <Loader2 className="h-4 w-4 animate-spin shrink-0" />
@@ -1762,7 +1762,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                         <button
                           onClick={() => handleSubscribe(plan._id)}
                           disabled={actionLoading || trialLoading}
-                          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold border border-slate-200 dark:border-slate-700 transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                          className="w-full min-h-[40px] py-2.5 px-4 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold border border-slate-200 dark:border-slate-700 transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                         >
                           {enableAutoPay ? <RefreshCw className="h-4 w-4 shrink-0" /> : <CreditCard className="h-4 w-4 shrink-0" />}
                           <span>{enableAutoPay ? `Subscribe with AutoPay (${currencySymbol}${totalToPay.toFixed(2)}/${cycleShort})` : `Subscribe Once (${currencySymbol}${totalToPay.toFixed(2)}/${cycleShort})`}</span>
@@ -1779,7 +1779,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                         <button
                           onClick={() => handleSubscribe(plan._id)}
                           disabled={actionLoading}
-                          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
+                          className="w-full min-h-[40px] py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
                         >
                           {enableAutoPay ? <RefreshCw className="h-4 w-4 shrink-0" /> : <CreditCard className="h-4 w-4 shrink-0" />}
                           <span>
@@ -1830,7 +1830,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
 
       {/* Invoice & Payment History Directory */}
       {(invoices.length > 0 || transactions.length > 0) && (
-        <motion.section {...fadeUp(0.1)} className={`${cardCls} p-4 mb-4 space-y-4`}>
+        <motion.section {...fadeUp(0.1)} className={`${cardCls} p-4 mb-4 space-y-3`}>
           <SectionTitle
             icon={Receipt}
             title={t('sub.billingInvoiceHistory', 'Billing & Payment History')}
@@ -1898,7 +1898,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                     type="date"
                     value={billingStartDate}
                     onChange={(e) => setBillingStartDate(e.target.value)}
-                    className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
                 <div className="min-w-0">
@@ -1907,7 +1907,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                     type="date"
                     value={billingEndDate}
                     onChange={(e) => setBillingEndDate(e.target.value)}
-                    className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
               </div>
@@ -1936,7 +1936,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                     {filteredInvoices.slice(0, invoiceDisplayLimit).map((inv) => (
                       <div
                         key={inv._id}
-                        className="flex items-center gap-3 py-3"
+                        className="flex items-center gap-2.5 py-3"
                       >
                         <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
                           <FileText className="w-4 h-4" />
@@ -1981,7 +1981,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                     <button
                       type="button"
                       onClick={() => setInvoiceDisplayLimit((prev) => prev + 5)}
-                      className="w-full h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full h-10 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <ChevronDown className="w-4 h-4" />
                       <span>Load More Invoices ({filteredInvoices.length - invoiceDisplayLimit} remaining)</span>
@@ -2014,7 +2014,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                     {filteredTransactions.slice(0, transactionDisplayLimit).map((tx) => (
                       <div
                         key={tx._id}
-                        className="flex items-center gap-3 py-3"
+                        className="flex items-center gap-2.5 py-3"
                       >
                         <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
                           tx.status === 'success'
@@ -2065,7 +2065,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                     <button
                       type="button"
                       onClick={() => setTransactionDisplayLimit((prev) => prev + 5)}
-                      className="w-full h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full h-10 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <ChevronDown className="w-4 h-4" />
                       <span>Load More Transactions ({filteredTransactions.length - transactionDisplayLimit} remaining)</span>
@@ -2081,13 +2081,13 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       {/* Invoice Modal Details */}
       {selectedInvoice && (
         <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-end sm:items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-5 shadow-lg border border-slate-200 dark:border-slate-800 overflow-hidden relative animate-fade-in">
-            <div className="flex justify-between items-center gap-3 mb-4">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-4 shadow-lg border border-slate-200 dark:border-slate-800 overflow-hidden relative animate-fade-in">
+            <div className="flex justify-between items-center gap-2.5 mb-4">
               <span className="flex items-center gap-2.5 min-w-0">
                 <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
                   <FileText className="h-4 w-4" />
                 </span>
-                <span className="text-[15px] font-semibold text-slate-900 dark:text-white truncate">{t('sub.invoiceDetails', 'Invoice Details')}</span>
+                <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">{t('sub.invoiceDetails', 'Invoice Details')}</span>
               </span>
               <button
                 onClick={() => setSelectedInvoice(null)}
@@ -2097,33 +2097,33 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               </button>
             </div>
 
-            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3.5 space-y-2.5 mb-4 text-[13px] text-slate-500 dark:text-slate-400">
-              <div className="flex justify-between gap-3">
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3.5 space-y-2.5 mb-4 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex justify-between gap-2.5">
                 <span className="shrink-0">{t('sub.invoiceNumber', 'Invoice Number:')}</span>
                 <span className="text-slate-800 dark:text-slate-100 font-semibold text-right break-all">{selectedInvoice.invoiceNumber}</span>
               </div>
-              <div className="flex justify-between gap-3">
+              <div className="flex justify-between gap-2.5">
                 <span className="shrink-0">{t('sub.paymentReference', 'Payment Reference:')}</span>
                 <span className="text-slate-800 dark:text-slate-200 font-mono text-[11px] text-right break-all">{selectedInvoice.paymentTransactionId || t('sub.promoCodeManual', 'Promo Code / Manual')}</span>
               </div>
-              <div className="flex justify-between gap-3">
+              <div className="flex justify-between gap-2.5">
                 <span className="shrink-0">{t('sub.billingDate', 'Billing Date:')}</span>
                 <span className="text-slate-800 dark:text-slate-100 font-semibold text-right">{formatShortDate(selectedInvoice.createdAt)}</span>
               </div>
-              <div className="flex justify-between gap-3">
+              <div className="flex justify-between gap-2.5">
                 <span className="shrink-0">{t('sub.billingName', 'Billing Name:')}</span>
                 <span className="text-slate-800 dark:text-slate-100 font-semibold text-right break-words">{selectedInvoice.billingName}</span>
               </div>
-              <div className="flex justify-between gap-3">
+              <div className="flex justify-between gap-2.5">
                 <span className="shrink-0">{t('sub.billingEmail', 'Billing Email:')}</span>
                 <span className="text-slate-800 dark:text-slate-100 font-semibold text-right break-all">{selectedInvoice.billingEmail}</span>
               </div>
               <div className="border-t border-dashed border-slate-300 dark:border-slate-700 !my-3"></div>
-              <div className="flex justify-between gap-3">
+              <div className="flex justify-between gap-2.5">
                 <span>{t('sub.baseAmountTaxable', 'Base Amount (Taxable):')}</span>
                 <span className="text-slate-800 dark:text-slate-100 font-semibold tabular-nums">₹{selectedInvoice.amount.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between gap-3">
+              <div className="flex justify-between gap-2.5">
                 <span className="flex items-center gap-1">
                   <Percent className="h-3 w-3 text-slate-400" />
                   <span>GST ({Math.round((selectedInvoice.taxAmount / (selectedInvoice.amount || 1)) * 100)}%):</span>
@@ -2131,9 +2131,9 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                 <span className="text-slate-800 dark:text-slate-100 font-semibold tabular-nums">₹{selectedInvoice.taxAmount.toFixed(2)}</span>
               </div>
               <div className="border-t border-dashed border-slate-300 dark:border-slate-700 !my-3"></div>
-              <div className="flex justify-between items-center gap-3">
+              <div className="flex justify-between items-center gap-2.5">
                 <span className="text-sm font-semibold text-slate-900 dark:text-white">{t('shop.totalPaid', 'Total Paid')}:</span>
-                <span className="text-lg text-primary dark:text-blue-400 font-semibold tabular-nums">₹{selectedInvoice.totalAmount.toFixed(2)}</span>
+                <span className="text-base text-primary dark:text-blue-400 font-semibold tabular-nums">₹{selectedInvoice.totalAmount.toFixed(2)}</span>
               </div>
             </div>
 
@@ -2141,7 +2141,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               <button
                 onClick={() => handleDownloadPDF(selectedInvoice._id, selectedInvoice.invoiceNumber)}
                 disabled={actionLoading}
-                className="w-full h-11 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="w-full h-10 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 <Download className="h-4 w-4" />
                 <span>{actionLoading ? t('sub.generatingPdf', 'Generating PDF...') : t('diag.downloadInvoicePdf', 'Download Invoice PDF')}</span>
@@ -2157,7 +2157,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       )}
       {showTrialPopup && !activeSub && canStartTrial && (
         <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-sm w-full border border-slate-200 dark:border-slate-800 shadow-lg relative overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 max-w-sm w-full border border-slate-200 dark:border-slate-800 shadow-lg relative overflow-hidden">
 
             <button
               onClick={() => setShowTrialPopup(false)}
@@ -2167,15 +2167,15 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
             </button>
 
             <div className="relative text-center pt-4">
-              <div className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-300 mb-4">
+              <div className="inline-flex items-center justify-center h-12 w-12 rounded-2xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-300 mb-4">
                 <Gift className="h-7 w-7" />
               </div>
 
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white leading-tight">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white leading-tight">
                 Claim {primaryTrialHours}-Hour Free Trial!
               </h3>
 
-              <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
                 Enjoy complete access to CGM reports, glucose spike analysis, AI food scanner, and coaching. Free for {primaryTrialHours} hours, then ₹{primaryPlanPrice.toLocaleString('en-IN')}/year{primaryOrigPrice > primaryPlanPrice ? ` (slashed from ₹${primaryOrigPrice.toLocaleString('en-IN')})` : ''}. No credit card required!
               </p>
 
@@ -2183,7 +2183,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                 <button
                   onClick={handleStartTrial}
                   disabled={trialLoading}
-                  className="w-full h-11 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full h-10 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {trialLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -2195,7 +2195,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
 
                 <button
                   onClick={() => setShowTrialPopup(false)}
-                  className="w-full h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
+                  className="w-full h-10 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
                 >
                   Explore Membership Details
                 </button>
@@ -2207,14 +2207,14 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       {/* Enable AutoPay Confirmation Modal */}
       {showEnableAutoPayModal && activeSub && activePlanDetails && (
         <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-lg border border-slate-200 dark:border-slate-800 relative">
-            <div className="flex justify-between items-start gap-3 mb-4">
-              <div className="flex items-center gap-3 min-w-0">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-4 shadow-lg border border-slate-200 dark:border-slate-800 relative">
+            <div className="flex justify-between items-start gap-2.5 mb-4">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
                   <Zap className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">
                     {t('subPay.enableAutopayTitle', 'Enable AutoPay (Recurring Renewal)')}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('subPay.enableAutopaySubtitle', 'Automatic hassle-free subscription renewal')}</p>
@@ -2229,22 +2229,22 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
             </div>
 
             <div className="space-y-3 mb-5">
-              <div className="divide-y divide-slate-100 dark:divide-slate-800 border-y border-slate-100 dark:border-slate-800 text-[13px]">
-                <div className="flex justify-between gap-3 py-2.5">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 border-y border-slate-100 dark:border-slate-800 text-xs">
+                <div className="flex justify-between gap-2.5 py-2.5">
                   <span className="text-slate-500 dark:text-slate-400">{t('subPay.planLabel', 'Plan:')}</span>
                   <span className="font-semibold text-slate-800 dark:text-slate-100 text-right">{activePlanDetails.name}</span>
                 </div>
-                <div className="flex justify-between gap-3 py-2.5">
+                <div className="flex justify-between gap-2.5 py-2.5">
                   <span className="text-slate-500 dark:text-slate-400">{t('subPay.billingPeriod', 'Billing Period:')}</span>
                   <span className="font-semibold capitalize text-slate-800 dark:text-slate-100">{activeSub.billingCycle}</span>
                 </div>
-                <div className="flex justify-between gap-3 py-2.5">
+                <div className="flex justify-between gap-2.5 py-2.5">
                   <span className="text-slate-500 dark:text-slate-400">{t('subPay.recurringAmount', 'Recurring Amount:')}</span>
                   <span className="font-semibold text-slate-800 dark:text-slate-100 text-right tabular-nums">
                     ₹{(activeSub.recurringAmount || (activeSub.billingCycle === 'yearly' ? activePlanDetails.yearlyPrice : activePlanDetails.monthlyPrice)).toFixed(2)} / {activeSub.billingCycle === 'yearly' ? t('subPay.perYear', 'year') : t('subPay.perMonth', 'month')}
                   </span>
                 </div>
-                <div className="flex justify-between gap-3 py-2.5">
+                <div className="flex justify-between gap-2.5 py-2.5">
                   <span className="text-slate-500 dark:text-slate-400">{t('subPay.firstAutoDebit', 'First Auto-Debit Date:')}</span>
                   <span className="font-semibold text-primary dark:text-blue-400 text-right">
                     {formatSubscriptionDateTime(activeSub.endDate)}
@@ -2273,14 +2273,14 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   handleEnableAutoPay();
                 }}
                 disabled={autoPayActionLoading}
-                className="w-full h-11 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full h-10 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
               >
                 {autoPayActionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
                 <span>{t('subPay.authorizeMandate', 'Authorize AutoPay Mandate')}</span>
               </button>
               <button
                 onClick={() => setShowEnableAutoPayModal(false)}
-                className="w-full h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+                className="w-full h-10 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors cursor-pointer"
               >
                 {t('common.cancel', 'Cancel')}
               </button>
@@ -2292,14 +2292,14 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       {/* Disable AutoPay Confirmation Modal */}
       {showDisableAutoPayModal && activeSub && (
         <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-lg border border-slate-200 dark:border-slate-800 relative">
-            <div className="flex justify-between items-start gap-3 mb-4">
-              <div className="flex items-center gap-3 min-w-0">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-4 shadow-lg border border-slate-200 dark:border-slate-800 relative">
+            <div className="flex justify-between items-start gap-2.5 mb-4">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
                   <AlertTriangle className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">
                     {t('subPay.disableAutopayTitle', 'Disable AutoPay?')}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('subPay.disableAutopaySubtitle', 'Turn off automatic renewals')}</p>
@@ -2313,7 +2313,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               </button>
             </div>
 
-            <div className="space-y-3 mb-5 text-[13px] text-slate-600 dark:text-slate-300">
+            <div className="space-y-3 mb-5 text-xs text-slate-600 dark:text-slate-300">
               <p className="leading-relaxed">
                 {t('subPay.disableConfirm', 'Are you sure you want to turn off AutoPay? We will immediately cancel the recurring deduction mandate with Razorpay.')}
               </p>
@@ -2337,14 +2337,14 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               <button
                 onClick={handleDisableAutoPay}
                 disabled={autoPayActionLoading}
-                className="w-full h-11 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full h-10 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
               >
                 {autoPayActionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
                 <span>{t('subPay.yesTurnOff', 'Yes, Turn Off AutoPay')}</span>
               </button>
               <button
                 onClick={() => setShowDisableAutoPayModal(false)}
-                className="w-full h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+                className="w-full h-10 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors cursor-pointer"
               >
                 {t('subPay.keepActive', 'Keep AutoPay Active')}
               </button>

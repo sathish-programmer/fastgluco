@@ -235,16 +235,16 @@ This module is intended to support your personal daily lifestyle habits, nutriti
     <>
       {/* Active Focus Header Card */}
       <div className={`p-3 rounded-2xl border shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none transition-colors mb-3 ${currentDetails.cardTheme}`}>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${currentDetails.iconContainer}`}>
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${currentDetails.iconContainer}`}>
               <ActiveIcon className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <span className="block text-xs font-medium normal-case tracking-normal text-slate-500 dark:text-slate-400 leading-tight">
                 {t('dashboard.activeFocus', 'Active Focus')}
               </span>
-              <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 truncate mt-0.5 leading-tight">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate mt-0.5 leading-tight">
                 {currentDetails.title}
               </h2>
             </div>
@@ -253,7 +253,7 @@ This module is intended to support your personal daily lifestyle habits, nutriti
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="h-8 px-3 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-primary dark:text-blue-400 text-[13px] font-semibold transition-colors cursor-pointer flex items-center gap-0.5 shrink-0 active:scale-95"
+            className="h-8 px-3 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-primary dark:text-blue-400 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-0.5 shrink-0 active:scale-95"
           >
             {t('dashboard.change', 'Change')} <ChevronRight className="h-3.5 w-3.5" />
           </button>
@@ -273,14 +273,14 @@ This module is intended to support your personal daily lifestyle habits, nutriti
                 className="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-[0_-8px_30px_-12px_rgba(15,23,42,0.25)] flex flex-col max-h-[88vh] sm:max-h-[80vh] overflow-hidden"
               >
                 {/* Header (sticky) */}
-                <div className="shrink-0 bg-white dark:bg-slate-900 px-5 pt-2.5 sm:pt-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="shrink-0 bg-white dark:bg-slate-900 px-4 pt-2.5 sm:pt-5 pb-3 border-b border-slate-100 dark:border-slate-800">
                   <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 dark:bg-slate-700 sm:hidden" />
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0">
-                      <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 leading-tight">
+                      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-tight">
                         {t('modes.selectHealthFocus', 'Select Your Health Focus')}
                       </h3>
-                      <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
                         {t('modes.selectHealthFocusDesc', 'Customize your dashboard, habit trackers, and AI assistant.')}
                       </p>
                     </div>
@@ -305,20 +305,20 @@ This module is intended to support your personal daily lifestyle habits, nutriti
                         key={mode.key}
                         type="button"
                         onClick={() => handleSelectMode(mode.key)}
-                        className={`w-full px-3.5 py-3 text-left flex items-center gap-3 transition-colors cursor-pointer ${
+                        className={`w-full px-3.5 py-3 text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
                           isSelected
                             ? 'bg-blue-50 dark:bg-blue-500/10'
                             : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
                         }`}
                       >
-                        <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${mode.iconContainer}`}>
+                        <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${mode.iconContainer}`}>
                           <Icon className="h-5 w-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-tight truncate">
+                          <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-tight truncate">
                             {mode.title}
                           </h4>
-                          <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug line-clamp-1">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug line-clamp-1">
                             {mode.description}
                           </p>
                         </div>
@@ -351,14 +351,14 @@ This module is intended to support your personal daily lifestyle habits, nutriti
                 initial={{ scale: 0.95, opacity: 0, y: 10 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.95, opacity: 0, y: 10 }}
-                className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 max-w-lg w-full border border-slate-100 dark:border-slate-800 shadow-2xl flex flex-col max-h-[85vh] my-auto"
+                className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 max-w-lg w-full border border-slate-100 dark:border-slate-800 shadow-2xl flex flex-col max-h-[85vh] my-auto"
               >
                 <div className="flex items-center gap-2.5 mb-3 shrink-0">
                   <div className="h-9 w-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-900/40 flex items-center justify-center shrink-0">
                     <ShieldAlert className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 leading-tight">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-tight">
                       {t('disclaimer.medicalDisclaimer', 'Medical Disclaimer')}
                     </h3>
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-500">

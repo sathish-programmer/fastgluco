@@ -394,12 +394,12 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         transition={{ duration: 0.4 }}
         className="pb-24 pt-12 px-6 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-[80vh] flex flex-col items-center justify-center text-center"
       >
-        <div className={`${cardCls} p-6 w-full max-w-sm flex flex-col items-center`}>
-          <div className="h-12 w-12 bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 rounded-xl flex items-center justify-center mb-4">
+        <div className={`${cardCls} p-5 w-full max-w-sm flex flex-col items-center`}>
+          <div className="h-10 w-10 bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 rounded-xl flex items-center justify-center mb-4">
             <CreditCard className="h-6 w-6" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{isIOSAppStoreBlocked ? t('reports.featureUnavailable', 'Feature Unavailable') : t('reports.premiumFeatureLocked', 'Premium Feature Locked')}</h3>
-          <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mt-1.5 mb-5">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{isIOSAppStoreBlocked ? t('reports.featureUnavailable', 'Feature Unavailable') : t('reports.premiumFeatureLocked', 'Premium Feature Locked')}</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mt-1.5 mb-5">
             {isIOSAppStoreBlocked
               ? t('reports.featureUnavailableIOS', 'This feature is currently unavailable on iOS.')
               : t('reports.cgmPlanRequired', 'CGM Report Upload requires an active Basic or Premium Plan. Unlock unlimited uploads, analysis, and custom alerts.')
@@ -412,7 +412,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
                   onNavigateToTab('Subscription');
                 }
               }}
-              className="w-full h-11 px-5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap truncate"
+              className="w-full h-10 px-4 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap truncate"
             >
               {t('reports.viewSubscriptionPlans', 'View Subscription Plans')}
             </button>
@@ -434,10 +434,10 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.4 }}
-        className="mb-5 flex items-start justify-between gap-3"
+        className="mb-5 flex items-start justify-between gap-2.5"
       >
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center shrink-0">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <div className="h-9 w-9 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center shrink-0">
             <FileText className="h-5 w-5" />
           </div>
           <div className="min-w-0">
@@ -449,7 +449,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         </div>
         <button
           onClick={fetchHistory}
-          className="h-10 w-10 shrink-0 flex items-center justify-center bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-xl transition-colors text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="h-9 w-9 shrink-0 flex items-center justify-center bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-xl transition-colors text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
           title={t('common.refresh')}
         >
           <RefreshCw className="h-4 w-4" />
@@ -484,7 +484,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         {!features?.unlimitedReports && (
           <div className="absolute inset-0 z-10 bg-white/90 dark:bg-slate-900/95 rounded-2xl flex flex-col items-center justify-center p-4">
             <div className="text-center max-w-xs flex flex-col items-center">
-              <div className="h-10 w-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center mb-2.5">
+              <div className="h-9 w-9 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center mb-2.5">
                 <Lock className="h-5 w-5" />
               </div>
               <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1">{isIOSAppStoreBlocked ? t('reports.featureUnavailable', 'Feature Unavailable') : t('reports.premiumFeature', 'Premium Feature')}</h4>
@@ -495,7 +495,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
                 <button
                   type="button"
                   onClick={() => setShowUpgradePrompt(true)}
-                  className="h-10 px-5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+                  className="h-10 px-4 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
                 >
                   {t('reports.upgradePlanBtn', 'Upgrade Plan')}
                 </button>
@@ -503,12 +503,12 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
             </div>
           </div>
         )}
-        <div className="flex items-center gap-3 mb-3">
-          <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-2.5 mb-3">
+          <div className="h-9 w-9 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center shrink-0">
             <Upload className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{t('reports.uploadCgmData')}</h3>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{t('reports.uploadCgmData')}</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">{t('reports.supportsCsvPdf', 'Supports CSV & PDF exports')}</p>
           </div>
         </div>
@@ -524,7 +524,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
               disabled={uploading}
             />
             <div className="flex flex-col items-center min-w-0 w-full">
-              <div className="h-10 w-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700 text-primary dark:text-blue-300 flex items-center justify-center mb-2.5">
+              <div className="h-9 w-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700 text-primary dark:text-blue-300 flex items-center justify-center mb-2.5">
                 <FileUp className="h-5 w-5" />
               </div>
               {file ? (
@@ -541,7 +541,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
           </div>
 
           {message && (
-            <div className={`p-3 text-[13px] rounded-xl border flex items-start gap-2.5 ${
+            <div className={`p-3 text-xs rounded-xl border flex items-start gap-2.5 ${
               message.isError 
                 ? 'bg-rose-50/70 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-500/25' 
                 : 'bg-emerald-50/70 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/25'
@@ -558,7 +558,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
           <button
             type="submit"
             disabled={!file || uploading}
-            className="w-full h-11 px-4 bg-primary hover:bg-primary-dark text-white font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="w-full h-10 px-4 bg-primary hover:bg-primary-dark text-white font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             {uploading ? (
               <>
@@ -583,8 +583,8 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         transition={{ delay: 0.25, duration: 0.4 }}
         className={`${cardCls} p-4 mb-5`}
       >
-        <div className="flex items-start gap-3 mb-3">
-          <div className="h-10 w-10 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
+        <div className="flex items-start gap-2.5 mb-3">
+          <div className="h-9 w-9 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
             <FileBarChart className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -594,7 +594,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
               </span>
               <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">{t('reports.onePagePdf', '1-Page PDF')}</span>
             </div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">
               {t('reports.doctorSummaryTitle', 'Doctor & Dietician Consultation Summary')}
             </h3>
           </div>
@@ -608,7 +608,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
             handleDownloadUserReport('week');
           }}
           disabled={isGeneratingUserReport}
-          className="w-full h-11 px-4 bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap min-w-0"
+          className="w-full h-10 px-4 bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap min-w-0"
         >
           {isGeneratingUserReport ? (
             <Loader2 className="h-4 w-4 animate-spin shrink-0" />
@@ -627,12 +627,12 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         transition={{ delay: 0.3, duration: 0.4 }}
         className={`${cardCls} p-4 mb-5`}
       >
-        <div className="flex items-start gap-3 mb-3">
-          <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center shrink-0">
+        <div className="flex items-start gap-2.5 mb-3">
+          <div className="h-9 w-9 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center shrink-0">
             <DownloadCloud className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">{t('reports.exportCustomPdf', 'Export Custom Health Summary PDF')}</h3>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">{t('reports.exportCustomPdf', 'Export Custom Health Summary PDF')}</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
               {t('reports.exportCustomDesc', 'Generate a comprehensive PDF report with your matched food and glucose trends over custom date ranges.')}
             </p>
@@ -667,7 +667,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         {/* Custom date range */}
         {exportRange === 'custom' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
-            <label className="flex items-center gap-2 h-11 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl min-w-0">
+            <label className="flex items-center gap-2 h-10 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl min-w-0">
               <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">{t('reports.from', 'From')}</span>
               <input
@@ -675,10 +675,10 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
                 value={exportCustomFrom}
                 max={exportCustomTo || getTodayStr()}
                 onChange={(e) => setExportCustomFrom(e.target.value)}
-                className="text-sm text-slate-800 dark:text-slate-200 bg-transparent focus:outline-none border-none cursor-pointer flex-1 min-w-0"
+                className="text-xs text-slate-800 dark:text-slate-200 bg-transparent focus:outline-none border-none cursor-pointer flex-1 min-w-0"
               />
             </label>
-            <label className="flex items-center gap-2 h-11 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl min-w-0">
+            <label className="flex items-center gap-2 h-10 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl min-w-0">
               <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">{t('reports.to', 'To')}</span>
               <input
@@ -687,7 +687,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
                 min={exportCustomFrom}
                 max={getTodayStr()}
                 onChange={(e) => setExportCustomTo(e.target.value)}
-                className="text-sm text-slate-800 dark:text-slate-200 bg-transparent focus:outline-none border-none cursor-pointer flex-1 min-w-0"
+                className="text-xs text-slate-800 dark:text-slate-200 bg-transparent focus:outline-none border-none cursor-pointer flex-1 min-w-0"
               />
             </label>
           </div>
@@ -696,7 +696,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         <button
           onClick={() => handleDownloadUserReport()}
           disabled={isGeneratingUserReport}
-          className="w-full h-11 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 text-slate-800 dark:text-slate-100 text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+          className="w-full h-10 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 text-slate-800 dark:text-slate-100 text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
         >
           {isGeneratingUserReport ? (
             <Loader2 className="h-4 w-4 animate-spin shrink-0 text-primary" />
@@ -715,7 +715,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
       >
         <div className="flex items-end justify-between gap-2 mb-3 px-0.5">
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t('reports.reportHistory', 'Report History')}</h3>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('reports.reportHistory', 'Report History')}</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">{t('reports.historyCaption', 'Your uploaded CGM files')}</p>
           </div>
           <History className="h-4 w-4 text-slate-400 shrink-0 mb-0.5" />
@@ -724,8 +724,8 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         {history.length === 0 && historyLoading ? (
           <div className={`${cardCls} divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden`} aria-busy="true">
             {[0, 1, 2].map(i => (
-              <div key={i} className="flex items-center gap-3 px-4 py-3 min-h-[3.5rem] animate-pulse">
-                <div className="h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 shrink-0" />
+              <div key={i} className="flex items-center gap-2.5 px-4 py-3 min-h-[3.5rem] animate-pulse">
+                <div className="h-9 w-9 rounded-xl bg-slate-100 dark:bg-slate-800 shrink-0" />
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="h-3 w-2/3 rounded bg-slate-100 dark:bg-slate-800" />
                   <div className="h-2.5 w-1/3 rounded bg-slate-100 dark:bg-slate-800" />
@@ -734,8 +734,8 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
             ))}
           </div>
         ) : history.length === 0 && historyError ? (
-          <div className={`${cardCls} p-6 flex flex-col items-center text-center`}>
-            <div className="h-12 w-12 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 flex items-center justify-center mb-3">
+          <div className={`${cardCls} p-5 flex flex-col items-center text-center`}>
+            <div className="h-10 w-10 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 flex items-center justify-center mb-3">
               <AlertCircle className="h-6 w-6" />
             </div>
             <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -752,8 +752,8 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
             </button>
           </div>
         ) : history.length === 0 ? (
-          <div className={`${cardCls} p-6 flex flex-col items-center text-center`}>
-            <div className="h-12 w-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mb-3">
+          <div className={`${cardCls} p-5 flex flex-col items-center text-center`}>
+            <div className="h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mb-3">
               <FileText className="h-6 w-6" />
             </div>
             <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -768,9 +768,9 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
               return (
               <motion.div 
                 key={report._id} 
-                className="flex items-center gap-3 px-4 py-3 min-h-[3.5rem]"
+                className="flex items-center gap-2.5 px-4 py-3 min-h-[3.5rem]"
               >
-                <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${isPdf ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'}`}>
+                <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${isPdf ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'}`}>
                   <FileText className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -864,26 +864,26 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
       {/* Delete Confirmation Modal */}
       {reportToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 w-full max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-xl animate-scaleIn text-slate-800 dark:text-slate-100 text-center">
-            <div className="mx-auto h-12 w-12 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 rounded-xl flex items-center justify-center mb-3">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 w-full max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-xl animate-scaleIn text-slate-800 dark:text-slate-100 text-center">
+            <div className="mx-auto h-10 w-10 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 rounded-xl flex items-center justify-center mb-3">
               <Trash2 className="h-6 w-6" />
             </div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">{t('reports.deleteReportConfirmTitle', 'Delete Report?')}</h3>
-            <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed mb-5 break-words">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1">{t('reports.deleteReportConfirmTitle', 'Delete Report?')}</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-5 break-words">
               {t('reports.deleteReportConfirmDesc', 'Are you sure you want to delete {{name}}? This action cannot be undone.').replace('{{name}}', reportToDelete.name)}
             </p>
             <div className="flex gap-2.5">
               <button
                 type="button"
                 onClick={() => setReportToDelete(null)}
-                className="flex-1 min-w-0 h-11 px-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors whitespace-nowrap truncate"
+                className="flex-1 min-w-0 h-10 px-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors whitespace-nowrap truncate"
               >
                 {t('common.cancel', 'Cancel')}
               </button>
               <button
                 type="button"
                 onClick={confirmDeleteReport}
-                className="flex-1 min-w-0 h-11 px-3 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap truncate"
+                className="flex-1 min-w-0 h-10 px-3 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap truncate"
               >
                 {t('reports.yesDelete', 'Yes, Delete')}
               </button>

@@ -132,14 +132,14 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
   if (showUpgradePrompt) {
     return (
       <div className="pb-24 pt-12 px-6 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-[80vh] flex flex-col items-center justify-center text-center transition-colors duration-300">
-        <div className={`${cardCls} w-full max-w-sm p-6 flex flex-col items-center`}>
-          <div className="h-12 w-12 bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-primary-light rounded-xl flex items-center justify-center mb-4">
+        <div className={`${cardCls} w-full max-w-sm p-5 flex flex-col items-center`}>
+          <div className="h-10 w-10 bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-primary-light rounded-xl flex items-center justify-center mb-4">
             <CreditCard className="h-6 w-6" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             {isIOSAppStoreBlocked ? t('analysis.featureUnavailable', 'Feature Unavailable') : t('analysis.analyticsLocked', 'Advanced Analytics Locked')}
           </h3>
-          <p className="text-[13px] text-slate-500 dark:text-slate-400 max-w-xs mt-1.5 mb-5 leading-relaxed">
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mt-1.5 mb-5 leading-relaxed">
             {isIOSAppStoreBlocked 
               ? t('analysis.iosUnavailable', 'This feature is currently unavailable on iOS.')
               : t('analysis.lockedDesc', 'Advanced glucose trends, food spikes analysis, and classification are available on our premium plans.')}
@@ -151,7 +151,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
                   onNavigateToTab('Subscription');
                 }
               }}
-              className="w-full h-11 px-5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl whitespace-nowrap transition-colors"
+              className="w-full h-10 px-4 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl whitespace-nowrap transition-colors"
             >
               {t('analysis.viewSubscriptionPlans', 'View Subscription Plans')}
             </button>
@@ -202,13 +202,13 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.4 }}
-        className="mb-5 flex items-start gap-3"
+        className="mb-5 flex items-start gap-2.5"
       >
-        <div className="h-10 w-10 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-primary-light flex items-center justify-center">
+        <div className="h-9 w-9 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-primary-light flex items-center justify-center">
           <Activity className="h-5 w-5" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100 leading-snug">{t('analysis.title', 'Food Analysis & Spike Intelligence')}</h2>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">{t('analysis.title', 'Food Analysis & Spike Intelligence')}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
             {t('analysis.subtitle', 'Machine learning correlation between your meals and glucose spikes.')}
           </p>
@@ -220,13 +220,13 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2, duration: 0.4 }}
-          className={`${cardCls} p-6 text-center`}
+          className={`${cardCls} p-5 text-center`}
         >
-          <div className="h-12 w-12 bg-blue-50 dark:bg-blue-500/10 rounded-xl mx-auto flex items-center justify-center mb-4">
+          <div className="h-10 w-10 bg-blue-50 dark:bg-blue-500/10 rounded-xl mx-auto flex items-center justify-center mb-4">
             <Lock className="h-6 w-6 text-primary dark:text-primary-light" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1.5">{t('analysis.premiumFeature', 'Premium Feature')}</h3>
-          <p className="text-[13px] text-slate-500 dark:text-slate-400 mb-5 max-w-sm mx-auto leading-relaxed">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5">{t('analysis.premiumFeature', 'Premium Feature')}</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-5 max-w-sm mx-auto leading-relaxed">
             {t('analysis.premiumSubscriptionRequired', 'AI Food Analysis requires a premium subscription. Upgrade to see which exact foods are spiking your glucose.')}
           </p>
           {!isIOSAppStoreBlocked && (
@@ -236,7 +236,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
                   onNavigateToTab('Subscription');
                 }
               }}
-              className="h-11 px-5 bg-primary hover:bg-primary-dark text-white rounded-xl font-semibold text-sm whitespace-nowrap transition-colors"
+              className="h-10 px-4 bg-primary hover:bg-primary-dark text-white rounded-xl font-semibold text-sm whitespace-nowrap transition-colors"
             >
               {t('analysis.viewSubscriptionPlans', 'View Subscription Plans')}
             </button>
@@ -286,7 +286,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
 
             {/* Custom Range Active Badge */}
             {range === 'custom' && customFrom && customTo && (
-              <div className="flex items-center justify-between gap-3 bg-blue-50/70 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-500/25 rounded-xl px-3 py-2.5 mb-4">
+              <div className="flex items-center justify-between gap-2.5 bg-blue-50/70 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-500/25 rounded-xl px-3 py-2.5 mb-4">
                 <div className="flex items-center gap-2 min-w-0 text-xs text-slate-700 dark:text-slate-300">
                   <Calendar className="h-4 w-4 shrink-0 text-primary dark:text-primary-light" />
                   <span className="min-w-0">{t('filteredRangeLabel')} <strong className="font-semibold text-slate-900 dark:text-slate-100">{new Date(customFrom).toLocaleDateString(activeLocale, { month: 'short', day: 'numeric', year: 'numeric' })} – {new Date(customTo).toLocaleDateString(activeLocale, { month: 'short', day: 'numeric', year: 'numeric' })}</strong></span>
@@ -304,19 +304,19 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
               <div className="h-8 w-8 shrink-0 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                 <Utensils className="h-4 w-4" />
               </div>
-              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t('analysis.foodClassification', 'Foods by glucose impact')}</h3>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('analysis.foodClassification', 'Foods by glucose impact')}</h3>
             </div>
 
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.4 }}
-              className="grid grid-cols-1 gap-3"
+              className="grid grid-cols-1 gap-2.5"
             >
               {foodGroups.map(({ key, items, Icon, chip, pill, title, empty }) => (
                 <div key={key} className={`${cardCls} overflow-hidden`}>
-                  <div className="flex items-center gap-3 px-4 pt-4 pb-3">
-                    <div className={`h-10 w-10 shrink-0 rounded-xl flex items-center justify-center ${chip}`}>
+                  <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
+                    <div className={`h-9 w-9 shrink-0 rounded-xl flex items-center justify-center ${chip}`}>
                       <Icon className="h-5 w-5" />
                     </div>
                     <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">{title}</h4>
@@ -326,7 +326,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
                   ) : (
                     <div className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
                       {items.slice(0, 5).map((food, i) => (
-                        <div key={i} className="min-h-[48px] px-4 py-2.5 flex justify-between items-center gap-3">
+                        <div key={i} className="min-h-[42px] px-4 py-2.5 flex justify-between items-center gap-2.5">
                           <span className="min-w-0 truncate text-sm font-medium text-slate-800 dark:text-slate-200">{food.name}</span>
                           <span className={`shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-full border whitespace-nowrap ${pill}`}>
                             {t('analysis.foodCountPeak', { count: food.count, peak: food.avgPeak }, `${food.count} logs • ${food.avgPeak} mg/dL peak`)}
@@ -351,18 +351,18 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
                 <LineChart className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t('analysis.mealSpikeAnalyzer', 'Meal Spike Analyzer')}</h3>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('analysis.mealSpikeAnalyzer', 'Meal Spike Analyzer')}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">{t('analysis.mealSpikeCaption', 'Glucose before and after each logged meal')}</p>
               </div>
             </div>
 
             <div className="space-y-3">
               {spikeLogs.length === 0 ? (
-                <div className={`${cardCls} p-6 flex flex-col items-center text-center`}>
-                  <div className="h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mb-3">
+                <div className={`${cardCls} p-5 flex flex-col items-center text-center`}>
+                  <div className="h-9 w-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mb-3">
                     <LineChart className="h-5 w-5" />
                   </div>
-                  <p className="text-[13px] text-slate-500 dark:text-slate-400 max-w-xs leading-relaxed">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs leading-relaxed">
                     {t('analysis.noMealAnalysisAvailable', 'No meal analysis available. Upload a report and log food to view spikes.')}
                   </p>
                 </div>
@@ -375,7 +375,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
                       whileHover={{ scale: 1.01 }}
                       className={`${cardCls} p-4`}
                     >
-                      <div className="flex justify-between items-start gap-3 mb-3">
+                      <div className="flex justify-between items-start gap-2.5 mb-3">
                         <div className="min-w-0">
                           <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{log.name}</h4>
                           <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -413,7 +413,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
                       </div>
 
                       {/* User Feedback Panel */}
-                      <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                      <div className="flex items-center justify-between gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
                         <span className="min-w-0 text-xs text-slate-500 dark:text-slate-400">{t('analysis.spikeAccurateQ', 'Was this spike accurate?')}</span>
 
                         {log.feedback ? (
@@ -456,13 +456,13 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
 
       {showAnalysisRangeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 w-full max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-xl animate-scaleIn text-slate-800 dark:text-slate-100">
-            <div className="flex items-start gap-3 mb-2">
-              <div className="h-10 w-10 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-primary-light flex items-center justify-center">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 w-full max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-xl animate-scaleIn text-slate-800 dark:text-slate-100">
+            <div className="flex items-start gap-2.5 mb-2">
+              <div className="h-9 w-9 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-primary-light flex items-center justify-center">
                 <CalendarRange className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t('analysis.selectFoodRange', 'Select Food Analysis Range')}</h3>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('analysis.selectFoodRange', 'Select Food Analysis Range')}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('analysis.chooseDatesDesc', 'Choose dates to analyze top safe/avoid foods and meal spikes.')}</p>
               </div>
             </div>
@@ -476,7 +476,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
                   type="date"
                   value={customFrom || '2025-03-26'}
                   onChange={(e) => setCustomFrom(e.target.value)}
-                  className="w-full h-11 text-sm font-medium text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+                  className="w-full h-10 text-sm font-medium text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                 />
               </div>
 
@@ -488,16 +488,16 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
                   type="date"
                   value={customTo || '2025-04-08'}
                   onChange={(e) => setCustomTo(e.target.value)}
-                  className="w-full h-11 text-sm font-medium text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+                  className="w-full h-10 text-sm font-medium text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                 />
               </div>
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowAnalysisRangeModal(false)}
-                className="flex-1 h-11 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-xl whitespace-nowrap transition-colors"
+                className="flex-1 h-10 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-xl whitespace-nowrap transition-colors"
               >
                 {t('common.cancel', 'Cancel')}
               </button>
@@ -509,7 +509,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
                   setRange('custom');
                   setShowAnalysisRangeModal(false);
                 }}
-                className="flex-1 h-11 px-3 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl whitespace-nowrap transition-colors"
+                className="flex-1 h-10 px-3 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl whitespace-nowrap transition-colors"
               >
                 {t('common.applyRange', 'Apply Range')}
               </button>

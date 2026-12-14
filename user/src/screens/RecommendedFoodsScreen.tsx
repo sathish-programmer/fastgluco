@@ -61,10 +61,10 @@ export const RecommendedFoodsScreen: React.FC<Props> = ({ onBack }) => {
     <div className="pb-28 pt-3 px-4 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors">
       {/* Sub-Header Navigation Bar */}
       <div className="mb-5 flex items-center justify-between bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <button 
             onClick={onBack}
-            className="h-10 w-10 flex items-center justify-center shrink-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/80 active:scale-95 transition-all cursor-pointer"
+            className="h-9 w-9 flex items-center justify-center shrink-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/80 active:scale-95 transition-all cursor-pointer"
             title={t('common.back')}
             aria-label={t('common.back', 'Back')}
           >
@@ -72,7 +72,7 @@ export const RecommendedFoodsScreen: React.FC<Props> = ({ onBack }) => {
           </button>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white leading-tight truncate">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight truncate">
                 {t('recFoods.title', 'Doctor Recommended')}
               </h2>
               <span className="text-[11px] font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/25 px-2 py-0.5 rounded-full flex items-center gap-1 whitespace-nowrap shrink-0">
@@ -88,16 +88,16 @@ export const RecommendedFoodsScreen: React.FC<Props> = ({ onBack }) => {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20 gap-3">
+        <div className="flex flex-col items-center justify-center py-20 gap-2.5">
           <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent"></div>
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('recFoods.loading', 'Loading recommended foods...')}</span>
         </div>
       ) : foods.length === 0 ? (
-        <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/70 dark:border-slate-800 p-6 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]">
-          <div className="h-12 w-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3">
+        <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/70 dark:border-slate-800 p-5 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]">
+          <div className="h-10 w-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3">
             <Leaf className="h-6 w-6" />
           </div>
-          <h4 className="text-base font-semibold text-slate-900 dark:text-white">{t('recFoods.noRecs', 'No Recommendations Yet')}</h4>
+          <h4 className="text-sm font-semibold text-slate-900 dark:text-white">{t('recFoods.noRecs', 'No Recommendations Yet')}</h4>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
             {t('recFoods.comingSoonDesc', 'Our clinical nutrition specialists will publish verified genuine foods for your profile soon.')}
           </p>
@@ -109,7 +109,7 @@ export const RecommendedFoodsScreen: React.FC<Props> = ({ onBack }) => {
               <span className="h-8 w-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <Leaf className="h-4 w-4" />
               </span>
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {category}
               </h3>
             </div>
@@ -120,7 +120,7 @@ export const RecommendedFoodsScreen: React.FC<Props> = ({ onBack }) => {
                   key={food._id} 
                   className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-[18px] shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] hover:border-slate-300 dark:hover:border-slate-700 transition-all space-y-3"
                 >
-                  <div className="flex items-start gap-3">
+                  <div className="flex items-start gap-2.5">
                     <div className="relative w-16 h-16 shrink-0 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 overflow-hidden flex items-center justify-center">
                       {food.image ? (
                         <img 
@@ -135,7 +135,7 @@ export const RecommendedFoodsScreen: React.FC<Props> = ({ onBack }) => {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-slate-900 dark:text-white text-sm sm:text-base leading-snug">
+                      <h4 className="font-semibold text-slate-900 dark:text-white text-sm sm:text-sm leading-snug">
                         {food.productName}
                       </h4>
                       {food.certifications && (

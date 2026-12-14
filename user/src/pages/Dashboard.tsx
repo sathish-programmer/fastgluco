@@ -54,7 +54,7 @@ const StabilityScoreGauge: React.FC<StabilityScoreGaugeProps> = ({ percentage, s
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-none">
+        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-none">
           {Math.round(clampedPercentage)}%
         </span>
         <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
@@ -1023,7 +1023,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
           <div className="flex items-baseline justify-between mb-1">
             <span className="text-xs font-semibold text-slate-400">{t('dash.glucoseLevel', 'Glucose Level:')}</span>
             <div className="flex items-baseline gap-1">
-              <span className="text-lg font-semibold text-white tracking-tight">{val}</span>
+              <span className="text-base font-semibold text-white tracking-tight">{val}</span>
               <span className="text-[11px] font-bold text-slate-400">mg/dL</span>
             </div>
           </div>
@@ -1073,7 +1073,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.4 }}
-        className="flex items-center justify-between gap-3 mb-5"
+        className="flex items-center justify-between gap-2.5 mb-5"
       >
         <div className="min-w-0 flex-1 pr-2">
           <span className="text-xs text-slate-500 dark:text-slate-400 block">
@@ -1095,12 +1095,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => fetchDashboardData()}
-            className="h-10 w-10 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-slate-200/70 dark:border-slate-800 rounded-xl flex items-center justify-center transition-colors active:scale-95 cursor-pointer shrink-0"
+            className="h-9 w-9 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-slate-200/70 dark:border-slate-800 rounded-xl flex items-center justify-center transition-colors active:scale-95 cursor-pointer shrink-0"
             title="Refresh Data"
           >
             <RefreshCw className="h-4 w-4" />
           </button>
-          <div className="h-10 w-10 bg-primary text-white rounded-xl flex items-center justify-center font-semibold text-sm shrink-0">
+          <div className="h-9 w-9 bg-primary text-white rounded-xl flex items-center justify-center font-semibold text-sm shrink-0">
             {user?.name ? user.name.charAt(0).toUpperCase() : 'P'}
           </div>
         </div>
@@ -1115,15 +1115,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
           whileHover={{ scale: 1.005 }}
           whileTap={{ scale: 0.99 }}
           onClick={onBackToTugOfWar}
-          className="w-full mb-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none p-4 flex items-center justify-between gap-3 text-left hover:border-blue-300 dark:hover:border-blue-700 transition-colors duration-200 cursor-pointer group"
+          className="w-full mb-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none p-4 flex items-center justify-between gap-2.5 text-left hover:border-blue-300 dark:hover:border-blue-700 transition-colors duration-200 cursor-pointer group"
         >
-          <div className="flex-1 min-w-0 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center shrink-0 text-primary dark:text-blue-400">
+          <div className="flex-1 min-w-0 flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-xl bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center shrink-0 text-primary dark:text-blue-400">
               <Scale className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-0.5">
-                <span className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">{t('dash.cellularDefenseStrength', 'Cellular Defense Strength')}</span>
+                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('dash.cellularDefenseStrength', 'Cellular Defense Strength')}</span>
                 <span className="flex items-center gap-1 text-[11px] font-medium bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full shrink-0">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                   {t('dash.live', 'Live')}
@@ -1148,7 +1148,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
 
       {/* Offline sync message */}
       {offlineMealsCount > 0 && (
-        <div className="mb-4 p-4 bg-teal-50/70 dark:bg-teal-500/10 border border-teal-200/80 dark:border-teal-500/25 rounded-2xl flex items-center justify-between gap-3 animate-slide-in">
+        <div className="mb-4 p-4 bg-teal-50/70 dark:bg-teal-500/10 border border-teal-200/80 dark:border-teal-500/25 rounded-2xl flex items-center justify-between gap-2.5 animate-slide-in">
           <div className="flex items-center space-x-3 text-teal-800 dark:text-teal-200 text-sm font-medium">
             <Info className="h-5 w-5 text-teal-600 shrink-0" />
             <span>{t('dash.offlineMealsQueued', { count: offlineMealsCount }, `${offlineMealsCount} meal log(s) queued offline.`)}</span>
@@ -1170,14 +1170,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
 
       {/* Upcoming Confirmed Appointment Alert Banner */}
       {upcomingAppt && !isApptDismissed && (
-        <div className="bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 rounded-2xl p-4 mb-4 flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="h-10 w-10 bg-emerald-100 dark:bg-emerald-500/15 rounded-xl text-emerald-600 dark:text-emerald-400 shrink-0 flex items-center justify-center">
+        <div className="bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 rounded-2xl p-4 mb-4 flex items-start justify-between gap-2.5">
+          <div className="flex items-start gap-2.5">
+            <div className="h-9 w-9 bg-emerald-100 dark:bg-emerald-500/15 rounded-xl text-emerald-600 dark:text-emerald-400 shrink-0 flex items-center justify-center">
               <Calendar className="h-5 w-5" />
             </div>
             <div>
               <h4 className="font-semibold text-emerald-800 dark:text-emerald-300 text-sm">{t('dash.upcomingApptScheduled', 'Upcoming Consultation Scheduled')}</h4>
-              <p className="text-[13px] text-emerald-700 dark:text-emerald-400 mt-1 leading-relaxed">
+              <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-1 leading-relaxed">
                 {t('dash.yourApptWith', 'Your appointment with')} <strong>Dr. {upcomingAppt.doctorId?.name || t('common.specialist', 'Specialist')}</strong> {t('appointmentScheduledOn')} <strong>{upcomingAppt.date}</strong> {t('appointmentAtTime')} <strong>{upcomingAppt.time}</strong>.
               </p>
               {upcomingAppt.meetingLink && (
@@ -1212,7 +1212,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2, duration: 0.5 }}
-        className="flex flex-col gap-3 mb-4"
+        className="flex flex-col gap-2.5 mb-4"
       >
 
         {/* Stability Card (Full-width, premium layout) */}
@@ -1230,7 +1230,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
           {/* Details */}
           <div className="flex flex-col justify-between flex-grow text-left py-0.5">
             <div className="flex items-center justify-between">
-              <span className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">{t('dash.stabilityScore', 'Stability Score')}</span>
+              <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('dash.stabilityScore', 'Stability Score')}</span>
               <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full ${
                   stability.status === 'Goal Achieved'
                     ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
@@ -1248,7 +1248,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
               </span>
             </div>
             <div className="mt-1 flex items-baseline space-x-1">
-              <span className="text-[26px] font-semibold text-slate-900 dark:text-slate-100 leading-tight">{stability.hours}</span>
+              <span className="text-xl font-semibold text-slate-900 dark:text-slate-100 leading-tight">{stability.hours}</span>
               <span className="text-xs text-slate-500 dark:text-slate-400">{stability.unitText}</span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 border-t border-slate-100 dark:border-slate-800 pt-1.5">
@@ -1258,7 +1258,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
         </motion.div>
 
         {/* Supporting Metrics (Glucose & In Range side-by-side) */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2.5">
           {/* Glucose Card */}
           {(() => {
             let displayGlucose: number | null = null;
@@ -1290,14 +1290,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
             return (
               <div className={`p-3.5 rounded-2xl border ${cardStyle} flex flex-col justify-between min-w-0 transition-colors`}>
                 <div className="flex justify-between items-center gap-2">
-                  <span className="text-[13px] font-semibold text-pink-700 dark:text-pink-300 truncate">
+                  <span className="text-xs font-semibold text-pink-700 dark:text-pink-300 truncate">
                     {cardLabel}
                   </span>
                   <Activity className="h-4 w-4 text-pink-500 dark:text-pink-400 shrink-0" />
                 </div>
 
                 <div className="my-2 flex items-baseline gap-1">
-                  <span className="text-[26px] font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">{displayGlucose || '--'}</span>
+                  <span className="text-xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">{displayGlucose || '--'}</span>
                   <span className="text-xs text-slate-500 dark:text-slate-400">mg/dL</span>
                 </div>
 
@@ -1354,12 +1354,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
             return (
               <motion.div className="p-3.5 rounded-2xl border bg-emerald-50/70 border-emerald-200/80 dark:bg-emerald-500/10 dark:border-emerald-500/25 flex flex-col justify-between min-w-0 transition-colors">
                 <div className="flex justify-between items-center gap-2">
-                  <span className="text-[13px] font-semibold text-emerald-700 dark:text-emerald-300 truncate">{t('dash.inRange', 'In Range')}</span>
+                  <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 truncate">{t('dash.inRange', 'In Range')}</span>
                   <TrendingUp className="h-4 w-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
                 </div>
 
                 <div className="my-2 flex items-baseline gap-1">
-                  <span className="text-[26px] font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">{displayTir != null ? displayTir : '--'}%</span>
+                  <span className="text-xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">{displayTir != null ? displayTir : '--'}%</span>
                   <span className="text-xs text-slate-500 dark:text-slate-400">time</span>
                 </div>
 
@@ -1395,7 +1395,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
 
           return (
             <>
-              <div className="mb-3.5 flex flex-col gap-3">
+              <div className="mb-3.5 flex flex-col gap-2.5">
                 {/* Row 1: Title & compact date stepper pill */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
@@ -1403,7 +1403,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                     </div>
-                    <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                       {t('dashboard.glucoseCurve', 'Glucose Curve')}
                     </h3>
                   </div>
@@ -1475,7 +1475,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                     <button
                       key={mode}
                       onClick={() => mode === 'custom' ? setShowRangeModal(true) : setDateRange(mode)}
-                      className={`h-8 min-w-0 flex items-center justify-center gap-1 px-1 text-[13px] font-medium whitespace-nowrap rounded-lg transition-colors cursor-pointer ${
+                      className={`h-8 min-w-0 flex items-center justify-center gap-1 px-1 text-xs font-medium whitespace-nowrap rounded-lg transition-colors cursor-pointer ${
                         dateRange === mode
                           ? 'bg-white dark:bg-slate-700 text-primary dark:text-white shadow-sm font-semibold'
                           : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
@@ -1578,10 +1578,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
 
               {!hasData ? (
                 <div className="w-full flex flex-col items-center justify-center text-center bg-slate-50/60 dark:bg-slate-800/30 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700/70 px-4 py-6">
-                  <div className="h-12 w-12 mb-3 flex items-center justify-center rounded-2xl bg-blue-50 dark:bg-primary/15 text-primary">
+                  <div className="h-10 w-10 mb-3 flex items-center justify-center rounded-2xl bg-blue-50 dark:bg-primary/15 text-primary">
                     <Activity className="h-6 w-6" />
                   </div>
-                  <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {t('dashboard.noDataAvailableFor', 'No Data Available for')} {
                       dateRange === 'day' 
                         ? (selectedDate === getTodayDateStr() ? t('dashboard.today', 'Today') : `${t('dashboard.selectedDate', 'Selected Date')} (${selectedDate})`) 
@@ -1592,7 +1592,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                             : t('common.customRange', 'Custom Range')
                     }
                   </p>
-                  <p className="text-[13px] leading-snug text-slate-500 dark:text-slate-400 mt-1 text-center max-w-[260px] mb-4">{t('dash.uploadCgmPrompt', 'Upload a CGM CSV or PDF report to view continuous glucose insights.')}</p>
+                  <p className="text-xs leading-snug text-slate-500 dark:text-slate-400 mt-1 text-center max-w-[260px] mb-4">{t('dash.uploadCgmPrompt', 'Upload a CGM CSV or PDF report to view continuous glucose insights.')}</p>
                   <button
                     onClick={() => onNavigateToTab('Reports')}
                     className="h-10 px-4 bg-primary hover:bg-primary-dark text-white font-semibold text-sm rounded-xl transition-colors active:scale-[0.98] flex items-center gap-2 cursor-pointer"
@@ -1677,11 +1677,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
       <div className="space-y-4 mb-4">
         {/* Calorie Tracker Card */}
         <div className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none p-4 transition-colors duration-300">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="h-10 w-10 rounded-xl bg-orange-50 dark:bg-orange-500/15 text-orange-500 dark:text-orange-400 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2.5 mb-3">
+            <div className="h-9 w-9 rounded-xl bg-orange-50 dark:bg-orange-500/15 text-orange-500 dark:text-orange-400 flex items-center justify-center shrink-0">
               <Flame className="h-5 w-5" />
             </div>
-            <h4 className="flex-1 min-w-0 text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
+            <h4 className="flex-1 min-w-0 text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
               {t('caloriesTracker')}
             </h4>
             <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 shrink-0">
@@ -1703,11 +1703,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
         {/* Hydration Tracker Card */}
         {enableHydration && (
           <div className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none p-4 transition-colors duration-300">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="h-10 w-10 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-500 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="h-9 w-9 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-500 dark:text-sky-400 flex items-center justify-center shrink-0">
                 <Droplets className="h-5 w-5" />
               </div>
-              <h4 className="flex-1 min-w-0 text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
+              <h4 className="flex-1 min-w-0 text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                 {t('hydrationProgress')}
               </h4>
               <span className="text-sm font-semibold text-sky-600 dark:text-sky-400 shrink-0">
@@ -1752,20 +1752,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
         <motion.div 
           className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none p-4"
         >
-          <div className="flex items-center gap-3 mb-3">
-            <div className="h-10 w-10 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2.5 mb-3">
+            <div className="h-9 w-9 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
               <HeartHandshake className="h-5 w-5" />
             </div>
-            <h4 className="flex-1 min-w-0 text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+            <h4 className="flex-1 min-w-0 text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">
               {t('caregiverStressSupport')}
             </h4>
             <span className="text-[11px] font-medium text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-500/15 px-2 py-0.5 rounded-full shrink-0">
               {t('dashboard.mentalHealthBadge', 'Mental Health')}
             </span>
           </div>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex-1">
-              <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {t('dashboard.caregiverStressDesc', 'Caring for a loved one with cancer can be challenging. Connect with a psycho-oncologist to support your mental well-being and get professional guidance.')}
               </p>
             </div>
@@ -1774,7 +1774,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                 setPendingRecommendationId('pending_Psycho-Oncologist_Caregiver stress support');
                 onNavigateToTab('Book Appointment');
               }}
-              className="w-full sm:w-auto min-h-11 bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition-colors shrink-0"
+              className="w-full sm:w-auto min-h-10 bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition-colors shrink-0"
             >
               {t('dashboard.consultPsychoOncologist', 'Consult & Connect to a Psycho-Oncologist')}
             </button>
@@ -1785,11 +1785,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
         <motion.div 
           className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none p-4"
         >
-          <div className="flex items-center gap-3 mb-3">
-            <div className="h-10 w-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-500 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2.5 mb-3">
+            <div className="h-9 w-9 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-500 dark:text-amber-400 flex items-center justify-center shrink-0">
               <Lightbulb className="h-5 w-5" />
             </div>
-            <h4 className="flex-1 min-w-0 text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
+            <h4 className="flex-1 min-w-0 text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
               {t('lifestyleInsight')}
             </h4>
             <span className="text-[11px] font-medium text-primary dark:text-blue-300 bg-blue-50 dark:bg-blue-500/15 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
@@ -1798,7 +1798,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
             </span>
           </div>
           <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 p-3.5 rounded-xl">
-            <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
               {getLocalizedInsight(healthInsight)}
             </p>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-3 pt-2 border-t border-slate-200/70 dark:border-slate-700 leading-relaxed">
@@ -1809,12 +1809,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
       </div>
 
       {/* Quick Access Control Buttons */}
-      <div className={`grid grid-cols-2 sm:${enableWorkout ? 'grid-cols-4' : 'grid-cols-3'} gap-3 mb-4`}>
+      <div className={`grid grid-cols-2 sm:${enableWorkout ? 'grid-cols-4' : 'grid-cols-3'} gap-2.5 mb-4`}>
         <button
           onClick={() => onNavigateToTab('Food Log')}
-          className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-[13px] font-semibold py-4 px-3 active:scale-95 transition-colors duration-200 flex flex-col items-center gap-2"
+          className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold py-4 px-3 active:scale-95 transition-colors duration-200 flex flex-col items-center gap-2"
         >
-          <div className="h-10 w-10 flex items-center justify-center bg-blue-50 dark:bg-blue-500/15 rounded-xl text-primary dark:text-blue-400">
+          <div className="h-9 w-9 flex items-center justify-center bg-blue-50 dark:bg-blue-500/15 rounded-xl text-primary dark:text-blue-400">
             <Plus className="h-5 w-5" />
           </div>
           <span>{t('addFoodBtn')}</span>
@@ -1822,9 +1822,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
 
         <button
           onClick={() => setShowGlucoseModal(true)}
-          className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-[13px] font-semibold py-4 px-3 active:scale-95 transition-colors duration-200 flex flex-col items-center gap-2"
+          className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold py-4 px-3 active:scale-95 transition-colors duration-200 flex flex-col items-center gap-2"
         >
-          <div className="h-10 w-10 flex items-center justify-center bg-pink-50 dark:bg-pink-500/15 rounded-xl text-pink-500 dark:text-pink-400">
+          <div className="h-9 w-9 flex items-center justify-center bg-pink-50 dark:bg-pink-500/15 rounded-xl text-pink-500 dark:text-pink-400">
             <Activity className="h-5 w-5" />
           </div>
           <span>{t('logGlucoseBtn')}</span>
@@ -1833,9 +1833,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
         {enableWorkout && (
           <button
             onClick={() => setShowActivityModal(true)}
-            className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-[13px] font-semibold py-4 px-3 active:scale-95 transition-colors duration-200 flex flex-col items-center gap-2"
+            className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold py-4 px-3 active:scale-95 transition-colors duration-200 flex flex-col items-center gap-2"
           >
-            <div className="h-10 w-10 flex items-center justify-center bg-amber-50 dark:bg-amber-500/15 rounded-xl text-amber-500 dark:text-amber-400">
+            <div className="h-9 w-9 flex items-center justify-center bg-amber-50 dark:bg-amber-500/15 rounded-xl text-amber-500 dark:text-amber-400">
               <Dumbbell className="h-5 w-5" />
             </div>
             <span>{t('workoutBtn')}</span>
@@ -1844,9 +1844,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
 
         <button
           onClick={() => onNavigateToTab('Reports')}
-          className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-[13px] font-semibold py-4 px-3 active:scale-95 transition-colors duration-200 flex flex-col items-center gap-2"
+          className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold py-4 px-3 active:scale-95 transition-colors duration-200 flex flex-col items-center gap-2"
         >
-          <div className="h-10 w-10 flex items-center justify-center bg-cyan-50 dark:bg-cyan-500/15 rounded-xl text-cyan-600 dark:text-cyan-400">
+          <div className="h-9 w-9 flex items-center justify-center bg-cyan-50 dark:bg-cyan-500/15 rounded-xl text-cyan-600 dark:text-cyan-400">
             <FileUp className="h-5 w-5" />
           </div>
           <span>{t('cgmCsvBtn')}</span>
@@ -1855,14 +1855,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
 
       <div
         onClick={() => onNavigateToTab('Reports')}
-        className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 group"
+        className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none p-4 flex items-center justify-between gap-2.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 group"
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="h-10 w-10 flex items-center justify-center bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-400 rounded-xl shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="h-9 w-9 flex items-center justify-center bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-400 rounded-xl shrink-0">
             <FileUp className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 truncate">{t('dash.uploadedReports', 'Uploaded Reports')}</h4>
+            <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{t('dash.uploadedReports', 'Uploaded Reports')}</h4>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">{t('dash.cgmHistoryDetails', 'CGM history & sync details')}</p>
           </div>
         </div>
@@ -1877,9 +1877,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
 
       {showGlucoseModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 w-full max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.35)] animate-scaleIn text-slate-800 dark:text-slate-100">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-1">{t('dash.logGlucoseReading', 'Log Glucose Reading')}</h3>
-            <p className="text-[13px] text-slate-500 dark:text-slate-400 mb-5">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 w-full max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.35)] animate-scaleIn text-slate-800 dark:text-slate-100">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">{t('dash.logGlucoseReading', 'Log Glucose Reading')}</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
               {t('dash.logManualReadingPrompt', 'Enter a manual blood glucose reading from your glucometer.')}
             </p>
 
@@ -1895,7 +1895,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                   placeholder="e.g. 105"
                   value={manualGlucose}
                   onChange={(e) => setManualGlucose(e.target.value)}
-                  className="w-full h-11 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
+                  className="w-full h-10 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
                 />
               </div>
 
@@ -1907,7 +1907,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                   type="datetime-local"
                   value={manualTimestamp}
                   onChange={(e) => setManualTimestamp(e.target.value)}
-                  className="w-full h-11 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
+                  className="w-full h-10 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
                 />
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 block">
                   Leave empty to use current time
@@ -1918,14 +1918,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                 <button
                   type="button"
                   onClick={() => setShowGlucoseModal(false)}
-                  className="flex-1 h-11 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
+                  className="flex-1 h-10 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
                 >
                   {t('common.cancel', 'Cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submittingGlucose}
-                  className="flex-1 h-11 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center disabled:opacity-50"
+                  className="flex-1 h-10 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center disabled:opacity-50"
                 >
                   {submittingGlucose ? t('common.saving', 'Saving...') : t('dash.saveGlucose', 'Save Glucose')}
                 </button>
@@ -1937,12 +1937,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
 
       {showDieticianModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 w-full max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.35)] animate-scaleIn text-slate-800 dark:text-slate-100 text-center">
-            <div className="mx-auto h-12 w-12 bg-amber-50 dark:bg-amber-500/15 text-amber-500 dark:text-amber-400 rounded-xl flex items-center justify-center mb-3">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 w-full max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.35)] animate-scaleIn text-slate-800 dark:text-slate-100 text-center">
+            <div className="mx-auto h-10 w-10 bg-amber-50 dark:bg-amber-500/15 text-amber-500 dark:text-amber-400 rounded-xl flex items-center justify-center mb-3">
               <Salad className="h-6 w-6" />
             </div>
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-1">{t('dash.consultDietician', 'Consult a Dietician')}</h3>
-            <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">{t('dash.consultDietician', 'Consult a Dietician')}</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
               {t('dash.cgm14HoursWarning', 'Your CGM data shows you are not able to achieve a blood sugar level of <90 mg/dL for at least 14 hours. We highly recommend consulting a dietician.')}
             </p>
             <div className="flex flex-col gap-2">
@@ -1952,7 +1952,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                   setPendingRecommendationId(`pending_Dietician_High glucose levels (unable to maintain <90 mg/dL for 14 hours)`);
                   onNavigateToTab('Book Appointment');
                 }}
-                className="w-full h-11 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors"
+                className="w-full h-10 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors"
               >
                 {t('dash.bookDieticianConsult', 'Book Dietician Consult')}
               </button>
@@ -1961,7 +1961,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                   setShowDieticianModal(false);
                   setDieticianModalDismissed(true);
                 }}
-                className="w-full h-11 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
+                className="w-full h-10 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
               >
                 {t('dash.dismiss', 'Dismiss')}
               </button>
@@ -1972,14 +1972,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
 
       {showRangeModal && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 w-full sm:max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-[0_-8px_30px_-12px_rgba(15,23,42,0.25)] animate-scaleIn text-slate-800 dark:text-slate-100">
-            <div className="flex items-start gap-3 mb-1">
-              <div className="h-10 w-10 shrink-0 flex items-center justify-center bg-blue-50 dark:bg-primary/15 rounded-2xl text-primary">
+          <div className="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-5 w-full sm:max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-[0_-8px_30px_-12px_rgba(15,23,42,0.25)] animate-scaleIn text-slate-800 dark:text-slate-100">
+            <div className="flex items-start gap-2.5 mb-1">
+              <div className="h-9 w-9 shrink-0 flex items-center justify-center bg-blue-50 dark:bg-primary/15 rounded-2xl text-primary">
                 <CalendarRange className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t('dash.selectDateRange', 'Select Date Range')}</h3>
-                <p className="text-[13px] leading-snug text-slate-500 dark:text-slate-400 mt-0.5">{t('dash.chooseDatesFilter', 'Choose start and end dates to filter your glucose readings.')}</p>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('dash.selectDateRange', 'Select Date Range')}</h3>
+                <p className="text-xs leading-snug text-slate-500 dark:text-slate-400 mt-0.5">{t('dash.chooseDatesFilter', 'Choose start and end dates to filter your glucose readings.')}</p>
               </div>
             </div>
 
@@ -2002,7 +2002,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                         type="date"
                         value={customStartDate || defaultStart}
                         onChange={(e) => setCustomStartDate(e.target.value)}
-                        className="w-full h-11 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
+                        className="w-full h-10 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
                       />
                     </div>
 
@@ -2014,7 +2014,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                         type="date"
                         value={customEndDate || defaultEnd}
                         onChange={(e) => setCustomEndDate(e.target.value)}
-                        className="w-full h-11 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
+                        className="w-full h-10 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
                       />
                     </div>
                   </>
@@ -2026,7 +2026,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
               <button
                 type="button"
                 onClick={() => setShowRangeModal(false)}
-                className="flex-1 h-11 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
+                className="flex-1 h-10 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
               >
                 Cancel
               </button>
@@ -2045,7 +2045,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                   setDateRange('custom');
                   setShowRangeModal(false);
                 }}
-                className="flex-1 h-11 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors"
+                className="flex-1 h-10 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors"
               >
                 Apply range
               </button>
@@ -2056,9 +2056,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
 
       {showActivityModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 w-full max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.35)] animate-scaleIn text-slate-800 dark:text-slate-100 max-h-[90vh] overflow-y-auto">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-1">{t('dash.logWorkoutSteps', 'Log Workout / Steps')}</h3>
-            <p className="text-[13px] text-slate-500 dark:text-slate-400 mb-5">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 w-full max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.35)] animate-scaleIn text-slate-800 dark:text-slate-100 max-h-[90vh] overflow-y-auto">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">{t('dash.logWorkoutSteps', 'Log Workout / Steps')}</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
               Record physical activity to correlate with your glucose response curve.
             </p>
 
@@ -2070,7 +2070,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                 <select
                   value={activityType}
                   onChange={(e) => setActivityType(e.target.value)}
-                  className="w-full h-11 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
+                  className="w-full h-10 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
                 >
                   <option value="Walk">{t('workoutWalk')}</option>
                   <option value="Run">{t('workoutRun')}</option>
@@ -2082,7 +2082,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                     Duration (mins)
@@ -2094,7 +2094,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                     min="1"
                     value={activityDuration}
                     onChange={(e) => setActivityDuration(e.target.value)}
-                    className="w-full h-11 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
+                    className="w-full h-10 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
                   />
                 </div>
                 <div>
@@ -2107,12 +2107,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                     placeholder="e.g. 3000"
                     value={activitySteps}
                     onChange={(e) => setActivitySteps(e.target.value)}
-                    className="w-full h-11 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
+                    className="w-full h-10 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                     Est. Calories
@@ -2123,7 +2123,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                     placeholder="e.g. 150"
                     value={activityCalories}
                     onChange={(e) => setActivityCalories(e.target.value)}
-                    className="w-full h-11 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
+                    className="w-full h-10 text-sm font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
                   />
                 </div>
                 <div>
@@ -2134,7 +2134,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                     type="datetime-local"
                     value={activityTimestamp}
                     onChange={(e) => setActivityTimestamp(e.target.value)}
-                    className="w-full h-11 text-xs font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
+                    className="w-full h-10 text-xs font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
                   />
                 </div>
               </div>
@@ -2144,7 +2144,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                   type="button"
                   onClick={handleSyncHealth}
                   disabled={submittingActivity}
-                  className="w-full h-11 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/25 text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 active:scale-95"
+                  className="w-full h-10 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/25 text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 active:scale-95"
                 >
                   <Smartphone className="h-4 w-4" />
                   <span>{t('syncWearablesTitle')}</span>
@@ -2155,14 +2155,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                 <button
                   type="button"
                   onClick={() => setShowActivityModal(false)}
-                  className="flex-1 h-11 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
+                  className="flex-1 h-10 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
                 >
                   {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submittingActivity}
-                  className="flex-1 h-11 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center disabled:opacity-50"
+                  className="flex-1 h-10 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center disabled:opacity-50"
                 >
                   {submittingActivity ? t('common.saving') : t('saveActivity')}
                 </button>
@@ -2174,7 +2174,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
 
       {isChartExpanded && (
         <div
-          className="fixed inset-0 z-[9999] bg-slate-950 flex flex-col p-4 md:p-6 transition-all duration-300 animate-fadeIn"
+          className="fixed inset-0 z-[9999] bg-slate-950 flex flex-col p-4 md:p-5 transition-all duration-300 animate-fadeIn"
           style={isLandscape ? {
             position: 'fixed',
             top: '50%',
@@ -2189,7 +2189,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
           <div className="flex justify-between items-center mb-4">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-semibold text-white">{t('dash.glucoseProfileFullView', 'Glucose Profile (Full View)')}</h3>
+                <h3 className="text-sm sm:text-base font-semibold text-white">{t('dash.glucoseProfileFullView', 'Glucose Profile (Full View)')}</h3>
                 <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded-full bg-primary/20 text-primary-light border border-primary/30">
                   {dateRange === 'day' ? selectedDate : dateRange === 'week' ? '7-Day AGP' : dateRange === 'month' ? '30-Day AGP' : 'Custom Period'}
                 </span>
@@ -2218,7 +2218,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
             </div>
           </div>
 
-          <div className="flex-1 bg-slate-900/60 rounded-3xl border border-slate-800/80 p-4 sm:p-5 flex flex-col justify-center shadow-2xl overflow-hidden">
+          <div className="flex-1 bg-slate-900/60 rounded-3xl border border-slate-800/80 p-4 sm:p-4 flex flex-col justify-center shadow-2xl overflow-hidden">
             {(() => {
               const fullData = formatChartData();
               const hasFullData = fullData.length > 0 && fullData.some(d => d.value != null);

@@ -20,7 +20,7 @@ declare global {
 // ── Presentational helpers (display only) ─────────────────────────────
 const cardCls = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm';
 const labelCls = 'text-xs font-semibold text-slate-500 dark:text-slate-400 block';
-const inputCls = 'w-full h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary dark:focus:border-blue-500 transition';
+const inputCls = 'w-full h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary dark:focus:border-blue-500 transition';
 const primaryBtnCls = 'h-12 rounded-2xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-1.5';
 
 const SectionTitle: React.FC<{
@@ -30,12 +30,12 @@ const SectionTitle: React.FC<{
   tone?: string;
   right?: React.ReactNode;
 }> = ({ icon: Icon, title, hint, tone = 'text-primary bg-blue-50 dark:text-blue-300 dark:bg-blue-500/10', right }) => (
-  <div className="flex items-center gap-3">
+  <div className="flex items-center gap-2.5">
     <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${tone}`}>
       <Icon className="h-[18px] w-[18px]" />
     </span>
     <div className="min-w-0 flex-1">
-      <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">{title}</h3>
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">{title}</h3>
       {hint && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{hint}</p>}
     </div>
     {right}
@@ -580,17 +580,17 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
 
       {/* Top bar */}
       <div className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/70 dark:border-slate-800 text-slate-900 dark:text-white">
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-3">
+        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-2.5">
           <button
             onClick={onBack}
             aria-label={t('common.back', 'Back')}
-            className="h-10 w-10 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0"
+            className="h-9 w-9 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-none truncate">{t('basket.checkoutShipping', 'Checkout & Shipping')}</p>
-            <h2 className="text-[17px] font-semibold text-slate-900 dark:text-white leading-tight mt-1 truncate">{t('basket.myHealthBasket', 'My Health Basket')}</h2>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight mt-1 truncate">{t('basket.myHealthBasket', 'My Health Basket')}</h2>
           </div>
           <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 shrink-0">
             <ShoppingBag className="h-3.5 w-3.5" />
@@ -620,13 +620,13 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                 {t('basket.directBrandDispatch', 'Direct Brand Dispatch')}
               </span>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white leading-tight">{t('basket.orderConfirmed', 'Order Confirmed!')}</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 max-w-sm mx-auto leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 max-w-sm mx-auto leading-relaxed">
                 {t('basket.receivedBy', { vendor: vendorDisplayName || t('basket.ourFulfillmentPartner', 'our fulfillment partner') }, `Your order has been received by ${vendorDisplayName || 'our fulfillment partner'} for precision packing and priority courier dispatch.`)}
               </p>
             </div>
           </div>
 
-          <div className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white rounded-3xl p-5 border border-blue-100 dark:border-slate-800">
+          <div className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white rounded-3xl p-4 border border-blue-100 dark:border-slate-800">
             <HealthBandPattern className="!text-primary dark:!text-blue-400" />
             {placedOrderId && (
               <div className="relative pb-4">
@@ -635,15 +635,15 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
               </div>
             )}
             <div className="relative rounded-2xl bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 px-4 divide-y divide-slate-100 dark:divide-slate-700 text-left">
-              <div className="flex items-start justify-between gap-3 py-3">
+              <div className="flex items-start justify-between gap-2.5 py-3">
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">{t('basket.destination', 'Destination')}</span>
                 <span className="text-sm font-semibold text-slate-900 dark:text-white text-right">{city}, {state} ({postalCode})</span>
               </div>
-              <div className="flex items-start justify-between gap-3 py-3">
+              <div className="flex items-start justify-between gap-2.5 py-3">
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">{t('basket.recipient', 'Recipient')}</span>
                 <span className="text-sm font-semibold text-slate-900 dark:text-white text-right">{patientName} ({patientPhone})</span>
               </div>
-              <div className="flex items-center justify-between gap-3 py-3">
+              <div className="flex items-center justify-between gap-2.5 py-3">
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">{t('basket.estimatedDelivery', 'Estimated Delivery')}</span>
                 <span className="rounded-full px-2.5 py-0.5 text-xs font-semibold bg-primary text-white text-right">{deliveryDate || deliveryEstimate || t('basket.defaultDeliveryWindow', '3 - 5 Business Days')}</span>
               </div>
@@ -665,7 +665,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
             </button>
             <button
               onClick={onBack}
-              className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold active:scale-[0.99] transition cursor-pointer"
+              className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold active:scale-[0.99] transition cursor-pointer"
             >
               {t('basket.continueShopping', 'Continue Shopping')}
             </button>
@@ -674,11 +674,11 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
       ) : basket.length === 0 ? (
         /* Empty Basket View */
         <div className={`${cardCls} px-6 py-12 text-center`}>
-          <div className="mx-auto h-14 w-14 rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center">
+          <div className="mx-auto h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center">
             <ShoppingBag className="h-7 w-7" />
           </div>
-          <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">{t('basket.emptyTitle', 'Your basket is empty')}</h3>
-          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">{t('basket.emptySubtitle', { vendor: vendorDisplayName || t('basket.ourPartnerBrands', 'our partner brands') }, `Discover fresh, clinical-grade nutrition from ${vendorDisplayName || 'our partner brands'}.`)}</p>
+          <h3 className="mt-4 text-sm font-semibold text-slate-900 dark:text-white">{t('basket.emptyTitle', 'Your basket is empty')}</h3>
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">{t('basket.emptySubtitle', { vendor: vendorDisplayName || t('basket.ourPartnerBrands', 'our partner brands') }, `Discover fresh, clinical-grade nutrition from ${vendorDisplayName || 'our partner brands'}.`)}</p>
           <button
             onClick={onBack}
             className={`${primaryBtnCls} mt-6 px-6 mx-auto`}
@@ -692,12 +692,12 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
         <div className="space-y-4">
 
             {/* "To pay" band (soft band under the white top bar) */}
-            <section className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-5 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
+            <section className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-4 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
               <HealthBandPattern className="!text-primary dark:!text-blue-400" />
-              <div className="relative flex items-start justify-between gap-3">
+              <div className="relative flex items-start justify-between gap-2.5">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('shopUi.toPay', 'To pay')}</p>
-                  <p className="text-[28px] font-bold text-slate-900 dark:text-white tabular-nums tracking-tight leading-tight mt-1">{curr}{finalTotal.toFixed(2)}</p>
+                  <p className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums tracking-tight leading-tight mt-1">{curr}{finalTotal.toFixed(2)}</p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('shopUi.allTaxesIncluded', 'All taxes & delivery included')}</p>
                 </div>
                 <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-primary dark:text-blue-300 shrink-0">
@@ -722,12 +722,12 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
             {/* Out of Stock Alert Banner */}
             {stockValidation?.hasOutOfStock && (
               <div className="rounded-2xl border border-rose-200 dark:border-rose-500/20 bg-rose-50 dark:bg-rose-500/10 p-4 space-y-3">
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-2.5">
                   <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-white text-rose-600 dark:bg-slate-900 dark:text-rose-300">
                     <AlertCircle className="h-[18px] w-[18px]" />
                   </span>
                   <div className="min-w-0">
-                    <h4 className="text-[15px] font-semibold text-rose-900 dark:text-rose-100 leading-tight">
+                    <h4 className="text-sm font-semibold text-rose-900 dark:text-rose-100 leading-tight">
                       {t('shopUi.outOfStockWarning', 'Out of Stock Warning')}
                     </h4>
                     <p className="text-xs text-rose-700 dark:text-rose-300 mt-1 leading-relaxed">
@@ -741,7 +741,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                 <button
                   type="button"
                   onClick={handleRemoveOutOfStockItems}
-                  className="w-full h-11 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Trash2 className="h-4 w-4" />
                   <span>{t('shopUi.removeSoldOutItems', 'Remove Sold Out Items')}</span>
@@ -784,7 +784,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                   return (
                     <div
                       key={idx}
-                      className={`flex gap-3 py-3.5 first:pt-2 last:pb-1 transition-colors ${
+                      className={`flex gap-2.5 py-3.5 first:pt-2 last:pb-1 transition-colors ${
                         isItemOutOfStock
                           ? '-mx-2 px-2 my-1 rounded-xl bg-rose-50 dark:bg-rose-500/10'
                           : isItemInsufficient
@@ -835,7 +835,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
 
                         <div className="flex items-end justify-between gap-2 mt-2">
                           <div className="min-w-0">
-                            <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 tabular-nums leading-none">{curr}{(price * p.qty).toFixed(2)}</p>
+                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums leading-none">{curr}{(price * p.qty).toFixed(2)}</p>
                             {p.qty > 1 && (
                               <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500 tabular-nums mt-1">
                                 {t('shopUi.eachPrice', { price: `${curr}${price.toFixed(2)}` }, `${curr}${price.toFixed(2)} each`)}
@@ -887,7 +887,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
             </div>
 
             {/* Recipient & Delivery Address */}
-            <section className={`${cardCls} p-4 space-y-4`}>
+            <section className={`${cardCls} p-4 space-y-3`}>
               <SectionTitle
                 icon={MapPin}
                 tone="bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300"
@@ -895,7 +895,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                 hint={t('basket.usedForCourier', 'Used for Courier Dispatch')}
               />
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 {/* Recipient Name */}
                 <div className="col-span-2 sm:col-span-1 space-y-1.5">
                   <label className={labelCls}>{t('shopUi.recipientName', 'Recipient Full Name')}</label>
@@ -967,7 +967,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                       placeholder="e.g. 560075"
                       value={postalCode}
                       onChange={(e) => setPostalCode(e.target.value.replace(/\D/g, ''))}
-                      className={`w-full h-11 rounded-xl bg-white dark:bg-slate-800 border pl-10 pr-3 text-sm font-semibold tabular-nums tracking-wide placeholder:font-medium placeholder:tracking-normal placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none transition ${
+                      className={`w-full h-10 rounded-xl bg-white dark:bg-slate-800 border pl-10 pr-3 text-sm font-semibold tabular-nums tracking-wide placeholder:font-medium placeholder:tracking-normal placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none transition ${
                         postalCode.length === 6
                           ? isPincodeServiceable
                             ? 'border-emerald-500 text-emerald-900 dark:text-emerald-300 focus:ring-2 focus:ring-emerald-500/20'
@@ -1018,7 +1018,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                     type="text"
                     value={country}
                     disabled
-                    className="w-full h-11 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3 text-sm font-semibold text-slate-500 dark:text-slate-400 cursor-not-allowed"
+                    className="w-full h-10 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3 text-sm font-semibold text-slate-500 dark:text-slate-400 cursor-not-allowed"
                   />
                 </div>
               </div>
@@ -1114,7 +1114,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
             )}
 
             {/* Order Summary */}
-            <section className={`${cardCls} p-4 space-y-4`}>
+            <section className={`${cardCls} p-4 space-y-3`}>
               <SectionTitle
                 icon={Receipt}
                 tone="bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"
@@ -1147,7 +1147,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
 
                 return (
                   <div className="space-y-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-2.5">
                       <span className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center shrink-0">
                         <Truck className="h-[18px] w-[18px]" />
                       </span>
@@ -1209,14 +1209,14 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
               })()}
 
               {/* Receipt lines */}
-              <div className="space-y-2.5 text-sm">
-                <div className="flex justify-between gap-3 text-slate-500 dark:text-slate-400">
+              <div className="space-y-2.5 text-xs">
+                <div className="flex justify-between gap-2.5 text-slate-500 dark:text-slate-400">
                   <span>{t('shopUi.cartSubtotal', 'Cart Subtotal')}</span>
                   <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums">{curr}{subtotal.toFixed(2)}</span>
                 </div>
 
                 {discountAmount > 0 && (
-                  <div className="flex justify-between items-center gap-3 text-emerald-600 dark:text-emerald-400">
+                  <div className="flex justify-between items-center gap-2.5 text-emerald-600 dark:text-emerald-400">
                     <span className="flex items-center gap-1.5 min-w-0">
                       <span className="truncate">{t('shopUi.couponSavings', 'Coupon Savings')}</span>
                       {appliedCoupon ? (
@@ -1231,14 +1231,14 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                 {vendorGstPercentage > 0 && (
                   vendorGstInclusive ? (
                     includedGstAmount > 0 && (
-                      <div className="flex justify-between gap-3 text-slate-500 dark:text-slate-400">
+                      <div className="flex justify-between gap-2.5 text-slate-500 dark:text-slate-400">
                         <span>{t('shopUi.gstIncludedInMrp', { percent: vendorGstPercentage }, `GST (${vendorGstPercentage}% Included in MRP)`)}</span>
                         <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0">{t('shopUi.includedAmount', { amount: `${curr}${includedGstAmount.toFixed(2)}` }, `Included (${curr}${includedGstAmount.toFixed(2)})`)}</span>
                       </div>
                     )
                   ) : (
                     gstAmount > 0 && (
-                      <div className="flex justify-between gap-3 text-slate-500 dark:text-slate-400">
+                      <div className="flex justify-between gap-2.5 text-slate-500 dark:text-slate-400">
                         <span>{t('shopUi.gstExclusive', { percent: vendorGstPercentage }, `GST (${vendorGstPercentage}% Exclusive)`)}</span>
                         <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums shrink-0">+{curr}{gstAmount.toFixed(2)}</span>
                       </div>
@@ -1246,7 +1246,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                   )
                 )}
 
-                <div className="flex justify-between items-start gap-3 text-slate-500 dark:text-slate-400">
+                <div className="flex justify-between items-start gap-2.5 text-slate-500 dark:text-slate-400">
                   <div className="min-w-0">
                     <span>{t('shopUi.standardShipping', 'Standard Shipping')}</span>
                     <span className="text-[11px] text-slate-400 dark:text-slate-500 block leading-snug mt-0.5">
@@ -1264,9 +1264,9 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
 
                 <div className="border-t border-slate-100 dark:border-slate-800 !my-3.5" />
 
-                <div className="flex justify-between items-end gap-3">
+                <div className="flex justify-between items-end gap-2.5">
                   <div className="min-w-0">
-                    <span className="text-[15px] font-semibold text-slate-900 dark:text-white block">{t('shopUi.totalPayable', 'Total Payable')}</span>
+                    <span className="text-sm font-semibold text-slate-900 dark:text-white block">{t('shopUi.totalPayable', 'Total Payable')}</span>
                     <span className="text-[11px] text-slate-400 dark:text-slate-500 block">
                       {t('shopUi.allTaxesIncluded', 'All taxes & delivery included')}
                     </span>
@@ -1303,15 +1303,15 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
 
             {/* Sticky Checkout Bar — sits above the bottom nav */}
             <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+74px)] z-20 pt-1">
-              <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 pl-4 shadow-sm flex items-center gap-3">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 pl-4 shadow-sm flex items-center gap-2.5">
                 <div className="min-w-0 shrink-0">
                   <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-none">{t('shopUi.toPay', 'To pay')}</p>
-                  <p className="text-lg font-semibold text-slate-900 dark:text-white tabular-nums leading-tight mt-1">{curr}{finalTotal.toFixed(2)}</p>
+                  <p className="text-base font-semibold text-slate-900 dark:text-white tabular-nums leading-tight mt-1">{curr}{finalTotal.toFixed(2)}</p>
                 </div>
                 <button
                   onClick={handleCheckout}
                   disabled={loading || !isPincodeServiceable || postalCode.length !== 6 || stockValidation?.hasOutOfStock}
-                  className={`flex-1 min-w-0 h-12 px-3 rounded-2xl text-[13px] font-semibold leading-tight transition-all flex items-center justify-center gap-2 active:scale-[0.99] ${
+                  className={`flex-1 min-w-0 h-12 px-3 rounded-2xl text-xs font-semibold leading-tight transition-all flex items-center justify-center gap-2 active:scale-[0.99] ${
                     stockValidation?.hasOutOfStock
                       ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 cursor-not-allowed'
                       : 'bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:text-white/90 disabled:cursor-not-allowed'
