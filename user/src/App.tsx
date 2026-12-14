@@ -1165,7 +1165,7 @@ const MainAppContent: React.FC = () => {
             {/* Ask Mito Button */}
             <button
               onClick={() => setShowAskMitoDrawer(true)}
-              className="h-8 pl-2 pr-1 bg-primary hover:bg-primary-dark active:scale-95 text-white rounded-full transition-all flex items-center gap-1 cursor-pointer shrink-0"
+              className="h-8 pl-2 pr-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:opacity-95 active:scale-95 text-white rounded-full transition-all flex items-center gap-1 shadow-sm border border-white/20 cursor-pointer shrink-0"
               title="Ask expert your medical query at 100 rupees"
             >
               <Stethoscope className="h-3.5 w-3.5 text-white shrink-0" strokeWidth={2.2} />

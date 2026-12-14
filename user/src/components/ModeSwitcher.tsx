@@ -39,10 +39,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.preventionDesc', 'Preventive lifestyle habits, toxin avoidance, and screening compliance.'),
       icon: ShieldCheck,
       accentColor: '#10B981',
-      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
+      cardTheme: 'border-emerald-500/80 dark:border-emerald-500/70 bg-emerald-50/50 dark:bg-emerald-950/30 shadow-xs shadow-emerald-500/5',
       badgeDot: 'bg-emerald-500',
       badgeText: 'text-emerald-700 dark:text-emerald-400',
-      iconContainer: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+      iconContainer: 'bg-emerald-100/80 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
       changeBtn: 'bg-emerald-100/80 hover:bg-emerald-200 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 border-emerald-300/80 dark:border-emerald-700'
     },
     {
@@ -52,11 +52,11 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.treatmentDesc', 'Adjunct lifestyle guidance, sleep hygiene, and gut repair during active oncology care.'),
       icon: Heart,
       accentColor: '#2563EB',
-      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
-      badgeDot: 'bg-blue-500',
-      badgeText: 'text-blue-700 dark:text-blue-400',
-      iconContainer: 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400',
-      changeBtn: 'bg-blue-100/80 hover:bg-blue-200 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 border-blue-300/80 dark:border-blue-700'
+      cardTheme: 'border-indigo-500/80 dark:border-indigo-500/70 bg-indigo-50/50 dark:bg-indigo-950/30 shadow-xs shadow-indigo-500/5',
+      badgeDot: 'bg-indigo-500',
+      badgeText: 'text-indigo-700 dark:text-indigo-400',
+      iconContainer: 'bg-indigo-100/80 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
+      changeBtn: 'bg-indigo-100/80 hover:bg-indigo-200 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 border-indigo-300/80 dark:border-indigo-700'
     },
     {
       key: 'SECONDARY_PREVENTION',
@@ -65,10 +65,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.secondaryPreventionDesc', 'Long-term recurrence prevention, immune resilience, and metabolic tracking.'),
       icon: ShieldPlus,
       accentColor: '#0D9488',
-      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
+      cardTheme: 'border-teal-500/80 dark:border-teal-500/70 bg-teal-50/50 dark:bg-teal-950/30 shadow-xs shadow-teal-500/5',
       badgeDot: 'bg-teal-500',
       badgeText: 'text-teal-700 dark:text-teal-400',
-      iconContainer: 'bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400',
+      iconContainer: 'bg-teal-100/80 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800',
       changeBtn: 'bg-teal-100/80 hover:bg-teal-200 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200 border-teal-300/80 dark:border-teal-700'
     },
     {
@@ -78,10 +78,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.ageingDesc', 'Cellular renewal, circadian rhythm maintenance, and healthy lifespan enhancement.'),
       icon: Hourglass,
       accentColor: '#0EA5E9',
-      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
+      cardTheme: 'border-sky-500/80 dark:border-sky-500/70 bg-sky-50/50 dark:bg-sky-950/30 shadow-xs shadow-sky-500/5',
       badgeDot: 'bg-sky-500',
       badgeText: 'text-sky-700 dark:text-sky-400',
-      iconContainer: 'bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400',
+      iconContainer: 'bg-sky-100/80 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800',
       changeBtn: 'bg-sky-100/80 hover:bg-sky-200 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 border-sky-300/80 dark:border-sky-700'
     },
     {
@@ -91,10 +91,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.pcodDesc', 'Hormonal balance, insulin resistance management, and cycle regularity.'),
       icon: Flower2,
       accentColor: '#EC4899',
-      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
+      cardTheme: 'border-pink-500/80 dark:border-pink-500/70 bg-pink-50/50 dark:bg-pink-950/30 shadow-xs shadow-pink-500/5',
       badgeDot: 'bg-pink-500',
       badgeText: 'text-pink-700 dark:text-pink-400',
-      iconContainer: 'bg-pink-50 dark:bg-pink-500/15 text-pink-600 dark:text-pink-400',
+      iconContainer: 'bg-pink-100/80 dark:bg-pink-900/60 text-pink-700 dark:text-pink-300 border-pink-200 dark:border-pink-800',
       changeBtn: 'bg-pink-100/80 hover:bg-pink-200 dark:bg-pink-900/50 text-pink-800 dark:text-pink-200 border-pink-300/80 dark:border-pink-700'
     },
     {
@@ -104,10 +104,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.diabetesDesc', 'Glycemic control, time-in-range optimization, and post-prandial spike reduction.'),
       icon: Gauge,
       accentColor: '#3B82F6',
-      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
+      cardTheme: 'border-blue-500/80 dark:border-blue-500/70 bg-blue-50/50 dark:bg-blue-950/30 shadow-xs shadow-blue-500/5',
       badgeDot: 'bg-blue-500',
       badgeText: 'text-blue-700 dark:text-blue-400',
-      iconContainer: 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400',
+      iconContainer: 'bg-blue-100/80 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
       changeBtn: 'bg-blue-100/80 hover:bg-blue-200 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 border-blue-300/80 dark:border-blue-700'
     },
     {
@@ -117,10 +117,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.hypertensionDesc', 'Blood pressure stability, sodium regulation, and vascular elasticity support.'),
       icon: Droplets,
       accentColor: '#F97316',
-      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
+      cardTheme: 'border-orange-500/80 dark:border-orange-500/70 bg-orange-50/50 dark:bg-orange-950/30 shadow-xs shadow-orange-500/5',
       badgeDot: 'bg-orange-500',
       badgeText: 'text-orange-700 dark:text-orange-400',
-      iconContainer: 'bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400',
+      iconContainer: 'bg-orange-100/80 dark:bg-orange-900/60 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-800',
       changeBtn: 'bg-orange-100/80 hover:bg-orange-200 dark:bg-orange-900/50 text-orange-800 dark:text-orange-200 border-orange-300/80 dark:border-orange-700'
     },
     {
@@ -130,11 +130,11 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.parkinsonDesc', 'Neuroprotection, mitochondrial bioenergetics, and dopamine axis support.'),
       icon: Brain,
       accentColor: '#0891B2',
-      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
-      badgeDot: 'bg-cyan-500',
-      badgeText: 'text-cyan-700 dark:text-cyan-400',
-      iconContainer: 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400',
-      changeBtn: 'bg-cyan-100/80 hover:bg-cyan-200 dark:bg-cyan-900/50 text-cyan-800 dark:text-cyan-200 border-cyan-300/80 dark:border-cyan-700'
+      cardTheme: 'border-violet-500/80 dark:border-violet-500/70 bg-violet-50/50 dark:bg-violet-950/30 shadow-xs shadow-violet-500/5',
+      badgeDot: 'bg-violet-500',
+      badgeText: 'text-violet-700 dark:text-violet-400',
+      iconContainer: 'bg-violet-100/80 dark:bg-violet-900/60 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800',
+      changeBtn: 'bg-violet-100/80 hover:bg-violet-200 dark:bg-violet-900/50 text-violet-800 dark:text-violet-200 border-violet-300/80 dark:border-violet-700'
     },
     {
       key: 'CARDIAC',
@@ -143,10 +143,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.cardiacDesc', 'Arterial protection, lipid defense, BMI management, and gentle cardiac recovery.'),
       icon: HeartPulse,
       accentColor: '#DC2626',
-      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
+      cardTheme: 'border-red-500/80 dark:border-red-500/70 bg-red-50/50 dark:bg-red-950/30 shadow-xs shadow-red-500/5',
       badgeDot: 'bg-red-500',
       badgeText: 'text-red-700 dark:text-red-400',
-      iconContainer: 'bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400',
+      iconContainer: 'bg-red-100/80 dark:bg-red-900/60 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800',
       changeBtn: 'bg-red-100/80 hover:bg-red-200 dark:bg-red-900/50 text-red-800 dark:text-red-200 border-red-300/80 dark:border-red-700'
     }
   ];
@@ -234,17 +234,20 @@ This module is intended to support your personal daily lifestyle habits, nutriti
   return (
     <>
       {/* Active Focus Header Card */}
-      <div className={`p-3 rounded-2xl border shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none transition-colors mb-3 ${currentDetails.cardTheme}`}>
+      <div className={`py-2 px-3 sm:py-2.5 sm:px-3.5 rounded-2xl border transition-all mb-3 ${currentDetails.cardTheme}`}>
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${currentDetails.iconContainer}`}>
-              <ActiveIcon className="h-5 w-5" />
+            <div className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 border ${currentDetails.iconContainer}`}>
+              <ActiveIcon className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <span className="block text-xs font-medium normal-case tracking-normal text-slate-500 dark:text-slate-400 leading-tight">
-                {t('dashboard.activeFocus', 'Active Focus')}
-              </span>
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate mt-0.5 leading-tight">
+              <div className="flex items-center gap-1.5 leading-none">
+                <span className={`h-1.5 w-1.5 rounded-full ${currentDetails.badgeDot} animate-pulse`} />
+                <span className={`text-[9px] font-black uppercase tracking-wider ${currentDetails.badgeText}`}>
+                  {t('dashboard.activeFocus', 'Active Focus')}
+                </span>
+              </div>
+              <h2 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 truncate mt-0.5 leading-tight">
                 {currentDetails.title}
               </h2>
             </div>
@@ -253,9 +256,9 @@ This module is intended to support your personal daily lifestyle habits, nutriti
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="h-8 px-3 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-primary dark:text-blue-400 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-0.5 shrink-0 active:scale-95"
+            className={`px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] font-extrabold border transition-all cursor-pointer flex items-center gap-0.5 shrink-0 active:scale-95 ${currentDetails.changeBtn}`}
           >
-            {t('dashboard.change', 'Change')} <ChevronRight className="h-3.5 w-3.5" />
+            {t('dashboard.change', 'Change')} <ChevronRight className="h-3 w-3" />
           </button>
         </div>
       </div>
