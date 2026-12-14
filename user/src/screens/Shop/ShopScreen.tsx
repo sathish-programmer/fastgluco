@@ -1,9 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  ArrowLeft, Search, SlidersHorizontal, Sparkles, AlertCircle, ShoppingCart,
-  Package, MapPin, Plus, Minus, ChevronRight, ExternalLink,
-  Check, X, Share2, Stethoscope, Truck, Tag, BookOpen
-} from 'lucide-react';
+import { ArrowLeft, Search, SlidersHorizontal, AlertCircle, ShoppingCart, Package, MapPin, Plus, Minus, ChevronRight, ExternalLink, Check, X, Share2, Stethoscope, Truck, Tag, BookOpen, Star, LayoutGrid, Cherry, Salad, Leaf, Activity, Ribbon, Smile, CookingPot, Sprout, Brain, Flower, BadgeCheck } from 'lucide-react';
 import { BasketScreen } from './BasketScreen';
 import { PincodeDeliveryChecker } from '../../components/PincodeDeliveryChecker';
 import { ProductImageZoomShowcase } from '../../components/ProductImageZoomShowcase';
@@ -12,6 +8,7 @@ import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { sanitizeRichHtml } from '../../utils/sanitizeHtml';
 import { apiFetch } from '../../utils/apiFetch';
+import HealthBandPattern from '../../components/ui/HealthBandPattern';
 
 interface ShopScreenProps {
   onBack?: () => void;
@@ -87,14 +84,14 @@ export const ProductImage: React.FC<{
   const isBook = (category && category.toLowerCase().includes('book')) || (title && title.toLowerCase().includes('book'));
   if (isBook) {
     return (
-      <div className={`${className} bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-100/70 dark:from-slate-900 dark:via-amber-950/20 dark:to-slate-950 border border-amber-200/80 dark:border-amber-900/40 flex flex-col items-center justify-center p-3 relative overflow-hidden select-none shadow-xs`}>
-        <div className="h-10 w-10 rounded-2xl bg-amber-500/10 dark:bg-amber-400/15 border border-amber-300/60 dark:border-amber-600/30 flex items-center justify-center shadow-xs mb-1.5">
+      <div className={`${className} bg-amber-50/60 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center p-3 relative overflow-hidden select-none`}>
+        <div className="h-9 w-9 rounded-lg bg-amber-100/70 dark:bg-amber-500/10 flex items-center justify-center mb-1.5">
           <BookOpen className="h-5 w-5 text-amber-600 dark:text-amber-400" />
         </div>
-        <span className="text-[9px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 text-center max-w-[120px] line-clamp-2 leading-tight">
+        <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center max-w-[120px] line-clamp-2 leading-tight">
           {title || 'Health Literature'}
         </span>
-        <span className="text-[8px] font-bold text-amber-600 dark:text-amber-400 tracking-wide mt-1">
+        <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400 mt-1">
           MitoReboot Library
         </span>
       </div>
@@ -105,14 +102,14 @@ export const ProductImage: React.FC<{
   const categoryLabel = category ? category.replace('MitoReboot ', '') : 'Functional Nutrition';
 
   return (
-    <div className={`${className} bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-200/50 dark:from-slate-900 dark:via-indigo-950/20 dark:to-slate-950 border border-slate-200/60 dark:border-slate-800 flex flex-col items-center justify-center p-3 relative overflow-hidden select-none`}>
-      <div className="h-10 w-10 rounded-2xl bg-indigo-500/10 dark:bg-indigo-400/15 border border-indigo-200/60 dark:border-indigo-500/30 flex items-center justify-center shadow-xs mb-1.5">
-        <Sparkles className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+    <div className={`${className} bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center p-3 relative overflow-hidden select-none`}>
+      <div className="h-9 w-9 rounded-lg bg-blue-50 text-primary dark:bg-blue-500/10 dark:text-blue-300 flex items-center justify-center mb-1.5">
+        <BadgeCheck className="h-5 w-5" />
       </div>
-      <span className="text-[9px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 text-center max-w-[120px] truncate">
+      <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 text-center max-w-[120px] truncate">
         {categoryLabel}
       </span>
-      <span className="text-[8px] font-bold text-slate-400 dark:text-slate-500 tracking-wide mt-0.5">
+      <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-0.5">
         MitoReboot Verified
       </span>
     </div>
@@ -157,6 +154,31 @@ export interface ShopItem {
   allergens?: string[];
   fssaiNumber?: string;
 }
+
+// ---------- Presentation-only style tokens (shared design language) ----------
+const SHOP_CARD = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm';
+const SHOP_INPUT = 'w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
+const SELECT_ARROW: React.CSSProperties = { backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" };
+const DETAIL_TAB_BASE = 'h-9 px-3.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap';
+const DETAIL_TAB_ACTIVE = 'bg-white dark:bg-slate-900 text-primary dark:text-blue-300 shadow-sm';
+const DETAIL_TAB_IDLE = 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100';
+
+const ShopSectionTitle: React.FC<{ icon: React.ElementType; title: string; hint?: string; tone?: string }> = ({
+  icon: Icon,
+  title,
+  hint,
+  tone = 'text-primary bg-blue-50 dark:text-blue-300 dark:bg-blue-500/10'
+}) => (
+  <div className="flex items-center gap-3 mb-4 min-w-0">
+    <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${tone}`}>
+      <Icon className="h-[18px] w-[18px]" />
+    </span>
+    <div className="min-w-0">
+      <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">{title}</h3>
+      {hint && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{hint}</p>}
+    </div>
+  </div>
+);
 
 export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, type, defaultSearch }) => {
   const { t } = useLanguage();
@@ -584,21 +606,21 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
   // Dynamic + Curated category chips with clean visual icons
   const categoryList = useMemo(() => {
     const defaultChips = [
-      { id: 'All', label: 'All Products', icon: '✨' },
-      { id: 'Books', label: 'Books', icon: '📚' },
-      { id: 'Antioxidants', label: 'Antioxidants', icon: '🫐' },
-      { id: 'Pesticide free food', label: 'Clean Food', icon: '🥗' },
-      { id: 'Arivu in nutrition', label: 'Nutrition', icon: '🌿' },
-      { id: 'Glucose monitoring', label: 'Glucose Monitors', icon: '⚡' },
-      { id: 'Cancer support wig', label: 'Cancer Care & Wigs', icon: '🌸' },
-      { id: 'Dental health', label: 'Dental Care', icon: '🦷' },
-      { id: 'Safe kitchen', label: 'Safe Kitchen', icon: '🍳' },
-      { id: 'Environment safe products', label: 'Safe Living', icon: '🌱' },
+      { id: 'All', label: 'All Products', icon: LayoutGrid, tint: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400' },
+      { id: 'Books', label: 'Books', icon: BookOpen, tint: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400' },
+      { id: 'Antioxidants', label: 'Antioxidants', icon: Cherry, tint: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400' },
+      { id: 'Pesticide free food', label: 'Clean Food', icon: Salad, tint: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400' },
+      { id: 'Arivu in nutrition', label: 'Nutrition', icon: Leaf, tint: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400' },
+      { id: 'Glucose monitoring', label: 'Glucose Monitors', icon: Activity, tint: 'bg-pink-50 text-pink-600 dark:bg-pink-500/15 dark:text-pink-400' },
+      { id: 'Cancer support wig', label: 'Cancer Care & Wigs', icon: Ribbon, tint: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400' },
+      { id: 'Dental health', label: 'Dental Care', icon: Smile, tint: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-400' },
+      { id: 'Safe kitchen', label: 'Safe Kitchen', icon: CookingPot, tint: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400' },
+      { id: 'Environment safe products', label: 'Safe Living', icon: Sprout, tint: 'bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-400' },
     ];
     const extra = categories
       .map(c => typeof c === 'string' ? c : c?.name)
       .filter((name): name is string => Boolean(name && !defaultChips.some(d => d.id === name)))
-      .map(name => ({ id: name, label: name, icon: '🏷️' }));
+      .map(name => ({ id: name, label: name, icon: Tag, tint: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' }));
     return [...defaultChips, ...extra];
   }, [categories]);
 
@@ -787,27 +809,25 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
       : null;
 
     return (
-      <div className="shop-screen-container pb-32 bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors duration-300">
+      <div className="shop-screen-container min-h-screen bg-slate-50 dark:bg-slate-950 font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors duration-300 pb-[calc(env(safe-area-inset-bottom)+176px)] md:pb-28">
 
         {/* Sticky Header Bar */}
-        <div
-          className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 px-4 py-2.5 sm:py-3 shadow-xs"
-        >
-          <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+        <div className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+          <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2.5">
             <button
               onClick={closeProductDetails}
-              className="h-10 px-3.5 bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200/90 dark:hover:bg-slate-700/90 border border-slate-200/60 dark:border-slate-700/60 rounded-xl flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all cursor-pointer shrink-0 shadow-2xs"
+              aria-label={t('shop.backToStore', 'Back to Store')}
+              className="h-10 min-w-[40px] px-2.5 sm:px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 transition-all cursor-pointer shrink-0"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-[18px] w-[18px]" />
               <span className="hidden sm:inline">{t('shop.backToStore', 'Back to Store')}</span>
-              <span className="sm:hidden">Back</span>
             </button>
 
-            <div className="min-w-0 flex-1 px-2 text-center">
-              <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block truncate">
+            <div className="min-w-0 flex-1 px-1">
+              <span className="text-[11px] font-semibold text-primary dark:text-blue-300 block truncate leading-tight">
                 {selectedProduct.category}
               </span>
-              <p className="text-xs font-extrabold text-slate-900 dark:text-slate-100 truncate leading-tight">
+              <p className="text-[15px] font-bold text-slate-900 dark:text-slate-100 truncate leading-tight">
                 {selectedProduct.name}
               </p>
             </div>
@@ -819,22 +839,24 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                   navigator.clipboard.writeText(url);
                   showToast('Product link copied to clipboard!', 'success');
                 }}
-                className="h-10 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl flex items-center gap-1.5 text-xs font-bold transition-all shadow-2xs cursor-pointer"
-                title="Share product link"
+                className="h-10 min-w-[40px] px-2.5 sm:px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 transition-all cursor-pointer"
+                title={t('shopUi.shareProductLink', 'Share product link')}
+                aria-label={t('shopUi.shareProductLink', 'Share product link')}
               >
-                <Share2 className="h-3.5 w-3.5 text-indigo-500" />
-                <span className="hidden sm:inline">Share</span>
+                <Share2 className="h-4 w-4 text-primary dark:text-blue-300" />
+                <span className="hidden sm:inline">{t('shopUi.share', 'Share')}</span>
               </button>
 
               {branding.enableExternalPayments !== false && (
                 <button
                   onClick={() => setShowBasket(true)}
-                  className="relative h-10 px-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl flex items-center justify-center gap-2 text-xs font-bold shadow-sm transition-all cursor-pointer"
+                  aria-label={t('shopUi.basket', 'Basket')}
+                  className="relative h-10 min-w-[40px] px-2.5 sm:px-3.5 bg-primary hover:bg-primary-dark text-white rounded-xl flex items-center justify-center gap-2 text-xs font-bold active:scale-95 transition-all cursor-pointer"
                 >
-                  <ShoppingCart className="h-4 w-4" />
-                  <span className="hidden sm:inline">Basket</span>
+                  <ShoppingCart className="h-[18px] w-[18px]" />
+                  <span className="hidden sm:inline">{t('shopUi.basket', 'Basket')}</span>
                   {totalItems > 0 && (
-                    <span className="bg-white text-indigo-700 text-[10px] font-black px-1.5 py-0.2 rounded-full">
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold leading-5 text-center ring-2 ring-white dark:ring-slate-900">
                       {totalItems}
                     </span>
                   )}
@@ -844,11 +866,11 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
           </div>
         </div>
 
-        <div className="px-4 max-w-6xl mx-auto pt-6">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="px-4 max-w-5xl mx-auto pt-3 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
 
             {/* Left Column: Image Showcase */}
-            <div className="lg:col-span-5 flex flex-col items-center">
+            <div className={`${SHOP_CARD} lg:col-span-5 p-3 sm:p-4 flex flex-col items-center lg:sticky lg:top-20`}>
               <ProductImageZoomShowcase
                 activeImageSrc={activeImageSrc}
                 allGalleryImages={allGalleryImages}
@@ -863,11 +885,11 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
             </div>
 
             {/* Right Column: Information, Pricing, & Controls */}
-            <div className="lg:col-span-7 flex flex-col space-y-5">
-              <div>
+            <div className="lg:col-span-7 flex flex-col gap-4">
+              <div className={`${SHOP_CARD} p-4 sm:p-5`}>
                 {/* Brand & Category Navigation Pill */}
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="text-[11px] font-bold tracking-wider uppercase text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-md">
+                <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+                  <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-500/10 px-2 py-0.5 rounded-md">
                     {selectedProduct.brand || 'MitoReboot Nutrition'}
                   </span>
                   {selectedProduct.category && (
@@ -881,54 +903,58 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                   {selectedProduct.subcategory && (
                     <>
                       <span className="text-slate-300 dark:text-slate-700">•</span>
-                      <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                         {selectedProduct.subcategory}
                       </span>
                     </>
                   )}
                   {selectedProduct.doctorRecommended && !selectedProduct.buyOnAmazonUrl && (
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 px-2.5 py-0.5 rounded-full ml-auto">
-                      <Stethoscope className="h-3 w-3" /> Doctor Formulated
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full">
+                      <Stethoscope className="h-3 w-3" /> {t('shopUi.doctorFormulated', 'Doctor Formulated')}
                     </span>
                   )}
                 </div>
 
                 {/* Product Name */}
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+                <h1 className="text-[22px] sm:text-[24px] font-semibold text-slate-900 dark:text-white leading-tight">
                   {selectedProduct.name}
                 </h1>
 
                 {/* Reviews & Verification Snippet (Only show if real reviews exist from API) */}
                 {productReviews.length > 0 ? (
-                  <div className="flex items-center flex-wrap gap-2 mt-2">
+                  <div className="flex items-center flex-wrap gap-2 mt-2.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-500/15 px-2 py-0.5">
+                      <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-400" />
+                      <span className="text-xs font-bold text-amber-700 dark:text-amber-300">{avgRating}</span>
+                    </span>
                     <div className="flex items-center text-amber-400 text-xs">
                       {Array.from({ length: 5 }).map((_, i) => (
                         <span key={i} className={i < Math.round(Number(avgRating)) ? 'opacity-100' : 'opacity-20'}>★</span>
                       ))}
                     </div>
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                      {avgRating} <span className="text-slate-400 font-normal">({productReviews.length} {productReviews.length === 1 ? 'review' : 'reviews'})</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                      ({productReviews.length} {productReviews.length === 1 ? t('shopUi.review', 'review') : t('shopUi.reviews', 'reviews')})
                     </span>
-                    <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
-                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                      <Check className="h-3 w-3 stroke-[3]" /> Verified Clinical Grade
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full">
+                      <Check className="h-3 w-3 stroke-[3]" /> {t('shopUi.verifiedClinicalGrade', 'Verified Clinical Grade')}
                     </span>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 mt-2">
-                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-800/40">
-                      <Check className="h-3 w-3 stroke-[3]" /> Verified Clinical Grade
+                  <div className="flex items-center flex-wrap gap-2 mt-2.5">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full">
+                      <Check className="h-3 w-3 stroke-[3]" /> {t('shopUi.verifiedClinicalGrade', 'Verified Clinical Grade')}
                     </span>
-                    <span className="text-xs text-slate-400 font-medium">• 100% Genuine Partner Batch</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{t('shopUi.genuinePartnerBatch', '100% Genuine Partner Batch')}</span>
                   </div>
                 )}
 
                 {/* Real Dynamic Key Feature Chips from Partner API */}
                 {selectedProduct.keyBenefits && selectedProduct.keyBenefits.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mt-3">
+                  <div className="flex flex-wrap gap-1.5 mt-3.5">
                     {selectedProduct.keyBenefits.map((feature: string, idx: number) => (
-                      <span key={idx} className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
-                        ✓ {feature}
+                      <span key={idx} className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
+                        <Check className="h-3 w-3 text-emerald-500 stroke-[3] shrink-0" />
+                        {feature}
                       </span>
                     ))}
                   </div>
@@ -936,34 +962,34 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
                 {/* Concise 1-2 sentence lead (full description in Overview tab) */}
                 {selectedProduct.shortDescription && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-2.5 leading-relaxed line-clamp-2">
+                  <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-3 leading-relaxed line-clamp-2">
                     {selectedProduct.shortDescription.replace(/<[^>]*>/g, '')}
                   </p>
                 )}
               </div>
 
               {/* Clean Modern Price & Purchase Box */}
-              <div className="bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/90 p-5 sm:p-6 rounded-2xl space-y-4">
+              <div className={`${SHOP_CARD} overflow-hidden`}>
                 {/* Price and Stock row */}
-                <div className="flex items-baseline justify-between flex-wrap gap-2">
-                  <div>
-                    <div className="flex items-baseline gap-3">
-                      <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+                <div className="bg-blue-50 dark:bg-slate-900 border-b border-blue-100 dark:border-slate-800 text-slate-900 dark:text-white p-4 sm:p-5 flex items-start justify-between flex-wrap gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-baseline flex-wrap gap-x-2.5 gap-y-1">
+                      <span className="text-[32px] font-bold text-slate-900 dark:text-white leading-none tabular-nums">
                         {curr}{finalPrice.toFixed(0)}
                       </span>
                       {discountPercent > 0 && (
-                        <span className="text-base text-slate-400 line-through font-semibold">
+                        <span className="text-sm text-slate-400 line-through font-medium">
                           {curr}{regularPrice.toFixed(0)}
                         </span>
                       )}
                       {discountPercent > 0 && (
-                        <span className="bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-bold text-xs px-2.5 py-0.5 rounded-full border border-rose-200/60 dark:border-rose-900/40">
-                          Save {curr}{savingsAmount.toFixed(0)} ({discountPercent}% OFF)
+                        <span className="bg-emerald-500 text-white font-semibold text-[11px] px-2 py-0.5 rounded-full">
+                          {t('shopUi.saveAmountPercent', { amount: `${curr}${savingsAmount.toFixed(0)}`, percent: discountPercent }, 'Save {{amount}} ({{percent}}% OFF)')}
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] text-slate-400 font-medium block mt-1">
-                      Inclusive of all taxes • Freshly milled & dispatched by {selectedProduct.brand || 'Partner'}
+                    <span className="text-xs text-slate-500 dark:text-slate-400 block mt-2">
+                      {t('shopUi.taxesDispatchNote', { brand: selectedProduct.brand || 'Partner' }, 'Inclusive of all taxes • Freshly milled & dispatched by {{brand}}')}
                     </span>
 
                     {/* Applicable Coupon Offer Pill */}
@@ -973,32 +999,33 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                       );
                       if (!matchingCoupon) return null;
                       return (
-                        <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50 rounded-lg text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
-                          <Tag className="h-3 w-3 text-indigo-500" />
-                          <span>Special Offer: Use code <span className="font-mono font-bold text-indigo-900 dark:text-indigo-200">{matchingCoupon.code}</span></span>
+                        <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 bg-white dark:bg-slate-800 border border-dashed border-emerald-300 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                          <Tag className="h-3.5 w-3.5" />
+                          <span>{t('shopUi.specialOfferUseCode', 'Special Offer: Use code')} <span className="font-mono font-bold">{matchingCoupon.code}</span></span>
                         </div>
                       );
                     })()}
                   </div>
 
                   {/* Stock Indicator */}
-                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                  <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 dark:bg-slate-800 dark:border-slate-700 ${
                     isOutOfStock
-                      ? 'bg-rose-50 text-rose-600 border border-rose-200 dark:bg-rose-950/40 dark:border-rose-900/40'
-                      : 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/40 dark:border-emerald-800/40'
+                      ? 'text-rose-700'
+                      : 'text-emerald-700'
                   }`}>
-                    <span className={`h-2 w-2 rounded-full ${isOutOfStock ? 'bg-rose-500' : 'bg-emerald-500'}`} />
-                    <span>{isOutOfStock ? 'Sold Out' : 'In Stock • Ready to Ship'}</span>
+                    <span className={`h-1.5 w-1.5 rounded-full ${isOutOfStock ? 'bg-rose-500' : 'bg-emerald-500'}`} />
+                    <span>{isOutOfStock ? t('shopUi.soldOut', 'Sold Out') : t('shopUi.inStockReadyToShip', 'In Stock • Ready to Ship')}</span>
                   </span>
                 </div>
 
+                <div className="p-4 sm:p-5 space-y-4 empty:hidden">
                 {/* Pack / Variant Selector */}
                 {selectedProduct.variants && selectedProduct.variants.length > 0 && (
-                  <div className="space-y-2 border-t border-slate-200/60 dark:border-slate-800/80 pt-3">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-                      <span>Select Weight / Pack:</span>
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('shopUi.selectWeightPack', 'Select Weight / Pack')}</span>
                       {selectedVariant && (
-                        <span className="text-indigo-600 dark:text-indigo-400 font-bold">{selectedVariant.name}</span>
+                        <span className="text-xs font-semibold text-primary dark:text-blue-300">{selectedVariant.name}</span>
                       )}
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -1009,15 +1036,17 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                             key={idx}
                             type="button"
                             onClick={() => setSelectedVariant(v)}
-                            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                            className={`min-h-[44px] px-3.5 py-2 rounded-xl text-left border transition-all cursor-pointer flex items-center gap-2 active:scale-95 ${
                               isSelected
-                                ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm ring-2 ring-indigo-500/20'
-                                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+                                ? 'bg-blue-50 dark:bg-blue-500/10 border-primary dark:border-blue-400 text-primary dark:text-blue-200'
+                                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
                             }`}
                           >
-                            {isSelected && <Check className="h-3.5 w-3.5 stroke-[3]" />}
-                            <span>{v.name}</span>
-                            <span className="opacity-80 font-medium">({curr}{v.price.toFixed(0)})</span>
+                            {isSelected && <Check className="h-3.5 w-3.5 stroke-[3] shrink-0" />}
+                            <span className="flex flex-col leading-tight">
+                              <span className="text-xs font-bold">{v.name}</span>
+                              <span className="text-[11px] font-medium opacity-80">{curr}{v.price.toFixed(0)}</span>
+                            </span>
                           </button>
                         );
                       })}
@@ -1025,30 +1054,30 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                   </div>
                 )}
 
-                {/* Immediate Action Buttons (Add to Cart & Buy Now) */}
+                {/* Immediate Action Buttons (Add to Cart & Buy Now) — all widths; phones also get the sticky bar below */}
                 {branding.enableExternalPayments !== false && (
-                  <div className="pt-2 flex flex-col sm:flex-row gap-3">
+                  <div className="flex flex-row gap-2.5 sm:gap-3">
                     {selectedProduct.buyOnAmazonUrl ? (
                       <a
                         href={selectedProduct.buyOnAmazonUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 py-3.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl text-xs font-black transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                        className="flex-1 h-11 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                       >
-                        <span>Buy on Amazon</span>
+                        <span>{t('shopUi.buyOnAmazon', 'Buy on Amazon')}</span>
                         <ExternalLink className="h-4 w-4" />
                       </a>
                     ) : isOutOfStock ? (
-                      <div className="flex-1 py-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                      <div className="flex-1 h-11 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
                         <AlertCircle className="h-4 w-4" />
-                        <span>Currently Out of Stock</span>
+                        <span>{t('shopUi.currentlyOutOfStock', 'Currently Out of Stock')}</span>
                       </div>
                     ) : (
                       <>
                         <button
                           type="button"
                           onClick={() => addToBasket(selectedProduct, selectedVariant?.name)}
-                          className="flex-1 py-3.5 bg-white dark:bg-slate-800 hover:bg-indigo-50/50 dark:hover:bg-slate-750 text-indigo-600 dark:text-indigo-400 border-2 border-indigo-600 dark:border-indigo-500 rounded-xl text-xs font-black transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                          className="flex-1 h-12 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                         >
                           <ShoppingCart className="h-4 w-4" />
                           <span>{t('shop.addToOrderBasket', 'Add to Cart')}</span>
@@ -1060,14 +1089,15 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                             addToBasket(selectedProduct, selectedVariant?.name);
                             setShowBasket(true);
                           }}
-                          className="flex-1 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black transition-all shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                          className="flex-1 h-12 bg-primary hover:bg-primary-dark text-white rounded-2xl text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                         >
-                          <span>Buy Now</span>
+                          <span>{t('shopUi.buyNow', 'Buy Now')}</span>
                         </button>
                       </>
                     )}
                   </div>
                 )}
+                </div>
               </div>
 
               {/* Delivery Pincode Checker */}
@@ -1087,69 +1117,54 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
               />
 
               {/* Structured Information Tabs */}
-              <div className="space-y-3 pt-2">
-                <div className="flex p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl gap-1 overflow-x-auto scrollbar-none">
+              <div className={`${SHOP_CARD} p-3 sm:p-4 space-y-3`}>
+                <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl gap-1 overflow-x-auto no-scrollbar scrollbar-none">
                   <button
                     onClick={() => setActiveDetailTab('overview')}
-                    className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeDetailTab === 'overview'
-                        ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-                      }`}
+                    className={`${DETAIL_TAB_BASE} ${activeDetailTab === 'overview' ? DETAIL_TAB_ACTIVE : DETAIL_TAB_IDLE}`}
                   >
-                    Overview
+                    {t('shopUi.tabOverview', 'Overview')}
                   </button>
                   {selectedProduct.keyBenefits && selectedProduct.keyBenefits.length > 0 && (
                     <button
                       onClick={() => setActiveDetailTab('benefits')}
-                      className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeDetailTab === 'benefits'
-                          ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-                        }`}
+                      className={`${DETAIL_TAB_BASE} ${activeDetailTab === 'benefits' ? DETAIL_TAB_ACTIVE : DETAIL_TAB_IDLE}`}
                     >
-                      Key Benefits
+                      {t('shopUi.tabKeyBenefits', 'Key Benefits')}
                     </button>
                   )}
                   {selectedProduct.ingredients && selectedProduct.ingredients.length > 0 && (
                     <button
                       onClick={() => setActiveDetailTab('ingredients')}
-                      className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeDetailTab === 'ingredients'
-                          ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-                        }`}
+                      className={`${DETAIL_TAB_BASE} ${activeDetailTab === 'ingredients' ? DETAIL_TAB_ACTIVE : DETAIL_TAB_IDLE}`}
                     >
-                      Ingredients
+                      {t('shopUi.tabIngredients', 'Ingredients')}
                     </button>
                   )}
                   {selectedProduct.usageInstructions && (
                     <button
                       onClick={() => setActiveDetailTab('usage')}
-                      className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeDetailTab === 'usage'
-                          ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-                        }`}
+                      className={`${DETAIL_TAB_BASE} ${activeDetailTab === 'usage' ? DETAIL_TAB_ACTIVE : DETAIL_TAB_IDLE}`}
                     >
-                      Usage & Directions
+                      {t('shopUi.tabUsage', 'Usage & Directions')}
                     </button>
                   )}
                   {selectedProduct.nutritionFacts && Object.keys(selectedProduct.nutritionFacts).length > 0 && (
                     <button
                       onClick={() => setActiveDetailTab('nutrition')}
-                      className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${activeDetailTab === 'nutrition'
-                          ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-                        }`}
+                      className={`${DETAIL_TAB_BASE} ${activeDetailTab === 'nutrition' ? DETAIL_TAB_ACTIVE : DETAIL_TAB_IDLE}`}
                     >
-                      Nutrition Facts
+                      {t('shopUi.tabNutrition', 'Nutrition Facts')}
                     </button>
                   )}
                 </div>
 
                 {/* Tab Content Display */}
-                <div className="pt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                <div className="px-1 pb-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
                   {activeDetailTab === 'overview' && (
                     selectedProduct.detailedDescription ? (
                       <div
-                        className="space-y-2 [&_p]:mb-2 [&_strong]:font-bold [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4"
+                        className="space-y-2 [&_p]:mb-2 [&_strong]:font-bold [&_strong]:text-slate-800 dark:[&_strong]:text-slate-100 [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4"
                         dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(selectedProduct.detailedDescription) }}
                       />
                     ) : selectedProduct.shortDescription ? (
@@ -1163,10 +1178,12 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                   )}
 
                   {activeDetailTab === 'benefits' && selectedProduct.keyBenefits && (
-                    <ul className="space-y-2">
+                    <ul className="space-y-2.5">
                       {selectedProduct.keyBenefits.map((b, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <Check className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+                        <li key={idx} className="flex items-start gap-2.5">
+                          <span className="h-5 w-5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center shrink-0 mt-px">
+                            <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-300 stroke-[3]" />
+                          </span>
                           <span>{b}</span>
                         </li>
                       ))}
@@ -1175,12 +1192,13 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
                   {activeDetailTab === 'ingredients' && selectedProduct.ingredients && (
                     <div className="space-y-2">
-                      <p className="font-semibold text-slate-700 dark:text-slate-200">
+                      <p className="font-medium text-slate-700 dark:text-slate-200">
                         {selectedProduct.ingredients.join(', ')}
                       </p>
                       {selectedProduct.allergens && selectedProduct.allergens.length > 0 && (
-                        <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-800/40 text-amber-800 dark:text-amber-300 mt-2">
-                          <strong>Allergens:</strong> {selectedProduct.allergens.join(', ')}
+                        <div className="p-3 bg-amber-50 dark:bg-amber-500/10 rounded-xl text-amber-800 dark:text-amber-200 mt-2 flex items-start gap-2">
+                          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                          <span><strong>{t('shopUi.allergens', 'Allergens')}:</strong> {selectedProduct.allergens.join(', ')}</span>
                         </div>
                       )}
                     </div>
@@ -1190,19 +1208,20 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                     <div className="space-y-2">
                       <p>{selectedProduct.usageInstructions}</p>
                       {selectedProduct.warnings && (
-                        <div className="p-3 bg-rose-50 dark:bg-rose-950/30 rounded-xl border border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300 mt-2">
-                          <strong>Precautions:</strong> {selectedProduct.warnings}
+                        <div className="p-3 bg-rose-50 dark:bg-rose-500/10 rounded-xl text-rose-700 dark:text-rose-200 mt-2 flex items-start gap-2">
+                          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                          <span><strong>{t('shopUi.precautions', 'Precautions')}:</strong> {selectedProduct.warnings}</span>
                         </div>
                       )}
                     </div>
                   )}
 
                   {activeDetailTab === 'nutrition' && selectedProduct.nutritionFacts && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
                       {Object.entries(selectedProduct.nutritionFacts).map(([k, val]) => (
-                        <div key={k} className="p-2.5 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-100 dark:border-slate-800">
-                          <span className="text-[9px] text-slate-400 uppercase font-bold block">{k.replace(/([A-Z])/g, ' $1')}</span>
-                          <span className="text-xs font-black text-slate-800 dark:text-slate-100">{String(val)}</span>
+                        <div key={k} className="py-2 flex items-center justify-between gap-3">
+                          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium capitalize">{k.replace(/([A-Z])/g, ' $1')}</span>
+                          <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{String(val)}</span>
                         </div>
                       ))}
                     </div>
@@ -1210,9 +1229,9 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
                   {/* FSSAI License Footer */}
                   {selectedProduct.fssaiNumber && (
-                    <div className="flex items-center justify-between text-[11px] bg-slate-50 dark:bg-slate-950/60 border border-slate-150 dark:border-slate-800 rounded-xl px-3.5 py-2 text-slate-600 dark:text-slate-300 mt-4">
-                      <span className="font-semibold text-slate-400 uppercase tracking-wider text-[9px]">FSSAI License</span>
-                      <span className="font-mono font-bold text-slate-800 dark:text-slate-200">{selectedProduct.fssaiNumber}</span>
+                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-3 mt-4">
+                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('shopUi.fssaiLicense', 'FSSAI License')}</span>
+                      <span className="text-xs font-mono font-bold text-slate-800 dark:text-slate-200">{selectedProduct.fssaiNumber}</span>
                     </div>
                   )}
                 </div>
@@ -1221,42 +1240,51 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
           </div>
 
           {/* Customer Reviews Section */}
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-200/90 dark:border-slate-800 shadow-sm p-6 sm:p-10 mt-6 space-y-6">
-            <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
-              <h3 className="text-base font-black text-slate-900 dark:text-slate-100">Patient Reviews & Clinical Experience</h3>
-              <p className="text-xs text-slate-400 mt-1">Verified patient feedback for {selectedProduct.name}</p>
-            </div>
+          <div className={`${SHOP_CARD} p-4 sm:p-6`}>
+            <ShopSectionTitle
+              icon={Star}
+                            title={t('shopUi.reviewsTitle', 'Patient Reviews & Clinical Experience')}
+              hint={t('shopUi.reviewsHint', { name: selectedProduct.name }, 'Verified patient feedback for {{name}}')}
+            />
 
             {productReviews.length === 0 ? (
-              <div className="text-center py-10 bg-slate-50 dark:bg-slate-950 rounded-3xl border border-dashed border-slate-200 dark:border-slate-800">
-                <span className="text-2xl block mb-2">⭐</span>
-                <p className="text-xs font-bold text-slate-500 dark:text-slate-400">{t('shop.noReviewsYet', 'No approved reviews yet')}</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Purchased this item? You can submit your feedback after order delivery!</p>
+              <div className="text-center py-6 px-4">
+                <span className="h-10 w-10 rounded-lg bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center mx-auto mb-2.5">
+                  <Star className="h-5 w-5 text-amber-500" />
+                </span>
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{t('shop.noReviewsYet', 'No approved reviews yet')}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t('shopUi.reviewAfterDelivery', 'Purchased this item? You can submit your feedback after order delivery!')}</p>
               </div>
             ) : (
-              <div className="space-y-4 divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {productReviews.map((r, rIdx) => (
-                  <div key={r._id || rIdx} className={`${rIdx > 0 ? 'pt-4' : ''} space-y-2`}>
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{r.patientName || 'Verified Patient'}</span>
-                        <span className="bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40 text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
-                          Verified Purchase
+                  <div key={r._id || rIdx} className={`${rIdx > 0 ? 'pt-4' : ''} pb-4 last:pb-0 space-y-2`}>
+                    <div className="flex justify-between items-start gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="h-9 w-9 rounded-full bg-blue-50 text-primary dark:bg-blue-500/10 dark:text-blue-300 text-sm font-semibold flex items-center justify-center shrink-0">
+                          {String(r.patientName || 'V').trim().charAt(0).toUpperCase()}
                         </span>
+                        <div className="min-w-0">
+                          <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 block truncate">{r.patientName || 'Verified Patient'}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="flex items-center text-amber-400 text-xs">
+                              {Array.from({ length: 5 }).map((_, i) => (
+                                <span key={i} className={i < r.rating ? 'opacity-100' : 'opacity-20'}>★</span>
+                              ))}
+                            </span>
+                            <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full">
+                              {t('shopUi.verifiedPurchase', 'Verified Purchase')}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      <span className="text-[10px] text-slate-400 font-semibold">
+                      <span className="text-[11px] text-slate-400 font-medium shrink-0">
                         {new Date(r.createdAt || Date.now()).toLocaleDateString()}
                       </span>
                     </div>
 
-                    <div className="flex items-center text-amber-400 text-xs">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <span key={i} className={i < r.rating ? 'opacity-100' : 'opacity-20'}>★</span>
-                      ))}
-                    </div>
-
                     {r.comment && (
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-950 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800 italic">
+                      <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
                         "{r.comment}"
                       </p>
                     )}
@@ -1267,48 +1295,53 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
           </div>
         </div>
 
-        {/* Mobile Sticky Bottom Buy Bar */}
-        {branding.enableExternalPayments !== false && (
-          <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border-t border-slate-200/70 dark:border-slate-800/80 p-3.5 md:hidden shadow-[0_-10px_30px_rgba(0,0,0,0.08)] flex items-center justify-between gap-3">
-            <div>
-              <span className="text-[9px] font-extrabold text-slate-400 uppercase tracking-widest block mb-0.5">Total Price</span>
+        {/* Mobile Sticky Bottom Buy Bar (sits above the app's bottom navigation) */}
+        <div className="fixed left-0 right-0 bottom-[calc(env(safe-area-inset-bottom)+74px)] z-40 px-3 md:hidden">
+          <div className="max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md p-2 pl-3.5 flex items-center justify-between gap-2.5">
+            <div className="min-w-0 shrink-0">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block leading-tight">{t('shopUi.totalPrice', 'Total Price')}</span>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-xl font-black text-slate-900 dark:text-white leading-none">
+                <span className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
                   {curr}{finalPrice.toFixed(0)}
                 </span>
                 {discountPercent > 0 && (
-                  <span className="text-[11px] text-slate-400 line-through font-bold">
+                  <span className="text-[11px] text-slate-400 line-through font-medium">
                     {curr}{regularPrice.toFixed(0)}
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center gap-2 flex-1 justify-end max-w-[250px]">
-              {selectedProduct.buyOnAmazonUrl ? (
+            <div className="flex items-center gap-2 flex-1 min-w-0 justify-end">
+              {branding.enableExternalPayments === false && !selectedProduct.buyOnAmazonUrl ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400 text-right leading-snug">
+                  {t('shopUi.orderingUnavailable', 'Online ordering is currently unavailable')}
+                </p>
+              ) : selectedProduct.buyOnAmazonUrl ? (
                 <a
                   href={selectedProduct.buyOnAmazonUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 py-3 bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 rounded-2xl text-xs font-black shadow-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-transform"
+                  className="flex-1 h-11 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-transform"
                 >
-                  <span>Amazon</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span>{t('shopUi.amazon', 'Amazon')}</span>
+                  <ExternalLink className="h-4 w-4" />
                 </a>
               ) : isOutOfStock ? (
-                <div className="flex-1 py-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 shadow-xs">
-                  <AlertCircle className="h-3.5 w-3.5" />
-                  <span>Out of Stock</span>
+                <div className="flex-1 h-11 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5">
+                  <AlertCircle className="h-4 w-4" />
+                  <span>{t('shopUi.outOfStock', 'Out of Stock')}</span>
                 </div>
               ) : (
                 <>
                   <button
                     type="button"
                     onClick={() => addToBasket(selectedProduct, selectedVariant?.name)}
-                    className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-xs font-black shadow-md shadow-indigo-600/20 flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                    aria-label={t('shop.addToOrderBasket', 'Add to Cart')}
+                    className="flex-1 min-w-0 h-11 px-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
                   >
-                    <ShoppingCart className="h-3.5 w-3.5" />
-                    <span>Cart</span>
+                    <ShoppingCart className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{t('shop.addToOrderBasket', 'Add to Cart')}</span>
                   </button>
 
                   <button
@@ -1317,15 +1350,15 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                       addToBasket(selectedProduct, selectedVariant?.name);
                       setShowBasket(true);
                     }}
-                    className="flex-1 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl text-xs font-black shadow-md shadow-emerald-600/20 flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                    className="flex-1 min-w-0 h-11 px-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
                   >
-                    Buy Now
+                    <span className="truncate">{t('shopUi.buyNow', 'Buy Now')}</span>
                   </button>
                 </>
               )}
             </div>
           </div>
-        )}
+        </div>
 
       </div>
     );
@@ -1337,247 +1370,293 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
   return (
     <div className="shop-screen-container pb-28 bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors duration-300">
 
-      {/* Sticky Shop Header */}
-      <div
-        className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 px-4 py-2.5 sm:py-3 shadow-xs"
-      >
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            {onBack && (
-              <button
-                onClick={onBack}
-                className="h-10 w-10 bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200/90 dark:hover:bg-slate-700/90 border border-slate-200/60 dark:border-slate-700/60 rounded-xl flex items-center justify-center text-slate-700 dark:text-slate-200 transition-all cursor-pointer shadow-2xs"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </button>
-            )}
-            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 leading-tight truncate">
-              {t('shop.healthStore', 'Health Store')}
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {onOpenOrders && (
-              <button
-                onClick={onOpenOrders}
-                className="h-10 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all shadow-2xs cursor-pointer"
-                title="View My Order History"
-              >
-                <Package className="h-4 w-4 text-indigo-500" />
-                <span className="hidden sm:inline">My Orders</span>
-              </button>
-            )}
-
-            {branding.enableExternalPayments !== false && (
-              <button
-                onClick={() => setShowBasket(true)}
-                className="relative h-10 px-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl flex items-center justify-center gap-2 text-xs font-bold shadow-sm transition-all cursor-pointer"
-              >
-                <ShoppingCart className="h-4 w-4" />
-                <span className="hidden sm:inline">{t('shop.cart', 'Cart')}</span>
-                {totalItems > 0 && (
-                  <span className="bg-white text-indigo-700 text-[10px] font-black px-1.5 py-0.2 rounded-full">
-                    {totalItems}
-                  </span>
-                )}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Delivery strip: only relevant for our own products (Amazon handles its own delivery) */}
-      {hasOwnProducts && (
-      <div className="bg-slate-50/90 dark:bg-slate-950/70 border-b border-slate-200/70 dark:border-slate-800/70">
-        <div className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs">
-          <div className="flex items-center gap-2">
-            <div className="h-5 w-5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <MapPin className="h-3 w-3" />
-            </div>
-            <span className="text-slate-600 dark:text-slate-400 text-[11px] sm:text-xs">
-              Deliver to: <strong className="text-slate-900 dark:text-white font-mono font-bold">{userDeliveryPincode}</strong> {deliveryLocality ? `(${deliveryLocality})` : ''}
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsEditingPincode(!isEditingPincode)}
-              className="text-[11px] font-black text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 cursor-pointer ml-1"
-            >
-              {isEditingPincode ? 'Cancel' : 'Change'}
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2.5 text-[11px] text-slate-500 dark:text-slate-400">
-            <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
-              <Truck className="h-3 w-3" />
-              {isDeliveryServiceable === false ? (
-                <span className="text-rose-500 font-bold">Unserviceable</span>
-              ) : deliveryFee === 0 ? (
-                <span>FREE Delivery (Orders &gt; ₹499)</span>
-              ) : (
-                <span>Free delivery above ₹499 (₹70 below)</span>
+      {/* Sticky Shop Header + Search */}
+      <div className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/70 dark:border-slate-800 text-slate-900 dark:text-white">
+        <div className="max-w-5xl mx-auto px-4 pt-3 pb-3 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {onBack && (
+                <button
+                  onClick={onBack}
+                  aria-label={t('shopUi.back', 'Back')}
+                  className="h-10 w-10 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 rounded-xl flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="h-[18px] w-[18px]" />
+                </button>
               )}
-            </span>
-            <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
-            <span className="font-semibold text-slate-700 dark:text-slate-300 hidden sm:inline">
-              {deliveryDate ? `Expected by ${deliveryDate}` : (deliveryEstimate || '2-3 Business Days')}
-            </span>
-            {deliveryCourier && (
-              <>
-                <span className="text-slate-300 dark:text-slate-700 hidden md:inline">•</span>
-                <span className="hidden md:inline">via {deliveryCourier}</span>
-              </>
-            )}
-          </div>
-        </div>
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-tight truncate">
+                  {t('shop.healthStore', 'Health Store')}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  {t('shopUi.headerHint', 'Foods, books & everyday essentials')}
+                </p>
+              </div>
+            </div>
 
-        {/* Inline Pincode Input if Editing */}
-        {isEditingPincode && (
-          <div className="max-w-6xl mx-auto px-4 pb-2.5 pt-1">
-            <div className="flex items-center gap-2 animate-in fade-in duration-150 max-w-xs">
+            <div className="flex items-center gap-2 shrink-0">
+              {onOpenOrders && (
+                <button
+                  onClick={onOpenOrders}
+                  className="h-10 min-w-[40px] px-3 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold active:scale-95 transition-all cursor-pointer"
+                  title={t('shopUi.viewOrderHistory', 'View My Order History')}
+                  aria-label={t('shopUi.myOrders', 'My Orders')}
+                >
+                  <Package className="h-[18px] w-[18px]" />
+                  <span className="sm:hidden">{t('shopUi.orders', 'Orders')}</span>
+                  <span className="hidden sm:inline">{t('shopUi.myOrders', 'My Orders')}</span>
+                </button>
+              )}
+
+              {branding.enableExternalPayments !== false && (
+                <button
+                  onClick={() => setShowBasket(true)}
+                  aria-label={t('shop.cart', 'Cart')}
+                  className="relative h-10 min-w-[40px] px-2.5 sm:px-3.5 bg-primary hover:bg-primary-dark text-white rounded-xl flex items-center justify-center gap-2 text-xs font-bold active:scale-95 transition-all cursor-pointer"
+                >
+                  <ShoppingCart className="h-[18px] w-[18px]" />
+                  <span className="hidden sm:inline">{t('shop.cart', 'Cart')}</span>
+                  {totalItems > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold leading-5 text-center ring-2 ring-white dark:ring-slate-950">
+                      {totalItems}
+                    </span>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Search + Filters shortcut */}
+          <div className="flex items-center gap-2">
+            <form onSubmit={handleSearchSubmit} className="relative flex-1">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-[18px] w-[18px] text-slate-400 pointer-events-none" />
               <input
                 type="text"
-                maxLength={6}
-                placeholder="6-digit pincode"
-                value={tempPincodeInput}
-                onChange={(e) => setTempPincodeInput(e.target.value.replace(/\D/g, ''))}
-                className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold w-36 focus:outline-none focus:border-indigo-500 font-mono shadow-inner"
+                placeholder={t('shopUi.searchPlaceholder', 'Search products, books, supplements...')}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full h-11 pl-10 pr-10 bg-slate-100 dark:bg-slate-900 border border-transparent dark:border-slate-800 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-200 focus:ring-2 focus:ring-primary/20 transition-all"
               />
-              <button
-                type="button"
-                onClick={() => handleApplyPincode()}
-                disabled={checkingPincode || tempPincodeInput.length < 6}
-                className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black transition-all cursor-pointer disabled:opacity-50 shadow-2xs"
-              >
-                {checkingPincode ? 'Checking...' : 'Apply'}
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-      )}
-
-      <div className="px-4 max-w-6xl mx-auto pt-4 space-y-4">
-
-        {/* Sleek Medical Quality Trust Strip (Modern & Compact, Zero Clutter) */}
-        <div className="bg-gradient-to-r from-emerald-500/[0.08] via-teal-500/[0.04] to-transparent dark:from-emerald-950/40 dark:via-slate-900 dark:to-transparent border border-emerald-500/20 dark:border-emerald-800/40 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="h-6 w-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
-              <Stethoscope className="h-3.5 w-3.5" />
-            </span>
-            <div className="min-w-0">
-              <span className="text-xs font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-1.5 truncate">
-                <span>{t('shop.curatedByCareTeam', 'Curated by our care team')}</span>
-              </span>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowClinicalInfo(!showClinicalInfo)}
-            className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 hover:underline shrink-0 cursor-pointer"
-          >
-            {showClinicalInfo ? 'Less info' : 'How we pick ▾'}
-          </button>
-        </div>
-
-        {/* Collapsible Clinical Info Panel */}
-        {showClinicalInfo && (
-          <div className="bg-white dark:bg-slate-900 border border-emerald-200/60 dark:border-slate-800 rounded-2xl p-3.5 space-y-2.5 animate-in fade-in duration-150">
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-              Our team picks foods, books and everyday items that fit a healthy lifestyle. Products marked <strong>Dr. Formulated</strong> are made with our doctors.
-              Items marked <strong>Amazon</strong> are partner products sold and delivered by Amazon; they are suggestions, not medical advice.
-            </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-500 leading-relaxed">
-              As an Amazon Associate, MitoReboot earns from qualifying purchases. This doesn't change the price you pay.
-            </p>
-          </div>
-        )}
-
-        {/* Modern Search & Filter Controls Bar */}
-        <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
-          <form onSubmit={handleSearchSubmit} className="relative flex-1">
-            <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search products, books, supplements..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-9 py-2.5 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl text-xs font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-2xs transition-all"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch('');
-                  fetchProducts();
-                }}
-                className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </form>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setOnlyDoctorRecommended(!onlyDoctorRecommended)}
-              className={`px-3 py-2 rounded-xl text-xs font-extrabold border transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-2xs ${
-                onlyDoctorRecommended
-                  ? 'bg-emerald-600 border-emerald-600 text-white shadow-emerald-600/20'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-300'
-              }`}
-            >
-              <Stethoscope className="h-3.5 w-3.5" />
-              <span className="hidden xs:inline">Dr. Formulated</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setOnlyAvailable(!onlyAvailable)}
-              className={`px-3 py-2 rounded-xl text-xs font-extrabold border transition-all duration-200 whitespace-nowrap cursor-pointer shadow-2xs ${
-                onlyAvailable
-                  ? 'bg-indigo-600 border-indigo-600 text-white shadow-indigo-600/20'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-300'
-              }`}
-            >
-              <span>In Stock</span>
-            </button>
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    fetchProducts();
+                  }}
+                  aria-label={t('shopUi.clearSearch', 'Clear Search')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 hover:text-slate-700 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </form>
 
             <button
               type="button"
               onClick={() => setShowFiltersPanel(!showFiltersPanel)}
-              className={`px-3 py-2 border rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all duration-200 whitespace-nowrap cursor-pointer shadow-2xs ${
+              aria-label={t('shopUi.filters', 'Filters')}
+              className={`relative h-11 min-w-[44px] px-3 border rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
                 showFiltersPanel || minPrice || maxPrice || selectedBrand !== 'All'
-                  ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-300 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+                  ? 'bg-blue-50 border-blue-200 text-primary dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-blue-300'
+                  : 'bg-slate-100 border-transparent text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
               }`}
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Filters</span>
+              <SlidersHorizontal className="h-[18px] w-[18px]" />
+              <span className="hidden sm:inline">{t('shopUi.filters', 'Filters')}</span>
               {(minPrice || maxPrice || selectedBrand !== 'All') && (
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse"></span>
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary ring-2 ring-white dark:ring-slate-900"></span>
               )}
             </button>
+          </div>
+        </div>
+      </div>
 
+      <div className="px-4 max-w-5xl mx-auto pt-3 space-y-4">
+
+        {/* Store band: curated-by-care-team (soft band under the white sticky header) */}
+        <div className={`relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-5 pt-2 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800 ${hasOwnProducts ? 'pb-14' : 'pb-6'}`}>
+          <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+          <div className="relative flex items-start gap-3">
+            <span className="h-10 w-10 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0">
+              <Stethoscope className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-lg font-bold text-slate-900 dark:text-white leading-tight">{t('shop.curatedByCareTeam', 'Curated by our care team')}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">{t('shopUi.heroHint', 'Picked to fit a healthy lifestyle')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowClinicalInfo(!showClinicalInfo)}
+              className="h-8 px-2.5 rounded-full bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 hover:bg-blue-100/60 dark:hover:bg-slate-700 text-xs font-semibold text-primary dark:text-blue-300 shrink-0 cursor-pointer flex items-center gap-1 transition-colors"
+            >
+              {showClinicalInfo ? t('shopUi.lessInfo', 'Less info') : t('shopUi.howWePick', 'How we pick')}
+              <ChevronRight className={`h-3.5 w-3.5 transition-transform ${showClinicalInfo ? '-rotate-90' : 'rotate-90'}`} />
+            </button>
+          </div>
+
+          {/* Collapsible Clinical Info Panel */}
+          {showClinicalInfo && (
+            <div className="relative mt-4 rounded-2xl bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 p-3.5 space-y-2">
+              <p className="text-[13px] text-slate-700 dark:text-slate-200 leading-relaxed">
+                Our team picks foods, books and everyday items that fit a healthy lifestyle. Products marked <strong>Dr. Formulated</strong> are made with our doctors.
+                Items marked <strong>Amazon</strong> are partner products sold and delivered by Amazon; they are suggestions, not medical advice.
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                As an Amazon Associate, MitoReboot earns from qualifying purchases. This doesn't change the price you pay.
+              </p>
+            </div>
+          )}
+
+        </div>
+
+        {/* Delivery card overlapping the band: only relevant for our own products (Amazon handles its own delivery) */}
+        {hasOwnProducts && (
+            <div className="relative z-10 !-mt-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-3.5 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)]">
+              <div className="flex items-center gap-3">
+                <span className="h-9 w-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                  <MapPin className="h-[18px] w-[18px]" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] text-slate-500 dark:text-slate-400 truncate leading-snug">
+                    {t('shopUi.deliverTo', 'Deliver to')}{' '}
+                    <strong className="text-slate-900 dark:text-white font-mono font-bold">{userDeliveryPincode}</strong>{' '}
+                    {deliveryLocality ? `(${deliveryLocality})` : ''}
+                  </p>
+                  <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300">
+                      <Truck className="h-3.5 w-3.5" />
+                      {isDeliveryServiceable === false ? (
+                        <span className="text-rose-600 dark:text-rose-300">{t('shopUi.unserviceable', 'Unserviceable')}</span>
+                      ) : deliveryFee === 0 ? (
+                        <span>{t('shopUi.freeDeliveryOver', 'FREE Delivery (Orders > ₹499)')}</span>
+                      ) : (
+                        <span>{t('shopUi.freeDeliveryAbove', 'Free delivery above ₹499 (₹70 below)')}</span>
+                      )}
+                    </span>
+                    <span className="text-slate-300 dark:text-slate-600 hidden sm:inline">•</span>
+                    <span className="font-medium text-slate-500 dark:text-slate-400 hidden sm:inline">
+                      {deliveryDate ? `Expected by ${deliveryDate}` : (deliveryEstimate || '2-3 Business Days')}
+                    </span>
+                    {deliveryCourier && (
+                      <>
+                        <span className="text-slate-300 dark:text-slate-600 hidden md:inline">•</span>
+                        <span className="hidden md:inline">via {deliveryCourier}</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsEditingPincode(!isEditingPincode)}
+                  className="h-9 px-3 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-200 text-xs font-semibold hover:bg-blue-100 dark:hover:bg-blue-500/25 cursor-pointer shrink-0 transition-colors active:scale-95"
+                >
+                  {isEditingPincode ? t('shopUi.cancel', 'Cancel') : t('shopUi.change', 'Change')}
+                </button>
+              </div>
+
+              {/* Inline Pincode Input if Editing */}
+              {isEditingPincode && (
+                <div className="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <input
+                    type="text"
+                    maxLength={6}
+                    placeholder={t('shopUi.pincodePlaceholder', '6-digit pincode')}
+                    value={tempPincodeInput}
+                    onChange={(e) => setTempPincodeInput(e.target.value.replace(/\D/g, ''))}
+                    inputMode="numeric"
+                    className="flex-1 min-w-0 h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-mono font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleApplyPincode()}
+                    disabled={checkingPincode || tempPincodeInput.length < 6}
+                    className="h-11 px-5 bg-primary hover:bg-primary-dark text-white rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                  >
+                    {checkingPincode ? t('shopUi.checking', 'Checking...') : t('shopUi.apply', 'Apply')}
+                  </button>
+                </div>
+              )}
+            </div>
+        )}
+
+        {/* Horizontal Category Chips */}
+        <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar pb-1 scrollbar-none">
+          {categoryList.map((cat) => {
+            const isSelected = selectedCategory === cat.id;
+            const CatIcon = cat.icon;
+            return (
+              <button
+                key={cat.id}
+                onClick={() => {
+                  setSelectedCategory(cat.id);
+                  if (cat.id !== 'Books') setBookSubcategory('All');
+                }}
+                className={`h-9 flex items-center gap-1.5 pl-1.5 pr-3 rounded-full text-[13px] font-medium border transition-all duration-200 whitespace-nowrap cursor-pointer active:scale-95 ${
+                  isSelected
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
+                }`}
+              >
+                <span className={`h-6 w-6 rounded-full flex items-center justify-center shrink-0 ${isSelected ? 'bg-white/20 text-white' : cat.tint}`}><CatIcon className="h-3.5 w-3.5" /></span>
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Quick filter toggles + sort */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scrollbar-none -mx-4 px-4">
+          <button
+            type="button"
+            onClick={() => setOnlyDoctorRecommended(!onlyDoctorRecommended)}
+            className={`h-9 px-3 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer active:scale-95 shrink-0 ${
+              onlyDoctorRecommended
+                ? 'bg-emerald-600 border-emerald-600 text-white'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-emerald-300'
+            }`}
+          >
+            {onlyDoctorRecommended ? <Check className="h-3.5 w-3.5 stroke-[3]" /> : <Stethoscope className="h-3.5 w-3.5" />}
+            <span>{t('shopUi.drFormulated', 'Dr. Formulated')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setOnlyAvailable(!onlyAvailable)}
+            className={`h-9 px-3 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer active:scale-95 shrink-0 ${
+              onlyAvailable
+                ? 'bg-primary border-primary text-white'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-blue-300'
+            }`}
+          >
+            {onlyAvailable ? <Check className="h-3.5 w-3.5 stroke-[3]" /> : <Package className="h-3.5 w-3.5" />}
+            <span>{t('shopUi.inStock', 'In Stock')}</span>
+          </button>
+
+          <div className="ml-auto shrink-0">
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2 text-xs font-extrabold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer shadow-2xs"
+              aria-label={t('shopUi.sortBy', 'Sort by')}
+              style={SELECT_ARROW}
+              className="h-9 pl-3 pr-8 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer appearance-none bg-no-repeat bg-[right_0.7rem_center] bg-[length:12px]"
             >
-              <option value="newest">Featured</option>
-              <option value="price_asc">Price: Low-High</option>
-              <option value="price_desc">Price: High-Low</option>
+              <option value="newest">{t('shopUi.sortFeatured', 'Featured')}</option>
+              <option value="price_asc">{t('shopUi.sortPriceLowHigh', 'Price: Low-High')}</option>
+              <option value="price_desc">{t('shopUi.sortPriceHighLow', 'Price: High-Low')}</option>
             </select>
           </div>
         </div>
 
-        {/* Expandable Advanced Filter Drawer */}
+        {/* Expandable Advanced Filter Panel */}
         {showFiltersPanel && (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 rounded-2xl shadow-sm space-y-3 animate-in fade-in duration-200">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-              <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                Filter by Price & Brand
-              </span>
+          <div className={`${SHOP_CARD} p-4`}>
+            <div className="flex items-start justify-between gap-3">
+              <ShopSectionTitle
+                icon={SlidersHorizontal}
+                title={t('shopUi.filterByPriceBrand', 'Filter by Price & Brand')}
+                hint={t('shopUi.filterHint', 'Narrow down what you see')}
+              />
               <button
                 type="button"
                 onClick={() => {
@@ -1587,22 +1666,23 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                   setOnlyDoctorRecommended(false);
                   setOnlyAvailable(false);
                 }}
-                className="text-xs text-indigo-600 hover:underline font-bold cursor-pointer"
+                className="h-8 px-3 rounded-lg text-xs text-primary dark:text-blue-300 font-semibold cursor-pointer shrink-0 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors"
               >
-                Reset Filters
+                {t('shopUi.resetFilters', 'Reset Filters')}
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {distinctBrands.length > 0 && (
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Brand</label>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">{t('shopUi.brand', 'Brand')}</label>
                   <select
                     value={selectedBrand}
                     onChange={(e) => setSelectedBrand(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2 font-bold"
+                    style={SELECT_ARROW}
+                    className={`${SHOP_INPUT} cursor-pointer appearance-none bg-no-repeat bg-[right_0.85rem_center] bg-[length:14px] pr-9`}
                   >
-                    <option value="All">All Brands</option>
+                    <option value="All">{t('shopUi.allBrands', 'All Brands')}</option>
                     {distinctBrands.map((b, idx) => (
                       <option key={idx} value={b}>{b}</option>
                     ))}
@@ -1610,23 +1690,23 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                 </div>
               )}
 
-              <div className="space-y-1">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Price Range ({curr})</label>
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">{t('shopUi.priceRange', { curr }, 'Price Range ({{curr}})')}</label>
                 <div className="flex items-center gap-2">
                   <input
                     type="number"
-                    placeholder="Min"
+                    placeholder={t('shopUi.min', 'Min')}
                     value={minPrice}
                     onChange={(e) => setMinPrice(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2 font-bold font-mono"
+                    className={`${SHOP_INPUT} font-mono`}
                   />
-                  <span className="text-slate-400 font-bold">-</span>
+                  <span className="text-slate-400 font-semibold">–</span>
                   <input
                     type="number"
-                    placeholder="Max"
+                    placeholder={t('shopUi.max', 'Max')}
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2 font-bold font-mono"
+                    className={`${SHOP_INPUT} font-mono`}
                   />
                 </div>
               </div>
@@ -1634,60 +1714,42 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
           </div>
         )}
 
-        {/* Modern Horizontal Category Pills with Icons */}
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-          {categoryList.map((cat) => {
-            const isSelected = selectedCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => {
-                  setSelectedCategory(cat.id);
-                  if (cat.id !== 'Books') setBookSubcategory('All');
-                }}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-black border transition-all duration-200 whitespace-nowrap cursor-pointer shadow-2xs ${
-                  isSelected
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/25 scale-[1.02]'
-                    : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50/20'
-                }`}
-              >
-                <span>{cat.icon}</span>
-                <span>{cat.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Books Sub-Columns Selector (When Books category is selected) */}
+        {/* Books Sub-Collections Selector (When Books category is selected) */}
         {selectedCategory === 'Books' && (
-          <div className="bg-gradient-to-r from-indigo-50/90 via-purple-50/40 to-pink-50/50 dark:from-slate-900 dark:via-indigo-950/40 dark:to-slate-900 border border-indigo-200/70 dark:border-indigo-800/50 rounded-2xl p-2.5 shadow-2xs transition-all">
-            <div className="flex items-center justify-between mb-1.5 px-1">
-              <span className="text-[11px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
-                <span>📚</span> Curated Book Collections
-              </span>
-              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                {displayedProducts.length} {displayedProducts.length === 1 ? 'book' : 'books'}
+          <div className={`${SHOP_CARD} p-3.5`}>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="h-9 w-9 rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-300 flex items-center justify-center shrink-0">
+                  <BookOpen className="h-[18px] w-[18px]" />
+                </span>
+                <span className="text-[15px] font-semibold text-slate-900 dark:text-white truncate">
+                  {t('shopUi.curatedBookCollections', 'Curated Book Collections')}
+                </span>
+              </div>
+              <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                {displayedProducts.length} {displayedProducts.length === 1 ? t('shopUi.book', 'book') : t('shopUi.books', 'books')}
               </span>
             </div>
-            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+            <div className="flex gap-2 overflow-x-auto no-scrollbar scrollbar-none">
               {[
-                { id: 'All', label: 'All Books', icon: '📚' },
-                { id: 'Books for elderly memory', label: 'Elderly Memory', icon: '🧠' },
-                { id: 'Books for women health', label: 'Women\'s Health', icon: '🌸' },
-                { id: 'Books on natural antioxidant food', label: 'Antioxidant Foods', icon: '🥗' },
+                { id: 'All', label: 'All Books', icon: BookOpen, tint: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400' },
+                { id: 'Books for elderly memory', label: 'Elderly Memory', icon: Brain, tint: 'bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-400' },
+                { id: 'Books for women health', label: 'Women\'s Health', icon: Flower, tint: 'bg-pink-50 text-pink-600 dark:bg-pink-500/15 dark:text-pink-400' },
+                { id: 'Books on natural antioxidant food', label: 'Antioxidant Foods', icon: Salad, tint: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400' },
               ].map((sub) => {
                 const isSubSelected = bookSubcategory === sub.id;
+                const SubIcon = sub.icon;
                 return (
                   <button
                     key={sub.id}
                     onClick={() => setBookSubcategory(sub.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black border transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                    className={`h-9 flex items-center gap-1.5 pl-1.5 pr-3 rounded-full text-xs font-semibold border transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
                       isSubSelected
-                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
-                        : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-200'
+                        ? 'bg-primary border-primary text-white'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300'
                     }`}
                   >
-                    <span>{sub.icon}</span>
+                    <span className={`h-6 w-6 rounded-full flex items-center justify-center shrink-0 ${isSubSelected ? 'bg-white/20 text-white' : sub.tint}`}><SubIcon className="h-3.5 w-3.5" /></span>
                     <span>{sub.label}</span>
                   </button>
                 );
@@ -1722,37 +1784,37 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
             : defaultPhalada;
 
           return (
-            <div className="bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/30 border border-emerald-200/90 dark:border-emerald-800/40 rounded-3xl p-4 sm:p-5 shadow-xs text-slate-900 dark:text-white relative overflow-hidden group transition-all duration-300">
-              <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div className="space-y-2 max-w-2xl">
+            <div className={`${SHOP_CARD} p-4 sm:p-5`}>
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div className="space-y-2.5 max-w-2xl min-w-0">
                   {/* Badges Row */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shadow-2xs">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 px-2 py-0.5 rounded-full text-[11px] font-semibold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                       <span>{matched.badge}</span>
                     </span>
-                    <span className="inline-flex items-center bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
-                      Pesticide free food
+                    <span className="inline-flex items-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full text-[11px] font-semibold">
+                      {t('shopUi.pesticideFreeFood', 'Pesticide free food')}
                     </span>
                   </div>
 
                   {/* Title & Description */}
-                  <h3 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-snug">
+                  <h3 className="text-[15px] sm:text-base font-semibold text-slate-900 dark:text-white leading-snug">
                     {matched.title}
                   </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+                  <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
                     {matched.description}
                   </p>
 
                   {/* Highlights chips */}
                   {matched.highlights && matched.highlights.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] font-bold">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       {matched.highlights.map((h, i) => (
                         <span
                           key={i}
-                          className="inline-flex items-center gap-1 bg-white/95 dark:bg-slate-800/80 text-slate-800 dark:text-emerald-200 px-2.5 py-1 rounded-xl border border-emerald-100 dark:border-slate-700/80 shadow-2xs"
+                          className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 pr-2 text-xs font-medium"
                         >
-                          <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400 stroke-[3] shrink-0" />
                           <span>{h}</span>
                         </span>
                       ))}
@@ -1761,18 +1823,18 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                 </div>
 
                 {/* Amazon Action CTA */}
-                <div className="shrink-0 w-full md:w-auto flex flex-col items-stretch md:items-end gap-2 pt-1 md:pt-0">
+                <div className="shrink-0 w-full md:w-auto flex flex-col items-stretch md:items-end gap-1.5">
                   <a
                     href={matched.storeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full md:w-auto px-5 py-3 bg-gradient-to-r from-amber-400 via-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-2xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 active:scale-95 border border-amber-300/80 cursor-pointer"
+                    className="w-full md:w-auto h-11 px-5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm rounded-xl transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
                   >
-                    <span>Shop {matched.brandName || 'Phalada Pure & Sure'} on Amazon</span>
-                    <ExternalLink className="h-4 w-4 stroke-[2.5]" />
+                    <span className="truncate">{t('shopUi.shopBrandOnAmazon', { brand: matched.brandName || 'Phalada Pure & Sure' }, 'Shop {{brand}} on Amazon')}</span>
+                    <ExternalLink className="h-4 w-4 stroke-[2.5] shrink-0" />
                   </a>
-                  <p className="text-center md:text-right text-[10px] text-slate-500 dark:text-slate-400 font-medium">
-                    Opens Amazon. We may earn a small commission.
+                  <p className="text-center md:text-right text-[11px] text-slate-500 dark:text-slate-400">
+                    {t('shopUi.amazonCommissionNote', 'Opens Amazon. We may earn a small commission.')}
                   </p>
                 </div>
               </div>
@@ -1780,22 +1842,29 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
           );
         })()}
 
-        {/* Modern, Clean & Neat Product Cards Grid (2 cols mobile, 3 tablet, 4 desktop) */}
+        {/* Product Cards Grid (2 cols mobile, 3 tablet, 4 desktop) */}
         {loading ? (
-          <div className="text-center py-20 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm">
-            <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wide">
-              {t('shop.refreshingProducts', 'Loading products...')}
-            </p>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3" aria-busy="true">
+            <p className="sr-only">{t('shop.refreshingProducts', 'Loading products...')}</p>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className={`${SHOP_CARD} p-2.5 animate-pulse`}>
+                <div className="aspect-square rounded-xl bg-slate-100 dark:bg-slate-800" />
+                <div className="h-3 w-1/2 rounded-full bg-slate-100 dark:bg-slate-800 mt-3" />
+                <div className="h-3.5 w-5/6 rounded-full bg-slate-100 dark:bg-slate-800 mt-2" />
+                <div className="h-9 rounded-xl bg-slate-100 dark:bg-slate-800 mt-3" />
+              </div>
+            ))}
           </div>
         ) : displayedProducts.length === 0 ? (
-          <div className="text-center py-20 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm space-y-3">
-            <AlertCircle className="h-9 w-9 text-slate-300 mx-auto" />
-            <h3 className="font-black text-slate-900 dark:text-slate-100 text-base">
-              {search.trim() ? `No products matching "${search}"` : t('shop.noItemsAvailable', 'No products found')}
+          <div className={`${SHOP_CARD} text-center py-12 px-6 space-y-3`}>
+            <span className="h-12 w-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto">
+              <Search className="h-6 w-6 text-slate-400" />
+            </span>
+            <h3 className="font-semibold text-slate-900 dark:text-white text-[15px]">
+              {search.trim() ? t('shopUi.noProductsMatching', { query: search }, 'No products matching "{{query}}"') : t('shop.noItemsAvailable', 'No products found')}
             </h3>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              {search.trim() ? 'Try checking for typos or searching for a broader term like "atta", "mix", or "snacks".' : t('shop.tryResettingFilters', 'Try selecting a different category or clearing search.')}
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
+              {search.trim() ? t('shopUi.searchTip', 'Try checking for typos or searching for a broader term like "atta", "mix", or "snacks".') : t('shop.tryResettingFilters', 'Try selecting a different category or clearing search.')}
             </p>
             <button
               onClick={() => {
@@ -1805,29 +1874,29 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                 setOnlyDoctorRecommended(false);
                 setOnlyAvailable(false);
               }}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
+              className="h-11 px-5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-all cursor-pointer active:scale-[0.98]"
             >
-              {search.trim() ? 'Clear Search & Reset' : 'Reset Filters'}
+              {search.trim() ? t('shopUi.clearSearchAndReset', 'Clear Search & Reset') : t('shopUi.resetFilters', 'Reset Filters')}
             </button>
           </div>
         ) : (
           <div>
             {search.trim() && (
-              <div className="mb-4 flex items-center justify-between bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 px-4 py-2 rounded-2xl text-xs">
-                <span className="font-bold text-indigo-950 dark:text-indigo-200">
-                  Showing <span className="font-black text-indigo-600 dark:text-indigo-400">{displayedProducts.length}</span> {displayedProducts.length === 1 ? 'product' : 'products'} for "<span className="font-extrabold">{search}</span>"
+              <div className="mb-3 flex items-center justify-between gap-3 bg-blue-50 dark:bg-blue-500/10 px-3.5 py-2.5 rounded-xl">
+                <span className="text-xs text-slate-600 dark:text-slate-300 min-w-0 truncate">
+                  {t('shopUi.showingResults', { count: displayedProducts.length }, 'Showing {{count}}')} {displayedProducts.length === 1 ? t('shopUi.product', 'product') : t('shopUi.products', 'products')} {t('shopUi.forQuery', 'for')} "<span className="font-bold text-slate-900 dark:text-white">{search}</span>"
                 </span>
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  className="text-[11px] font-black text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                  className="text-xs font-bold text-primary dark:text-blue-300 hover:underline cursor-pointer shrink-0"
                 >
-                  Clear Search
+                  {t('shopUi.clearSearch', 'Clear Search')}
                 </button>
               </div>
             )}
 
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {displayedProducts.map(item => {
                 const { regularPrice, finalPrice, discountPercent } = getProductPrices(item);
                 const itemTotalStock = (item.variants && item.variants.length > 0)
@@ -1835,8 +1904,9 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                   : (Number(item.stock) || 0);
                 const isOutOfStock = itemTotalStock <= 0;
                 const isAmazon = Boolean(item.buyOnAmazonUrl);
-                const hasVariants = item.variants && item.variants.length > 0;
-                const itemQty = getItemQtyInCart(item.id);
+                const variantCount = item.variants ? item.variants.length : 0;
+                const singleVariantName = variantCount === 1 && item.variants ? item.variants[0].name : undefined;
+                const itemQty = getItemQtyInCart(item.id, singleVariantName);
 
                 return (
                   <div
@@ -1848,155 +1918,184 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
                         openProductDetails(item);
                       }
                     }}
-                    className={`bg-white dark:bg-slate-900 border rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-lg group relative cursor-pointer ${
-                      isAmazon
-                        ? 'border-amber-200/60 dark:border-amber-900/30 hover:border-amber-400/80 dark:hover:border-amber-500/60 shadow-xs hover:shadow-amber-500/10'
-                        : 'border-slate-200/80 dark:border-slate-800/90 hover:border-indigo-400 dark:hover:border-indigo-600 shadow-xs hover:shadow-indigo-500/10'
-                    }`}
+                    className={`${SHOP_CARD} p-2.5 flex flex-col transition-all duration-200 hover:border-slate-300 dark:hover:border-slate-700 active:scale-[0.99] group relative cursor-pointer`}
                   >
-                    <div>
-                      {/* Clean Packaging Showcase Pedestal */}
-                      <div className="w-full aspect-[4/4.5] sm:aspect-square bg-slate-50/80 dark:bg-slate-950/60 rounded-xl mb-2 flex items-center justify-center overflow-hidden relative border border-slate-100 dark:border-slate-800/60 p-1.5">
-                        {/* Badge Overlays */}
-                        {isAmazon ? null : isOutOfStock ? (
-                          <span className="absolute top-2 left-2 z-10 bg-slate-900/90 text-white text-[8px] font-black px-2 py-0.5 rounded-full shadow-2xs backdrop-blur-md flex items-center gap-1">
-                            <span className="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
-                            Sold Out
-                          </span>
-                        ) : discountPercent > 0 ? (
-                          <span className="absolute top-2 left-2 z-10 bg-gradient-to-r from-rose-500 to-amber-500 text-white text-[8px] font-black px-2 py-0.5 rounded-full shadow-2xs">
-                            {discountPercent}% OFF
-                          </span>
-                        ) : null}
-
-                        {item.doctorRecommended && !isAmazon && (
-                          <span className="absolute top-2 right-2 z-10 bg-emerald-600/90 backdrop-blur-md text-white text-[7.5px] font-black px-2 py-0.5 rounded-full shadow-xs flex items-center gap-0.5 border border-emerald-400/30">
-                            <Stethoscope className="h-2 w-2" /> Dr. Formulated
-                          </span>
-                        )}
-
-                        <ProductImage
-                          src={item.image}
-                          apiUrl={apiUrl}
-                          title={item.name}
-                          category={item.category}
-                          className={`h-full w-full object-contain transition-transform duration-300 group-hover:scale-105 ${isOutOfStock && !isAmazon ? 'opacity-50 grayscale' : ''}`}
-                          textClassName="text-4xl"
-                        />
-                      </div>
-
-                      {/* Brand & Category Label */}
-                      <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                        {isAmazon && (
-                          <span className="text-[8.5px] font-black px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800/60 shrink-0">
-                            Amazon
-                          </span>
-                        )}
-                        <span className="text-[9.5px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest truncate">
-                          {item.brand || item.category}
+                    {/* Square image area */}
+                    <div className={`w-full aspect-square rounded-xl mb-3 flex items-center justify-center overflow-hidden relative p-2 ${isAmazon ? 'bg-amber-50/60 dark:bg-amber-500/5' : 'bg-slate-50 dark:bg-slate-800/50'}`}>
+                      {/* Badge Overlays */}
+                      {isAmazon ? null : isOutOfStock ? (
+                        <span className="absolute top-2 left-2 z-10 bg-rose-50 text-rose-700 dark:bg-rose-500/20 dark:text-rose-200 text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <span className="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+                          {t('shopUi.soldOut', 'Sold Out')}
                         </span>
-                        {item.subcategory && (
-                          <span className="text-[8.5px] font-black px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60 truncate max-w-[140px]">
-                            {item.subcategory.replace('Books for ', '').replace('Books on ', '')}
-                          </span>
-                        )}
-                      </div>
+                      ) : discountPercent > 0 ? (
+                        <span className="absolute top-2 left-2 z-10 bg-emerald-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded-md">
+                          {t('shopUi.percentOff', { percent: discountPercent }, '{{percent}}% OFF')}
+                        </span>
+                      ) : null}
 
-                      {/* Product Name */}
-                      <h3 className="font-extrabold text-slate-900 dark:text-white text-xs sm:text-[13px] leading-snug group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors line-clamp-2 min-h-[2.2rem] tracking-tight">
-                        {item.name ? item.name.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"') : ''}
-                      </h3>
+                      {item.doctorRecommended && !isAmazon && (
+                        <span
+                          className="absolute top-2 right-2 z-10 h-7 w-7 rounded-full bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-300 flex items-center justify-center border border-slate-200 dark:border-slate-700"
+                          title={t('shopUi.drFormulated', 'Dr. Formulated')}
+                          aria-label={t('shopUi.drFormulated', 'Dr. Formulated')}
+                        >
+                          <Stethoscope className="h-3.5 w-3.5" />
+                        </span>
+                      )}
+
+                      <ProductImage
+                        src={item.image}
+                        apiUrl={apiUrl}
+                        title={item.name}
+                        category={item.category}
+                        className={`h-full w-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-105 ${isOutOfStock && !isAmazon ? 'opacity-50 grayscale' : ''}`}
+                        textClassName="text-4xl"
+                      />
                     </div>
 
-                    {/* Pricing & ADD Action */}
-                    {isAmazon ? (
-                      <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 mt-2">
-                        <div className="w-full py-2 px-2 whitespace-nowrap bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-[11px] sm:text-xs rounded-xl shadow-2xs transition-all flex items-center justify-center gap-1.5 group-hover:shadow-md active:scale-95 border border-amber-300/40">
-                          <span>View on Amazon</span>
-                          <ExternalLink className="h-3 w-3 stroke-[2.5] shrink-0" />
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 mt-2 flex items-center justify-between gap-1.5">
-                        <div className="min-w-0">
-                          <div className="flex items-baseline gap-1 flex-wrap">
-                            <span className="font-black text-slate-900 dark:text-white text-sm sm:text-base leading-none tracking-tight">
-                              {curr}{finalPrice.toFixed(0)}
-                            </span>
-                            {discountPercent > 0 && (
-                              <span className="text-[10px] text-slate-400 line-through font-bold">
-                                {curr}{regularPrice.toFixed(0)}
-                              </span>
-                            )}
-                          </div>
-                          {hasVariants ? (
-                            <span className="text-[9px] text-slate-400 font-bold block mt-0.5 truncate">
-                              {item.variants?.length} option{item.variants && item.variants.length > 1 ? 's' : ''}
-                            </span>
-                          ) : discountPercent > 0 ? (
-                            <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 block mt-0.5 truncate">
-                              Save {curr}{(regularPrice - finalPrice).toFixed(0)}
-                            </span>
-                          ) : null}
-                        </div>
+                    {/* Brand & Category Label */}
+                    <div className="flex items-center gap-1 min-w-0 mb-1">
+                      {isAmazon && (
+                        <span className="text-[11px] font-semibold px-1.5 py-px rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">
+                          {t('shopUi.amazon', 'Amazon')}
+                        </span>
+                      )}
+                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                        {item.brand || item.category}
+                      </span>
+                    </div>
 
-                        {/* Action Button */}
-                        <div className="shrink-0">
-                          {isOutOfStock ? (
-                            <span className="text-[10px] font-black text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900/50 px-2.5 py-1.5 rounded-xl block text-center shadow-2xs">
-                              Sold Out
-                            </span>
-                          ) : branding.enableExternalPayments !== false ? (
-                            hasVariants ? (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openProductDetails(item);
-                                }}
-                                className="text-[11px] font-black text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 dark:hover:text-white px-2.5 py-1 rounded-xl border border-indigo-200/80 dark:border-indigo-800/60 transition-all duration-200 flex items-center gap-0.5 shadow-2xs active:scale-95 cursor-pointer"
-                              >
-                                <span>Options</span>
-                                <ChevronRight className="h-3 w-3 stroke-[2.5]" />
-                              </button>
-                            ) : itemQty > 0 ? (
-                              <div
-                                onClick={(e) => e.stopPropagation()}
-                                className="flex items-center bg-indigo-600 text-white rounded-xl p-0.5 gap-0.5 shadow-xs"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => updateItemQty(item.id, -1)}
-                                  className="h-6 w-6 flex items-center justify-center hover:bg-indigo-700 rounded-lg text-xs font-bold"
-                                >
-                                  <Minus className="h-3 w-3" />
-                                </button>
-                                <span className="text-xs font-black px-1.5">{itemQty}</span>
-                                <button
-                                  type="button"
-                                  onClick={() => updateItemQty(item.id, 1)}
-                                  className="h-6 w-6 flex items-center justify-center hover:bg-indigo-700 rounded-lg text-xs font-bold"
-                                >
-                                  <Plus className="h-3 w-3" />
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  addToBasket(item);
-                                }}
-                                className="text-xs font-black text-white bg-indigo-600 hover:bg-indigo-700 px-3.5 py-1.5 rounded-xl transition-all duration-150 flex items-center gap-1 shadow-sm shadow-indigo-600/20 active:scale-95 cursor-pointer"
-                              >
-                                <Plus className="h-3.5 w-3.5 stroke-[3]" />
-                                <span>ADD</span>
-                              </button>
-                            )
-                          ) : null}
-                        </div>
-                      </div>
+                    {/* Product Name */}
+                    <h3 className="font-semibold text-slate-900 dark:text-white text-[13px] leading-snug line-clamp-2 min-h-[36px]">
+                      {item.name ? item.name.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"') : ''}
+                    </h3>
+
+                    {singleVariantName && !isAmazon && (
+                      <span className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                        {singleVariantName}
+                      </span>
                     )}
+
+                    {item.subcategory && (
+                      <span className="mt-1.5 self-start text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 truncate max-w-full">
+                        {item.subcategory.replace('Books for ', '').replace('Books on ', '')}
+                      </span>
+                    )}
+
+                    {/* Pricing & ADD Action */}
+                    <div className="mt-auto pt-2.5">
+                      {isAmazon ? (
+                        <div className="w-full h-9 px-2 whitespace-nowrap bg-amber-400 group-hover:bg-amber-300 text-slate-950 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5">
+                          <span>{t('shopUi.viewOnAmazon', 'View on Amazon')}</span>
+                          <ExternalLink className="h-3.5 w-3.5 stroke-[2.5] shrink-0" />
+                        </div>
+                      ) : (
+                        <>
+                          <div className="min-w-0 mb-2">
+                            <div className="flex items-baseline gap-1.5 flex-wrap">
+                              <span className="font-bold text-slate-900 dark:text-white text-base leading-none tabular-nums">
+                                {curr}{finalPrice.toFixed(0)}
+                              </span>
+                              {discountPercent > 0 && (
+                                <span className="text-[11px] text-slate-400 line-through font-medium">
+                                  {curr}{regularPrice.toFixed(0)}
+                                </span>
+                              )}
+                            </div>
+                            {variantCount > 1 ? (
+                              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block mt-1 truncate">
+                                {item.variants?.length} {item.variants && item.variants.length > 1 ? t('shopUi.options', 'options') : t('shopUi.option', 'option')}
+                              </span>
+                            ) : discountPercent > 0 ? (
+                              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 block mt-1 truncate">
+                                {t('shopUi.saveAmount', { amount: `${curr}${(regularPrice - finalPrice).toFixed(0)}` }, 'Save {{amount}}')}
+                              </span>
+                            ) : null}
+                          </div>
+
+                          {/* Action Button (always renders something) */}
+                          {isOutOfStock ? (
+                            <span className="h-9 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/10 rounded-xl flex items-center justify-center">
+                              {t('shopUi.soldOut', 'Sold Out')}
+                            </span>
+                          ) : branding.enableExternalPayments === false ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openProductDetails(item);
+                              }}
+                              className="w-full h-9 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-all flex items-center justify-center gap-0.5 active:scale-95 cursor-pointer"
+                            >
+                              <span>{t('shopUi.viewDetails', 'View details')}</span>
+                              <ChevronRight className="h-3.5 w-3.5" />
+                            </button>
+                          ) : variantCount > 1 ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openProductDetails(item);
+                              }}
+                              className="w-full h-9 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-xl transition-all flex items-center justify-center gap-0.5 active:scale-95 cursor-pointer"
+                            >
+                              <span>{t('shopUi.selectPack', 'Select pack')}</span>
+                              <ChevronRight className="h-3.5 w-3.5" />
+                            </button>
+                          ) : itemQty > 0 ? (
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className="w-full h-9 flex items-center justify-between bg-primary text-white rounded-xl p-0.5"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => updateItemQty(item.id, -1, singleVariantName)}
+                                aria-label={t('shopUi.decreaseQty', 'Decrease quantity')}
+                                className="h-8 w-8 flex items-center justify-center hover:bg-white/15 rounded-md cursor-pointer"
+                              >
+                                <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
+                              </button>
+                              <span className="text-sm font-semibold tabular-nums">{itemQty}</span>
+                              <button
+                                type="button"
+                                onClick={() => updateItemQty(item.id, 1, singleVariantName)}
+                                aria-label={t('shopUi.increaseQty', 'Increase quantity')}
+                                className="h-8 w-8 flex items-center justify-center hover:bg-white/15 rounded-md cursor-pointer"
+                              >
+                                <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  addToBasket(item, singleVariantName);
+                                }}
+                                aria-label={t('shop.addToOrderBasket', 'Add to Cart')}
+                                title={t('shop.addToOrderBasket', 'Add to Cart')}
+                                className="h-9 w-9 shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-primary dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-500/10 flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                              >
+                                <ShoppingCart className="h-4 w-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  addToBasket(item, singleVariantName);
+                                  setShowBasket(true);
+                                }}
+                                className="flex-1 min-w-0 h-9 px-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-xl transition-all flex items-center justify-center active:scale-95 cursor-pointer"
+                              >
+                                <span className="truncate">{t('shopUi.buyNow', 'Buy Now')}</span>
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </div>
                 );
               })}

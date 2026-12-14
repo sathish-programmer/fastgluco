@@ -7,6 +7,18 @@ import { SentEmailLog } from '../models/SentEmailLog';
 import { User } from '../models/User';
 import { QUEUE_NAMES, tryAdd } from '../queues/bull';
 
+/** For logs only: "sathish@gmail.com" -> "sa***@gmail.com" (lists are masked per address). */
+const maskEmail = (value: unknown): string =>
+  String(value ?? '')
+    .split(',')
+    .map((addr) => {
+      const a = addr.trim();
+      const at = a.lastIndexOf('@');
+      if (at < 1) return a ? '***' : '';
+      return `${a.slice(0, Math.min(2, at))}***${a.slice(at)}`;
+    })
+    .join(', ');
+
 // Configure transporter using SMTP environment variables
 // Pooled transport: reuses SMTP connections and rate-limits bursts (e.g. cron reminders)
 const transporter = nodemailer.createTransport({
@@ -122,7 +134,7 @@ transporter.sendMail = (async (mailOptions: any, callback?: any) => {
     try {
       attempt++;
       const info = await originalSendMail(mailOptions);
-      console.log(`[EmailService] Email sent successfully to ${mailOptions.to}. MessageId: ${info.messageId}`);
+      console.log(`[EmailService] Email sent successfully to ${maskEmail(mailOptions.to)}. MessageId: ${info.messageId}`);
       // Asynchronously log to SentEmailLog for administrative visibility
       logSentEmail(mailOptions, 'SENT', info, undefined, attempt).catch(() => {});
       if (callback) callback(null, info);
@@ -629,7 +641,7 @@ export class EmailService {
         html,
         metadata: { otpCode, category: 'OTP' }
       } as any); 
-      console.log(`[EmailService] OTP email sent successfully to ${email} via ${provider}. MessageId: ${info?.messageId || 'ok'}`);
+      console.log(`[EmailService] OTP email sent successfully to ${maskEmail(email)} via ${provider}. MessageId: ${info?.messageId || 'ok'}`);
       return {
         success: true,
         provider,
@@ -1141,7 +1153,7 @@ export class EmailService {
           'X-Entity-Ref-ID': couponCode
         }
       });
-      console.log(`[EmailService] Individual coupon email sent successfully to ${email}`);
+      console.log(`[EmailService] Individual coupon email sent successfully to ${maskEmail(email)}`);
     } catch (err: any) {
       console.error('[EmailService] Error sending individual coupon email:', err?.message || err);
       throw err;
@@ -1160,7 +1172,7 @@ export class EmailService {
       await transporter.sendMail({ from: `"${appName} Admin" <support@mitoreboot.in>`, to: email, subject: title, html });
       return true;
     } catch (err) {
-      console.error(`[EmailService] Manual admin email to ${email} failed:`, err);
+      console.error(`[EmailService] Manual admin email to ${maskEmail(email)} failed:`, err);
       return false;
     }
   }
@@ -1236,7 +1248,7 @@ export class EmailService {
         subject: `Security Alert: New Login to ${appName}`,
         html
       });
-      console.log(`[EmailService] Login notification email sent successfully to: ${email}`);
+      console.log(`[EmailService] Login notification email sent successfully to: ${maskEmail(email)}`);
     } catch (err) {
       console.error('[EmailService] Failed to send login notification email:', err);
     }

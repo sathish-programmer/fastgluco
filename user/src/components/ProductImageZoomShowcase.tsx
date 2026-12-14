@@ -1,8 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { 
-  ZoomIn, ZoomOut, Maximize2, RotateCcw, X, 
-  Sparkles, Leaf, ShieldCheck, HeartPulse, Truck
-} from 'lucide-react';
+import { ZoomIn, ZoomOut, Maximize2, RotateCcw, X, Leaf, ShieldCheck, HeartPulse, Truck, BadgeCheck } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface ProductImageZoomShowcaseProps {
   activeImageSrc?: string;
@@ -27,6 +25,8 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
   discountPercent = 0,
   verifiedImagesMap = {}
 }) => {
+  const { t } = useLanguage();
+
   // Smooth Inner Zoom & Hover State
   const [isHovered, setIsHovered] = useState(false);
   const [mousePos, setMousePos] = useState({ xPercent: 50, yPercent: 50 });
@@ -120,6 +120,14 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
     setLightboxScale(s => Math.max(1, Math.min(5, +(s + delta).toFixed(2))));
   };
 
+  // Display-only trust highlight tiles
+  const trustHighlights = [
+    { icon: Leaf, tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300', title: t('shopUi.trustWholeFood', '100% Whole Food'), sub: t('shopUi.trustWholeFoodSub', 'Unadulterated') },
+    { icon: ShieldCheck, tone: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300', title: t('shopUi.trustLabCertified', 'Lab Certified'), sub: t('shopUi.trustLabCertifiedSub', 'Zero Chemicals') },
+    { icon: HeartPulse, tone: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-300', title: t('shopUi.trustMetabolicGrade', 'Metabolic Grade'), sub: t('shopUi.trustMetabolicGradeSub', 'Dietitian Pick') },
+    { icon: Truck, tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300', title: t('shopUi.trustDirectDispatch', 'Direct Dispatch'), sub: t('shopUi.trustDirectDispatchSub', 'Fresh Mill Batch') }
+  ];
+
   return (
     <div className="w-full flex flex-col items-center">
       {/* Clean Studio Product Canvas */}
@@ -135,7 +143,7 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
             setIsLightboxOpen(true);
           }
         }}
-        className={`w-full aspect-square max-h-[380px] sm:max-h-[440px] bg-slate-50/70 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl flex items-center justify-center overflow-hidden mb-3.5 relative select-none transition-all duration-300 group shadow-xs hover:shadow-md ${
+        className={`w-full aspect-square max-h-[380px] sm:max-h-[440px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex items-center justify-center overflow-hidden mb-3 relative select-none transition-all duration-300 group ${
           resolvedUrl && !imageError ? 'cursor-zoom-in' : ''
         }`}
       >
@@ -146,7 +154,7 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
             alt={productName}
             referrerPolicy="no-referrer"
             onError={() => setImageError(true)}
-            className="h-full w-full object-contain p-4 sm:p-6 select-none transition-transform duration-300 ease-out will-change-transform"
+            className="h-full w-full object-contain p-6 sm:p-8 select-none transition-transform duration-300 ease-out will-change-transform"
             style={
               isHovered ? {
                 transform: 'scale(1.35)',
@@ -158,13 +166,13 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
             }
           />
         ) : isEmoji ? (
-          <span className="text-8xl select-none">{activeImageSrc}</span>
+          <span className="text-8xl select-none drop-shadow-sm">{activeImageSrc}</span>
         ) : (
           <div className="h-full w-full flex flex-col items-center justify-center p-6 text-center">
-            <div className="h-16 w-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/40 flex items-center justify-center mb-3">
-              <Sparkles className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />
+            <div className="h-14 w-14 rounded-xl bg-blue-50 text-primary dark:bg-blue-500/10 dark:text-blue-300 flex items-center justify-center mb-3">
+              <BadgeCheck className="h-6 w-6" />
             </div>
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-300">
               {category || 'Clinical Nutrition'}
             </span>
           </div>
@@ -172,7 +180,7 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
 
         {/* Discount Badge */}
         {discountPercent > 0 && (
-          <span className="absolute top-3.5 left-3.5 bg-rose-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm tracking-wider pointer-events-none z-10">
+          <span className="absolute top-3 left-3 bg-rose-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded-md pointer-events-none z-10">
             {discountPercent}% OFF
           </span>
         )}
@@ -187,17 +195,29 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
               setLightboxOffset({ x: 0, y: 0 });
               setIsLightboxOpen(true);
             }}
-            className="absolute top-3.5 right-3.5 h-8 w-8 rounded-xl bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-center shadow-xs backdrop-blur-md transition-all z-10 cursor-pointer hover:scale-105 active:scale-95"
-            title="Inspect in Fullscreen"
+            className="absolute top-3 right-3 h-9 w-9 rounded-full bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition-all z-10 cursor-pointer active:scale-90"
+            title={t('shopUi.inspectFullscreen', 'Inspect in Fullscreen')}
           >
-            <Maximize2 className="h-3.5 w-3.5" />
+            <Maximize2 className="h-4 w-4" />
           </button>
+        )}
+
+        {/* Image counter + dot indicators (display only) */}
+        {allGalleryImages.length > 1 && (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-900/50 pointer-events-none z-10">
+            {allGalleryImages.map((_, idx) => (
+              <span
+                key={idx}
+                className={`h-1.5 rounded-full transition-all duration-300 ${activeImageIndex === idx ? 'w-4 bg-white' : 'w-1.5 bg-white/50'}`}
+              />
+            ))}
+          </div>
         )}
       </div>
 
       {/* Modern Thumbnails Row */}
       {allGalleryImages.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto w-full pb-2 mb-3.5 scrollbar-none justify-center">
+        <div className="flex gap-2 overflow-x-auto w-full px-0.5 pt-0.5 pb-2 mb-2 no-scrollbar justify-center">
           {allGalleryImages.map((img, idx) => {
             const thumbUrl = resolveUrl(img);
             return (
@@ -208,12 +228,12 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
                   setImageError(false);
                   onSelectImageIndex(idx);
                 }}
-                className={`h-14 w-14 shrink-0 rounded-xl border-2 overflow-hidden bg-white dark:bg-slate-900 p-1 transition-all cursor-pointer ${
+                className={`h-14 w-14 shrink-0 rounded-xl overflow-hidden bg-white dark:bg-slate-900 p-1.5 transition-all cursor-pointer active:scale-95 ${
                   activeImageIndex === idx
-                    ? 'border-indigo-600 ring-2 ring-indigo-500/20 shadow-xs'
-                    : 'border-slate-200/80 dark:border-slate-800 opacity-60 hover:opacity-100 hover:border-slate-300'
+                    ? 'ring-2 ring-primary'
+                    : 'ring-1 ring-slate-200 dark:ring-slate-800 opacity-60 hover:opacity-100'
                 }`}
-                title={`View image ${idx + 1}`}
+                title={t('shopUi.viewImageN', 'View image {{n}}').replace('{{n}}', String(idx + 1))}
               >
                 {thumbUrl ? (
                   <img src={thumbUrl} alt="" className="h-full w-full object-contain" />
@@ -226,89 +246,70 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
         </div>
       )}
 
-      {/* Sleek Trust Highlights Row */}
-      <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-        <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80">
-          <Leaf className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <div className="min-w-0">
-            <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200 block truncate leading-tight">100% Whole Food</span>
-            <span className="text-[9px] text-slate-400 block truncate">Unadulterated</span>
+      {/* Trust highlights - compact list */}
+      <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 pt-1 px-1">
+        {trustHighlights.map(({ icon: Icon, tone, title, sub }) => (
+          <div key={title} className="flex items-center gap-2 min-w-0">
+            <span className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${tone}`}>
+              <Icon className="h-3.5 w-3.5" />
+            </span>
+            <div className="min-w-0">
+              <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 block leading-tight truncate">{title}</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 block leading-tight truncate">{sub}</span>
+            </div>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80">
-          <ShieldCheck className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-          <div className="min-w-0">
-            <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200 block truncate leading-tight">Lab Certified</span>
-            <span className="text-[9px] text-slate-400 block truncate">Zero Chemicals</span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80">
-          <HeartPulse className="h-3.5 w-3.5 text-rose-500 dark:text-rose-400 shrink-0" />
-          <div className="min-w-0">
-            <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200 block truncate leading-tight">Metabolic Grade</span>
-            <span className="text-[9px] text-slate-400 block truncate">Dietitian Pick</span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80">
-          <Truck className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
-          <div className="min-w-0">
-            <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200 block truncate leading-tight">Direct Dispatch</span>
-            <span className="text-[9px] text-slate-400 block truncate">Fresh Mill Batch</span>
-          </div>
-        </div>
+        ))}
       </div>
 
       {/* FULLSCREEN LIGHTBOX MODAL (Supports both Light and Dark Themes) */}
       {isLightboxOpen && resolvedUrl && (
         <div 
-          className="fixed inset-0 z-50 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl flex flex-col select-none animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-white dark:bg-slate-950 flex flex-col select-none animate-in fade-in duration-150"
           onClick={() => setIsLightboxOpen(false)}
         >
           {/* Header */}
           <div 
-            className="p-4 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 shrink-0 bg-white/90 dark:bg-slate-900/90"
+            className="px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] flex items-center justify-between gap-3 shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setIsLightboxOpen(false)}
-                className="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer"
+                className="h-10 w-10 shrink-0 rounded-full bg-slate-900/5 hover:bg-slate-900/10 text-slate-800 dark:bg-white/10 dark:hover:bg-white/15 dark:text-white flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                aria-label={t('shopUi.closeEsc', 'Close (Esc)')}
+                title={t('shopUi.closeEsc', 'Close (Esc)')}
               >
-                <X className="h-4 w-4" />
-                <span>Close (Esc)</span>
+                <X className="h-5 w-5" />
               </button>
-              <div>
-                <h4 className="text-slate-900 dark:text-white text-sm font-bold truncate max-w-xs sm:max-w-md">
+              <div className="min-w-0">
+                <h4 className="text-slate-900 dark:text-white text-[15px] font-semibold truncate max-w-[180px] sm:max-w-md">
                   {productName}
                 </h4>
-                <p className="text-slate-500 dark:text-slate-400 text-[11px]">
-                  Image {activeImageIndex + 1} of {allGalleryImages.length || 1} • High-Resolution View
+                <p className="text-slate-500 dark:text-slate-400 text-[11px] font-medium">
+                  {activeImageIndex + 1} / {allGalleryImages.length || 1} · {t('shopUi.highResView', 'High-Resolution View')}
                 </p>
               </div>
             </div>
 
             {/* Lightbox Zoom Controls */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-0.5 p-1 rounded-full bg-slate-900/5 dark:bg-white/10 shrink-0">
               <button
                 type="button"
                 onClick={() => setLightboxScale(s => Math.max(1, +(s - 0.5).toFixed(1)))}
-                className="h-8 w-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer"
-                title="Zoom Out (-)"
+                className="h-8 w-8 rounded-full hover:bg-white dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                title={t('shopUi.zoomOut', 'Zoom Out (-)')}
               >
                 <ZoomOut className="h-4 w-4" />
               </button>
-              <span className="text-xs font-mono font-bold text-slate-800 dark:text-white px-2 min-w-[50px] text-center">
+              <span className="text-[11px] font-bold tabular-nums text-slate-800 dark:text-white min-w-[40px] text-center">
                 {Math.round(lightboxScale * 100)}%
               </span>
               <button
                 type="button"
                 onClick={() => setLightboxScale(s => Math.min(5, +(s + 0.5).toFixed(1)))}
-                className="h-8 w-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer"
-                title="Zoom In (+)"
+                className="h-8 w-8 rounded-full hover:bg-white dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                title={t('shopUi.zoomIn', 'Zoom In (+)')}
               >
                 <ZoomIn className="h-4 w-4" />
               </button>
@@ -318,18 +319,18 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
                   setLightboxScale(1);
                   setLightboxOffset({ x: 0, y: 0 });
                 }}
-                className="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
-                title="Reset Zoom"
+                className="h-8 w-8 sm:w-auto sm:px-2.5 rounded-full hover:bg-white dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 active:scale-90"
+                title={t('shopUi.resetZoom', 'Reset Zoom')}
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Reset</span>
+                <span className="hidden sm:inline">{t('shopUi.reset', 'Reset')}</span>
               </button>
             </div>
           </div>
 
           {/* Interactive Drag & Pan Viewport */}
           <div 
-            className="flex-1 w-full overflow-hidden flex items-center justify-center relative p-4 bg-slate-100/50 dark:bg-slate-950/50 cursor-grab active:cursor-grabbing"
+            className="flex-1 w-full overflow-hidden flex items-center justify-center relative p-4 cursor-grab active:cursor-grabbing"
             onClick={(e) => e.stopPropagation()}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMoveLightbox}
@@ -347,17 +348,17 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
               }}
             />
 
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 text-[11px] font-medium px-4 py-1.5 rounded-full pointer-events-none border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-2">
-              <span>Scroll wheel to zoom</span>
-              <span>•</span>
-              <span>Click & drag to pan</span>
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-slate-900/70 dark:bg-slate-800 text-white text-[11px] font-semibold px-3.5 py-1.5 rounded-full pointer-events-none flex items-center gap-2 whitespace-nowrap">
+              <span>{t('shopUi.scrollToZoom', 'Scroll wheel to zoom')}</span>
+              <span className="opacity-50">•</span>
+              <span>{t('shopUi.dragToPan', 'Click & drag to pan')}</span>
             </div>
           </div>
 
           {/* Bottom Thumbnails in Lightbox */}
           {allGalleryImages.length > 1 && (
             <div 
-              className="p-3 bg-white/90 dark:bg-slate-900/90 border-t border-slate-200/80 dark:border-slate-800 flex justify-center gap-2.5 overflow-x-auto shrink-0"
+              className="px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] flex justify-center gap-2.5 overflow-x-auto no-scrollbar shrink-0"
               onClick={(e) => e.stopPropagation()}
             >
               {allGalleryImages.map((img, idx) => {
@@ -371,10 +372,10 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
                       setLightboxScale(1.6);
                       setLightboxOffset({ x: 0, y: 0 });
                     }}
-                    className={`h-14 w-14 rounded-xl border-2 overflow-hidden bg-white dark:bg-slate-800 p-1 transition-all cursor-pointer ${
+                    className={`h-14 w-14 shrink-0 rounded-xl overflow-hidden bg-white dark:bg-slate-800 p-1.5 transition-all cursor-pointer ${
                       activeImageIndex === idx 
-                        ? 'border-indigo-600 ring-2 ring-indigo-500/30 scale-105' 
-                        : 'border-slate-200 dark:border-slate-700 opacity-60 hover:opacity-100'
+                        ? 'ring-2 ring-primary' 
+                        : 'ring-1 ring-slate-200 dark:ring-slate-700 opacity-60 hover:opacity-100'
                     }`}
                   >
                     {thumbUrl ? (

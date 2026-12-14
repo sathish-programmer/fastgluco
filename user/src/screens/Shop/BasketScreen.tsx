@@ -1,21 +1,46 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  ArrowLeft, Minus, Plus, Trash2, ShieldCheck, Tag, Landmark, User, Mail, 
-  Phone, MapPin, Truck, CheckCircle, AlertCircle, RefreshCw, Lock, Sparkles, ShoppingBag, ChevronRight, Package, Stethoscope
-} from 'lucide-react';
+import { ArrowLeft, Minus, Plus, Trash2, ShieldCheck, Tag, Landmark, User, Mail, Phone, MapPin, Truck, CheckCircle, AlertCircle, RefreshCw, Lock, ShoppingBag, ChevronRight, Package, Stethoscope, Home, Receipt, BadgePercent } from 'lucide-react';
+import { motion } from 'framer-motion';
 import type { ShopItem } from './ShopScreen';
 import { ProductImage } from './ShopScreen';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { HabitsService } from '../../services/habitsService';
 import { ensureRazorpay } from '../../utils/loadRazorpay';
 import { apiFetch } from '../../utils/apiFetch';
+import HealthBandPattern from '../../components/ui/HealthBandPattern';
 
 declare global {
   interface Window {
     Razorpay: any;
   }
 }
+
+// ── Presentational helpers (display only) ─────────────────────────────
+const cardCls = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm';
+const labelCls = 'text-xs font-semibold text-slate-500 dark:text-slate-400 block';
+const inputCls = 'w-full h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary dark:focus:border-blue-500 transition';
+const primaryBtnCls = 'h-12 rounded-2xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-1.5';
+
+const SectionTitle: React.FC<{
+  icon: React.ElementType;
+  title: React.ReactNode;
+  hint?: React.ReactNode;
+  tone?: string;
+  right?: React.ReactNode;
+}> = ({ icon: Icon, title, hint, tone = 'text-primary bg-blue-50 dark:text-blue-300 dark:bg-blue-500/10', right }) => (
+  <div className="flex items-center gap-3">
+    <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${tone}`}>
+      <Icon className="h-[18px] w-[18px]" />
+    </span>
+    <div className="min-w-0 flex-1">
+      <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">{title}</h3>
+      {hint && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{hint}</p>}
+    </div>
+    {right}
+  </div>
+);
 
 interface BasketScreenProps {
   onBack: () => void;
@@ -26,6 +51,7 @@ interface BasketScreenProps {
 export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setBasket }) => {
   const { user, apiUrl, token, branding } = useAuth();
   const { showToast } = useToast();
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [ordered, setOrdered] = useState(false);
   const [placedOrderId, setPlacedOrderId] = useState<string | null>(null);
@@ -133,7 +159,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
       stockValidation.items.filter(i => i.isOutOfStock).map(i => `${i.productId}_${i.variantName || ''}`)
     );
     setBasket(prev => prev.filter(p => !outKeys.has(`${p.item.id}_${p.variantName || ''}`)));
-    showToast('Removed out-of-stock items from your basket.', 'info');
+    showToast(t('basket.removedOutOfStock', 'Removed out-of-stock items from your basket.'), 'info');
     setError(null);
   };
 
@@ -378,33 +404,36 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
     // Live stock verification check before initiating order
     if (stockValidation?.hasOutOfStock) {
       const outNames = stockValidation.items.filter(i => i.isOutOfStock).map(i => i.name).join(', ');
-      setError(`Cannot checkout: ${outNames} is currently out of stock. Please remove unavailable items to continue.`);
-      showToast('Please remove out-of-stock items before checkout.', 'error');
+      setError(t('basket.cannotCheckoutOutOfStock', { items: outNames }, `Cannot checkout: ${outNames} is currently out of stock. Please remove unavailable items to continue.`));
+      showToast(t('basket.removeOutOfStockToast', 'Please remove out-of-stock items before checkout.'), 'error');
       return;
     }
 
     if (stockValidation?.hasInsufficient) {
-      setError('Some items in your basket exceed current stock. Please adjust quantities.');
-      showToast('Please adjust item quantities to available stock.', 'error');
+      setError(t('basket.exceedsStock', 'Some items in your basket exceed current stock. Please adjust quantities.'));
+      showToast(t('basket.adjustQuantitiesToast', 'Please adjust item quantities to available stock.'), 'error');
       return;
     }
 
     // Address validation
     const cleanPin = postalCode.trim().replace(/\D/g, '');
     if (!patientName.trim() || !patientEmail.trim() || !patientPhone.trim() || !line1.trim() || !city.trim() || !state.trim() || cleanPin.length !== 6) {
-      setError('Please provide complete recipient and delivery address details.');
-      showToast('Please complete all delivery address fields.', 'info');
+      setError(t('basket.incompleteAddress', 'Please provide complete recipient and delivery address details.'));
+      showToast(t('basket.completeAddressToast', 'Please complete all delivery address fields.'), 'info');
       return;
     }
 
     if (!isPincodeServiceable) {
-      setError(`Delivery is currently unavailable for pincode ${cleanPin}. Please use an alternative address.`);
-      showToast('Entered delivery address is not serviceable.', 'error');
+      setError(t('basket.pincodeUnavailable', { pincode: cleanPin }, `Delivery is currently unavailable for pincode ${cleanPin}. Please use an alternative address.`));
+      showToast(t('basket.notServiceableToast', 'Entered delivery address is not serviceable.'), 'error');
       return;
     }
 
     setLoading(true);
     setError(null);
+    // While the Razorpay checkout is open (and during verification) the button stays
+    // disabled; the checkout callbacks release it on success, failure or dismiss.
+    let releaseLoadingInFinally = true;
     try {
       const items = basket.map(b => {
         let price = b.item.price;
@@ -456,12 +485,13 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
       if (!orderRes.ok) throw new Error(orderData.message || 'Failed to initialize order.');
 
       if (orderData.gateway === 'manual_bypass') {
-        await HabitsService.logHabit(apiUrl, token, 'ShopOrder', { basket, total: finalTotal });
+        // Order is already confirmed: habit logging is best-effort and must not surface as an order error
+        HabitsService.logHabit(apiUrl, token, 'ShopOrder', { basket, total: finalTotal }).catch(() => {});
         localStorage.removeItem('mitoreboot_health_cart');
         setBasket([]);
         setPlacedOrderId(orderData.vendorOrderId || orderData.displayOrderId || orderData.orderId);
         setOrdered(true);
-        showToast(`Order confirmed! ${vendorDisplayName || 'Our fulfillment team'} is preparing your shipment.`, 'success');
+        showToast(t('basket.orderConfirmedPreparing', { vendor: vendorDisplayName || t('basket.ourFulfillmentTeam', 'Our fulfillment team') }, `Order confirmed! ${vendorDisplayName || 'Our fulfillment team'} is preparing your shipment.`), 'success');
       } else if (orderData.gateway === 'razorpay') {
         const displayRef = orderData.vendorOrderId || orderData.displayOrderId || orderData.orderId.toString().slice(-6).toUpperCase();
         const options = {
@@ -497,20 +527,31 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                   razorpay_signature: response.razorpay_signature
                 })
               });
-              const verifyData = await verifyRes.json();
+              const verifyData = await verifyRes.json().catch(() => ({}));
               if (verifyRes.ok) {
-                await HabitsService.logHabit(apiUrl, token, 'ShopOrder', { basket, total: finalTotal });
+                // Payment is verified: clear the basket first, then log the habit best-effort
                 localStorage.removeItem('mitoreboot_health_cart');
                 setBasket([]);
                 setPlacedOrderId(verifyData.vendorOrderId || verifyData.displayOrderId || orderData.vendorOrderId || orderData.orderId);
                 setOrdered(true);
-                showToast('Payment successful! Order forwarded to Arivu Foods.', 'success');
+                showToast(
+                  t('basket.paymentSuccessForwarded', { vendor: vendorDisplayName || t('basket.ourFulfillmentPartner', 'our fulfillment partner') }, `Payment successful! Order forwarded to ${vendorDisplayName || 'our fulfillment partner'}.`),
+                  'success'
+                );
+                HabitsService.logHabit(apiUrl, token, 'ShopOrder', { basket, total: finalTotal }).catch(() => {});
               } else {
-                throw new Error(verifyData.message || 'Payment verification failed.');
+                throw new Error(verifyData.message || t('basket.paymentVerificationFailed', 'Payment verification failed.'));
               }
             } catch (err: any) {
-              setError(err.message || 'Payment verification failed.');
-              showToast(err.message || 'Payment verification error.', 'error');
+              setError(err.message || t('basket.paymentVerificationFailed', 'Payment verification failed.'));
+              showToast(err.message || t('basket.paymentVerificationError', 'Payment verification error.'), 'error');
+            } finally {
+              setLoading(false);
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              setLoading(false);
             }
           }
         };
@@ -518,180 +559,214 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
         await ensureRazorpay();
         const rzp = new window.Razorpay(options);
         rzp.on('payment.failed', (response: any) => {
-          setError(`Payment failed: ${response.error.description}`);
-          showToast(`Payment failed: ${response.error.description}`, 'error');
+          const reason = response?.error?.description || '';
+          setError(t('basket.paymentFailedReason', { reason }, `Payment failed: ${reason}`));
+          showToast(t('basket.paymentFailedReason', { reason }, `Payment failed: ${reason}`), 'error');
+          setLoading(false);
         });
         rzp.open();
+        releaseLoadingInFinally = false;
       }
     } catch (err: any) {
-      setError(err.message || 'Failed to place order.');
-      showToast(err.message || 'Error creating order.', 'error');
+      setError(err.message || t('basket.failedToPlaceOrder', 'Failed to place order.'));
+      showToast(err.message || t('basket.errorCreatingOrder', 'Error creating order.'), 'error');
     } finally {
-      setLoading(false);
+      if (releaseLoadingInFinally) setLoading(false);
     }
   };
 
   return (
-    <div className="shop-screen-container pb-28 bg-slate-50/50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors duration-300">
-      
-      {/* Sleek Top Navigation Bar */}
-      <div 
-        className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 px-4 py-2.5 sm:py-3 shadow-xs"
-      >
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button 
-              onClick={onBack} 
-              className="h-10 w-10 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 rounded-2xl flex items-center justify-center text-slate-700 dark:text-slate-200 transition-all cursor-pointer shadow-2xs"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <div>
-              <span className="text-[10px] font-black tracking-widest text-indigo-600 dark:text-indigo-400 uppercase block">Checkout & Shipping</span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 leading-none mt-0.5">My Health Basket</h2>
-            </div>
+    <div className="shop-screen-container min-h-screen bg-slate-50 dark:bg-slate-950 font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+      {/* Top bar */}
+      <div className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/70 dark:border-slate-800 text-slate-900 dark:text-white">
+        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-3">
+          <button
+            onClick={onBack}
+            aria-label={t('common.back', 'Back')}
+            className="h-10 w-10 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-none truncate">{t('basket.checkoutShipping', 'Checkout & Shipping')}</p>
+            <h2 className="text-[17px] font-semibold text-slate-900 dark:text-white leading-tight mt-1 truncate">{t('basket.myHealthBasket', 'My Health Basket')}</h2>
           </div>
-          
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-xs font-black flex items-center gap-1.5 shadow-2xs">
-              <ShoppingBag className="h-3.5 w-3.5" />
-              <span>{basket.reduce((sum, b) => sum + b.qty, 0)} Items</span>
-            </span>
-          </div>
+          <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 shrink-0">
+            <ShoppingBag className="h-3.5 w-3.5" />
+            <span>{t('basket.itemsCount', { count: basket.reduce((sum, b) => sum + b.qty, 0) }, `${basket.reduce((sum, b) => sum + b.qty, 0)} Items`)}</span>
+          </span>
         </div>
       </div>
 
-      <div className="px-4 max-w-6xl mx-auto pt-3 sm:pt-4">
+      <div className="pb-28 pt-3 px-4 max-w-2xl mx-auto">
 
       {ordered ? (
         /* Order Placed Success View */
-        <div className="max-w-xl mx-auto text-center py-12 px-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xl space-y-6">
-          <div className="w-16 h-16 bg-gradient-to-tr from-emerald-500 to-teal-400 text-white rounded-3xl flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/25">
-            <CheckCircle className="h-8 w-8" />
+        <div className="pt-4 space-y-5">
+          <div className="text-center px-2">
+            <motion.div
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+              className="mx-auto h-16 w-16 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 flex items-center justify-center shadow-sm"
+            >
+              <CheckCircle className="h-8 w-8" />
+            </motion.div>
+
+            <div className="mt-4 space-y-2">
+              <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                <Truck className="h-3 w-3" />
+                {t('basket.directBrandDispatch', 'Direct Brand Dispatch')}
+              </span>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white leading-tight">{t('basket.orderConfirmed', 'Order Confirmed!')}</h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 max-w-sm mx-auto leading-relaxed">
+                {t('basket.receivedBy', { vendor: vendorDisplayName || t('basket.ourFulfillmentPartner', 'our fulfillment partner') }, `Your order has been received by ${vendorDisplayName || 'our fulfillment partner'} for precision packing and priority courier dispatch.`)}
+              </p>
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <span className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider border border-emerald-200 dark:border-emerald-800">
-              Direct Brand Dispatch
-            </span>
-            <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100">Order Confirmed!</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
-              Your order has been received by <strong className="text-slate-700 dark:text-slate-200">Arivu Foods</strong> for precision packing and priority courier dispatch.
-            </p>
-          </div>
-
-          <div className="bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800/80 rounded-2xl p-4 text-left space-y-2 text-xs">
+          <div className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white rounded-3xl p-5 border border-blue-100 dark:border-slate-800">
+            <HealthBandPattern className="!text-primary dark:!text-blue-400" />
             {placedOrderId && (
-              <div className="flex justify-between items-center font-bold">
-                <span className="text-slate-400 uppercase text-[10px]">Order Reference ID</span>
-                <span className="font-mono font-black text-indigo-600 dark:text-indigo-400">#{placedOrderId.startsWith('MR-') ? placedOrderId : placedOrderId.slice(-8).toUpperCase()}</span>
+              <div className="relative pb-4">
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">{t('basket.orderReferenceId', 'Order Reference ID')}</span>
+                <span className="font-mono text-xl font-bold text-slate-900 dark:text-white tracking-tight block mt-1">#{placedOrderId.startsWith('MR-') ? placedOrderId : placedOrderId.slice(-8).toUpperCase()}</span>
               </div>
             )}
-            <div className="flex justify-between items-center font-bold">
-              <span className="text-slate-400 uppercase text-[10px]">Destination</span>
-              <span className="text-slate-800 dark:text-slate-200">{city}, {state} ({postalCode})</span>
-            </div>
-            <div className="flex justify-between items-center font-bold">
-              <span className="text-slate-400 uppercase text-[10px]">Recipient</span>
-              <span className="text-slate-800 dark:text-slate-200">{patientName} ({patientPhone})</span>
-            </div>
-            <div className="flex justify-between items-center font-bold pt-2 border-t border-slate-200/60 dark:border-slate-800">
-              <span className="text-slate-400 uppercase text-[10px]">Estimated Delivery</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-black">{deliveryDate || deliveryEstimate || '3 - 5 Business Days'}</span>
+            <div className="relative rounded-2xl bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 px-4 divide-y divide-slate-100 dark:divide-slate-700 text-left">
+              <div className="flex items-start justify-between gap-3 py-3">
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">{t('basket.destination', 'Destination')}</span>
+                <span className="text-sm font-semibold text-slate-900 dark:text-white text-right">{city}, {state} ({postalCode})</span>
+              </div>
+              <div className="flex items-start justify-between gap-3 py-3">
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">{t('basket.recipient', 'Recipient')}</span>
+                <span className="text-sm font-semibold text-slate-900 dark:text-white text-right">{patientName} ({patientPhone})</span>
+              </div>
+              <div className="flex items-center justify-between gap-3 py-3">
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">{t('basket.estimatedDelivery', 'Estimated Delivery')}</span>
+                <span className="rounded-full px-2.5 py-0.5 text-xs font-semibold bg-primary text-white text-right">{deliveryDate || deliveryEstimate || t('basket.defaultDeliveryWindow', '3 - 5 Business Days')}</span>
+              </div>
             </div>
           </div>
 
-          <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
-            <button 
+          <div className="flex flex-col gap-2">
+            <button
               onClick={() => {
                 const url = new URL(window.location.href);
                 url.searchParams.set('tab', 'orders');
                 window.history.replaceState({}, '', url.toString());
                 window.dispatchEvent(new PopStateEvent('popstate'));
               }}
-              className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-xs font-black transition-all shadow-md shadow-indigo-600/20 cursor-pointer flex items-center justify-center gap-2"
+              className={`${primaryBtnCls} w-full`}
             >
-              <span>View Order Status</span>
+              <span>{t('basket.viewOrderStatus', 'View Order Status')}</span>
               <ChevronRight className="h-4 w-4" />
             </button>
-            <button 
+            <button
               onClick={onBack}
-              className="px-6 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-2xl text-xs font-bold transition-all cursor-pointer"
+              className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold active:scale-[0.99] transition cursor-pointer"
             >
-              Continue Shopping
+              {t('basket.continueShopping', 'Continue Shopping')}
             </button>
           </div>
         </div>
       ) : basket.length === 0 ? (
         /* Empty Basket View */
-        <div className="text-center py-20 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm space-y-4">
-          <div className="w-16 h-16 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 rounded-3xl flex items-center justify-center mx-auto">
-            <ShoppingBag className="h-8 w-8" />
+        <div className={`${cardCls} px-6 py-12 text-center`}>
+          <div className="mx-auto h-14 w-14 rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center">
+            <ShoppingBag className="h-7 w-7" />
           </div>
-          <div className="space-y-1">
-            <h3 className="text-lg font-black text-slate-850 dark:text-slate-100">Your basket is empty</h3>
-            <p className="text-xs text-slate-400">Discover fresh, clinical-grade nutrition from Arivu Foods.</p>
-          </div>
-          <button 
+          <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">{t('basket.emptyTitle', 'Your basket is empty')}</h3>
+          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">{t('basket.emptySubtitle', { vendor: vendorDisplayName || t('basket.ourPartnerBrands', 'our partner brands') }, `Discover fresh, clinical-grade nutrition from ${vendorDisplayName || 'our partner brands'}.`)}</p>
+          <button
             onClick={onBack}
-            className="mt-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-xs font-black transition-all shadow-sm cursor-pointer"
+            className={`${primaryBtnCls} mt-6 px-6 mx-auto`}
           >
-            Explore Health Store
+            <span>{t('basket.exploreHealthStore', 'Explore Health Store')}</span>
+            <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       ) : (
-        /* Main Two-Column Checkout View */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Left Column: Basket Items & Shipping Details */}
-          <div className="lg:col-span-7 space-y-6">
+        /* Main Checkout View */
+        <div className="space-y-4">
 
+            {/* "To pay" band (soft band under the white top bar) */}
+            <section className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-5 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
+              <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+              <div className="relative flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('shopUi.toPay', 'To pay')}</p>
+                  <p className="text-[28px] font-bold text-slate-900 dark:text-white tabular-nums tracking-tight leading-tight mt-1">{curr}{finalTotal.toFixed(2)}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('shopUi.allTaxesIncluded', 'All taxes & delivery included')}</p>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-primary dark:text-blue-300 shrink-0">
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  <span>{t('basket.itemsCount', { count: basket.reduce((sum, b) => sum + b.qty, 0) }, `${basket.reduce((sum, b) => sum + b.qty, 0)} Items`)}</span>
+                </span>
+              </div>
+              <div className="relative mt-4 rounded-2xl bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-700 py-2.5">
+                <div className="px-3 min-w-0">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{t('shopUi.cartSubtotal', 'Cart Subtotal')}</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums mt-0.5">{curr}{subtotal.toFixed(2)}</p>
+                </div>
+                <div className="px-3 min-w-0">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{discountAmount > 0 ? t('shopUi.couponSavings', 'Coupon Savings') : t('shopUi.standardShipping', 'Standard Shipping')}</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums mt-0.5">{discountAmount > 0 ? `-${curr}${discountAmount.toFixed(2)}` : (shippingFee > 0 ? `+${curr}${shippingFee.toFixed(2)}` : t('shopUi.free', 'FREE'))}</p>
+                </div>
+              </div>
+            </section>
+
+            {/* Cards overlapping the band: alerts (when present) + basket items */}
+            <div className="relative z-10 !-mt-10 space-y-4">
             {/* Out of Stock Alert Banner */}
             {stockValidation?.hasOutOfStock && (
-              <div className="p-4 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-2xl bg-rose-100 dark:bg-rose-900/60 flex items-center justify-center shrink-0">
-                    <AlertCircle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-black text-rose-900 dark:text-rose-100 uppercase tracking-wide">
-                      Out of Stock Warning
+              <div className="rounded-2xl border border-rose-200 dark:border-rose-500/20 bg-rose-50 dark:bg-rose-500/10 p-4 space-y-3">
+                <div className="flex items-start gap-3">
+                  <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-white text-rose-600 dark:bg-slate-900 dark:text-rose-300">
+                    <AlertCircle className="h-[18px] w-[18px]" />
+                  </span>
+                  <div className="min-w-0">
+                    <h4 className="text-[15px] font-semibold text-rose-900 dark:text-rose-100 leading-tight">
+                      {t('shopUi.outOfStockWarning', 'Out of Stock Warning')}
                     </h4>
-                    <p className="text-xs text-rose-700 dark:text-rose-300 mt-0.5 font-medium">
-                      {stockValidation.items.filter(i => i.isOutOfStock).map(i => i.name).join(', ')} is currently unavailable. Please remove it from your basket to proceed.
+                    <p className="text-xs text-rose-700 dark:text-rose-300 mt-1 leading-relaxed">
+                      {(() => {
+                        const outNames = stockValidation.items.filter(i => i.isOutOfStock).map(i => i.name).join(', ');
+                        return t('shopUi.outOfStockMessage', { items: outNames }, `${outNames} is currently unavailable. Please remove it from your basket to proceed.`);
+                      })()}
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleRemoveOutOfStockItems}
-                  className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black transition-all shadow-xs shrink-0 cursor-pointer flex items-center gap-1.5"
+                  className="w-full h-11 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span>Remove Sold Out Items</span>
+                  <Trash2 className="h-4 w-4" />
+                  <span>{t('shopUi.removeSoldOutItems', 'Remove Sold Out Items')}</span>
                 </button>
               </div>
             )}
 
             {/* Error Banner */}
             {error && !stockValidation?.hasOutOfStock && (
-              <div className="p-3.5 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-800 dark:text-rose-300 rounded-2xl text-xs flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
-                <span className="font-semibold">{error}</span>
+              <div className="rounded-xl border border-rose-200 dark:border-rose-500/20 bg-rose-50 dark:bg-rose-500/10 px-3.5 py-3 text-rose-800 dark:text-rose-300 flex items-start gap-2.5">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                <span className="text-xs font-semibold leading-relaxed">{error}</span>
               </div>
             )}
 
-            {/* Basket Items List Card */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                <h3 className="font-black text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <Package className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                  <span>Selected Health Supplies</span>
-                </h3>
-                <span className="text-xs font-bold text-slate-400">{basket.length} {basket.length === 1 ? 'Product' : 'Products'}</span>
-              </div>
+            {/* Basket Items */}
+            <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)] p-4">
+              <SectionTitle
+                icon={Package}
+                tone="bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300"
+                title={t('shopUi.selectedSupplies', 'Selected Health Supplies')}
+                hint={basket.length === 1 ? t('shopUi.oneProduct', '1 Product') : t('shopUi.productsCount', { count: basket.length }, `${basket.length} Products`)}
+              />
 
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
                 {basket.map((p, idx) => {
                   let price = p.item.price;
                   if (p.variantName && p.item.variants) {
@@ -707,274 +782,294 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                   const availableLimit = stockItem ? stockItem.availableStock : (p.item.stock ?? 999);
 
                   return (
-                    <div 
-                      key={idx} 
-                      className={`py-4 flex gap-4 items-center group transition-colors rounded-2xl px-2 ${
-                        isItemOutOfStock 
-                          ? 'bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 my-1.5' 
+                    <div
+                      key={idx}
+                      className={`flex gap-3 py-3.5 first:pt-2 last:pb-1 transition-colors ${
+                        isItemOutOfStock
+                          ? '-mx-2 px-2 my-1 rounded-xl bg-rose-50 dark:bg-rose-500/10'
                           : isItemInsufficient
-                            ? 'bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 my-1'
+                            ? '-mx-2 px-2 my-1 rounded-xl bg-amber-50 dark:bg-amber-500/10'
                             : ''
                       }`}
                     >
-                      <div className="w-16 h-16 bg-slate-50 dark:bg-slate-950 rounded-2xl flex items-center justify-center overflow-hidden border border-slate-100 dark:border-slate-800 shrink-0 p-1 relative">
-                        <ProductImage 
-                          src={p.item.image} 
-                          apiUrl={apiUrl} 
-                          title={p.item.name} 
-                          category={p.item.category} 
-                          className={`h-full w-full object-contain ${isItemOutOfStock ? 'opacity-40 grayscale' : ''}`} 
-                          textClassName="text-2xl" 
+                      <div className="h-16 w-16 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 flex items-center justify-center overflow-hidden shrink-0 p-1.5 relative">
+                        <ProductImage
+                          src={p.item.image}
+                          apiUrl={apiUrl}
+                          title={p.item.name}
+                          category={p.item.category}
+                          className={`h-full w-full object-contain ${isItemOutOfStock ? 'opacity-40 grayscale' : ''}`}
+                          textClassName="text-2xl"
                         />
                         {isItemOutOfStock && (
                           <div className="absolute inset-0 bg-rose-950/40 flex items-center justify-center p-0.5">
-                            <span className="text-[8px] font-black uppercase text-white bg-rose-600 px-1 py-0.5 rounded shadow-xs text-center leading-none">
-                              Sold Out
+                            <span className="text-[11px] font-semibold text-white bg-rose-600 px-1.5 py-0.5 rounded-md text-center leading-none">
+                              {t('shopUi.soldOut', 'Sold Out')}
                             </span>
                           </div>
                         )}
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                          <span className="text-[9px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">{p.item.brand || 'Arivu Foods'}</span>
-                          {isItemOutOfStock ? (
-                            <span className="bg-rose-100 dark:bg-rose-900/70 text-rose-700 dark:text-rose-300 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 border border-rose-200 dark:border-rose-800">
-                              <AlertCircle className="h-2.5 w-2.5" /> Out of Stock (0 left)
-                            </span>
-                          ) : isItemInsufficient ? (
-                            <span className="bg-amber-100 dark:bg-amber-900/70 text-amber-800 dark:text-amber-300 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 border border-amber-200 dark:border-amber-800">
-                              <AlertCircle className="h-2.5 w-2.5" /> Only {availableLimit} left
-                            </span>
-                          ) : null}
-                        </div>
-                        <h4 className="font-extrabold text-slate-900 dark:text-slate-100 text-xs sm:text-sm leading-snug truncate">{p.item.name}</h4>
-                        {p.variantName && (
-                          <span className="inline-block mt-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">
-                            Pack: {p.variantName}
-                          </span>
-                        )}
-                        <div className="flex items-center gap-3 mt-1">
-                          <p className="font-black text-indigo-600 dark:text-indigo-400 text-sm">{curr}{(price * p.qty).toFixed(2)}</p>
-                          {isItemOutOfStock && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setBasket(prev => prev.filter(x => !(x.item.id === p.item.id && x.variantName === p.variantName)));
-                                showToast(`Removed ${p.item.name} from basket`, 'info');
-                              }}
-                              className="text-[11px] font-bold text-rose-600 hover:text-rose-800 dark:text-rose-400 underline cursor-pointer"
-                            >
-                              Remove Item
-                            </button>
-                          )}
-                        </div>
-                      </div>
+                        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">{p.item.brand || 'Arivu Foods'}</p>
+                        <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2">{p.item.name}</h4>
 
-                      {/* Quantity Stepper */}
-                      <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shrink-0">
-                        <button 
-                          onClick={() => updateQty(p.item.id, p.variantName, -1)} 
-                          className="h-7 w-7 text-slate-500 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-800 rounded-lg shadow-2xs flex items-center justify-center transition-all cursor-pointer"
-                        >
-                          {p.qty === 1 ? <Trash2 className="h-3 w-3 text-rose-500" /> : <Minus className="h-3 w-3" />}
-                        </button>
-                        <span className={`text-xs font-black w-5 text-center ${isItemOutOfStock ? 'text-rose-600 dark:text-rose-400' : 'text-slate-800 dark:text-slate-200'}`}>
-                          {p.qty}
-                        </span>
-                        <button 
-                          onClick={() => updateQty(p.item.id, p.variantName, 1)} 
-                          disabled={isItemOutOfStock || p.qty >= availableLimit}
-                          className="h-7 w-7 text-slate-500 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-800 rounded-lg shadow-2xs flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-                        >
-                          <Plus className="h-3 w-3" />
-                        </button>
+                        {(p.variantName || isItemOutOfStock || isItemInsufficient) && (
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            {p.variantName && (
+                              <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                {t('shopUi.packLabel', { pack: p.variantName }, `Pack: ${p.variantName}`)}
+                              </span>
+                            )}
+                            {isItemOutOfStock ? (
+                              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
+                                <AlertCircle className="h-3 w-3" /> {t('shopUi.outOfStockZero', 'Out of Stock (0 left)')}
+                              </span>
+                            ) : isItemInsufficient ? (
+                              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
+                                <AlertCircle className="h-3 w-3" /> {t('shopUi.onlyLeft', { count: availableLimit }, `Only ${availableLimit} left`)}
+                              </span>
+                            ) : null}
+                          </div>
+                        )}
+
+                        <div className="flex items-end justify-between gap-2 mt-2">
+                          <div className="min-w-0">
+                            <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 tabular-nums leading-none">{curr}{(price * p.qty).toFixed(2)}</p>
+                            {p.qty > 1 && (
+                              <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500 tabular-nums mt-1">
+                                {t('shopUi.eachPrice', { price: `${curr}${price.toFixed(2)}` }, `${curr}${price.toFixed(2)} each`)}
+                              </p>
+                            )}
+                            {isItemOutOfStock && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setBasket(prev => prev.filter(x => !(x.item.id === p.item.id && x.variantName === p.variantName)));
+                                  showToast(`Removed ${p.item.name} from basket`, 'info');
+                                }}
+                                className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                {t('shopUi.removeItem', 'Remove Item')}
+                              </button>
+                            )}
+                          </div>
+
+                          {/* Quantity Stepper */}
+                          <div className="flex items-center rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
+                            <button
+                              onClick={() => updateQty(p.item.id, p.variantName, -1)}
+                              aria-label={p.qty === 1 ? t('shopUi.removeItem', 'Remove Item') : t('shopUi.decreaseQty', 'Decrease quantity')}
+                              className="h-9 w-9 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center active:scale-95 transition cursor-pointer"
+                            >
+                              {p.qty === 1 ? <Trash2 className="h-4 w-4 text-rose-500" /> : <Minus className="h-4 w-4" />}
+                            </button>
+                            <span className={`w-8 text-center text-sm font-semibold tabular-nums ${isItemOutOfStock ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'}`}>
+                              {p.qty}
+                            </span>
+                            <button
+                              onClick={() => updateQty(p.item.id, p.variantName, 1)}
+                              disabled={isItemOutOfStock || p.qty >= availableLimit}
+                              aria-label={t('shopUi.increaseQty', 'Increase quantity')}
+                              className="h-9 w-9 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center active:scale-95 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
+                            >
+                              <Plus className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   );
                 })}
               </div>
+            </section>
             </div>
 
-            {/* Recipient & Delivery Address Card */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                <h3 className="font-black text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                  <span>Delivery Address & Recipient Info</span>
-                </h3>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Used for Courier Dispatch</span>
-              </div>
+            {/* Recipient & Delivery Address */}
+            <section className={`${cardCls} p-4 space-y-4`}>
+              <SectionTitle
+                icon={MapPin}
+                tone="bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300"
+                title={t('basket.deliveryAddressTitle', 'Delivery Address & Recipient Info')}
+                hint={t('basket.usedForCourier', 'Used for Courier Dispatch')}
+              />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-2 gap-3">
                 {/* Recipient Name */}
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">Recipient Full Name</label>
+                <div className="col-span-2 sm:col-span-1 space-y-1.5">
+                  <label className={labelCls}>{t('shopUi.recipientName', 'Recipient Full Name')}</label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-                    <input 
-                      type="text" 
-                      placeholder="e.g. Sathish Kumar" 
-                      value={patientName} 
+                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    <input
+                      type="text"
+                      placeholder="e.g. Sathish Kumar"
+                      value={patientName}
                       onChange={(e) => setPatientName(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl py-2 pl-9 pr-3 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
+                      className={`${inputCls} pl-10 pr-3`}
                     />
                   </div>
                 </div>
 
                 {/* Contact Phone */}
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">Mobile Number</label>
+                <div className="col-span-2 sm:col-span-1 space-y-1.5">
+                  <label className={labelCls}>{t('shopUi.mobileNumber', 'Mobile Number')}</label>
                   <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-                    <input 
-                      type="tel" 
-                      placeholder="+91 98765 43210" 
-                      value={patientPhone} 
+                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    <input
+                      type="tel"
+                      placeholder="+91 98765 43210"
+                      value={patientPhone}
                       onChange={(e) => setPatientPhone(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl py-2 pl-9 pr-3 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
+                      className={`${inputCls} pl-10 pr-3`}
                     />
                   </div>
                 </div>
 
                 {/* Email Address */}
-                <div className="space-y-1 sm:col-span-2">
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">Email Address (Order tracking & updates)</label>
+                <div className="col-span-2 space-y-1.5">
+                  <label className={labelCls}>{t('shopUi.emailForUpdates', 'Email Address (Order tracking & updates)')}</label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-                    <input 
-                      type="email" 
-                      placeholder="name@example.com" 
-                      value={patientEmail} 
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    <input
+                      type="email"
+                      placeholder="name@example.com"
+                      value={patientEmail}
                       onChange={(e) => setPatientEmail(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl py-2 pl-9 pr-3 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
+                      className={`${inputCls} pl-10 pr-3`}
                     />
                   </div>
                 </div>
 
                 {/* Street Address */}
-                <div className="space-y-1 sm:col-span-2">
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">Street Address (House/Flat No., Building, Street)</label>
-                  <input 
-                    type="text" 
-                    placeholder="e.g. Flat 402, Green Avenue, 7th Cross" 
-                    value={line1} 
-                    onChange={(e) => setLine1(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl py-2 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
-                  />
-                </div>
-
-                {/* Postal Code with Real-Time Validation */}
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">Postal Pincode</label>
-                    {resolvingPincode ? (
-                      <span className="text-[9px] text-indigo-600 dark:text-indigo-400 font-bold flex items-center gap-1">
-                        <RefreshCw className="h-2.5 w-2.5 animate-spin" /> Verifying...
-                      </span>
-                    ) : (postalCode.length === 6 && isPincodeServiceable) ? (
-                      <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                        <CheckCircle className="h-2.5 w-2.5" /> Serviceable
-                      </span>
-                    ) : null}
-                  </div>
+                <div className="col-span-2 space-y-1.5">
+                  <label className={labelCls}>{t('shopUi.streetAddress', 'Street Address (House/Flat No., Building, Street)')}</label>
                   <div className="relative">
-                    <Landmark className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-                    <input 
-                      type="text" 
-                      maxLength={6}
-                      placeholder="e.g. 560075" 
-                      value={postalCode} 
-                      onChange={(e) => setPostalCode(e.target.value.replace(/\D/g, ''))}
-                      className={`w-full bg-slate-50 dark:bg-slate-950 border rounded-xl py-2 pl-9 pr-3 text-xs font-bold focus:outline-none transition-all ${
-                        postalCode.length === 6
-                          ? isPincodeServiceable
-                            ? 'border-emerald-500 text-emerald-900 dark:text-emerald-300 focus:ring-2 focus:ring-emerald-500/20'
-                            : 'border-rose-500 text-rose-900 dark:text-rose-300 focus:ring-2 focus:ring-rose-500/20'
-                          : 'border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600'
-                      }`}
+                    <Home className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    <input
+                      type="text"
+                      placeholder="e.g. Flat 402, Green Avenue, 7th Cross"
+                      value={line1}
+                      onChange={(e) => setLine1(e.target.value)}
+                      className={`${inputCls} pl-10 pr-3`}
                     />
                   </div>
                 </div>
 
+                {/* Postal Code with Real-Time Validation */}
+                <div className="space-y-1.5">
+                  <label className={labelCls}>{t('shopUi.postalPincode', 'Postal Pincode')}</label>
+                  <div className="relative">
+                    <Landmark className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    <input
+                      type="text"
+                      maxLength={6}
+                      placeholder="e.g. 560075"
+                      value={postalCode}
+                      onChange={(e) => setPostalCode(e.target.value.replace(/\D/g, ''))}
+                      className={`w-full h-11 rounded-xl bg-white dark:bg-slate-800 border pl-10 pr-3 text-sm font-semibold tabular-nums tracking-wide placeholder:font-medium placeholder:tracking-normal placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none transition ${
+                        postalCode.length === 6
+                          ? isPincodeServiceable
+                            ? 'border-emerald-500 text-emerald-900 dark:text-emerald-300 focus:ring-2 focus:ring-emerald-500/20'
+                            : 'border-rose-500 text-rose-900 dark:text-rose-300 focus:ring-2 focus:ring-rose-500/20'
+                          : 'border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-primary/20 focus:border-primary dark:focus:border-blue-500'
+                      }`}
+                    />
+                  </div>
+                  {resolvingPincode ? (
+                    <span className="text-[11px] text-primary dark:text-blue-400 font-semibold flex items-center gap-1">
+                      <RefreshCw className="h-3 w-3 animate-spin" /> {t('shopUi.verifyingPincode', 'Verifying...')}
+                    </span>
+                  ) : (postalCode.length === 6 && isPincodeServiceable) ? (
+                    <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                      <CheckCircle className="h-3 w-3" /> {t('shopUi.serviceable', 'Serviceable')}
+                    </span>
+                  ) : null}
+                </div>
+
                 {/* City */}
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">City / District</label>
-                  <input 
-                    type="text" 
-                    placeholder="e.g. Bangalore" 
-                    value={city === 'India' ? '' : city} 
+                <div className="space-y-1.5">
+                  <label className={labelCls}>{t('shopUi.cityDistrict', 'City / District')}</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Bangalore"
+                    value={city === 'India' ? '' : city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl py-2 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
+                    className={`${inputCls} px-3`}
                   />
                 </div>
 
                 {/* State */}
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">State</label>
-                  <input 
-                    type="text" 
-                    placeholder="e.g. Karnataka" 
-                    value={state === 'India' ? '' : state} 
+                <div className="space-y-1.5">
+                  <label className={labelCls}>{t('shopUi.state', 'State')}</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Karnataka"
+                    value={state === 'India' ? '' : state}
                     onChange={(e) => setState(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl py-2 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
+                    className={`${inputCls} px-3`}
                   />
                 </div>
 
                 {/* Country */}
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">Country</label>
-                  <input 
-                    type="text" 
-                    value={country} 
+                <div className="space-y-1.5">
+                  <label className={labelCls}>{t('shopUi.country', 'Country')}</label>
+                  <input
+                    type="text"
+                    value={country}
                     disabled
-                    className="w-full bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl py-2 px-3 text-xs font-bold text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-80"
+                    className="w-full h-11 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3 text-sm font-semibold text-slate-500 dark:text-slate-400 cursor-not-allowed"
                   />
                 </div>
               </div>
 
               {/* Show warning alert only if 6-digit pincode is entered and unserviceable */}
               {postalCode.length === 6 && !isPincodeServiceable && (
-                <div className="p-3 rounded-2xl border border-rose-200 dark:border-rose-900/40 bg-rose-50 dark:bg-rose-950/20 text-xs text-rose-800 dark:text-rose-300 flex items-start gap-2.5">
-                  <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold block">Delivery Unavailable</span>
-                    <p className="text-[11px] opacity-80 mt-0.5">
-                      {pincodeStatusMessage || 'We currently do not deliver to this pincode. Please try another address.'}
+                <div className="rounded-xl border border-rose-200 dark:border-rose-500/20 bg-rose-50 dark:bg-rose-500/10 p-3 text-rose-800 dark:text-rose-300 flex items-start gap-2.5">
+                  <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <span className="text-sm font-semibold block">{t('shopUi.deliveryUnavailable', 'Delivery Unavailable')}</span>
+                    <p className="text-xs mt-0.5 leading-relaxed opacity-90">
+                      {pincodeStatusMessage || t('shopUi.noDeliveryToPincode', 'We currently do not deliver to this pincode. Please try another address.')}
                     </p>
                   </div>
                 </div>
               )}
-            </div>
+            </section>
 
-          </div>
-
-          {/* Right Column: Order Summary & Payment */}
-          <div className="lg:col-span-5 space-y-6">
-            
-            {/* Promo Coupon Card */}
+            {/* Promo Coupon */}
             {(availableCoupons.length > 0 || !!appliedCoupon || branding?.enableSaferFoodCoupons !== false) && (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
-                <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block flex items-center gap-1.5">
-                  <Tag className="h-3.5 w-3.5 text-indigo-600" /> Apply Promo Coupon
-                </span>
+              <section className={`${cardCls} p-4 space-y-3`}>
+                <SectionTitle
+                  icon={Tag}
+                  tone="bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300"
+                  title={t('shopUi.applyPromoCoupon', 'Apply Promo Coupon')}
+                  hint={appliedCoupon ? t('shopUi.couponAppliedHint', { code: appliedCoupon }, `${appliedCoupon} applied to this order`) : undefined}
+                  right={appliedCoupon ? (
+                    <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300 shrink-0">
+                      <CheckCircle className="h-3 w-3" /> {t('shopUi.applied', 'Applied')}
+                    </span>
+                  ) : undefined}
+                />
 
-                <div className="flex gap-2">
+                <div className="relative">
+                  <BadgePercent className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
                   <input
                     type="text"
                     placeholder="Enter Coupon Code"
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                     disabled={!!appliedCoupon}
-                    className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl py-2.5 px-3 text-xs font-bold text-slate-800 dark:text-slate-200 uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 disabled:opacity-50"
+                    className={`${inputCls} pl-10 pr-28 font-semibold placeholder:normal-case placeholder:font-medium placeholder:tracking-normal disabled:opacity-70 ${appliedCoupon ? 'border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300' : ''}`}
                   />
                   {!appliedCoupon ? (
                     <button
                       onClick={handleApplyCoupon}
                       disabled={validatingCoupon || !couponCode}
-                      className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white text-xs font-black rounded-xl shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 px-4 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                     >
-                      {validatingCoupon ? 'Checking...' : 'Apply'}
+                      {validatingCoupon && <RefreshCw className="h-3 w-3 animate-spin" />}
+                      {validatingCoupon ? t('shopUi.checking', 'Checking...') : t('shopUi.apply', 'Apply')}
                     </button>
                   ) : (
                     <button
@@ -983,48 +1078,53 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                         setAppliedCoupon(null);
                         calculateBreakdown('');
                       }}
-                      className="px-3 border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold rounded-xl hover:bg-rose-100 transition-all cursor-pointer"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 px-3 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
                     >
-                      Remove
+                      {t('shopUi.remove', 'Remove')}
                     </button>
                   )}
                 </div>
 
                 {availableCoupons.length > 0 && !appliedCoupon && (
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Available Codes:</span>
-                    <div className="flex flex-wrap gap-1.5">
+                  <div className="space-y-2">
+                    <span className={labelCls}>{t('shopUi.availableCodes', 'Available codes')}</span>
+                    <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pb-0.5">
                       {availableCoupons.map(c => (
-                        <button 
+                        <button
                           key={c.code}
                           onClick={() => {
                             setCouponCode(c.code);
                             calculateBreakdown(c.code);
                           }}
-                          className="text-[10px] px-2.5 py-1 border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 rounded-lg font-extrabold hover:bg-indigo-100 transition-all cursor-pointer flex items-center gap-1"
+                          className="shrink-0 flex items-center gap-2 rounded-xl border border-dashed border-amber-300 dark:border-amber-500/40 bg-white dark:bg-slate-900 pl-2 pr-3 py-1.5 text-left hover:bg-amber-50 dark:hover:bg-amber-500/10 active:scale-[0.98] transition cursor-pointer"
                         >
-                          <Tag className="h-2.5 w-2.5" />
-                          <span>{c.code}</span>
-                          <span className="opacity-80">({c.discountType === 'percentage' ? `${c.discountValue}% OFF` : `₹${c.discountValue} OFF`})</span>
+                          <span className="h-7 w-7 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+                            <Tag className="h-3.5 w-3.5" />
+                          </span>
+                          <span className="leading-tight">
+                            <span className="block text-xs font-semibold tracking-wide text-slate-900 dark:text-slate-100">{c.code}</span>
+                            <span className="block text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">{c.discountType === 'percentage' ? `${c.discountValue}% OFF` : `₹${c.discountValue} OFF`}</span>
+                          </span>
                         </button>
                       ))}
                     </div>
                   </div>
                 )}
-              </div>
+              </section>
             )}
 
-            {/* Pricing Summary Card */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                <h3 className="font-black text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                  <span>Order & Billing Breakdown</span>
-                </h3>
-                <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                  Direct Dispatch
-                </span>
-              </div>
+            {/* Order Summary */}
+            <section className={`${cardCls} p-4 space-y-4`}>
+              <SectionTitle
+                icon={Receipt}
+                tone="bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"
+                title={t('shopUi.orderBreakdown', 'Order & Billing Breakdown')}
+                right={
+                  <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300 shrink-0">
+                    {t('shopUi.directDispatch', 'Direct Dispatch')}
+                  </span>
+                }
+              />
 
               {/* Delivery Assurance & Logistics Tile */}
               {(() => {
@@ -1041,84 +1141,89 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                   .trim();
 
                 const freeDeliveryRemaining = Math.max(0, vendorFreeThreshold - subtotal);
-                const progressPct = vendorFreeThreshold > 0 
-                  ? Math.min(100, Math.round((subtotal / vendorFreeThreshold) * 100)) 
+                const progressPct = vendorFreeThreshold > 0
+                  ? Math.min(100, Math.round((subtotal / vendorFreeThreshold) * 100))
                   : 100;
 
                 return (
-                  <div className="bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-800/40 rounded-2xl p-3.5 space-y-2.5 text-xs text-emerald-950 dark:text-emerald-200">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                          <Truck className="h-4 w-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="font-bold text-xs text-slate-900 dark:text-slate-100 block truncate">
-                            Delivering to {deliveryLocality}
-                          </span>
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block">
-                            Estimated {cleanTimeline}
-                            {deliveryCourier && !cleanTimeline.toLowerCase().includes(deliveryCourier.toLowerCase()) ? ` via ${deliveryCourier}` : ''}
-                          </span>
-                        </div>
+                  <div className="space-y-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div className="flex items-start gap-3">
+                      <span className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                        <Truck className="h-[18px] w-[18px]" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 block truncate">
+                          {t('shopUi.deliveringTo', { place: deliveryLocality }, `Delivering to ${deliveryLocality}`)}
+                        </span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
+                          {t('shopUi.estimatedTimeline', { timeline: cleanTimeline }, `Estimated ${cleanTimeline}`)}
+                          {deliveryCourier && !cleanTimeline.toLowerCase().includes(deliveryCourier.toLowerCase()) ? <> {t('shopUi.viaCourier', { courier: deliveryCourier }, `via ${deliveryCourier}`)}</> : ''}
+                        </span>
                       </div>
-                      <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full shrink-0 tracking-wide ${
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold shrink-0 ${
                         shippingFee === 0
-                          ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
+                          : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                       }`}>
-                        {shippingFee === 0 ? 'FREE Shipping' : `₹${shippingFee.toFixed(0)} Shipping`}
+                        {shippingFee === 0 ? t('shopUi.freeShipping', 'FREE Shipping') : t('shopUi.shippingFeePill', { amount: `₹${shippingFee.toFixed(0)}` }, `₹${shippingFee.toFixed(0)} Shipping`)}
                       </span>
                     </div>
 
                     {/* Free Shipping Milestone Meter */}
                     {vendorFreeThreshold > 0 && (
                       freeDeliveryRemaining > 0 ? (
-                        <div className="bg-white/80 dark:bg-slate-900/60 rounded-xl p-2.5 border border-emerald-100 dark:border-emerald-900/30">
-                          <div className="flex justify-between items-center text-[10px] font-bold">
-                            <span className="text-emerald-800 dark:text-emerald-300">
-                              Add {curr}{freeDeliveryRemaining.toFixed(0)} more for FREE Delivery
+                        <div>
+                          <div className="flex justify-between items-center gap-2 text-[11px] font-semibold">
+                            <span className="text-emerald-700 dark:text-emerald-300">
+                              {t('shopUi.addMoreForFreeDelivery', { amount: `${curr}${freeDeliveryRemaining.toFixed(0)}` }, `Add ${curr}${freeDeliveryRemaining.toFixed(0)} more for FREE Delivery`)}
                             </span>
-                            <span className="text-slate-400 dark:text-slate-500 font-black">
+                            <span className="text-slate-400 dark:text-slate-500 tabular-nums">
                               {progressPct}%
                             </span>
                           </div>
-                          <div className="w-full h-1.5 bg-emerald-100 dark:bg-emerald-950 rounded-full mt-1.5 overflow-hidden">
-                            <div 
-                              className="h-full bg-emerald-500 rounded-full transition-all duration-500" 
-                              style={{ width: `${progressPct}%` }} 
+                          <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mt-1.5 overflow-hidden">
+                            <div
+                              className="h-full bg-emerald-500 rounded-full transition-all duration-500"
+                              style={{ width: `${progressPct}%` }}
                             />
                           </div>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/60 dark:bg-emerald-900/30 px-2.5 py-1 rounded-xl">
-                          <CheckCircle className="h-3 w-3 text-emerald-600 shrink-0" />
-                          <span>Free delivery unlocked on this order!</span>
+                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                          <CheckCircle className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span>{t('shopUi.freeDeliveryUnlocked', 'Free delivery unlocked on this order!')}</span>
                         </div>
                       )
                     )}
 
                     {/* Clean Dispatch Note */}
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                       {vendorShippingNote
                         ? vendorShippingNote
-                        : `Dispatched directly from fresh certified stock${vendorDisplayName ? ` by ${vendorDisplayName}` : ''}. Tracking ID is issued upon dispatch.`}
+                        : vendorDisplayName
+                          ? t('shopUi.dispatchNoteVendor', { vendor: vendorDisplayName }, `Dispatched directly from fresh certified stock by ${vendorDisplayName}. Tracking ID is issued upon dispatch.`)
+                          : t('shopUi.dispatchNote', 'Dispatched directly from fresh certified stock. Tracking ID is issued upon dispatch.')}
                     </p>
                   </div>
                 );
               })()}
 
-              {/* Itemized Numbers */}
-              <div className="space-y-3 text-xs">
-                <div className="flex justify-between text-slate-500 dark:text-slate-400 font-medium">
-                  <span>Cart Subtotal</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-200">{curr}{subtotal.toFixed(2)}</span>
+              {/* Receipt lines */}
+              <div className="space-y-2.5 text-sm">
+                <div className="flex justify-between gap-3 text-slate-500 dark:text-slate-400">
+                  <span>{t('shopUi.cartSubtotal', 'Cart Subtotal')}</span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums">{curr}{subtotal.toFixed(2)}</span>
                 </div>
-                
+
                 {discountAmount > 0 && (
-                  <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
-                    <span>Coupon Savings {appliedCoupon ? `(${appliedCoupon})` : ''}</span>
-                    <span>-{curr}{discountAmount.toFixed(2)}</span>
+                  <div className="flex justify-between items-center gap-3 text-emerald-600 dark:text-emerald-400">
+                    <span className="flex items-center gap-1.5 min-w-0">
+                      <span className="truncate">{t('shopUi.couponSavings', 'Coupon Savings')}</span>
+                      {appliedCoupon ? (
+                        <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/10 shrink-0">{appliedCoupon}</span>
+                      ) : null}
+                    </span>
+                    <span className="font-semibold tabular-nums shrink-0">-{curr}{discountAmount.toFixed(2)}</span>
                   </div>
                 )}
 
@@ -1126,91 +1231,111 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
                 {vendorGstPercentage > 0 && (
                   vendorGstInclusive ? (
                     includedGstAmount > 0 && (
-                      <div className="flex justify-between text-slate-500 dark:text-slate-400 font-medium">
-                        <span>GST ({vendorGstPercentage}% Included in MRP)</span>
-                        <span className="font-bold text-slate-700 dark:text-slate-300">Included ({curr}{includedGstAmount.toFixed(2)})</span>
+                      <div className="flex justify-between gap-3 text-slate-500 dark:text-slate-400">
+                        <span>{t('shopUi.gstIncludedInMrp', { percent: vendorGstPercentage }, `GST (${vendorGstPercentage}% Included in MRP)`)}</span>
+                        <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0">{t('shopUi.includedAmount', { amount: `${curr}${includedGstAmount.toFixed(2)}` }, `Included (${curr}${includedGstAmount.toFixed(2)})`)}</span>
                       </div>
                     )
                   ) : (
                     gstAmount > 0 && (
-                      <div className="flex justify-between text-slate-500 dark:text-slate-400 font-medium">
-                        <span>GST ({vendorGstPercentage}% Exclusive)</span>
-                        <span className="font-bold text-slate-800 dark:text-slate-200">+{curr}{gstAmount.toFixed(2)}</span>
+                      <div className="flex justify-between gap-3 text-slate-500 dark:text-slate-400">
+                        <span>{t('shopUi.gstExclusive', { percent: vendorGstPercentage }, `GST (${vendorGstPercentage}% Exclusive)`)}</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums shrink-0">+{curr}{gstAmount.toFixed(2)}</span>
                       </div>
                     )
                   )
                 )}
 
-                <div className="flex justify-between items-center text-slate-500 dark:text-slate-400 font-medium pb-3 border-b border-slate-100 dark:border-slate-800">
-                  <div>
-                    <span>Standard Shipping</span>
-                    <span className="text-[10px] text-slate-400 block font-normal">
-                      {shippingFee === 0 ? `Free delivery threshold reached (≥ ₹${vendorFreeThreshold})` : `Free on orders above ₹${vendorFreeThreshold} (₹${vendorShippingBelowThreshold} below)`}
+                <div className="flex justify-between items-start gap-3 text-slate-500 dark:text-slate-400">
+                  <div className="min-w-0">
+                    <span>{t('shopUi.standardShipping', 'Standard Shipping')}</span>
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500 block leading-snug mt-0.5">
+                      {shippingFee === 0
+                        ? t('shopUi.freeThresholdReached', { amount: `₹${vendorFreeThreshold}` }, `Free delivery threshold reached (≥ ₹${vendorFreeThreshold})`)
+                        : t('shopUi.freeAboveThreshold', { amount: `₹${vendorFreeThreshold}`, below: `₹${vendorShippingBelowThreshold}` }, `Free on orders above ₹${vendorFreeThreshold} (₹${vendorShippingBelowThreshold} below)`)}
                     </span>
                   </div>
                   {shippingFee > 0 ? (
-                    <span className="font-bold text-slate-800 dark:text-slate-200">+{curr}{shippingFee.toFixed(2)}</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums shrink-0">+{curr}{shippingFee.toFixed(2)}</span>
                   ) : (
-                    <span className="font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider text-[11px]">FREE</span>
+                    <span className="font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">{t('shopUi.free', 'FREE')}</span>
                   )}
                 </div>
 
-                <div className="flex justify-between items-center text-sm pt-1">
-                  <div>
-                    <span className="font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider block">Total Payable</span>
-                    <span className="text-[10px] text-slate-400 font-medium block">
-                      All taxes & delivery included
+                <div className="border-t border-slate-100 dark:border-slate-800 !my-3.5" />
+
+                <div className="flex justify-between items-end gap-3">
+                  <div className="min-w-0">
+                    <span className="text-[15px] font-semibold text-slate-900 dark:text-white block">{t('shopUi.totalPayable', 'Total Payable')}</span>
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500 block">
+                      {t('shopUi.allTaxesIncluded', 'All taxes & delivery included')}
                     </span>
                   </div>
-                  <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 tracking-tight">
+                  <span className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums tracking-tight shrink-0">
                     {curr}{finalTotal.toFixed(2)}
                   </span>
                 </div>
-              </div>
 
-              {/* Checkout Action Button */}
-              <button 
-                onClick={handleCheckout}
-                disabled={loading || !isPincodeServiceable || postalCode.length !== 6 || stockValidation?.hasOutOfStock}
-                className={`w-full py-4 rounded-2xl font-black shadow-lg transition-all flex items-center justify-center gap-2 text-xs tracking-wide uppercase ${
-                  stockValidation?.hasOutOfStock
-                    ? 'bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 border border-rose-300 dark:border-rose-800 cursor-not-allowed shadow-none'
-                    : 'bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-indigo-600/25 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
-                }`}
-              >
-                {loading ? (
-                  <>
-                    <RefreshCw className="h-4 w-4 animate-spin" />
-                    <span>Processing Order Securely...</span>
-                  </>
-                ) : stockValidation?.hasOutOfStock ? (
-                  <>
-                    <AlertCircle className="h-4 w-4 text-rose-500" />
-                    <span>Resolve Out of Stock Items to Checkout</span>
-                  </>
-                ) : (
-                  <>
-                    <Lock className="h-4 w-4" />
-                    <span>Confirm Order & Pay {curr}{finalTotal.toFixed(2)}</span>
-                  </>
+                {discountAmount > 0 && (
+                  <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                    <Tag className="h-3.5 w-3.5 shrink-0" />
+                    <span>{t('shopUi.youSave', { amount: `${curr}${discountAmount.toFixed(2)}` }, `You're saving ${curr}${discountAmount.toFixed(2)} on this order`)}</span>
+                  </div>
                 )}
-              </button>
+              </div>
+            </section>
 
-              {/* Trust Badges */}
-              <div className="pt-2 flex flex-wrap items-center justify-center gap-3 text-[10px] text-slate-400 dark:text-slate-500 font-medium">
-                <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
-                  <Stethoscope className="h-3.5 w-3.5" /> Doctor Formulated & Certified
-                </span>
-                <span>•</span>
-                <span className="flex items-center gap-1">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" /> 100% Genuine Supplies
-                </span>
-                <span>•</span>
-                <span>Encrypted 256-Bit SSL</span>
+            {/* Trust Badges */}
+            <div className={`${cardCls} grid grid-cols-3 divide-x divide-slate-100 dark:divide-slate-800 py-3`}>
+              <div className="px-2 flex flex-col items-center text-center gap-1.5">
+                <Stethoscope className="h-4 w-4 text-primary dark:text-blue-300" />
+                <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-tight">{t('shopUi.doctorFormulated', 'Doctor Formulated & Certified')}</span>
+              </div>
+              <div className="px-2 flex flex-col items-center text-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-primary dark:text-blue-300" />
+                <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-tight">{t('shopUi.genuineSupplies', '100% Genuine Supplies')}</span>
+              </div>
+              <div className="px-2 flex flex-col items-center text-center gap-1.5">
+                <Lock className="h-4 w-4 text-primary dark:text-blue-300" />
+                <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-tight">{t('shopUi.encryptedSsl', 'Encrypted 256-Bit SSL')}</span>
               </div>
             </div>
 
-          </div>
+            {/* Sticky Checkout Bar — sits above the bottom nav */}
+            <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+74px)] z-20 pt-1">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 pl-4 shadow-sm flex items-center gap-3">
+                <div className="min-w-0 shrink-0">
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-none">{t('shopUi.toPay', 'To pay')}</p>
+                  <p className="text-lg font-semibold text-slate-900 dark:text-white tabular-nums leading-tight mt-1">{curr}{finalTotal.toFixed(2)}</p>
+                </div>
+                <button
+                  onClick={handleCheckout}
+                  disabled={loading || !isPincodeServiceable || postalCode.length !== 6 || stockValidation?.hasOutOfStock}
+                  className={`flex-1 min-w-0 h-12 px-3 rounded-2xl text-[13px] font-semibold leading-tight transition-all flex items-center justify-center gap-2 active:scale-[0.99] ${
+                    stockValidation?.hasOutOfStock
+                      ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 cursor-not-allowed'
+                      : 'bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:text-white/90 disabled:cursor-not-allowed'
+                  }`}
+                >
+                  {loading ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 animate-spin shrink-0" />
+                      <span className="line-clamp-2 text-center">{t('basket.processingOrder', 'Processing Order Securely...')}</span>
+                    </>
+                  ) : stockValidation?.hasOutOfStock ? (
+                    <>
+                      <AlertCircle className="h-4 w-4 text-rose-500 shrink-0" />
+                      <span className="line-clamp-2 text-center">{t('basket.resolveOutOfStock', 'Resolve Out of Stock Items to Checkout')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="h-4 w-4 shrink-0" />
+                      <span className="line-clamp-2 text-center">{t('basket.confirmAndPay', { amount: `${curr}${finalTotal.toFixed(2)}` }, `Confirm Order & Pay ${curr}${finalTotal.toFixed(2)}`)}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
 
         </div>
       )}

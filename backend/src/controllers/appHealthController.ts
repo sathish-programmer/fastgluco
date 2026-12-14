@@ -10,6 +10,7 @@ import { GooglePlayReportingService } from '../services/googlePlayReportingServi
 import { AppStoreConnectService } from '../services/appStoreConnectService';
 import { AppHealthSyncService } from '../services/appHealthSyncService';
 import { AuthRequest } from '../middlewares/authMiddleware';
+import { getJwtSecret } from '../utils/jwtSecret';
 
 export class AppHealthController {
   /**
@@ -893,7 +894,7 @@ export class AppHealthController {
       if (!authenticatedUserId && req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
         try {
           const token = req.headers.authorization.split(' ')[1];
-          const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fastgluco_secret') as any;
+          const decoded = jwt.verify(token, getJwtSecret()) as any;
           if (decoded && decoded.id) {
             authenticatedUserId = decoded.id;
           }

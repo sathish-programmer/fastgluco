@@ -4,7 +4,7 @@ import { RoboAvatar } from './RoboAvatar';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { SYMPTOM_QUESTIONS, SPECIALIST_MAP, getStoredSymptomCheckins, reconstructAnswers } from '../screens/HabitScreens/SymptomCheckinScreen';
-import { speakText, stopSpeaking, useTtsSpeed, getStoredTtsSpeed } from '../utils/ttsHelper';
+import { speakText, stopSpeaking, useTtsSpeed, getStoredTtsSpeed, resumeSpeakingAtRate } from '../utils/ttsHelper';
 import { escapeHtml } from '../utils/sanitizeHtml';
 
 interface SymptomCheckAIChatModalProps {
@@ -87,6 +87,8 @@ export const SymptomCheckAIChatModal: React.FC<SymptomCheckAIChatModalProps> = (
   const handleCycleSpeed = (_msgId?: string, msgText?: string) => {
     const nextSpeed = cycleTtsSpeed();
     if (speakingMsgId) {
+      // Continue from the word being spoken instead of restarting the message
+      if (resumeSpeakingAtRate(nextSpeed)) return;
       const activeMsgId = speakingMsgId;
       const activeMsg = messages.find(m => m.id === activeMsgId);
       const textToSpeak = activeMsg?.text || msgText || '';

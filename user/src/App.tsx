@@ -118,6 +118,13 @@ const MainAppContent: React.FC = () => {
 
   const initialRoute = getRouteInfoFromLocation();
   const [activeTab, _setActiveTab] = useState<string>(initialRoute.tab);
+  // True while Home is showing an embedded shop view (e.g. "Recommended products"), so the Shop tab is highlighted.
+  const [homeShopOpen, setHomeShopOpen] = useState(false);
+  useEffect(() => {
+    const onHomeShop = (e: Event) => setHomeShopOpen(!!(e as CustomEvent).detail);
+    window.addEventListener('homeShopView', onHomeShop);
+    return () => window.removeEventListener('homeShopView', onHomeShop);
+  }, []);
   const [targetOrderId, setTargetOrderId] = useState<string | null>(initialRoute.orderId);
   const [navigationHistory, setNavigationHistory] = useState<string[]>([initialRoute.tab]);
 
@@ -167,6 +174,17 @@ const MainAppContent: React.FC = () => {
       if (prev[prev.length - 1] === nextTab) return prev;
       return [...prev, nextTab];
     });
+  };
+  // On-screen back arrow: return to the screen the user came from (same rule as the hardware back button).
+  const goBackOrHome = () => {
+    triggerHaptic('selection');
+    const hist = navigationHistoryRef.current;
+    const prev = hist.length > 1 ? hist[hist.length - 2] : 'Home';
+    const next = prev && prev !== activeTabRef.current ? prev : 'Home';
+    setNavigationHistory(hist.length > 1 ? hist.slice(0, -1) : ['Home']);
+    _setActiveTab(next);
+    syncUrlWithTab(next);
+    if (next === 'Home') window.dispatchEvent(new CustomEvent('navigateToHomeDashboard'));
   };
 
   useEffect(() => {
@@ -1031,6 +1049,7 @@ const MainAppContent: React.FC = () => {
 
       <WhatsNewModal
         isOpen={showWhatsNew}
+        suppress={versionCheckData.isOpen}
         onClose={() => setShowWhatsNew(false)}
         onExploreFeature={(featureKey) => {
           if (featureKey === 'motivation') {
@@ -1190,7 +1209,7 @@ const MainAppContent: React.FC = () => {
           {activeTab === 'Profile' && <Profile onNavigateToTab={setActiveTab} />}
           {activeTab === 'Subscription' && (
             <Subscription 
-              onBack={() => setActiveTab('Home')} 
+              onBack={goBackOrHome} 
               onSuccess={() => {
                 checkSubscription();
                 setActiveTab('Home');
@@ -1203,7 +1222,7 @@ const MainAppContent: React.FC = () => {
           {activeTab === 'Book Appointment' && <BookAppointmentScreen />}
           {activeTab === 'Shop' && (
             <ShopScreen 
-              onBack={() => setActiveTab('Home')} 
+              onBack={goBackOrHome} 
               onOpenOrders={() => setActiveTab('Shop Orders')} 
             />
           )}
@@ -1212,7 +1231,7 @@ const MainAppContent: React.FC = () => {
               initialOrderId={targetOrderId || undefined}
               onBack={() => {
                 setTargetOrderId(null);
-                setActiveTab('Shop');
+                goBackOrHome();
               }}
               onRateOrder={(orderId) => {
                 setRateOrderId(orderId);
@@ -1230,7 +1249,7 @@ const MainAppContent: React.FC = () => {
             }} />
           )}
           {['Terms of Service', 'Privacy Policy', 'Data Deletion', 'Disclaimer', 'Refund Policy', 'Contact Us'].includes(activeTab) && (
-            <Legal type={activeTab as any} onBack={() => setActiveTab('Profile')} />
+            <Legal type={activeTab as any} onBack={goBackOrHome} />
           )}
         </Suspense>
       </main>
@@ -1247,7 +1266,7 @@ const MainAppContent: React.FC = () => {
               setActiveTab('Home');
               window.dispatchEvent(new CustomEvent('navigateToHomeDashboard'));
             }}
-            className={`flex-1 flex flex-col items-center space-y-0.5 text-center ${activeTab === 'Home' ? 'text-primary' : 'text-slate-400'}`}
+            className={`flex-1 flex flex-col items-center space-y-0.5 text-center ${(activeTab === 'Home' && !homeShopOpen) ? 'text-primary' : 'text-slate-400'}`}
           >
             <Home className="h-5.5 w-5.5" />
             <span className="text-[9px] font-extrabold uppercase tracking-wide">{t('nav.home')}</span>
@@ -1312,7 +1331,7 @@ const MainAppContent: React.FC = () => {
           {(activeMode !== 'TREATMENT') && (
             <button
               onClick={() => setActiveTab('Shop')}
-              className={`flex-1 flex flex-col items-center space-y-0.5 text-center ${activeTab === 'Shop' ? 'text-primary' : 'text-slate-400'}`}
+              className={`flex-1 flex flex-col items-center space-y-0.5 text-center ${(activeTab === 'Shop' || (activeTab === 'Home' && homeShopOpen)) ? 'text-primary' : 'text-slate-400'}`}
             >
               <ShoppingBag className="h-5.5 w-5.5" />
               <span className="text-[9px] font-extrabold uppercase tracking-wide">{t('nav.shop', 'Shop')}</span>

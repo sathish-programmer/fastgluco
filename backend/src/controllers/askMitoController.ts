@@ -9,6 +9,8 @@ import { SubscriptionPlan } from '../models/SubscriptionPlan';
 import { PaymentGatewayConfig } from '../models/PaymentGatewayConfig';
 import { PaymentTransaction } from '../models/PaymentTransaction';
 import { User } from '../models/User';
+
+const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 import { cacheService } from '../services/cacheService';
 
 const SYSTEM_PROMPT = `You are Mito, an expert AI health companion for the Mito_Reboot app — a cancer prevention and metabolic health platform.
@@ -319,6 +321,10 @@ export const createQuestionOrder = async (req: any, res: Response) => {
         questionFee
       });
     } else {
+      // Mock gateway exists only for local/dev testing; production must never hand out free "paid" questions.
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(503).json({ message: 'Payments are temporarily unavailable. Please try again later.' });
+      }
       // Mock gateway order
       const mockOrderId = `mock_ask_order_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
       return res.status(201).json({
@@ -397,18 +403,54 @@ export const submitPatientQuery = async (req: any, res: Response) => {
         });
       }
 
-      const { gateway, orderId, paymentId, signature } = paymentDetails;
+      const { orderId, paymentId, signature } = paymentDetails;
+      // Same rule as createQuestionOrder: the mock gateway exists only while Razorpay payments are off
+      const razorpayOn = !!(config && config.enablePayments && config.razorpayKeyId && config.razorpayKeySecret);
+      const gateway = razorpayOn ? 'razorpay' : 'mock';
+      // Mirror SubscriptionController.isMockPaymentAllowed: no mock payments in production.
+      if (!razorpayOn && process.env.NODE_ENV === 'production') {
+        return res.status(503).json({ message: 'Payments are temporarily unavailable. Please try again later.' });
+      }
 
-      // Verify Razorpay signature if gateway === 'razorpay'
-      if (gateway === 'razorpay' && config?.razorpayKeySecret) {
-        const body = orderId + '|' + paymentId;
+      if (razorpayOn) {
+        if (!paymentId || !signature) {
+          return res.status(400).json({ message: 'Payment details are incomplete. Please complete payment.' });
+        }
         const expectedSignature = crypto
-          .createHmac('sha256', config.razorpayKeySecret)
-          .update(body.toString())
+          .createHmac('sha256', config!.razorpayKeySecret!)
+          .update(`${orderId}|${paymentId}`)
           .digest('hex');
-
-        if (expectedSignature !== signature) {
+        const sigOk =
+          typeof signature === 'string' &&
+          signature.length === expectedSignature.length &&
+          crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature));
+        if (!sigOk) {
           return res.status(400).json({ message: 'Invalid payment signature verification.' });
+        }
+
+        // A payment can pay for one question only
+        const alreadyUsed = await PaymentTransaction.exists({
+          $or: [{ gatewayPaymentId: paymentId }, { gatewayOrderId: orderId, status: 'success' }]
+        });
+        if (alreadyUsed) {
+          return res.status(409).json({ message: 'This payment has already been used.' });
+        }
+
+        // The order must be an Ask Mito order created for this user at the question fee
+        try {
+          const razorpay = new Razorpay({ key_id: config!.razorpayKeyId!, key_secret: config!.razorpayKeySecret! });
+          const order: any = await razorpay.orders.fetch(orderId);
+          const notes = order?.notes || {};
+          if (
+            notes.type !== 'ask_mito_query' ||
+            String(notes.userId) !== String(userId) ||
+            Number(order.amount) < Math.round(questionFee * 100)
+          ) {
+            return res.status(400).json({ message: 'This payment does not match a question order.' });
+          }
+        } catch (orderErr: any) {
+          console.error('[AskMito] Could not verify Razorpay order:', orderErr?.message || orderErr);
+          return res.status(502).json({ message: 'Could not verify the payment right now. Please try again in a minute.' });
         }
       }
 
@@ -419,7 +461,7 @@ export const submitPatientQuery = async (req: any, res: Response) => {
         originalAmount: questionFee,
         discountAmount: 0,
         currency: 'INR',
-        gateway: gateway === 'razorpay' ? 'razorpay' : 'mock',
+        gateway,
         gatewayOrderId: orderId,
         gatewayPaymentId: paymentId || `pay_${Date.now()}`,
         gatewaySignature: signature,
@@ -469,26 +511,13 @@ export const submitPatientQuery = async (req: any, res: Response) => {
 export const getMyQueries = async (req: any, res: Response) => {
   try {
     const userId = req.user?.id || req.user?._id;
-    let userEmail = req.user?.email ? String(req.user.email).trim().toLowerCase() : undefined;
+    if (!userId) return res.json([]);
 
-    if (!userEmail && userId) {
-      const userDoc = await User.findById(userId).select('email');
-      if (userDoc?.email) {
-        userEmail = userDoc.email.trim().toLowerCase();
-      }
-    }
-
-    if (userEmail && userId) {
-      // Re-link any older questions associated with this user email to the active userId
-      await AskMitoQuery.updateMany(
-        { userEmail: new RegExp(`^${userEmail}$`, 'i'), userId: { $ne: userId } },
-        { $set: { userId } }
-      );
-    }
-
-    const queryFilter: any = userEmail
-      ? { $or: [{ userId }, { userEmail: new RegExp(`^${userEmail}$`, 'i') }] }
-      : { userId };
+    // Every question is saved with the submitting account's userId (the field is required and
+    // submitPatientQuery is authenticated), so list by owner only. The old "adopt owner-less
+    // questions with a matching email" step was removed: email isn't verified here and the
+    // stored userEmail can come from the request body, so it could expose someone else's question.
+    const queryFilter: any = { userId };
 
     const queries = await AskMitoQuery.find(queryFilter).sort({ createdAt: -1 });
     return res.json(queries);
@@ -511,7 +540,7 @@ export const getAdminQueries = async (req: Request, res: Response) => {
     }
 
     if (search?.trim()) {
-      const regex = new RegExp(search.trim(), 'i');
+      const regex = new RegExp(escapeRegex(search.trim()), 'i');
       filter.$or = [
         { userName: regex },
         { userEmail: regex },

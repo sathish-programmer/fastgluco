@@ -19,7 +19,7 @@ import path from 'path';
 import fs from 'fs';
 import bcrypt from 'bcryptjs';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret_key_12345!';
+import { getJwtSecret } from '../utils/jwtSecret';
 
 // --- Security helpers ---
 const BCRYPT_HASH_RE = /^\$2[aby]\$\d{2}\$/;
@@ -330,7 +330,7 @@ export const labLogin = async (req: Request, res: Response) => {
     
     const token = jwt.sign(
       { id: staff._id, email: staff.email, role: 'LabPartner', laboratoryId: staff.laboratoryId },
-      JWT_SECRET,
+      getJwtSecret(),
       { expiresIn: '30d' }
     );
     

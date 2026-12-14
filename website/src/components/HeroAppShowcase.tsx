@@ -12,13 +12,13 @@ export const HeroAppShowcase: React.FC<HeroAppShowcaseProps> = ({ appName = 'Mit
       <div className="absolute -inset-4 bg-gradient-to-r from-blue-600/30 via-indigo-600/20 to-teal-500/20 rounded-[50px] blur-2xl opacity-75 pointer-events-none" />
 
       {/* Floating Glass Pill: CGM Spike Protection */}
-      <div className="absolute -top-4 -left-4 sm:-left-8 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 shadow-xl flex items-center gap-2.5 animate-float">
+      <div className="absolute -top-4 -left-4 sm:-left-8 z-30 bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3 shadow-xl flex items-center gap-2.5 animate-float">
         <div className="w-8 h-8 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-600 shrink-0">
           <TrendingDown className="w-4 h-4" />
         </div>
         <div>
           <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Postprandial CGM</div>
-          <div className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1">
+          <div className="text-xs font-black text-slate-900 flex items-center gap-1">
             <span>98 mg/dL</span>
             <span className="text-[10px] font-extrabold text-emerald-600">• Spike Protected</span>
           </div>
@@ -26,13 +26,13 @@ export const HeroAppShowcase: React.FC<HeroAppShowcaseProps> = ({ appName = 'Mit
       </div>
 
       {/* Floating Glass Pill: Medical Specialist */}
-      <div className="absolute -bottom-5 -right-2 sm:-right-6 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 shadow-xl flex items-center gap-2.5 animate-float-delayed">
+      <div className="absolute -bottom-5 -right-2 sm:-right-6 z-30 bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3 shadow-xl flex items-center gap-2.5 animate-float-delayed">
         <div className="w-8 h-8 rounded-xl bg-blue-500/15 flex items-center justify-center text-blue-600 shrink-0">
           <ShieldCheck className="w-4 h-4" />
         </div>
         <div>
           <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Oncology MD Review</div>
-          <div className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1">
+          <div className="text-xs font-black text-slate-900 flex items-center gap-1">
             <span>Dr. Krithikaa Sekar</span>
             <span className="text-[9px] bg-blue-50 text-blue-700 px-1 rounded font-bold">Verified</span>
           </div>

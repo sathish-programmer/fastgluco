@@ -11,6 +11,7 @@ import { AppHealthSyncService } from '../services/appHealthSyncService';
 import { CronLockService } from '../utils/cronLock';
 import { enqueueLibreSyncForAllUsers } from '../queues/libreQueue';
 import { cleanupLocalUploads, StorageService } from '../services/storageService';
+import { UserDataPurgeService } from '../services/userDataPurgeService';
 
 /**
  * All node-cron schedules. Registered by the dedicated worker process (src/worker.ts),
@@ -108,6 +109,14 @@ export const registerCronJobs = (): void => {
     await CronLockService.withLock('localUploadCleanup', 3600000, async () => {
       const r = await cleanupLocalUploads(48);
       console.log(`[UploadCleanup] scanned=${r.scanned} deleted=${r.deleted} kept=${r.kept} errors=${r.errors}`);
+    });
+  }));
+
+  // Erase accounts whose 30-day deletion recovery period has ended (daily 04:00 server time)
+  tasks.push(cron.schedule('0 4 * * *', async () => {
+    await CronLockService.withLock('purgeDeletedAccounts', 3600000, async () => {
+      const purged = await UserDataPurgeService.purgeDueAccounts(200);
+      console.log(`[Purge] Deleted-account purge finished: ${purged} accounts erased.`);
     });
   }));
 

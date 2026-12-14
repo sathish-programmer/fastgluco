@@ -23,6 +23,12 @@ import { closeRedis } from './config/redis';
 
 const PORT = process.env.PORT || 5001;
 
+// Tokens signed with a hard-coded fallback secret could be forged by anyone who reads the code
+if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 16)) {
+  console.error('[Startup] JWT_SECRET is missing or too short in production. Refusing to start.');
+  process.exit(1);
+}
+
 // PM2 cluster mode sets NODE_APP_INSTANCE per worker ('0' for the first one).
 // Boot-time seeding/backfills run only in the primary worker (or when not under PM2).
 const IS_PRIMARY_WORKER = process.env.NODE_APP_INSTANCE === undefined || process.env.NODE_APP_INSTANCE === '0';

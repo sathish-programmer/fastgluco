@@ -10,10 +10,50 @@ export interface AuthRequest extends Request {
   };
 }
 
+import mongoose from 'mongoose';
 import { User } from '../models/User';
+import { AdminUser } from '../models/AdminUser';
+import { Doctor } from '../models/Doctor';
+import { Vendor } from '../models/Vendor';
+import LabStaff from '../models/LabStaff';
+import { getJwtSecret } from '../utils/jwtSecret';
 import { AppTelemetrySession } from '../models/AppTelemetrySession';
 import { AppHealthSyncService } from '../services/appHealthSyncService';
 import { AppHealthController } from '../controllers/appHealthController';
+
+const STAFF_TOKEN_REJECTED = { message: 'Invalid or expired token.', tokenExpired: true };
+
+/**
+ * Re-check a non-User (staff) token against its backing record so that deleted, blocked,
+ * deactivated or role-changed accounts lose access immediately instead of when the token expires.
+ * Returns true if the token's account is still valid. DB errors propagate to the caller.
+ */
+const isStaffTokenStillValid = async (id: string, role: string): Promise<boolean> => {
+  if (!id || !mongoose.isValidObjectId(id)) return false;
+
+  if (role === 'Doctor') {
+    const doc: any = await Doctor.findById(id).select('_id isActive isDeleted').lean();
+    return !!doc && !doc.isDeleted && doc.isActive !== false;
+  }
+
+  if (role === 'Vendor') {
+    const vendor: any = await Vendor.findById(id).select('_id isActive isDeleted').lean();
+    return !!vendor && !vendor.isDeleted && vendor.isActive !== false;
+  }
+
+  if (role === 'LabPartner') {
+    // Lab portal logins (labController.labLogin) are LabStaff records; admin-panel lab partners
+    // (adminController.login) are AdminUser records with role 'LabPartner'.
+    const staff: any = await LabStaff.findById(id).select('_id isActive').lean();
+    if (staff) return staff.isActive !== false;
+    const labAdmin: any = await AdminUser.findById(id).select('_id role isBlocked isDeleted').lean();
+    return !!labAdmin && !labAdmin.isBlocked && !labAdmin.isDeleted && labAdmin.role === role;
+  }
+
+  // SuperAdmin / Admin / Editor and any other AdminUser role (adminController.login/register)
+  const adminUser: any = await AdminUser.findById(id).select('_id role isBlocked isDeleted').lean();
+  return !!adminUser && !adminUser.isBlocked && !adminUser.isDeleted && adminUser.role === role;
+};
 
 // Throttling map to update DB at most once every 5 minutes per user/device
 const userActivityThrottle = new Map<string, number>();
@@ -22,7 +62,8 @@ export const authenticateToken = async (req: AuthRequest, res: Response, next: N
   const authHeader = req.headers['authorization'];
   let token = authHeader && authHeader.split(' ')[1]; // Authorization: Bearer <token>
 
-  // Fallback to query parameter (needed for direct window.open PDF downloads)
+  // Fallback to query parameter. Still needed by the admin panel for links that cannot send an
+  // Authorization header: <img> stain images, window.open invoice PDFs, CSV/report exports.
   if (!token && req.query.token) {
     token = req.query.token as string;
   }
@@ -31,11 +72,14 @@ export const authenticateToken = async (req: AuthRequest, res: Response, next: N
     return res.status(401).json({ message: 'Authentication token is required.' });
   }
 
-  const secret = process.env.JWT_SECRET || 'fallback_secret_key_12345!';
+  let decoded: any;
+  try {
+    decoded = jwt.verify(token, getJwtSecret());
+  } catch (err: any) {
+    return res.status(401).json({ message: 'Invalid or expired token.', tokenExpired: true });
+  }
 
   try {
-    const decoded: any = jwt.verify(token, secret);
-
     req.user = {
       id: decoded.id,
       email: decoded.email,
@@ -43,18 +87,38 @@ export const authenticateToken = async (req: AuthRequest, res: Response, next: N
       laboratoryId: decoded.laboratoryId
     };
 
+    // Staff tokens (admin/doctor/vendor/lab): re-check the backing record on every request
+    if (req.user.role !== 'User') {
+      let staffOk: boolean;
+      try {
+        staffOk = await isStaffTokenStillValid(req.user.id, req.user.role);
+      } catch (dbErr) {
+        // Fail closed: never let a token through unchecked when the DB is unavailable
+        return res.status(503).json({ message: 'Service temporarily unavailable' });
+      }
+      if (!staffOk) {
+        return res.status(401).json(STAFF_TOKEN_REJECTED);
+      }
+    }
+
     // Immediate check if user has been suspended or blocked by administrator
     if (req.user && req.user.role === 'User') {
+      let dbUser: any;
       try {
-        const dbUser = await User.findById(req.user.id).select('isBlocked isDeleted lastAppVersion lastPlatform').lean();
-        if (!dbUser || dbUser.isBlocked || dbUser.isDeleted) {
-          return res.status(403).json({
-            message: 'Your account has been suspended by an administrator. Please contact support.',
-            isBlocked: true,
-            isSuspended: true
-          });
-        }
+        dbUser = await User.findById(req.user.id).select('isBlocked isDeleted lastAppVersion lastPlatform').lean();
+      } catch (dbErr) {
+        // Fail closed: never let a token through unchecked when the DB is unavailable
+        return res.status(503).json({ message: 'Service temporarily unavailable' });
+      }
+      if (!dbUser || dbUser.isBlocked || dbUser.isDeleted) {
+        return res.status(403).json({
+          message: 'Your account has been suspended by an administrator. Please contact support.',
+          isBlocked: true,
+          isSuspended: true
+        });
+      }
 
+      try {
         // Enforce Minimum Version Rule strictly for mobile clients when forceUpdate is enabled
         const origin = ((req.headers['origin'] as string) || '').toLowerCase();
         const referer = ((req.headers['referer'] as string) || '').toLowerCase();
@@ -93,8 +157,8 @@ export const authenticateToken = async (req: AuthRequest, res: Response, next: N
             }
           }
         }
-      } catch (dbErr) {
-        // Safe fallback in case of transient DB connectivity issue
+      } catch (versionErr) {
+        // Minimum-version enforcement is best-effort; a config lookup failure must not lock users out
       }
     }
 
@@ -190,10 +254,11 @@ export const authenticateToken = async (req: AuthRequest, res: Response, next: N
       }
     }
 
-    next();
   } catch (err: any) {
-    return res.status(401).json({ message: 'Invalid or expired token.', tokenExpired: true });
+    return res.status(503).json({ message: 'Service temporarily unavailable' });
   }
+
+  next();
 };
 
 type AllowedRole = 'User' | 'Vendor' | 'SuperAdmin' | 'Admin' | 'Editor' | 'Doctor' | 'LabPartner';

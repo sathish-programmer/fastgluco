@@ -59,7 +59,7 @@ const render = (page, content, updatedAt) => `<!DOCTYPE html>
   <meta property="og:url" content="${SITE}/${page.file}" />
   <meta property="og:image" content="${SITE}/og-image.jpg" />
   <meta name="theme-color" content="#2563EB" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/png" href="/favicon-64.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -100,7 +100,7 @@ const render = (page, content, updatedAt) => `<!DOCTYPE html>
 <body>
   <header>
     <div class="bar">
-      <a class="brand" href="/"><img src="/favicon.png" alt="" width="36" height="36" />Mito_Reboot<sup>™</sup></a>
+      <a class="brand" href="/"><img src="/favicon-64.png" alt="" width="36" height="36" />Mito_Reboot<sup>™</sup></a>
       <a class="home" href="/">← Back to Home</a>
     </div>
   </header>

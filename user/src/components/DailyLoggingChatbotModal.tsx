@@ -26,7 +26,7 @@ import {
   localizeReminderMsg
 } from '../utils/dailyLoggingLocalization';
 import { RoboAvatar } from './RoboAvatar';
-import { useTtsSpeed } from '../utils/ttsHelper';
+import { useTtsSpeed, setNativeRangeHandler, snapToWordStart } from '../utils/ttsHelper';
 import { apiFetch } from '../utils/apiFetch';
 
 interface WorkflowStep {
@@ -97,6 +97,12 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
   const ttsSpeedRef = useRef(ttsSpeed);
   useEffect(() => { ttsSpeedRef.current = ttsSpeed; }, [ttsSpeed]);
   const lastSpokenTextRef = useRef<string>('');
+  // Playback position, so a speed change continues from the current word
+  const speechGenRef = useRef(0);
+  const supersededGenRef = useRef<number | null>(null);
+  const speechOffsetRef = useRef(0);
+  const spokenIndexRef = useRef(0);
+  const lastOnDoneRef = useRef<(() => void) | undefined>(undefined);
   const [showQuickShortcuts, setShowQuickShortcuts] = useState<boolean>(false);
 
   // Edit state
@@ -695,7 +701,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
   }, [editingMessageId]);
 
   // Text-To-Speech (Native Android/iOS + Web Speech Synthesis fallback)
-  const speakQuestion = async (text: string, onDone?: () => void, customRate?: number) => {
+  const speakQuestion = async (text: string, onDone?: () => void, customRate?: number, startOffset = 0) => {
     // Immediately stop mic so it doesn't record speaker audio
     stopListening();
 
@@ -709,8 +715,14 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
 
     setIsSpeaking(true);
     lastSpokenTextRef.current = text;
+    lastOnDoneRef.current = onDone;
+    const gen = ++speechGenRef.current;
+    const isSuperseded = () => supersededGenRef.current === gen;
+    speechOffsetRef.current = startOffset;
+    spokenIndexRef.current = 0;
 
-    const clean = text.replace(/[*_#•]/g, '').trim();
+    const fullClean = text.replace(/[*_#•]/g, '').trim();
+    const clean = fullClean.slice(startOffset).trim() ? fullClean.slice(startOffset) : fullClean;
     if (!clean) {
       setIsSpeaking(false);
       if (onDone) onDone();
@@ -725,6 +737,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
       try {
         setIsSpeaking(true);
         try { await TextToSpeech.stop(); } catch {}
+        setNativeRangeHandler((start) => { if (speechGenRef.current === gen) spokenIndexRef.current = start; });
         await TextToSpeech.speak({
           text: clean,
           lang: ttsLocale,
@@ -736,9 +749,11 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
       } catch (err) {
         console.warn('Native TTS error:', err);
       } finally {
-        setIsSpeaking(false);
-        if (onDone) {
-          setTimeout(onDone, 400);
+        if (!isSuperseded()) {
+          setIsSpeaking(false);
+          if (onDone) {
+            setTimeout(onDone, 400);
+          }
         }
       }
       return;
@@ -791,7 +806,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
 
       let doneFired = false;
       const handleFinish = () => {
-        if (doneFired) return;
+        if (doneFired || isSuperseded()) return;
         doneFired = true;
         setIsSpeaking(false);
         if (onDone) {
@@ -801,6 +816,9 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
 
       utterance.onend = handleFinish;
       utterance.onerror = handleFinish;
+      utterance.onboundary = (e: SpeechSynthesisEvent) => {
+        if (speechGenRef.current === gen && typeof e.charIndex === 'number') spokenIndexRef.current = e.charIndex;
+      };
 
       utterance.onstart = () => {
         setIsSpeaking(true);
@@ -847,13 +865,19 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
     const nextSpeed = cycleTtsSpeed();
     ttsSpeedRef.current = nextSpeed;
     if (isSpeaking && lastSpokenTextRef.current && !isVoiceMutedRef.current) {
+      // Continue from the word being spoken (not from the start) and keep the original "done" step
+      const fullClean = lastSpokenTextRef.current.replace(/[*_#•]/g, '').trim();
+      const resumeAt = snapToWordStart(fullClean, speechOffsetRef.current + spokenIndexRef.current);
+      const textToResume = lastSpokenTextRef.current;
+      const onDoneToKeep = lastOnDoneRef.current;
+      supersededGenRef.current = speechGenRef.current;
       if (Capacitor.isNativePlatform()) {
         try { TextToSpeech.stop(); } catch {}
       } else if (typeof window !== 'undefined' && window.speechSynthesis) {
         window.speechSynthesis.cancel();
       }
       setTimeout(() => {
-        speakQuestion(lastSpokenTextRef.current, undefined, nextSpeed);
+        speakQuestion(textToResume, onDoneToKeep, nextSpeed, resumeAt);
       }, 80);
     }
   };

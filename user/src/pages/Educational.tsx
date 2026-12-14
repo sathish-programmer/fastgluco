@@ -3,9 +3,10 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import { 
-  BookOpen, Video, Eye, HelpCircle, MessageSquare, Send, 
+  BookOpen, Video, HelpCircle, MessageSquare, Send, 
   Lock, ExternalLink, Search, ShieldAlert, 
-  Flame, Award, Crown, Sparkles
+  Flame, ShieldCheck, Crown, Clock, FileText, GraduationCap,
+  ChevronLeft, ChevronRight, ChevronDown, X, PlayCircle, Headphones
 } from 'lucide-react';
 import { FALLBACK_EDUCATIONAL_VIDEOS } from '../data/educationalLibrarySeeds';
 import { sanitizeRichHtml } from '../utils/sanitizeHtml';
@@ -270,47 +271,70 @@ export const Educational: React.FC = () => {
     });
   }, [filteredVideos]);
 
+  const CARD = 'rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]';
+  const pillCls = (active: boolean) =>
+    `shrink-0 whitespace-nowrap h-9 px-4 rounded-full text-[13px] font-semibold transition-colors border ${
+      active
+        ? 'bg-primary text-white border-primary'
+        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+    }`;
+  const segCls = (active: boolean, activeText: string) =>
+    `flex-1 whitespace-nowrap h-8 px-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1 ${
+      active ? `bg-white dark:bg-slate-700 shadow-sm ${activeText}` : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+    }`;
+  const SectionHeader: React.FC<{ icon: React.ReactNode; tint: string; title: string; caption?: string; right?: React.ReactNode }> = ({ icon, tint, title, caption, right }) => (
+    <div className="flex items-center gap-3 mb-3">
+      <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${tint}`}>{icon}</div>
+      <div className="min-w-0 flex-1">
+        <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{title}</h3>
+        {caption && <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{caption}</p>}
+      </div>
+      {right}
+    </div>
+  );
+
   return (
-    <div className="pb-24 pt-4 px-4 max-w-5xl mx-auto bg-white dark:bg-slate-950 min-h-screen transition-colors duration-300">
+    <div className="pb-24 pt-4 px-4 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen transition-colors duration-300">
+      {/* Page header */}
+      <div className={`${CARD} p-4 mb-4 flex items-center gap-3`}>
+        <div className="h-11 w-11 rounded-xl bg-blue-50 text-primary dark:bg-blue-500/15 dark:text-blue-300 flex items-center justify-center shrink-0">
+          <GraduationCap className="h-5 w-5" />
+        </div>
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100 truncate">{t('learn.pageTitle', 'Learn')}</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{t('learn.pageCaption', 'Guides, videos and answers to help you understand your health')}</p>
+        </div>
+      </div>
+
       {/* Category selector */}
-      <div className="flex space-x-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
+      <div className="flex gap-2 mb-4 overflow-x-auto pb-1 -mx-4 px-4 no-scrollbar">
         <button
           onClick={() => { setActiveCategory('all'); setActiveGuideId(null); }}
-          className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
-            activeCategory === 'all' && !activeGuideId ? 'bg-primary text-white border-primary shadow-soft' : 'bg-cardBg dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-100 dark:border-slate-800'
-          }`}
+          className={pillCls(activeCategory === 'all' && !activeGuideId)}
         >
           {t('common.viewAll')}
         </button>
         <button
           onClick={() => { setActiveCategory('guides'); setActiveGuideId(null); }}
-          className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
-            activeCategory === 'guides' && !activeGuideId ? 'bg-primary text-white border-primary shadow-soft' : 'bg-cardBg dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-100 dark:border-slate-800'
-          }`}
+          className={pillCls(activeCategory === 'guides' && !activeGuideId)}
         >
           {t('learn.guides', 'Guides')}
         </button>
         <button
           onClick={() => { setActiveCategory('videos'); setActiveGuideId(null); }}
-          className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
-            activeCategory === 'videos' && !activeGuideId ? 'bg-primary text-white border-primary shadow-soft' : 'bg-cardBg dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-100 dark:border-slate-800'
-          }`}
+          className={pillCls(activeCategory === 'videos' && !activeGuideId)}
         >
           {t('learn.videos', 'Video Links')}
         </button>
         <button
           onClick={() => { setActiveCategory('faqs'); setActiveGuideId(null); }}
-          className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
-            activeCategory === 'faqs' && !activeGuideId ? 'bg-primary text-white border-primary shadow-soft' : 'bg-cardBg dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-100 dark:border-slate-800'
-          }`}
+          className={pillCls(activeCategory === 'faqs' && !activeGuideId)}
         >
           {t('modals.faq', 'FAQs')}
         </button>
         <button
           onClick={() => { setActiveCategory('support'); setActiveGuideId(null); }}
-          className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
-            activeCategory === 'support' && !activeGuideId ? 'bg-primary text-white border-primary shadow-soft' : 'bg-cardBg dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-100 dark:border-slate-800'
-          }`}
+          className={pillCls(activeCategory === 'support' && !activeGuideId)}
         >
           {t('modals.helpSupport', 'Support')}
         </button>
@@ -318,19 +342,27 @@ export const Educational: React.FC = () => {
 
       {/* Guide Detail Modal / Sub-view */}
       {activeGuideId && activeGuideContent ? (
-        <div className="bg-cardBg dark:bg-slate-900 rounded-3xl p-5 border border-slate-100 dark:border-slate-800 shadow-soft">
+        <div className={`${CARD} p-5`}>
           <button
             onClick={() => setActiveGuideId(null)}
-            className="text-xs font-bold text-primary hover:underline mb-4 block"
+            className="inline-flex items-center gap-1 h-9 px-3 -ml-1 mb-4 rounded-xl text-sm font-semibold text-primary hover:bg-blue-50 dark:hover:bg-blue-500/10 whitespace-nowrap"
           >
-            ← {t('nav.back')}
+            <ChevronLeft className="h-4 w-4" />
+            <span>{t('nav.back')}</span>
           </button>
-          <span className="text-[10px] font-bold text-secondary uppercase tracking-wider bg-secondary-light/50 px-2.5 py-0.5 rounded-full">
-            {localizeEducationText(activeGuideContent.category)} • {activeGuideContent.readTime} {t('learn.minRead', 'min read')}
-          </span>
-          <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mt-2 mb-4">{localizeEducationText(activeGuideContent.title)}</h3>
-          
-          <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium whitespace-pre-line space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 text-primary dark:bg-blue-500/15 dark:text-blue-300 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap">
+              <FileText className="h-3 w-3" />
+              {localizeEducationText(activeGuideContent.category)}
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+              <Clock className="h-3.5 w-3.5" />
+              {activeGuideContent.readTime} {t('learn.minRead', 'min read')}
+            </span>
+          </div>
+          <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mt-3 mb-4 leading-snug">{localizeEducationText(activeGuideContent.title)}</h3>
+
+          <div className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line space-y-4">
             {activeGuideContent.content}
           </div>
         </div>
@@ -340,145 +372,84 @@ export const Educational: React.FC = () => {
           {/* Guide list */}
           {(activeCategory === 'all' || activeCategory === 'guides') && (
             <div>
-              <h3 className="text-sm font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-4 flex items-center space-x-1.5">
-                <BookOpen className="h-4.5 w-4.5 text-primary" />
-                <span>{t('profile.educationCenter', 'Health & Diet Guides')}</span>
-              </h3>
-              
-              <div className="space-y-3">
-                {guides.length === 0 ? (
-                  <p className="text-xs text-slate-400 font-semibold pl-2">{t('common.noDataFound', 'No guide documents available.')}</p>
-                ) : (
-                  guides.map((guide) => (
-                    <div 
+              <SectionHeader
+                icon={<BookOpen className="h-5 w-5" />}
+                tint="bg-blue-50 text-primary dark:bg-blue-500/15 dark:text-blue-300"
+                title={t('profile.educationCenter', 'Health & Diet Guides')}
+                caption={t('learn.guidesCaption', 'Short reads from our care team')}
+              />
+
+              {guides.length === 0 ? (
+                <div className={`${CARD} p-6 text-center`}>
+                  <div className="mx-auto h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-2">
+                    <FileText className="h-5 w-5" />
+                  </div>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.noDataFound', 'No guide documents available.')}</p>
+                </div>
+              ) : (
+                <div className={`${CARD} divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden`}>
+                  {guides.map((guide) => (
+                    <div
                       key={guide._id}
                       onClick={() => handleReadGuide(guide._id)}
-                      className="bg-cardBg dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-soft flex items-center justify-between cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-card"
+                      className="flex items-center gap-3 p-3 min-h-[72px] cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
                     >
-                      <div className="max-w-[80%]">
-                        <h4 className="text-xs font-bold text-slate-700 dark:text-slate-200">{localizeEducationText(guide.title)}</h4>
-                        <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-1 block">
-                          {localizeEducationText(guide.category)} • {guide.readTime} {t('learn.minRead', 'min read')}
-                        </span>
+                      <div className="h-12 w-12 rounded-xl bg-blue-50 text-primary dark:bg-blue-500/15 dark:text-blue-300 flex items-center justify-center shrink-0">
+                        <FileText className="h-5 w-5" />
                       </div>
-                      <Eye className="h-4.5 w-4.5 text-slate-400" />
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug line-clamp-2">{localizeEducationText(guide.title)}</h4>
+                        <div className="mt-1 flex items-center gap-2 min-w-0">
+                          <span className="rounded-full bg-blue-50 text-primary dark:bg-blue-500/15 dark:text-blue-300 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap truncate max-w-[60%]">
+                            {localizeEducationText(guide.category)}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                            <Clock className="h-3.5 w-3.5" />
+                            {guide.readTime} {t('learn.minRead', 'min read')}
+                          </span>
+                        </div>
+                      </div>
+                      <ChevronRight className="h-4 w-4 text-slate-400 shrink-0" />
                     </div>
-                  ))
-                )}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
           {/* Educational Video Links Section */}
           {(activeCategory === 'all' || activeCategory === 'videos') && (
             <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                <div className="flex items-center space-x-2">
-                  <div className="w-8 h-8 rounded-xl bg-secondary/15 flex items-center justify-center text-secondary">
-                    <Video className="h-4.5 w-4.5" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-black text-slate-800 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
-                      <span>{t('learn.videoTutorials', 'Educational Video Links')}</span>
-                      <span className="text-[10px] font-black bg-primary/10 text-primary dark:bg-primary/20 px-2 py-0.5 rounded-full lowercase">
-                        {filteredVideos.length} links
-                      </span>
-                    </h3>
-                    <p className="text-[10px] text-slate-400 font-medium">MitoReboot Podcast & Video Learning Library</p>
-                  </div>
-                </div>
-
-                {/* Subcategory Pills & Access Filters */}
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
-                    <button
-                      onClick={() => setVideoFilterCategory('all')}
-                      className={`px-3 py-1 rounded-lg text-[10px] font-extrabold transition-all border ${
-                        videoFilterCategory === 'all'
-                          ? 'bg-slate-800 text-white border-slate-800 dark:bg-slate-100 dark:text-slate-900'
-                          : 'bg-cardBg dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
-                      }`}
-                    >
-                      All ({videos.length})
-                    </button>
-                    <button
-                      onClick={() => setVideoFilterCategory('damage')}
-                      className={`px-3 py-1 rounded-lg text-[10px] font-extrabold transition-all border flex items-center gap-1 ${
-                        videoFilterCategory === 'damage'
-                          ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                          : 'bg-rose-50/70 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300 border-rose-200 dark:border-rose-900/40'
-                      }`}
-                    >
-                      <Flame className="w-3 h-3" />
-                      <span>Damage (Reduce Load)</span>
-                    </button>
-                    <button
-                      onClick={() => setVideoFilterCategory('repair')}
-                      className={`px-3 py-1 rounded-lg text-[10px] font-extrabold transition-all border flex items-center gap-1 ${
-                        videoFilterCategory === 'repair'
-                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                          : 'bg-emerald-50/70 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/40'
-                      }`}
-                    >
-                      <Award className="w-3 h-3" />
-                      <span>Repair (Build Defence)</span>
-                    </button>
-                  </div>
-
-                  {/* Access Control Filter (Free/Trial vs Pro Exclusive) */}
-                  <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 self-start sm:self-auto">
-                    <button
-                      onClick={() => setVideoAccessFilter('all')}
-                      className={`px-2 py-0.5 rounded-md text-[9.5px] font-bold transition-all ${
-                        videoAccessFilter === 'all'
-                          ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs'
-                          : 'text-slate-500 hover:text-slate-700'
-                      }`}
-                    >
-                      All
-                    </button>
-                    <button
-                      onClick={() => setVideoAccessFilter('free')}
-                      className={`px-2 py-0.5 rounded-md text-[9.5px] font-bold transition-all flex items-center gap-1 ${
-                        videoAccessFilter === 'free'
-                          ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-2xs'
-                          : 'text-slate-500 hover:text-slate-700'
-                      }`}
-                    >
-                      <span>Free & Trial</span>
-                    </button>
-                    <button
-                      onClick={() => setVideoAccessFilter('pro')}
-                      className={`px-2 py-0.5 rounded-md text-[9.5px] font-bold transition-all flex items-center gap-1 ${
-                        videoAccessFilter === 'pro'
-                          ? 'bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-2xs'
-                          : 'text-slate-500 hover:text-slate-700'
-                      }`}
-                    >
-                      <Crown className="w-2.5 h-2.5 text-amber-500" />
-                      <span>Pro Only</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <SectionHeader
+                icon={<Video className="h-5 w-5" />}
+                tint="bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"
+                title={t('learn.videoTutorials', 'Educational Video Links')}
+                caption={t('learn.libraryCaption', 'MitoReboot podcast & video learning library')}
+                right={
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-blue-50 text-primary dark:bg-blue-500/15 dark:text-blue-300 px-2.5 py-0.5 text-[11px] font-medium">
+                    {filteredVideos.length} {t('learn.linksCount', 'links')}
+                  </span>
+                }
+              />
 
               {/* Search & Topic Selector Bar */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
                 <div className="sm:col-span-2 relative">
-                  <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                   <input
                     type="text"
                     value={videoSearchTerm}
                     onChange={(e) => setVideoSearchTerm(e.target.value)}
-                    placeholder="Search topics, clinicians, podcasts, mechanisms..."
-                    className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary text-slate-700 dark:text-slate-200"
+                    placeholder={t('learn.searchPlaceholder', 'Search topics, clinicians, podcasts...')}
+                    className="w-full h-11 pl-10 pr-10 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
                   />
                   {videoSearchTerm && (
                     <button
                       onClick={() => setVideoSearchTerm('')}
-                      className="absolute right-2.5 top-2 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-bold"
+                      aria-label={t('learn.clearSearch', 'Clear search')}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                     >
-                      ✕
+                      <X className="h-4 w-4" />
                     </button>
                   )}
                 </div>
@@ -487,9 +458,9 @@ export const Educational: React.FC = () => {
                   <select
                     value={selectedTopic}
                     onChange={(e) => setSelectedTopic(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary text-slate-700 dark:text-slate-200 font-bold"
+                    className="w-full h-11 px-3 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-slate-800 dark:text-slate-100 font-medium truncate"
                   >
-                    <option value="all">All Topics ({availableTopics.length})</option>
+                    <option value="all">{t('learn.allTopics', 'All topics')} ({availableTopics.length})</option>
                     {availableTopics.map((top) => (
                       <option key={top} value={top}>
                         {top}
@@ -499,16 +470,78 @@ export const Educational: React.FC = () => {
                 </div>
               </div>
 
+              {/* Subcategory Pills */}
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-2 -mx-4 px-4 no-scrollbar">
+                <button
+                  onClick={() => setVideoFilterCategory('all')}
+                  className={`shrink-0 whitespace-nowrap h-9 px-3.5 rounded-full text-[13px] font-semibold transition-colors border ${
+                    videoFilterCategory === 'all'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                  }`}
+                >
+                  {t('learn.allCount', 'All')} ({videos.length})
+                </button>
+                <button
+                  onClick={() => setVideoFilterCategory('damage')}
+                  className={`shrink-0 whitespace-nowrap h-9 px-3.5 rounded-full text-[13px] font-semibold transition-colors border inline-flex items-center gap-1.5 ${
+                    videoFilterCategory === 'damage'
+                      ? 'bg-rose-600 text-white border-rose-600'
+                      : 'bg-rose-50/70 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300 border-rose-200/80 dark:border-rose-500/25'
+                  }`}
+                >
+                  <Flame className="w-3.5 h-3.5" />
+                  <span>{t('learn.damageFilter', 'Damage (reduce load)')}</span>
+                </button>
+                <button
+                  onClick={() => setVideoFilterCategory('repair')}
+                  className={`shrink-0 whitespace-nowrap h-9 px-3.5 rounded-full text-[13px] font-semibold transition-colors border inline-flex items-center gap-1.5 ${
+                    videoFilterCategory === 'repair'
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-emerald-50/70 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/25'
+                  }`}
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>{t('learn.repairFilter', 'Repair (build defence)')}</span>
+                </button>
+              </div>
+
+              {/* Access Control Filter (Free/Trial vs Pro Exclusive) */}
+              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl mb-4">
+                <button
+                  onClick={() => setVideoAccessFilter('all')}
+                  className={segCls(videoAccessFilter === 'all', 'text-slate-900 dark:text-white')}
+                >
+                  {t('learn.accessAll', 'All')}
+                </button>
+                <button
+                  onClick={() => setVideoAccessFilter('free')}
+                  className={segCls(videoAccessFilter === 'free', 'text-emerald-600 dark:text-emerald-400')}
+                >
+                  <span className="truncate">{t('learn.accessFree', 'Free & trial')}</span>
+                </button>
+                <button
+                  onClick={() => setVideoAccessFilter('pro')}
+                  className={segCls(videoAccessFilter === 'pro', 'text-amber-600 dark:text-amber-400')}
+                >
+                  <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  <span className="truncate">{t('learn.accessPro', 'Pro only')}</span>
+                </button>
+              </div>
+
               {/* Educational Video Topics & Resources (Mirrors MitoReboot Damage & Repair Library Doc) */}
               <div className="space-y-4">
                 {topicGroups.length === 0 ? (
-                  <div className="text-center py-8 bg-cardBg dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl">
-                    <p className="text-xs text-slate-400 font-semibold">{t('common.noDataFound', 'No educational video links match your filter.')}</p>
+                  <div className={`${CARD} p-6 text-center`}>
+                    <div className="mx-auto h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-2">
+                      <Search className="h-5 w-5" />
+                    </div>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.noDataFound', 'No educational video links match your filter.')}</p>
                     <button
                       onClick={() => { setVideoFilterCategory('all'); setVideoSearchTerm(''); setSelectedTopic('all'); setVideoAccessFilter('all'); }}
-                      className="mt-2 text-xs font-bold text-primary hover:underline"
+                      className="mt-3 h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-primary whitespace-nowrap hover:bg-slate-50 dark:hover:bg-slate-800"
                     >
-                      Reset filters
+                      {t('learn.resetFilters', 'Reset filters')}
                     </button>
                   </div>
                 ) : (
@@ -517,87 +550,79 @@ export const Educational: React.FC = () => {
                     return (
                       <div
                         key={group.topic}
-                        className="bg-cardBg dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-xs transition-all hover:shadow-md"
+                        className={`${CARD} overflow-hidden`}
                       >
                         {/* Topic Header */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800/80">
-                          <div className="flex items-center gap-2">
-                            <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                        <div className="p-4 pb-3">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
                               isDamage
-                                ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200 dark:border-rose-900/40'
-                                : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/40'
+                                ? 'bg-rose-50/70 text-rose-700 border-rose-200/80 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/25'
+                                : 'bg-emerald-50/70 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/25'
                             }`}>
-                              {isDamage ? 'DAMAGE · REDUCE LOAD' : 'REPAIR · BUILD DEFENCE'}
+                              {isDamage ? <Flame className="h-3 w-3" /> : <ShieldCheck className="h-3 w-3" />}
+                              {isDamage ? t('learn.damageBadge', 'Damage · reduce load') : t('learn.repairBadge', 'Repair · build defence')}
                             </span>
                             {group.topicNumber ? (
-                              <span className="text-[11px] font-extrabold text-slate-400 dark:text-slate-500">
-                                Topic #{group.topicNumber}
+                              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                                {t('learn.topicLabel', 'Topic')} {group.topicNumber}
                               </span>
                             ) : null}
                           </div>
-                        </div>
 
-                        {/* Topic Title & Scientific Focus */}
-                        <div className="mt-3">
-                          <h4 className="text-base font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+                          {/* Topic Title & Scientific Focus */}
+                          <h4 className="mt-2 text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2">
                             {group.topicNumber ? `${group.topicNumber}. ` : ''}{group.topic}
                           </h4>
                           {group.focus && (
-                            <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-1 leading-relaxed">
-                              <span className="font-bold text-slate-700 dark:text-slate-300">Focus: </span>
+                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                              <span className="font-semibold text-slate-700 dark:text-slate-300">{t('learn.focusLabel', 'Focus')}: </span>
                               {group.focus}
                             </p>
                           )}
                         </div>
 
                         {/* Curated Resources List */}
-                        <div className="mt-3.5 space-y-2">
+                        <div className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
                           {group.resources.map((res, rIdx) => {
                             const isPaidOnly = res.isPaidOnly === true || res.isPaidOnly === 'true';
                             const isLocked = isPaidOnly && !isPaidUser;
                             const platform = getPlatformInfo(res.url);
+                            const isVideo = platform.name === 'YouTube';
 
                             if (isLocked) {
                               return (
                                 <div
                                   key={res._id || `res-${group.topicNumber || 0}-${rIdx}`}
-                                  className="relative overflow-hidden rounded-xl bg-gradient-to-r from-amber-50/70 via-amber-50/30 to-slate-50 dark:from-amber-950/20 dark:via-slate-900 dark:to-slate-900 border border-amber-200/70 dark:border-amber-800/50 p-3 transition-all"
+                                  className="p-3 bg-amber-50/40 dark:bg-amber-500/5"
                                 >
-                                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                    <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                                      <div className="w-6 h-6 rounded-lg bg-amber-500/20 border border-amber-500/30 flex items-center justify-center shrink-0 mt-0.5 text-amber-600 dark:text-amber-400">
-                                        <Lock className="w-3.5 h-3.5" />
-                                      </div>
-                                      
-                                      <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                                          <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">
-                                            <Crown className="w-3 h-3 text-amber-500" />
-                                            <span>Subscriber Exclusive</span>
-                                          </span>
-                                          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                                            {platform.badge}
-                                          </span>
-                                        </div>
-                                        
-                                        {/* Blurred preview of the title */}
-                                        <p className="text-xs font-bold text-slate-800 dark:text-slate-200 select-none filter blur-[1.5px] opacity-80 leading-snug">
-                                          {res.title}
-                                        </p>
-                                        <p className="text-[10px] text-amber-800 dark:text-amber-400 font-semibold mt-1">
-                                          🔒 Premium Clinical Resource · Subscribe to access full podcast / video
-                                        </p>
-                                      </div>
+                                  <div className="flex items-start gap-3">
+                                    <div className="h-12 w-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/80 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/25 flex items-center justify-center shrink-0">
+                                      <Lock className="h-5 w-5" />
                                     </div>
-
-                                    {/* Subscribe / Unlock CTA Button */}
-                                    <div className="flex items-center justify-end shrink-0 pl-8 sm:pl-0">
+                                    <div className="flex-1 min-w-0">
+                                      <div className="flex items-center gap-1.5 mb-1 min-w-0">
+                                        <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/25 px-2 py-0.5 rounded-full">
+                                          <Lock className="w-3 h-3" />
+                                          <span>{t('learn.premiumChip', 'Premium')}</span>
+                                        </span>
+                                        <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                          {platform.name}
+                                        </span>
+                                      </div>
+                                      <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 leading-snug line-clamp-2 select-none">
+                                        {res.title}
+                                      </p>
+                                      <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
+                                        {t('learn.premiumHint', 'Subscribe to access the full podcast or video')}
+                                      </p>
+                                      {/* Subscribe / Unlock CTA Button */}
                                       <button
                                         onClick={() => window.dispatchEvent(new CustomEvent('navigateToTab', { detail: 'Subscription' }))}
-                                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-600 hover:from-amber-600 hover:to-amber-700 text-white text-[11px] font-black shadow-md shadow-amber-500/25 active:scale-95 transition-all"
+                                        className="mt-2.5 inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold whitespace-nowrap active:scale-95 transition-all"
                                       >
-                                        <Sparkles className="w-3.5 h-3.5" />
-                                        <span>Subscribe to Unlock</span>
+                                        <Crown className="w-4 h-4" />
+                                        <span>{t('learn.subscribeUnlock', 'Subscribe to unlock')}</span>
                                       </button>
                                     </div>
                                   </div>
@@ -612,25 +637,30 @@ export const Educational: React.FC = () => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`${res.title} (${platform.actionLabel})`}
-                                className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-150 dark:border-slate-800/70 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 active:scale-[0.99] transition-all"
+                                className="flex items-center gap-3 p-3 min-h-[72px] hover:bg-slate-50 dark:hover:bg-slate-800/60 active:bg-slate-100 dark:active:bg-slate-800 transition-colors"
                               >
-                                <span className="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-black flex items-center justify-center shrink-0">
-                                  {rIdx + 1}
+                                <span className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 ${
+                                  isVideo ? 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300' : 'bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-300'
+                                }`}>
+                                  {isVideo ? <PlayCircle className="h-5 w-5" /> : <Headphones className="h-5 w-5" />}
                                 </span>
                                 <div className="flex-1 min-w-0">
-                                  <span className="flex items-center gap-1.5 text-[10px] font-bold text-primary dark:text-primary-light mb-0.5">
-                                    {platform.badge}
+                                  <span className="flex items-center gap-1.5 mb-0.5 min-w-0">
+                                    <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                                      isVideo ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' : 'bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300'
+                                    }`}>
+                                      {isVideo ? t('learn.typeVideo', 'Video') : t('learn.typeAudio', 'Podcast')}
+                                    </span>
+                                    <span className="text-xs text-slate-500 dark:text-slate-400 truncate">{platform.name}</span>
                                     {res.isPaidOnly && isPaidUser && (
-                                      <Crown className="w-3 h-3 text-amber-500" aria-label="Premium" />
+                                      <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-label="Premium" />
                                     )}
                                   </span>
-                                  <span className="block text-xs font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+                                  <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug line-clamp-2">
                                     {res.title}
                                   </span>
                                 </div>
-                                <span className="h-8 w-8 rounded-full bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center shrink-0">
-                                  <ExternalLink className="w-3.5 h-3.5" />
-                                </span>
+                                <ExternalLink className="w-4 h-4 text-slate-400 shrink-0" />
                               </a>
                             );
                           })}
@@ -642,11 +672,11 @@ export const Educational: React.FC = () => {
               </div>
 
               {/* Medical Disclaimer Banner */}
-              <div className="mt-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 flex items-start gap-3">
+              <div className="mt-4 px-1 flex items-start gap-2">
                 <ShieldAlert className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  <span className="font-bold text-slate-700 dark:text-slate-300">Clinical & Editorial Safeguards: </span>
-                  This educational library contains vetted podcasts, video resources, and scientific discussions across the Damage and Repair frameworks. Lifestyle and fasting practices during active cancer therapy require individualized supervision by your treating oncology medical team.
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">{t('learn.safeguardsTitle', 'Clinical & editorial safeguards')}: </span>
+                  {t('learn.safeguardsBody', 'This educational library contains vetted podcasts, video resources, and scientific discussions across the Damage and Repair frameworks. Lifestyle and fasting practices during active cancer therapy require individualized supervision by your treating oncology medical team.')}
                 </p>
               </div>
             </div>
@@ -655,68 +685,73 @@ export const Educational: React.FC = () => {
           {/* FAQs list */}
           {(activeCategory === 'all' || activeCategory === 'faqs') && (
             <div>
-              <h3 className="text-sm font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-4 flex items-center space-x-1.5">
-                <HelpCircle className="h-4.5 w-4.5 text-blue-500" />
-                <span>{t('modals.faq', 'Frequently Asked Questions')}</span>
-              </h3>
-              <div className="space-y-3">
-                {faqs.length === 0 ? (
-                  <p className="text-xs text-slate-400 font-semibold pl-2">{t('common.noDataFound', 'No FAQs available.')}</p>
-                ) : (
-                  faqs.map((faq) => {
+              <SectionHeader
+                icon={<HelpCircle className="h-5 w-5" />}
+                tint="bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-300"
+                title={t('modals.faq', 'Frequently Asked Questions')}
+              />
+              {faqs.length === 0 ? (
+                <div className={`${CARD} p-6 text-center`}>
+                  <div className="mx-auto h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-2">
+                    <HelpCircle className="h-5 w-5" />
+                  </div>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.noDataFound', 'No FAQs available.')}</p>
+                </div>
+              ) : (
+                <div className={`${CARD} divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden`}>
+                  {faqs.map((faq) => {
                     const isOpen = openFaqId === faq._id;
                     return (
-                      <div key={faq._id} className="bg-cardBg rounded-2xl border border-slate-100 dark:border-slate-800 shadow-soft overflow-hidden transition-all">
+                      <div key={faq._id}>
                         <button
                           onClick={() => setOpenFaqId(isOpen ? null : faq._id)}
-                          className="w-full flex justify-between items-center p-4 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all focus:outline-none"
+                          className="w-full flex justify-between items-center gap-3 px-4 py-3 min-h-[48px] text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors focus:outline-none"
                         >
-                          <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{faq.question}</span>
-                          <span className="text-slate-400 dark:text-slate-500 text-[10px] ml-3">
-                            {isOpen ? '▲' : '▼'}
-                          </span>
+                          <span className="text-sm font-medium text-slate-800 dark:text-slate-100">{faq.question}</span>
+                          <ChevronDown className={`h-4 w-4 text-slate-400 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                         </button>
                         {isOpen && (
-                          <div 
-                            className="px-4 pb-4 pt-2 text-xs text-slate-600 dark:text-slate-350 border-t border-slate-50 dark:border-slate-800 leading-relaxed whitespace-pre-line"
+                          <div
+                            className="px-4 pb-4 pt-0 text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"
                             dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(faq.answer) }}
                           />
                         )}
                       </div>
                     );
-                  })
-                )}
-              </div>
+                  })}
+                </div>
+              )}
             </div>
           )}
 
           {/* Support Ticket form */}
           {activeCategory === 'support' && (
-            <div className="bg-cardBg p-5 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-soft">
-              <h3 className="text-sm font-bold text-slate-655 dark:text-slate-200 uppercase tracking-wider mb-4 flex items-center space-x-1.5">
-                <MessageSquare className="h-4.5 w-4.5 text-primary" />
-                <span>{t('modals.helpSupport', 'Ask Support')}</span>
-              </h3>
+            <div className={`${CARD} p-4`}>
+              <SectionHeader
+                icon={<MessageSquare className="h-5 w-5" />}
+                tint="bg-blue-50 text-primary dark:bg-blue-500/15 dark:text-blue-300"
+                title={t('modals.helpSupport', 'Ask Support')}
+              />
               {supportStatus && (
-                <div className="mb-4 p-3 bg-green-50 dark:bg-green-950/20 text-success text-xs font-bold rounded-xl border border-green-100 dark:border-green-900/35">
+                <div className="mb-4 p-3 bg-emerald-50/70 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-sm font-medium rounded-xl border border-emerald-200/80 dark:border-emerald-500/25">
                   {supportStatus}
                 </div>
               )}
               <form onSubmit={handleSupportSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">{t('profile.fullName', 'Your Name')}</label>
-                  <input type="text" required value={supportForm.name} onChange={e => setSupportForm({...supportForm, name: e.target.value})} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl text-sm bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-150 focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">{t('profile.fullName', 'Your Name')}</label>
+                  <input type="text" required value={supportForm.name} onChange={e => setSupportForm({...supportForm, name: e.target.value})} className="w-full h-11 px-3 border border-slate-200 dark:border-slate-800 rounded-xl text-sm bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">{t('profile.emailAddress', 'Email')}</label>
-                  <input type="email" required value={supportForm.email} onChange={e => setSupportForm({...supportForm, email: e.target.value})} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl text-sm bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-150 focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">{t('profile.emailAddress', 'Email')}</label>
+                  <input type="email" required value={supportForm.email} onChange={e => setSupportForm({...supportForm, email: e.target.value})} className="w-full h-11 px-3 border border-slate-200 dark:border-slate-800 rounded-xl text-sm bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">{t('common.details', 'Question')}</label>
-                  <textarea required value={supportForm.question} onChange={e => setSupportForm({...supportForm, question: e.target.value})} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-800 rounded-xl text-sm h-32 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-150 focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">{t('common.details', 'Question')}</label>
+                  <textarea required value={supportForm.question} onChange={e => setSupportForm({...supportForm, question: e.target.value})} className="w-full px-3 py-2.5 border border-slate-200 dark:border-slate-800 rounded-xl text-sm h-32 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
                 </div>
-                <button type="submit" className="w-full bg-primary text-white font-bold py-3 rounded-xl shadow-soft flex justify-center items-center space-x-2">
-                  <Send className="h-4.5 w-4.5" />
+                <button type="submit" className="w-full h-11 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl flex justify-center items-center gap-2 whitespace-nowrap">
+                  <Send className="h-4 w-4" />
                   <span>{t('common.submit', 'Submit Question')}</span>
                 </button>
               </form>

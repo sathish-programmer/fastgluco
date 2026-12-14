@@ -7,8 +7,7 @@ import { EmailService } from '../services/emailService';
 import { SMSService } from '../services/smsService';
 import admin from '../config/firebaseAdmin';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret_key_12345!';
-const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'fallback_refresh_secret_key_67890!';
+import { getJwtSecret, getJwtRefreshSecret } from '../utils/jwtSecret';
 export const CURRENT_TERMS_VERSION = '1.0';
 
 import { PaymentGatewayConfig } from '../models/PaymentGatewayConfig';
@@ -17,14 +16,23 @@ import { UserSubscription } from '../models/UserSubscription';
 import { SubscriptionPlan } from '../models/SubscriptionPlan';
 import { AppHealthSyncService } from '../services/appHealthSyncService';
 import { AppHealthController } from './appHealthController';
+import { UserDataPurgeService } from '../services/userDataPurgeService';
 
 // --- App Store / Play Store reviewer bypass (fixed OTP 123456) ---
 // Only the dedicated reviewer PHONE numbers can use the bypass, and only together with a
-// reviewer email. Accounts are then looked up by that phone, so the bypass can only ever
-// open the reviewer demo accounts, never a real patient's account.
+// reviewer email. Phones must match EXACTLY (digits only, with or without country code):
+// suffix matching would let e.g. +44 9597042107 through. If the phone already belongs to an
+// account, that account's stored email must itself be a reviewer email (or empty), so the
+// bypass can only ever open the reviewer demo accounts, never a real patient's account.
 // Set ENABLE_APPLE_REVIEW_BYPASS=false to switch it off entirely.
-const REVIEWER_PHONE_SUFFIXES = ['9597042107', '9597042108', '9999999999', '15555555555'];
-const REVIEWER_EXACT_PHONES = ['5555555555'];
+const REVIEWER_PHONE_DIGITS = new Set([
+  // India reviewer numbers: bare 10 digits and with the 91 country code
+  '9597042107', '919597042107',
+  '9597042108', '919597042108',
+  '9999999999', '919999999999',
+  // US demo number: with the 1 country code, bare, and as normalised from 10 digits (+91)
+  '15555555555', '5555555555', '915555555555'
+]);
 const REVIEWER_EMAILS = [
   'review@mitoreboot.in',
   'sathishkumarsk007@gmail.com',
@@ -33,13 +41,33 @@ const REVIEWER_EMAILS = [
 ];
 export const REVIEWER_OTP = '123456';
 
+const isReviewerEmail = (rawEmail: string): boolean => {
+  const email = (rawEmail || '').toLowerCase().trim();
+  return REVIEWER_EMAILS.includes(email) || /^[^@\s]+@apple\.com$/.test(email);
+};
+
+const isReviewerPhone = (cleanPhone: string): boolean => {
+  const digits = (cleanPhone || '').replace(/[^0-9]/g, '');
+  return REVIEWER_PHONE_DIGITS.has(digits);
+};
+
+/** Credentials-only check (no DB): reviewer phone + reviewer email, bypass enabled. */
 export const isReviewerLogin = (cleanPhone: string, rawEmail: string): boolean => {
   if (process.env.ENABLE_APPLE_REVIEW_BYPASS === 'false') return false;
-  const digits = (cleanPhone || '').replace(/[^0-9]/g, '');
-  const phoneOk = REVIEWER_PHONE_SUFFIXES.some(s => digits.endsWith(s)) || REVIEWER_EXACT_PHONES.includes(digits);
-  const email = (rawEmail || '').toLowerCase().trim();
-  const emailOk = REVIEWER_EMAILS.includes(email) || /^[^@\s]+@apple\.com$/.test(email);
-  return phoneOk && emailOk;
+  return isReviewerPhone(cleanPhone) && isReviewerEmail(rawEmail);
+};
+
+/**
+ * Full reviewer-bypass decision. On top of isReviewerLogin, if an account already exists on
+ * this phone its stored email must be a reviewer email (or empty); otherwise the caller must
+ * use the normal OTP path (including the phone/email mismatch checks).
+ */
+const isReviewerBypassAllowed = async (cleanPhone: string, rawEmail: string): Promise<boolean> => {
+  if (!isReviewerLogin(cleanPhone, rawEmail)) return false;
+  const existing = await User.findOne({ mobileNumber: cleanPhone }).select('email').lean();
+  if (!existing) return true; // fresh install: reviewer account will be created on verify
+  const storedEmail = ((existing as any).email || '').toLowerCase().trim();
+  return !storedEmail || isReviewerEmail(storedEmail);
 };
 
 const maskPhoneOrEmail = (identifier: string): string => {
@@ -163,11 +191,12 @@ const recordSafeOtpTelemetry = (
   }
 };
 
-const OTP_ENCRYPTION_KEY = crypto.createHash('sha256').update(process.env.JWT_SECRET || 'fallback_secret_key_12345!').digest();
+// Derived lazily so a missing JWT_SECRET surfaces at use time, not at import time.
+const getOtpEncryptionKey = () => crypto.createHash('sha256').update(getJwtSecret()).digest();
 
 function encryptOtp(text: string): string {
   const iv = crypto.randomBytes(16);
-  const cipher = crypto.createCipheriv('aes-256-cbc', OTP_ENCRYPTION_KEY, iv);
+  const cipher = crypto.createCipheriv('aes-256-cbc', getOtpEncryptionKey(), iv);
   let encrypted = cipher.update(text, 'utf8', 'hex');
   encrypted += cipher.final('hex');
   return iv.toString('hex') + ':' + encrypted;
@@ -179,7 +208,7 @@ export function decryptOtp(text: string): string | null {
     if (parts.length !== 2) return null;
     const iv = Buffer.from(parts[0], 'hex');
     const encryptedText = parts[1];
-    const decipher = crypto.createDecipheriv('aes-256-cbc', OTP_ENCRYPTION_KEY, iv);
+    const decipher = crypto.createDecipheriv('aes-256-cbc', getOtpEncryptionKey(), iv);
     let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
     decrypted += decipher.final('utf8');
     return decrypted;
@@ -235,12 +264,12 @@ export class AuthController {
           });
         } else {
           // 30 days have elapsed: permanently purge the old record so user can register fresh
-          await User.findByIdAndDelete(deletedUser._id);
+          await UserDataPurgeService.purgeUser(deletedUser._id);
         }
       }
 
       // APPLE APP STORE OFFICIAL REVIEWER ACCOUNT BYPASS (Matches App Store Review Notes)
-      const isOfficialReviewer = isReviewerLogin(cleanPhone, rawEmail);
+      const isOfficialReviewer = await isReviewerBypassAllowed(cleanPhone, rawEmail);
 
       if (isOfficialReviewer) {
         recordSafeOtpTelemetry(req, 'REQUEST', 'mock', 'SUCCESS', cleanPhone);
@@ -418,8 +447,8 @@ export class AuthController {
 
       let methodUsed: OtpChannel = 'email';
 
-      // Always log in development or mock mode for easy debugging
-      if (process.env.OTP_MOCK_MODE === 'true' || process.env.NODE_ENV !== 'production') {
+      // Log the plaintext OTP only outside production (never in prod logs, even in mock mode)
+      if (process.env.NODE_ENV !== 'production') {
         console.log(`[DEV OTP] OTP for ${cleanPhone} / ${cleanEmail} is: ${plainOtp}`);
       }
 
@@ -558,12 +587,12 @@ export class AuthController {
           });
         } else {
           // 30 days have elapsed: permanently purge the old record
-          await User.findByIdAndDelete(deletedUser._id);
+          await UserDataPurgeService.purgeUser(deletedUser._id);
         }
       }
 
       // APPLE APP STORE REVIEWER BYPASS
-      const isReviewAccount = isReviewerLogin(cleanPhone, rawEmail) && String(otp) === REVIEWER_OTP;
+      const isReviewAccount = String(otp) === REVIEWER_OTP && await isReviewerBypassAllowed(cleanPhone, rawEmail);
 
       if (isReviewAccount) {
         // Skip OTP verification, proceed directly to JWT generation
@@ -740,8 +769,8 @@ export class AuthController {
       }
 
       // Generate App JWT (valid for 365 days)
-      const accessToken = jwt.sign({ id: user._id, email: user.email || '', role: 'User' }, JWT_SECRET, { expiresIn: '365d' });
-      const refreshToken = jwt.sign({ id: user._id, email: user.email || '', role: 'User' }, JWT_REFRESH_SECRET, { expiresIn: '365d' });
+      const accessToken = jwt.sign({ id: user._id, email: user.email || '', role: 'User' }, getJwtSecret(), { expiresIn: '365d' });
+      const refreshToken = jwt.sign({ id: user._id, email: user.email || '', role: 'User' }, getJwtRefreshSecret(), { expiresIn: '365d' });
 
       return res.status(200).json({
         accessToken,
@@ -835,7 +864,7 @@ export class AuthController {
           });
         } else {
           // 30 days have elapsed: permanently purge the old record so user can register fresh
-          await User.findByIdAndDelete(deletedUser._id);
+          await UserDataPurgeService.purgeUser(deletedUser._id);
         }
       }
 
@@ -965,8 +994,8 @@ export class AuthController {
       }
 
       // Generate App JWT (valid for 365 days)
-      const accessToken = jwt.sign({ id: user._id, email: user.email || '', role: 'User' }, JWT_SECRET, { expiresIn: '365d' });
-      const refreshToken = jwt.sign({ id: user._id, email: user.email || '', role: 'User' }, JWT_REFRESH_SECRET, { expiresIn: '365d' });
+      const accessToken = jwt.sign({ id: user._id, email: user.email || '', role: 'User' }, getJwtSecret(), { expiresIn: '365d' });
+      const refreshToken = jwt.sign({ id: user._id, email: user.email || '', role: 'User' }, getJwtRefreshSecret(), { expiresIn: '365d' });
 
       return res.status(200).json({
         accessToken,

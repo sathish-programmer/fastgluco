@@ -8,6 +8,7 @@ import {
   Save
 } from 'lucide-react';
 import type { AdminProfile } from '../context/AdminAuthContext';
+import { toPaymentConfigPayload } from '../utils/paymentConfig';
 
 
 export interface FoundersViewProps {
@@ -159,7 +160,7 @@ export const FoundersView: React.FC<FoundersViewProps> = ({ apiUrl, token, admin
                             'Content-Type': 'application/json',
                             'Authorization': `Bearer ${token}`
                           },
-                          body: JSON.stringify(paymentConfig)
+                          body: JSON.stringify(toPaymentConfigPayload(paymentConfig))
                         });
                         if (res.ok) {
                           alert('Founder Note updated successfully!');

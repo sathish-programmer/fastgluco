@@ -101,7 +101,7 @@ export function getTranslation(
   }
 
   if (typeof value !== 'string') {
-    return defaultFallback || key;
+    value = defaultFallback || key;
   }
 
   // Interpolate dynamic parameters like {{name}} or {{count}} or {name}

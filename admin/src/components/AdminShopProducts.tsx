@@ -4,6 +4,7 @@ import {
   ToggleLeft, ToggleRight, Tag, AlertTriangle, ArrowLeft
 } from 'lucide-react';
 import ReactQuill from 'react-quill';
+import { sanitizeHtml } from '../utils/sanitizeHtml';
 import 'react-quill/dist/quill.snow.css';
 interface AdminShopProductsProps {
   apiUrl: string;
@@ -561,7 +562,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
 
                   <div 
                     className="text-xs text-slate-500 mb-4 line-clamp-2 leading-relaxed"
-                    dangerouslySetInnerHTML={{ __html: p.description }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.description) }}
                   />
                   
                   {/* Badges */}

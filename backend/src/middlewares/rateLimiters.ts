@@ -160,3 +160,15 @@ export const labLoginLimiter = make('rl:lab-login:', {
   keyGenerator: (req) => `${clientIp(req)}:${String((req.body && req.body.email) || '').toLowerCase().trim() || 'noemail'}`,
   message: { message: 'Too many login attempts. Please wait 15 minutes before trying again.' }
 });
+
+// Per-user ceiling on AI / LLM-backed endpoints (Gemini chat, Ask Mito, food image scan).
+// Must be mounted after authenticateToken so req.user is set; falls back to IP if it isn't.
+export const aiUserLimiter = make('rl:ai:user:', {
+  windowMs: 60 * 1000,
+  max: 20,
+  keyGenerator: (req) => {
+    const userId = (req as any).user?.id;
+    return userId ? `u:${String(userId)}` : `ip:${clientIp(req)}`;
+  },
+  message: { message: 'You are sending messages too quickly. Please wait a minute and try again.' }
+});

@@ -7,6 +7,8 @@ class PushNotificationService {
   private isInitialized = false;
   private currentFcmToken: string | null = null;
   private cleanupListeners: (() => void)[] = [];
+  private currentAuthToken: string | null = null;
+  private pendingLogout: Promise<void> | null = null;
 
   /**
    * Initializes FCM push notifications on native devices (Android & iOS).
@@ -16,6 +18,15 @@ class PushNotificationService {
     if (!Capacitor.isNativePlatform()) {
       console.log('[FCM] Non-native platform detected, push notification registration bypassed.');
       return;
+    }
+
+    // Keep the latest access token for token-refresh re-registration
+    this.currentAuthToken = authToken;
+
+    // A logout for the previous session may still be deleting its token: wait so the
+    // new user's registration is not wiped out afterwards.
+    if (this.pendingLogout) {
+      try { await this.pendingLogout; } catch (_) {}
     }
 
     if (this.isInitialized) {
@@ -73,7 +84,7 @@ class PushNotificationService {
         if (event && event.token) {
           console.log(`[FCM] Device token refreshed: ${event.token.substring(0, 12)}...`);
           this.currentFcmToken = event.token;
-          await this.syncTokenWithBackend(apiUrl, authToken, event.token);
+          await this.syncTokenWithBackend(apiUrl, this.currentAuthToken || authToken, event.token);
         }
       });
       this.cleanupListeners.push(() => tokenSub.remove());
@@ -175,8 +186,21 @@ class PushNotificationService {
    * Cleanup on user logout: removes token from backend and clears local listeners
    */
   public async logout(apiUrl: string, authToken?: string): Promise<void> {
+    // Always reset session state so the next login re-registers its FCM token
+    this.isInitialized = false;
+    this.currentAuthToken = null;
     if (!Capacitor.isNativePlatform()) return;
 
+    const run = this.performLogout(apiUrl, authToken);
+    this.pendingLogout = run;
+    try {
+      await run;
+    } finally {
+      if (this.pendingLogout === run) this.pendingLogout = null;
+    }
+  }
+
+  private async performLogout(apiUrl: string, authToken?: string): Promise<void> {
     try {
       if (this.currentFcmToken && authToken) {
         await apiFetch(`${apiUrl}/notifications/fcm-token`, {
@@ -187,7 +211,9 @@ class PushNotificationService {
           },
           body: JSON.stringify({
             token: this.currentFcmToken
-          })
+          }),
+          // Logging out: never trigger a refresh / session-expired cycle from here
+          refreshOn401: false
         }).catch(() => {});
       }
 

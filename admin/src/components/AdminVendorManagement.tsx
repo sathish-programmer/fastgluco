@@ -37,6 +37,8 @@ import {
   Tag
 } from 'lucide-react';
 import { AdminAmazonVendor } from './AdminAmazonVendor';
+import { useAdminAuth } from '../context/AdminAuthContext';
+import { canManageSensitiveActions } from '../utils/paymentConfig';
 
 interface AdminVendorManagementProps {
   apiUrl: string;
@@ -44,6 +46,9 @@ interface AdminVendorManagementProps {
 }
 
 export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ apiUrl, token }) => {
+  const { admin } = useAdminAuth();
+  // Coupon create/delete is Admin-only on the API
+  const canEditCoupons = canManageSensitiveActions(admin?.role);
   const [vendorHubMode, setVendorHubMode] = useState<'PARTNERS' | 'AMAZON'>('PARTNERS');
   const [vendors, setVendors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -2069,6 +2074,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                     Coupons configured specifically for {selectedVendorData.vendor?.name}. Customers ordering products from this vendor will only see and apply these coupons.
                   </p>
                 </div>
+                {canEditCoupons && (
                 <button
                   onClick={() => setShowAddCouponModal(true)}
                   className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition"
@@ -2076,6 +2082,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                   <Plus className="h-4 w-4" />
                   <span>Create Vendor Coupon</span>
                 </button>
+                )}
               </div>
 
               {loadingCoupons ? (
@@ -2094,12 +2101,14 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                       This vendor has no active coupons. When a customer adds products from this vendor to their cart, the coupon section will be automatically hidden unless you create a coupon here.
                     </p>
                   </div>
+                  {canEditCoupons && (
                   <button
                     onClick={() => setShowAddCouponModal(true)}
                     className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition"
                   >
                     Create First Coupon
                   </button>
+                  )}
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -2142,12 +2151,14 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                               </span>
                             </td>
                             <td className="py-3 px-4 text-right">
+                              {canEditCoupons && (
                               <button
                                 onClick={() => handleDeleteVendorCoupon(c._id)}
                                 className="px-2.5 py-1 text-rose-600 hover:bg-rose-50 rounded-lg text-xs font-bold transition"
                               >
                                 Delete
                               </button>
+                              )}
                             </td>
                           </tr>
                         );

@@ -4,7 +4,7 @@ import { useAuth, type FocusModeType } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
-  ShieldCheck, Heart, Sparkles, Check, ChevronRight, X, ShieldAlert,
+  ShieldCheck, Heart, ShieldPlus, Check, ChevronRight, X, ShieldAlert,
   Brain, Droplets, HeartPulse, Flower2, Gauge, Hourglass
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -39,10 +39,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.preventionDesc', 'Preventive lifestyle habits, toxin avoidance, and screening compliance.'),
       icon: ShieldCheck,
       accentColor: '#10B981',
-      cardTheme: 'border-emerald-500/80 dark:border-emerald-500/70 bg-emerald-50/50 dark:bg-emerald-950/30 shadow-xs shadow-emerald-500/5',
+      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
       badgeDot: 'bg-emerald-500',
       badgeText: 'text-emerald-700 dark:text-emerald-400',
-      iconContainer: 'bg-emerald-100/80 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+      iconContainer: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
       changeBtn: 'bg-emerald-100/80 hover:bg-emerald-200 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 border-emerald-300/80 dark:border-emerald-700'
     },
     {
@@ -51,24 +51,24 @@ export const ModeSwitcher: React.FC = () => {
       shortLabel: t('modes.treatmentShort', 'Treatment'),
       description: t('modes.treatmentDesc', 'Adjunct lifestyle guidance, sleep hygiene, and gut repair during active oncology care.'),
       icon: Heart,
-      accentColor: '#4F46E5',
-      cardTheme: 'border-indigo-500/80 dark:border-indigo-500/70 bg-indigo-50/50 dark:bg-indigo-950/30 shadow-xs shadow-indigo-500/5',
-      badgeDot: 'bg-indigo-500',
-      badgeText: 'text-indigo-700 dark:text-indigo-400',
-      iconContainer: 'bg-indigo-100/80 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
-      changeBtn: 'bg-indigo-100/80 hover:bg-indigo-200 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 border-indigo-300/80 dark:border-indigo-700'
+      accentColor: '#2563EB',
+      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
+      badgeDot: 'bg-blue-500',
+      badgeText: 'text-blue-700 dark:text-blue-400',
+      iconContainer: 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400',
+      changeBtn: 'bg-blue-100/80 hover:bg-blue-200 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 border-blue-300/80 dark:border-blue-700'
     },
     {
       key: 'SECONDARY_PREVENTION',
       title: t('modes.secondaryPreventionTitle', 'Secondary Prevention'),
       shortLabel: t('modes.secondaryPreventionShort', 'Survivorship'),
       description: t('modes.secondaryPreventionDesc', 'Long-term recurrence prevention, immune resilience, and metabolic tracking.'),
-      icon: Sparkles,
+      icon: ShieldPlus,
       accentColor: '#0D9488',
-      cardTheme: 'border-teal-500/80 dark:border-teal-500/70 bg-teal-50/50 dark:bg-teal-950/30 shadow-xs shadow-teal-500/5',
+      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
       badgeDot: 'bg-teal-500',
       badgeText: 'text-teal-700 dark:text-teal-400',
-      iconContainer: 'bg-teal-100/80 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800',
+      iconContainer: 'bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400',
       changeBtn: 'bg-teal-100/80 hover:bg-teal-200 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200 border-teal-300/80 dark:border-teal-700'
     },
     {
@@ -78,10 +78,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.ageingDesc', 'Cellular renewal, circadian rhythm maintenance, and healthy lifespan enhancement.'),
       icon: Hourglass,
       accentColor: '#0EA5E9',
-      cardTheme: 'border-sky-500/80 dark:border-sky-500/70 bg-sky-50/50 dark:bg-sky-950/30 shadow-xs shadow-sky-500/5',
+      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
       badgeDot: 'bg-sky-500',
       badgeText: 'text-sky-700 dark:text-sky-400',
-      iconContainer: 'bg-sky-100/80 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+      iconContainer: 'bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400',
       changeBtn: 'bg-sky-100/80 hover:bg-sky-200 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 border-sky-300/80 dark:border-sky-700'
     },
     {
@@ -91,10 +91,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.pcodDesc', 'Hormonal balance, insulin resistance management, and cycle regularity.'),
       icon: Flower2,
       accentColor: '#EC4899',
-      cardTheme: 'border-pink-500/80 dark:border-pink-500/70 bg-pink-50/50 dark:bg-pink-950/30 shadow-xs shadow-pink-500/5',
+      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
       badgeDot: 'bg-pink-500',
       badgeText: 'text-pink-700 dark:text-pink-400',
-      iconContainer: 'bg-pink-100/80 dark:bg-pink-900/60 text-pink-700 dark:text-pink-300 border-pink-200 dark:border-pink-800',
+      iconContainer: 'bg-pink-50 dark:bg-pink-500/15 text-pink-600 dark:text-pink-400',
       changeBtn: 'bg-pink-100/80 hover:bg-pink-200 dark:bg-pink-900/50 text-pink-800 dark:text-pink-200 border-pink-300/80 dark:border-pink-700'
     },
     {
@@ -104,10 +104,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.diabetesDesc', 'Glycemic control, time-in-range optimization, and post-prandial spike reduction.'),
       icon: Gauge,
       accentColor: '#3B82F6',
-      cardTheme: 'border-blue-500/80 dark:border-blue-500/70 bg-blue-50/50 dark:bg-blue-950/30 shadow-xs shadow-blue-500/5',
+      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
       badgeDot: 'bg-blue-500',
       badgeText: 'text-blue-700 dark:text-blue-400',
-      iconContainer: 'bg-blue-100/80 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+      iconContainer: 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400',
       changeBtn: 'bg-blue-100/80 hover:bg-blue-200 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 border-blue-300/80 dark:border-blue-700'
     },
     {
@@ -117,10 +117,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.hypertensionDesc', 'Blood pressure stability, sodium regulation, and vascular elasticity support.'),
       icon: Droplets,
       accentColor: '#F97316',
-      cardTheme: 'border-orange-500/80 dark:border-orange-500/70 bg-orange-50/50 dark:bg-orange-950/30 shadow-xs shadow-orange-500/5',
+      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
       badgeDot: 'bg-orange-500',
       badgeText: 'text-orange-700 dark:text-orange-400',
-      iconContainer: 'bg-orange-100/80 dark:bg-orange-900/60 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-800',
+      iconContainer: 'bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400',
       changeBtn: 'bg-orange-100/80 hover:bg-orange-200 dark:bg-orange-900/50 text-orange-800 dark:text-orange-200 border-orange-300/80 dark:border-orange-700'
     },
     {
@@ -129,12 +129,12 @@ export const ModeSwitcher: React.FC = () => {
       shortLabel: t('modes.parkinsonShort', 'Parkinson'),
       description: t('modes.parkinsonDesc', 'Neuroprotection, mitochondrial bioenergetics, and dopamine axis support.'),
       icon: Brain,
-      accentColor: '#7C3AED',
-      cardTheme: 'border-violet-500/80 dark:border-violet-500/70 bg-violet-50/50 dark:bg-violet-950/30 shadow-xs shadow-violet-500/5',
-      badgeDot: 'bg-violet-500',
-      badgeText: 'text-violet-700 dark:text-violet-400',
-      iconContainer: 'bg-violet-100/80 dark:bg-violet-900/60 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800',
-      changeBtn: 'bg-violet-100/80 hover:bg-violet-200 dark:bg-violet-900/50 text-violet-800 dark:text-violet-200 border-violet-300/80 dark:border-violet-700'
+      accentColor: '#0891B2',
+      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
+      badgeDot: 'bg-cyan-500',
+      badgeText: 'text-cyan-700 dark:text-cyan-400',
+      iconContainer: 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400',
+      changeBtn: 'bg-cyan-100/80 hover:bg-cyan-200 dark:bg-cyan-900/50 text-cyan-800 dark:text-cyan-200 border-cyan-300/80 dark:border-cyan-700'
     },
     {
       key: 'CARDIAC',
@@ -143,10 +143,10 @@ export const ModeSwitcher: React.FC = () => {
       description: t('modes.cardiacDesc', 'Arterial protection, lipid defense, BMI management, and gentle cardiac recovery.'),
       icon: HeartPulse,
       accentColor: '#DC2626',
-      cardTheme: 'border-red-500/80 dark:border-red-500/70 bg-red-50/50 dark:bg-red-950/30 shadow-xs shadow-red-500/5',
+      cardTheme: 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900',
       badgeDot: 'bg-red-500',
       badgeText: 'text-red-700 dark:text-red-400',
-      iconContainer: 'bg-red-100/80 dark:bg-red-900/60 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800',
+      iconContainer: 'bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400',
       changeBtn: 'bg-red-100/80 hover:bg-red-200 dark:bg-red-900/50 text-red-800 dark:text-red-200 border-red-300/80 dark:border-red-700'
     }
   ];
@@ -234,20 +234,17 @@ This module is intended to support your personal daily lifestyle habits, nutriti
   return (
     <>
       {/* Active Focus Header Card */}
-      <div className={`py-2 px-3 sm:py-2.5 sm:px-3.5 rounded-2xl border transition-all mb-3 ${currentDetails.cardTheme}`}>
-        <div className="flex items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 border ${currentDetails.iconContainer}`}>
-              <ActiveIcon className="h-4 w-4" />
+      <div className={`p-3 rounded-2xl border shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none transition-colors mb-3 ${currentDetails.cardTheme}`}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${currentDetails.iconContainer}`}>
+              <ActiveIcon className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 leading-none">
-                <span className={`h-1.5 w-1.5 rounded-full ${currentDetails.badgeDot} animate-pulse`} />
-                <span className={`text-[9px] font-black uppercase tracking-wider ${currentDetails.badgeText}`}>
-                  {t('dashboard.activeFocus', 'Active Focus')}
-                </span>
-              </div>
-              <h2 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 truncate mt-0.5 leading-tight">
+              <span className="block text-xs font-medium normal-case tracking-normal text-slate-500 dark:text-slate-400 leading-tight">
+                {t('dashboard.activeFocus', 'Active Focus')}
+              </span>
+              <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 truncate mt-0.5 leading-tight">
                 {currentDetails.title}
               </h2>
             </div>
@@ -256,9 +253,9 @@ This module is intended to support your personal daily lifestyle habits, nutriti
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className={`px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] font-extrabold border transition-all cursor-pointer flex items-center gap-0.5 shrink-0 active:scale-95 ${currentDetails.changeBtn}`}
+            className="h-8 px-3 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-primary dark:text-blue-400 text-[13px] font-semibold transition-colors cursor-pointer flex items-center gap-0.5 shrink-0 active:scale-95"
           >
-            {t('dashboard.change', 'Change')} <ChevronRight className="h-3 w-3" />
+            {t('dashboard.change', 'Change')} <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
@@ -267,34 +264,39 @@ This module is intended to support your personal daily lifestyle habits, nutriti
       {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {isOpen && (
-            <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+            <div className="fixed inset-0 z-[99999] flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/50">
               <motion.div
-                initial={{ scale: 0.95, opacity: 0, y: 10 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
-                exit={{ scale: 0.95, opacity: 0, y: 10 }}
-                className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 max-w-2xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col max-h-[85vh] my-auto"
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 40 }}
+                transition={{ type: 'spring', damping: 30, stiffness: 320 }}
+                className="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-[0_-8px_30px_-12px_rgba(15,23,42,0.25)] flex flex-col max-h-[88vh] sm:max-h-[80vh] overflow-hidden"
               >
-                {/* Header */}
-                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
-                  <div>
-                    <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
-                      {t('modes.selectHealthFocus', 'Select Your Health Focus')}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      {t('modes.selectHealthFocusDesc', 'Customize your dashboard, habit trackers, and AI assistant.')}
-                    </p>
+                {/* Header (sticky) */}
+                <div className="shrink-0 bg-white dark:bg-slate-900 px-5 pt-2.5 sm:pt-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+                  <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 dark:bg-slate-700 sm:hidden" />
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 leading-tight">
+                        {t('modes.selectHealthFocus', 'Select Your Health Focus')}
+                      </h3>
+                      <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+                        {t('modes.selectHealthFocusDesc', 'Customize your dashboard, habit trackers, and AI assistant.')}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsOpen(false)}
+                      className="h-9 w-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsOpen(false)}
-                    className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
                 </div>
 
-                {/* 9-Focus Selection List / Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 overflow-y-auto pr-1 py-1">
+                {/* 9-Focus Selection List */}
+                <div className="flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)] sm:pb-4">
+                  <div className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
                   {modesConfig.map((mode) => {
                     const Icon = mode.icon;
                     const isSelected = mode.key === activeMode;
@@ -303,45 +305,35 @@ This module is intended to support your personal daily lifestyle habits, nutriti
                         key={mode.key}
                         type="button"
                         onClick={() => handleSelectMode(mode.key)}
-                        className={`p-3.5 rounded-2xl border text-left flex items-center sm:items-start sm:flex-col justify-between sm:justify-start gap-3 transition-all cursor-pointer relative overflow-hidden group ${
+                        className={`w-full px-3.5 py-3 text-left flex items-center gap-3 transition-colors cursor-pointer ${
                           isSelected
-                            ? 'border-blue-600 bg-blue-50/60 dark:bg-blue-950/40 shadow-sm ring-1 ring-blue-600/30'
-                            : 'border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
+                            ? 'bg-blue-50 dark:bg-blue-500/10'
+                            : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
                         }`}
                       >
-                        <div className="flex items-center sm:items-start gap-3 min-w-0 flex-1">
-                          <div
-                            className="h-10 w-10 rounded-2xl flex items-center justify-center shrink-0 border shadow-xs"
-                            style={{
-                              backgroundColor: `${mode.accentColor}18`,
-                              color: mode.accentColor,
-                              borderColor: `${mode.accentColor}30`
-                            }}
-                          >
-                            <Icon className="h-5 w-5" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <h4 className="text-xs font-black text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight">
-                              {mode.title}
-                            </h4>
-                            <p className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-1 leading-snug line-clamp-2">
-                              {mode.description}
-                            </p>
-                          </div>
+                        <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${mode.iconContainer}`}>
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-tight truncate">
+                            {mode.title}
+                          </h4>
+                          <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug line-clamp-1">
+                            {mode.description}
+                          </p>
                         </div>
 
                         {isSelected ? (
-                          <span className="h-6 w-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[11px] shrink-0 sm:absolute sm:top-2.5 sm:right-2.5 shadow-xs">
-                            <Check className="h-3.5 w-3.5 stroke-[3]" />
+                          <span className="h-5 w-5 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
+                            <Check className="h-3 w-3 stroke-[3]" />
                           </span>
                         ) : (
-                          <div className="h-6 w-6 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 sm:hidden">
-                            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-                          </div>
+                          <span className="h-5 w-5 rounded-full border-2 border-slate-300 dark:border-slate-600 shrink-0" />
                         )}
                       </button>
                     );
                   })}
+                  </div>
                 </div>
               </motion.div>
             </div>
@@ -354,7 +346,7 @@ This module is intended to support your personal daily lifestyle habits, nutriti
       {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {showDisclaimer && pendingMode && (
-            <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+            <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 overflow-y-auto">
               <motion.div
                 initial={{ scale: 0.95, opacity: 0, y: 10 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -366,10 +358,10 @@ This module is intended to support your personal daily lifestyle habits, nutriti
                     <ShieldAlert className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-slate-900 dark:text-slate-100 leading-tight">
+                    <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 leading-tight">
                       {t('disclaimer.medicalDisclaimer', 'Medical Disclaimer')}
                     </h3>
-                    <span className="text-[10.5px] font-bold text-slate-400 dark:text-slate-500">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-500">
                       {modesConfig.find(m => m.key === pendingMode)?.title}
                     </span>
                   </div>
@@ -390,7 +382,7 @@ This module is intended to support your personal daily lifestyle habits, nutriti
                   <button
                     type="button"
                     onClick={() => { setShowDisclaimer(false); setPendingMode(null); }}
-                    className="flex-1 py-3 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold text-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer"
+                    className="flex-1 py-3 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer"
                   >
                     {t('common.cancel', 'Cancel')}
                   </button>
@@ -398,7 +390,7 @@ This module is intended to support your personal daily lifestyle habits, nutriti
                     type="button"
                     onClick={handleConfirmSwitch}
                     disabled={isSaving}
-                    className="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-600/25 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                    className="flex-1 py-3 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm shadow-[0_6px_20px_-8px_rgba(37,99,235,0.45)] transition-all cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     {isSaving ? t('common.saving', 'Switching...') : t('disclaimer.understandAndAccept', 'I Understand & Accept')}
                   </button>

@@ -5,6 +5,7 @@ import {
   Edit
 } from 'lucide-react';
 import type { AdminProfile } from '../context/AdminAuthContext';
+import { canManageSensitiveActions } from '../utils/paymentConfig';
 
 
 export interface CouponsViewProps {
@@ -20,6 +21,8 @@ export const CouponsView: React.FC<CouponsViewProps> = ({ apiUrl, token, admin, 
   const [coupons, setCoupons] = useState<any[]>([]);
   const [showCouponModal, setShowCouponModal] = useState(false);
   const [editingCouponId, setEditingCouponId] = useState<string | null>(null);
+  // Creating / editing / deleting coupons is Admin-only (Editors get a read-only list)
+  const canEditCoupons = canManageSensitiveActions(admin?.role);
   const [couponForm, setCouponForm] = useState({
     code: '',
     discountType: 'percentage' as 'percentage' | 'fixed',
@@ -133,6 +136,7 @@ export const CouponsView: React.FC<CouponsViewProps> = ({ apiUrl, token, admin, 
                   <h2 className="text-xl font-bold text-slate-800">Promo Discount Coupons</h2>
                   <p className="text-xs text-slate-400 font-semibold mt-0.5">Manage and issue promotional discount coupon codes for plans.</p>
                 </div>
+                {canEditCoupons && (
                 <button
                   onClick={() => {
                     setEditingCouponId(null);
@@ -151,6 +155,7 @@ export const CouponsView: React.FC<CouponsViewProps> = ({ apiUrl, token, admin, 
                   <Plus className="h-4.5 w-4.5" />
                   <span>Create Coupon</span>
                 </button>
+                )}
               </div>
 
               <div className="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-x-auto">
@@ -198,6 +203,7 @@ export const CouponsView: React.FC<CouponsViewProps> = ({ apiUrl, token, admin, 
                             <td className="px-6 py-4">
                               <button
                                 onClick={() => toggleCouponStatus(c)}
+                                disabled={!canEditCoupons}
                                 className={`px-2.5 py-0.5 rounded-full text-xs font-bold border transition-all ${c.isActive && !isExpired && !isLimitReached
                                   ? 'bg-green-50 text-success border-green-100 hover:bg-green-100'
                                   : 'bg-red-50 text-danger border-red-100 hover:bg-red-100'
@@ -207,6 +213,7 @@ export const CouponsView: React.FC<CouponsViewProps> = ({ apiUrl, token, admin, 
                               </button>
                             </td>
                             <td className="px-6 py-4 text-center">
+                              {canEditCoupons ? (
                               <div className="flex justify-center space-x-1.5">
                                 <button
                                   onClick={() => {
@@ -232,6 +239,9 @@ export const CouponsView: React.FC<CouponsViewProps> = ({ apiUrl, token, admin, 
                                   <Trash2 className="h-4.5 w-4.5" />
                                 </button>
                               </div>
+                              ) : (
+                                <span className="text-xs text-slate-400">—</span>
+                              )}
                             </td>
                           </tr>
                         );

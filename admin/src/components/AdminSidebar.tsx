@@ -344,7 +344,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   {renderSubItem('sent-emails', 'Sent Transaction Emails', 'Brevo', 'blue', <Mail className="w-3.5 h-3.5 text-blue-400" />)}
                   {renderSubItem('pendingEdits', 'Profile Edits', pendingEditsCount > 0 ? `${pendingEditsCount}` : undefined, 'amber')}
                   {renderSubItem('doctors-management', 'Doctors Management')}
-                  {renderSubItem(
+                  {/* Opening the portal as a doctor is SuperAdmin/Admin only (handler is not passed for Editors) */}
+                  {handleLaunchDoctorPortal && renderSubItem(
                     'doctor-portal-direct',
                     'Doctor Portal',
                     'Live',

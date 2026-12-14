@@ -12,6 +12,17 @@ import { FCMService } from '../services/fcmService';
 import { EmailService } from '../services/emailService';
 
 export class PaymentAdminController {
+  /** Never send Razorpay secrets to the browser: show only the last 4 characters. */
+  private static maskSecrets(config: any) {
+    const obj = typeof config?.toObject === 'function' ? config.toObject() : { ...config };
+    const mask = (v?: string) => (v ? `••••${String(v).slice(-4)}` : '');
+    obj.hasRazorpayKeySecret = Boolean(obj.razorpayKeySecret);
+    obj.hasRazorpayWebhookSecret = Boolean(obj.razorpayWebhookSecret);
+    obj.razorpayKeySecret = mask(obj.razorpayKeySecret);
+    obj.razorpayWebhookSecret = mask(obj.razorpayWebhookSecret);
+    return obj;
+  }
+
   /**
    * Get Payment Configurations (Admin)
    */
@@ -35,7 +46,7 @@ export class PaymentAdminController {
         await config.save();
       cacheService.del('system:config:public').catch(() => {});
       }
-      return res.status(200).json(config);
+      return res.status(200).json(PaymentAdminController.maskSecrets(config));
     } catch (error: any) {
       return res.status(500).json({ message: error.message || 'Error fetching payment configurations.' });
     }
@@ -92,11 +103,47 @@ export class PaymentAdminController {
         config = new PaymentGatewayConfig({});
       }
 
-      config.razorpayKeyId = razorpayKeyId !== undefined ? razorpayKeyId : config.razorpayKeyId;
-      config.razorpayKeySecret = razorpayKeySecret !== undefined ? razorpayKeySecret : config.razorpayKeySecret;
-      if (razorpayWebhookSecret !== undefined) config.razorpayWebhookSecret = razorpayWebhookSecret;
-      if (isSandbox !== undefined) config.isSandbox = isSandbox;
-      if (enablePayments !== undefined) config.enablePayments = enablePayments;
+      // Secrets are sent to the panel masked; an empty or still-masked value means "keep the current one"
+      const isKeep = (v: any) => v === undefined || v === null || v === '' || (typeof v === 'string' && v.startsWith('••••'));
+      const nextKeyId = razorpayKeyId !== undefined ? razorpayKeyId : config.razorpayKeyId;
+      const nextKeySecret = isKeep(razorpayKeySecret) ? config.razorpayKeySecret : String(razorpayKeySecret).trim();
+      const nextWebhookSecret = isKeep(razorpayWebhookSecret) ? config.razorpayWebhookSecret : String(razorpayWebhookSecret).trim();
+      const nextSandbox = isSandbox !== undefined ? isSandbox : config.isSandbox;
+      const nextEnablePayments = enablePayments !== undefined ? enablePayments : config.enablePayments;
+
+      // Only SuperAdmin/Admin may change the payment gateway itself; Editors can save the other settings
+      const role = req.user?.role;
+      const gatewayChanged =
+        (nextKeyId || '') !== (config.razorpayKeyId || '') ||
+        (nextKeySecret || '') !== (config.razorpayKeySecret || '') ||
+        (nextWebhookSecret || '') !== (config.razorpayWebhookSecret || '') ||
+        Boolean(nextSandbox) !== Boolean(config.isSandbox) ||
+        Boolean(nextEnablePayments) !== Boolean(config.enablePayments);
+      if (gatewayChanged && role !== 'SuperAdmin' && role !== 'Admin') {
+        return res.status(403).json({ message: 'Only an Admin can change Razorpay keys or turn payments on/off.' });
+      }
+      // The paid Ask Mito question fee is a price: only SuperAdmin/Admin may change it.
+      const askMitoFeeChanged =
+        askMitoQuestionFee !== undefined && Number(askMitoQuestionFee) !== Number(config.askMitoQuestionFee);
+      if (askMitoFeeChanged && role !== 'SuperAdmin' && role !== 'Admin') {
+        return res.status(403).json({ message: 'Only an Admin can change the Ask Mito question fee.' });
+      }
+      // Tax, shipping and discount are prices too: only SuperAdmin/Admin may change them.
+      const priceChanged = (next: any, cur: any) => next !== undefined && Number(next) !== Number(cur);
+      if (
+        role !== 'SuperAdmin' && role !== 'Admin' &&
+        (priceChanged(gstPercentage, config.gstPercentage) ||
+          priceChanged(shopShippingFee, config.shopShippingFee) ||
+          priceChanged(shopDiscountPercentage, config.shopDiscountPercentage))
+      ) {
+        return res.status(403).json({ message: 'Only an Admin can change tax, shipping or discount settings.' });
+      }
+
+      config.razorpayKeyId = nextKeyId;
+      config.razorpayKeySecret = nextKeySecret;
+      config.razorpayWebhookSecret = nextWebhookSecret;
+      config.isSandbox = nextSandbox;
+      config.enablePayments = nextEnablePayments;
       if (enableSubscriptions !== undefined) config.enableSubscriptions = enableSubscriptions;
       if (enableSubscriptionCoupons !== undefined) config.enableSubscriptionCoupons = enableSubscriptionCoupons;
       if (enableExternalPayments !== undefined) config.enableExternalPayments = enableExternalPayments;
@@ -142,7 +189,7 @@ export class PaymentAdminController {
         ipAddress: req.ip
       });
 
-      return res.status(200).json({ message: 'Configurations saved successfully.', config });
+      return res.status(200).json({ message: 'Configurations saved successfully.', config: PaymentAdminController.maskSecrets(config) });
     } catch (error: any) {
       return res.status(500).json({ message: error.message || 'Error saving payment configurations.' });
     }

@@ -5,8 +5,8 @@ import { Doctor } from '../models/Doctor';
 import { DoctorAvailability } from '../models/DoctorAvailability';
 import { Appointment } from '../models/Appointment';
 import { Feedback } from '../models/Feedback';
+import { getJwtSecret } from '../utils/jwtSecret';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret_key_12345!';
 
 export class DoctorController {
   // --- ADMIN PORTAL ACTIONS ON DOCTORS ---
@@ -88,7 +88,7 @@ export class DoctorController {
 
       const token = jwt.sign(
         { id: doc._id, email: doc.email, role: 'Doctor' },
-        JWT_SECRET,
+        getJwtSecret(),
         { expiresIn: '30d' }
       );
 
@@ -273,7 +273,7 @@ export class DoctorController {
       }
       const token = jwt.sign(
         { id: doc._id, email: doc.email, role: 'Doctor' },
-        JWT_SECRET,
+        getJwtSecret(),
         { expiresIn: '30d' }
       );
       res.json({
@@ -311,7 +311,7 @@ export class DoctorController {
 
       const token = jwt.sign(
         { id: doc._id, email: doc.email, role: 'Doctor' },
-        JWT_SECRET,
+        getJwtSecret(),
         { expiresIn: '30d' }
       );
 

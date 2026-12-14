@@ -133,6 +133,14 @@ const captureWebhookRawBody = (req: any, _res: any, buf: Buffer) => {
 };
 // Ask Mito patient queries send base64 data-URL attachments (client allows files up to 15MB,
 // ~20MB once base64-encoded), so these routes keep the larger limit.
+// Only signed-in requests may send the large body; others are refused before 50 MB is read into memory
+app.use('/api/ask-mito/queries', (req: Request, res: Response, next: NextFunction) => {
+  const hasBearer = typeof req.headers.authorization === 'string' && req.headers.authorization.startsWith('Bearer ');
+  if (!hasBearer && Number(req.headers['content-length'] || 0) > 1024 * 1024) {
+    return res.status(401).json({ message: 'Authentication token is required.' });
+  }
+  next();
+});
 app.use('/api/ask-mito/queries', express.json({ limit: '50mb', verify: captureWebhookRawBody }));
 app.use(express.json({ limit: '10mb', verify: captureWebhookRawBody }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));

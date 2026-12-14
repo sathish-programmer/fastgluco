@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import HabitLog from '../models/HabitLog';
+import { escapeRegex } from '../utils/escapeRegex';
 
 export const logHabit = async (req: Request, res: Response) => {
   try {
@@ -20,7 +21,7 @@ export const logHabit = async (req: Request, res: Response) => {
 
     const existingLog = await HabitLog.findOne({
       userId,
-      type: { $regex: new RegExp(`^${type}$`, 'i') },
+      type: { $regex: new RegExp(`^${escapeRegex(String(type))}$`, 'i') },
       $or: [
         { timestamp: { $gte: startOfDay, $lte: endOfDay } },
         { createdAt: { $gte: startOfDay, $lte: endOfDay } }
@@ -147,7 +148,7 @@ export const getRecentHabits = async (req: Request, res: Response) => {
       } else if (typeStr === 'ageing' || typeStr === 'aging') {
         andConditions.push({ type: { $regex: /^ag(e)?ing$/i } });
       } else {
-        andConditions.push({ type: { $regex: new RegExp(`^${type}$`, 'i') } });
+        andConditions.push({ type: { $regex: new RegExp(`^${escapeRegex(String(type))}$`, 'i') } });
       }
     }
 

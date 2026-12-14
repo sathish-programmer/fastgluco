@@ -146,10 +146,25 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
   }, []);
 
   useEffect(() => {
+    // Hardware back: same destination as the on-screen back arrow.
+    const BACK_PARENT: Record<string, string> = {
+      AntioxidantsShop: 'Antioxidants',
+      GastritisShop: 'Gastritis',
+      GeneticShop: 'Genetic',
+      EnvironmentalShop: 'Environmental'
+    };
     const handleBack = (e: Event) => {
       if (e.defaultPrevented) return;
+      // An embedded shop with a product or basket open closes that first (ShopScreen handles it).
+      if ((window as any).shopSubViewActive) return;
       if (activeScreen) {
-        setActiveScreen(null);
+        const parent = BACK_PARENT[activeScreen];
+        if (parent) {
+          setActiveScreen(parent);
+        } else {
+          setActiveScreen(null);
+          fetchHabitsAndAppointments();
+        }
       }
     };
     window.addEventListener('appBackButton', handleBack);
@@ -175,6 +190,14 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
       window.removeEventListener('navigateToHomeDashboard', handleGoHome);
     };
   }, []);
+
+  // Tell the bottom navigation when a shop view is open inside Home so the Shop tab is highlighted.
+  useEffect(() => {
+    const SHOP_SCREENS = ['Shop', 'AntioxidantsShop', 'SaferProducts', 'GastritisShop', 'GeneticShop', 'WigShop', 'EnvironmentalShop'];
+    const open = !!activeScreen && SHOP_SCREENS.includes(activeScreen);
+    window.dispatchEvent(new CustomEvent('homeShopView', { detail: open }));
+  }, [activeScreen]);
+  useEffect(() => () => { window.dispatchEvent(new CustomEvent('homeShopView', { detail: false })); }, []);
 
   const [habits, setHabits] = useState<HabitLog[]>([]);
   const [shopQuery, setShopQuery] = useState<string>('');

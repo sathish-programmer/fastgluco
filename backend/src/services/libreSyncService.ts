@@ -3,6 +3,7 @@ import { Types } from 'mongoose';
 import { User, IUser } from '../models/User';
 import { GlucoseReading } from '../models/GlucoseReading';
 import { cacheService } from './cacheService';
+import { decryptSecret, encryptSecret, isEncryptedSecret } from '../utils/secretBox';
 
 const LLU_FETCH_TIMEOUT_MS = 15000;
 const DEFAULT_TICKET_TTL_SECONDS = 50 * 60;
@@ -164,18 +165,38 @@ export class LibreSyncService {
       return { success: false, count: 0, error: 'LibreLinkUp not fully configured or active for this user.' };
     }
 
+    // The password is stored encrypted; decrypt it only for the LibreLinkUp login
+    let plainPassword: string;
+    try {
+      plainPassword = decryptSecret(user.librePassword);
+    } catch (decErr: any) {
+      console.error(`[LibreSync] Could not decrypt LibreLinkUp password for user ${user._id}:`, decErr?.message || decErr);
+      return { success: false, count: 0, error: 'Saved LibreLinkUp password could not be read. Please reconnect LibreLinkUp.' };
+    }
+    if (!isEncryptedSecret(user.librePassword)) {
+      // Encrypt passwords saved before encryption existed
+      User.updateOne({ _id: user._id, librePassword: user.librePassword }, { $set: { librePassword: encryptSecret(plainPassword) } })
+        .catch((e: any) => console.error('[LibreSync] Failed to encrypt stored password:', e?.message || e));
+    }
+    const authUser: LibreSyncUser = {
+      _id: user._id,
+      libreEmail: user.libreEmail,
+      librePassword: plainPassword,
+      libreRegion: user.libreRegion
+    };
+
     try {
       const baseUrl = this.getBaseUrl(user.libreRegion || 'ap');
 
       // 1. Authenticate (cached ticket) + 2. fetch connections; on 401 refresh the ticket once
       const connectionsUrl = `${baseUrl}/llu/connections`;
-      let token = await this.getAuthToken(user, baseUrl);
+      let token = await this.getAuthToken(authUser, baseUrl);
       let connectionsData: any;
       try {
         connectionsData = await this.getJson(connectionsUrl, token);
       } catch (e: any) {
         if (e instanceof LluHttpError && (e.status === 401 || e.status === 403)) {
-          token = await this.getAuthToken(user, baseUrl, true);
+          token = await this.getAuthToken(authUser, baseUrl, true);
           connectionsData = await this.getJson(connectionsUrl, token);
         } else {
           throw e;

@@ -17,6 +17,7 @@ import { AutoPayService } from '../services/autoPayService';
 import { AutoPayAuditLog } from '../models/AutoPayAuditLog';
 import { cacheService } from '../services/cacheService';
 import { safeCompareHex } from '../utils/safeCompare';
+import { claimCouponRedemption } from '../utils/couponClaim';
 
 export class SubscriptionController {
   /**
@@ -407,6 +408,10 @@ export class SubscriptionController {
 
       // 2. Handle Zero-Amount (100% discount free bypass)
       if (finalPrice <= 0) {
+        // A 100%-off coupon grants the plan immediately, so claim the redemption atomically first
+        if (appliedCouponCode && !(await claimCouponRedemption(appliedCouponCode))) {
+          return res.status(400).json({ message: 'This coupon has reached its redemption limit.' });
+        }
         const mockOrderId = `free_order_${Date.now()}_${Math.round(Math.random() * 1000)}`;
         
         // Save successful free transaction
@@ -438,13 +443,7 @@ export class SubscriptionController {
         transaction.subscriptionId = subscription._id as any;
         await transaction.save();
 
-        // Increment coupon redemptions count
-        if (appliedCouponCode) {
-          await Coupon.updateOne(
-            { code: appliedCouponCode },
-            { $inc: { redemptionsCount: 1 } }
-          );
-        }
+        // (coupon redemption was already claimed above)
 
         // Write Invoice
         await SubscriptionController.generateInvoice(userId!, transaction, plan, subscription);
@@ -717,7 +716,7 @@ export class SubscriptionController {
         }
 
         // Find transaction by gatewaySubscriptionId or gatewayOrderId
-        let transaction = await PaymentTransaction.findOne({
+        let transaction: any = await PaymentTransaction.findOne({
           gatewaySubscriptionId: razorpay_subscription_id,
           userId
         });
@@ -733,12 +732,22 @@ export class SubscriptionController {
           return res.status(404).json({ message: 'AutoPay transaction record not found.' });
         }
 
-        transaction.status = 'success';
-        transaction.gatewayPaymentId = razorpay_payment_id;
-        transaction.gatewaySubscriptionId = razorpay_subscription_id;
-        transaction.gatewaySignature = razorpay_signature;
-        await transaction.save();
+        // Claim the payment once: a replayed or duplicate verify must not grant another period
+        const claimedAutoPay = await SubscriptionController.claimTransaction(transaction._id, {
+          status: 'success',
+          gatewayPaymentId: razorpay_payment_id,
+          gatewaySubscriptionId: razorpay_subscription_id,
+          gatewaySignature: razorpay_signature
+        });
+        if (!claimedAutoPay) {
+          return res.status(200).json({
+            message: 'Payment already verified.',
+            subscription: await SubscriptionController.currentSubscriptionFor(userId!, transaction)
+          });
+        }
+        transaction = claimedAutoPay;
 
+        try {
         const plan = await SubscriptionPlan.findById(transaction.planId);
         if (!plan) return res.status(404).json({ message: 'Plan details not found.' });
 
@@ -818,6 +827,11 @@ export class SubscriptionController {
           message: 'AutoPay payment verified and subscription activated.',
           subscription
         });
+        } catch (activationErr) {
+          // Let a retry fulfil it again
+          await SubscriptionController.releaseClaim(transaction._id);
+          throw activationErr;
+        }
       } else {
         // --- 2. Standard One-Time Order Verification ---
         const hash = crypto
@@ -834,48 +848,15 @@ export class SubscriptionController {
           return res.status(404).json({ message: 'Payment transaction record not found.' });
         }
 
-        transaction.status = 'success';
-        transaction.gatewayPaymentId = razorpay_payment_id;
-        transaction.gatewaySignature = razorpay_signature;
-        await transaction.save();
-
-        const plan = await SubscriptionPlan.findById(transaction.planId);
-        if (!plan) return res.status(404).json({ message: 'Plan details not found.' });
-
-        if (transaction.couponCode) {
-          await Coupon.updateOne(
-            { code: transaction.couponCode },
-            { $inc: { redemptionsCount: 1 } }
-          );
-        }
-
-        const subscription = await SubscriptionController.activateSubscriptionForUser(
-          userId!,
-          plan,
-          SubscriptionController.resolveTransactionCycle(transaction, plan),
-          transaction.couponCode,
-          {
-            autoPayEnabled: false,
-            mandateStatus: 'none',
-            razorpayPaymentId: razorpay_payment_id
-          }
-        );
-
-        transaction.subscriptionId = subscription._id as any;
-        await transaction.save();
-
-        await SubscriptionController.generateInvoice(userId!, transaction, plan, subscription);
-
-        await FCMService.sendPushNotification(
-          userId!,
-          'Subscription Activated!',
-          `Your subscription to ${plan.name} is now active. Enjoy premium features!`,
-          'SubscriptionActivated' as any
-        );
+        const result = await SubscriptionController.fulfillOneTimePayment(transaction._id, {
+          paymentId: razorpay_payment_id,
+          signature: razorpay_signature
+        });
+        if (result.status === 'no-plan') return res.status(404).json({ message: 'Plan details not found.' });
 
         return res.status(200).json({
-          message: 'Payment verified and subscription activated.',
-          subscription
+          message: result.status === 'already' ? 'Payment already verified.' : 'Payment verified and subscription activated.',
+          subscription: result.subscription
         });
       }
     } catch (error: any) {
@@ -1531,6 +1512,97 @@ export class SubscriptionController {
   }
 
   // --- INTERNAL UTILITIES ---
+
+  /**
+   * Atomically mark a transaction as fulfilled. Returns the updated transaction, or null when it was
+   * already fulfilled (by an earlier verify, a replay, or the Razorpay webhook).
+   * Transactions activated before fulfilledAt existed are recognised by their subscriptionId.
+   */
+  private static async claimTransaction(transactionId: any, set: Record<string, any>): Promise<any | null> {
+    return PaymentTransaction.findOneAndUpdate(
+      { _id: transactionId, fulfilledAt: { $exists: false }, subscriptionId: { $exists: false } },
+      { $set: { ...set, fulfilledAt: new Date() } },
+      { new: true }
+    );
+  }
+
+  private static async releaseClaim(transactionId: any): Promise<void> {
+    await PaymentTransaction.updateOne(
+      { _id: transactionId, subscriptionId: { $exists: false } },
+      { $unset: { fulfilledAt: 1 } }
+    ).catch(() => {});
+  }
+
+  private static async currentSubscriptionFor(userId: string, transaction: any): Promise<any> {
+    if (transaction?.subscriptionId) {
+      const linked = await UserSubscription.findById(transaction.subscriptionId);
+      if (linked) return linked;
+    }
+    return UserSubscription.findOne({ userId, status: { $in: ['active', 'trialing'] } }).sort({ createdAt: -1 });
+  }
+
+  /**
+   * Grant a one-time (non-AutoPay) subscription payment exactly once. Used by verify-payment and by
+   * the Razorpay webhook (payment.captured), whichever arrives first.
+   */
+  public static async fulfillOneTimePayment(
+    transactionId: any,
+    payment: { paymentId: string; signature?: string }
+  ): Promise<{ status: 'fulfilled' | 'already' | 'no-plan'; subscription?: any }> {
+    const existing: any = await PaymentTransaction.findById(transactionId);
+    if (!existing) return { status: 'already' };
+    const userId = String(existing.userId);
+
+    const transaction: any = await SubscriptionController.claimTransaction(transactionId, {
+      status: 'success',
+      gatewayPaymentId: payment.paymentId,
+      ...(payment.signature ? { gatewaySignature: payment.signature } : {})
+    });
+    if (!transaction) {
+      return { status: 'already', subscription: await SubscriptionController.currentSubscriptionFor(userId, existing) };
+    }
+
+    try {
+      const plan = await SubscriptionPlan.findById(transaction.planId);
+      if (!plan) {
+        await SubscriptionController.releaseClaim(transaction._id);
+        return { status: 'no-plan' };
+      }
+
+      if (transaction.couponCode) {
+        await Coupon.updateOne({ code: transaction.couponCode }, { $inc: { redemptionsCount: 1 } });
+      }
+
+      const subscription = await SubscriptionController.activateSubscriptionForUser(
+        userId,
+        plan,
+        SubscriptionController.resolveTransactionCycle(transaction, plan),
+        transaction.couponCode,
+        {
+          autoPayEnabled: false,
+          mandateStatus: 'none',
+          razorpayPaymentId: payment.paymentId
+        }
+      );
+
+      transaction.subscriptionId = subscription._id as any;
+      await transaction.save();
+
+      await SubscriptionController.generateInvoice(userId, transaction, plan, subscription);
+
+      await FCMService.sendPushNotification(
+        userId,
+        'Subscription Activated!',
+        `Your subscription to ${plan.name} is now active. Enjoy premium features!`,
+        'SubscriptionActivated' as any
+      );
+
+      return { status: 'fulfilled', subscription };
+    } catch (err) {
+      await SubscriptionController.releaseClaim(transaction._id);
+      throw err;
+    }
+  }
 
   public static async activateSubscriptionForUser(
     userId: string,

@@ -9,12 +9,15 @@ export const CURRENT_APP_VERSION = 'v6.4.3';
 
 interface WhatsNewModalProps {
   isOpen?: boolean;
+  /** Hold the popup (e.g. while the app-update prompt is showing); it appears once released. */
+  suppress?: boolean;
   onClose?: () => void;
   onExploreFeature?: (featureKey: string) => void;
 }
 
 export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
   isOpen = false,
+  suppress = false,
   onClose,
   onExploreFeature
 }) => {
@@ -44,6 +47,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
     setLanguage(langCode);
   };
 
+  if (suppress) return null;
   if (!isOpen && !shouldShow) return null;
 
   // v6.4.3 Release Features

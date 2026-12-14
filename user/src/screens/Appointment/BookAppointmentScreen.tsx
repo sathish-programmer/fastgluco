@@ -160,7 +160,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
   const upcomingDates = Array.from({ length: 14 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() + i);
-    return d.toISOString().split('T')[0];
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   });
 
   const defaultReasons = [
@@ -370,7 +370,32 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
 
   const confirmBook = async () => {
     setLoading(true);
+    // Appointment created by this attempt; released via cancel-payment if checkout can't be completed
+    let createdAppointmentId: string | null = null;
+    let checkoutOpened = false;
+    const releasePendingAppointment = async (appointmentId: string) => {
+      try {
+        await apiFetch(`${apiUrl}/patient/appointments/${appointmentId}/cancel-payment`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        fetchAppointments();
+      } catch (e) {
+        console.error(e);
+      }
+    };
     try {
+      // Load the payment gateway first so a failed script load never leaves a pending slot behind
+      if (getDoctorFee(selectedDoctor) > 0) {
+        try {
+          await ensureRazorpay();
+        } catch {
+          showToast(t('appt.paymentGatewayUnavailable', 'Could not load the payment gateway. Please check your connection and try again.'), 'error');
+          setLoading(false);
+          return;
+        }
+      }
+
       const res = await apiFetch(`${apiUrl}/patient/appointments`, {
         method: 'POST',
         headers: {
@@ -389,7 +414,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
       });
       const data = await res.json();
       if (!res.ok) {
-        showToast(data.message || 'Error booking appointment', 'error');
+        showToast(data.message || t('appt.errorBooking', 'Error booking appointment'), 'error');
         setLoading(false);
         return;
       }
@@ -398,12 +423,14 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
 
       // Handle Razorpay checkout for Appointments
       if (data.razorpayOrder && data.razorpayOrder.amount > 0) {
+        // Paid appointment awaiting checkout (free ones are never released)
+        createdAppointmentId = appointment?._id || null;
         const options = {
           key: data.razorpayOrder.keyId,
           amount: data.razorpayOrder.amount,
           currency: data.razorpayOrder.currency,
           name: 'Mito_Reboot',
-          description: `Online Video Consultation with Dr. ${selectedDoctor.name}`,
+          description: t('appt.consultationDescription', { name: selectedDoctor.name }, `Online Video Consultation with Dr. ${selectedDoctor.name}`),
           order_id: data.razorpayOrder.id,
           handler: async (response: any) => {
             setLoading(true);
@@ -422,14 +449,14 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                 })
               });
               const verifyData = await verifyRes.json();
-              if (!verifyRes.ok) throw new Error(verifyData.message || 'Payment verification failed.');
+              if (!verifyRes.ok) throw new Error(verifyData.message || t('appt.paymentVerificationFailed', 'Payment verification failed.'));
 
-              showToast('Payment successful and appointment confirmed!', 'success');
+              showToast(t('appt.paymentConfirmed', 'Payment successful and appointment confirmed!'), 'success');
               setPendingRecommendationId(null);
               await fetchAppointments();
               fetchSlots();
             } catch (err: any) {
-              showToast(err.message || 'Error verifying Razorpay payment signature.', 'error');
+              showToast(err.message || t('appt.paymentVerifyError', 'Error verifying Razorpay payment signature.'), 'error');
             } finally {
               setLoading(false);
             }
@@ -445,31 +472,34 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
           modal: {
             ondismiss: async () => {
               setLoading(false);
-              try {
-                await apiFetch(`${apiUrl}/patient/appointments/${appointment._id}/cancel-payment`, {
-                  method: 'POST',
-                  headers: { 'Authorization': `Bearer ${token}` }
-                });
-                fetchAppointments();
-              } catch (e) {
-                console.error(e);
-              }
+              await releasePendingAppointment(appointment._id);
             }
           }
         };
 
         await ensureRazorpay();
         const rzp = new (window as any).Razorpay(options);
+        // Razorpay keeps its modal open after a failed attempt so the user can retry;
+        // closing it fires ondismiss above, which releases the pending slot.
+        rzp.on('payment.failed', (response: any) => {
+          const reason = response?.error?.description || '';
+          showToast(t('appt.paymentFailedReason', { reason }, `Payment failed: ${reason}`), 'error');
+        });
         rzp.open();
+        checkoutOpened = true;
       } else {
         // Offline or free online consultation
-        showToast('Appointment requested successfully!', 'success');
+        showToast(t('appt.requestedSuccess', 'Appointment requested successfully!'), 'success');
         setPendingRecommendationId(null);
         resetForm();
       }
     } catch (e) {
-      showToast('Error connecting to server', 'error');
+      showToast(t('appt.errorConnecting', 'Error connecting to server'), 'error');
       setLoading(false);
+      // Created but checkout never opened: release the pending slot
+      if (createdAppointmentId && !checkoutOpened) {
+        releasePendingAppointment(createdAppointmentId);
+      }
     }
   };
 
@@ -610,10 +640,16 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                       .replace(/[.\s]+$/, '');
 
                     return (
-                      <button
+                      <div
                         key={doc._id}
-                        type="button"
+                        role="button"
+                        tabIndex={0}
+                        aria-pressed={isSelected}
                         onClick={() => setSelectedDoctor(doc)}
+                        onKeyDown={(e) => {
+                          if (e.target !== e.currentTarget) return;
+                          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDoctor(doc); }
+                        }}
                         className={`group relative text-left p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between cursor-pointer w-full min-w-0 overflow-hidden ${isSelected
                           ? 'border-indigo-600 dark:border-indigo-500 bg-white dark:bg-slate-900 shadow-md ring-2 ring-indigo-500/20'
                           : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs'
@@ -796,7 +832,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                             </span>
                           </div>
                         </div>
-                      </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -833,7 +869,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                         </label>
                         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
                           {upcomingDates.map(d => {
-                            const dateObj = new Date(d);
+                            const dateObj = new Date(`${d}T00:00:00`);
                             const isSelected = date === d;
                             const isHoliday = (selectedDoctor?.holidays || []).includes(d);
                             const dayIdx = dateObj.getDay();

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, RefreshCw, AlertTriangle, Info, Wind, Clock, TrendingUp, Search, ShieldAlert, ShoppingBag, ExternalLink, MapPinOff, Navigation } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, ReferenceLine } from 'recharts';
 import { useLanguage } from '../context/LanguageContext';
@@ -92,13 +92,19 @@ export const LiveAQIWidget: React.FC<LiveAQIWidgetProps> = ({ className = '', co
     { name: 'Kolkata', lat: 22.5726, lon: 88.3639 }
   ];
 
+  // Refs so the 60s auto-reload uses the latest location (the interval is created once)
+  const aqiDataRef = useRef<AQIData | null>(null);
+  aqiDataRef.current = aqiData;
+  const fetchAQIRef = useRef<(lat: number, lon: number, label: string, isAutoReload?: boolean) => void>(() => {});
+
   useEffect(() => {
     detectLocationAndFetchAQI();
 
     // Live background auto-reload every 60 seconds
     const interval = setInterval(() => {
-      if (aqiData?.lat && aqiData?.lon) {
-        fetchAQIByCoords(aqiData.lat, aqiData.lon, aqiData.cityName, true);
+      const current = aqiDataRef.current;
+      if (current?.lat && current?.lon) {
+        fetchAQIRef.current(current.lat, current.lon, current.cityName, true);
       }
     }, 60000);
 
@@ -220,6 +226,8 @@ export const LiveAQIWidget: React.FC<LiveAQIWidgetProps> = ({ className = '', co
       setRefreshing(false);
     }
   };
+
+  fetchAQIRef.current = (lat, lon, label, isAutoReload) => { fetchAQIByCoords(lat, lon, label, isAutoReload); };
 
   const handleCitySearch = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -12,7 +12,7 @@ import {
   getShortcutExerciseDataLocalized,
   detectIssueKeyMultilingual
 } from '../data/miaData';
-import { speakText, stopSpeaking, useTtsSpeed, getStoredTtsSpeed } from '../utils/ttsHelper';
+import { speakText, stopSpeaking, useTtsSpeed, getStoredTtsSpeed, resumeSpeakingAtRate } from '../utils/ttsHelper';
 import { escapeHtml } from '../utils/sanitizeHtml';
 import { apiFetch } from '../utils/apiFetch';
 
@@ -128,6 +128,8 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
   const handleCycleSpeed = (_msgId?: string, msgText?: string) => {
     const nextSpeed = cycleTtsSpeed();
     if (speakingMsgId) {
+      // Continue from the word being spoken instead of restarting the message
+      if (resumeSpeakingAtRate(nextSpeed)) return;
       const activeMsgId = speakingMsgId;
       const activeMsg = messages.find(m => m.id === activeMsgId);
       const textToSpeak = activeMsg ? (activeMsg.text || activeMsg.lifestyleData?.intro || '') : (msgText || '');
