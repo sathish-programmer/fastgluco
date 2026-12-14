@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, X, ChevronRight, Check, Languages, ShieldCheck, Bell, CheckCircle2, Zap } from 'lucide-react';
+import { Sparkles, X, ChevronRight, Check, Languages, ShieldCheck, CheckCircle2, Zap, LayoutGrid } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { SupportedLanguage } from '../i18n/types';
 
-export const CURRENT_APP_VERSION = 'v6.4.3';
+export const CURRENT_APP_VERSION = 'v6.4.4';
 
 interface WhatsNewModalProps {
   isOpen?: boolean;
@@ -50,43 +50,43 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
   if (suppress) return null;
   if (!isOpen && !shouldShow) return null;
 
-  // v6.4.3 Release Features
+  // v6.4.4 Release Features
   const features = [
     {
-      key: 'auth_polish',
-      badge: 'SIGN-IN',
+      key: 'screens_refresh',
+      badge: 'REDESIGNED',
       badgeColor: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-      title: t('whatsNew.authPolish.title', 'Refined Login, Instant Verification & In-App Legal'),
-      description: t('whatsNew.authPolish.desc', 'Smoother sign-in with an instant Verified animation, Android-only SMS auto-read notice, and an in-app Terms & Privacy sheet.'),
-      icon: <CheckCircle2 className="h-5 w-5 text-emerald-500" />,
+      title: t('whatsNew.screensRefresh.title', 'Refreshed Shop, Profile, Reports & Booking'),
+      description: t('whatsNew.screensRefresh.desc', 'Compact, modern layouts across Subscription, Shop, Learn, Reports, Analysis, Food Log, and Doctor Booking with clear coupon breakdowns.'),
+      icon: <LayoutGrid className="h-5 w-5 text-emerald-500" />,
       bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
     },
     {
-      key: 'notif_prefs',
-      badge: 'ALERTS',
+      key: 'nav_header',
+      badge: 'NAVIGATION',
       badgeColor: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30',
-      title: t('whatsNew.notifPrefs.title', 'Granular Notification Channel Controls'),
-      description: t('whatsNew.notifPrefs.desc', 'Choose Push, Email, or SMS/WhatsApp per health alert category with custom reminder timings and locked transactional order updates.'),
-      icon: <Bell className="h-5 w-5 text-blue-500" />,
+      title: t('whatsNew.navHeader.title', 'Sleeker Header & Reliable Back Navigation'),
+      description: t('whatsNew.navHeader.desc', 'Slimmer top bar with a gold Premium badge, compact Ask Expert shortcut, accurate Shop tab highlight, and consistent back navigation.'),
+      icon: <Zap className="h-5 w-5 text-blue-500" />,
       bg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
     },
     {
-      key: 'signed_links',
-      badge: 'PRIVACY',
-      badgeColor: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
-      title: t('whatsNew.signedLinks.title', 'Encrypted Signed Links for Health Files'),
-      description: t('whatsNew.signedLinks.desc', 'Your CGM reports, lab tests, medical prescriptions, and invoices are now protected with expiring cryptographic signed links.'),
-      icon: <ShieldCheck className="h-5 w-5 text-indigo-500" />,
-      bg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
+      key: 'booking_ai',
+      badge: 'SMART CARE',
+      badgeColor: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30',
+      title: t('whatsNew.bookingAi.title', 'Reliable Bookings & Seamless AI Voice'),
+      description: t('whatsNew.bookingAi.desc', 'Local-date appointment booking with instant slot release on cancelled payments, plus uninterrupted AI voice speed switching.'),
+      icon: <CheckCircle2 className="h-5 w-5 text-purple-500" />,
+      bg: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
     },
     {
-      key: 'care_sync',
-      badge: 'UPGRADED',
-      badgeColor: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30',
-      title: t('whatsNew.careSync.title', 'Faster Engine, Smarter CGM Sync & UI Polish'),
-      description: t('whatsNew.careSync.desc', 'Upgraded mobile runtime with on-demand regional languages, 24h LibreLinkUp glucose catch-up sync, and polished Shop, Booking & Subscription screens.'),
-      icon: <Zap className="h-5 w-5 text-purple-500" />,
-      bg: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
+      key: 'security_sync',
+      badge: 'SECURITY',
+      badgeColor: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
+      title: t('whatsNew.securitySync.title', 'Hardened Security & Live AQI Refresh'),
+      description: t('whatsNew.securitySync.desc', 'Strengthened session and API protection, dead push-token cleanup for reliable alerts, and live-location air quality updates.'),
+      icon: <ShieldCheck className="h-5 w-5 text-indigo-500" />,
+      bg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
     }
   ];
 

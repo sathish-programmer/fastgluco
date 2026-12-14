@@ -96,25 +96,25 @@ const appHealthConfigSchema = new Schema<IAppHealthConfig>(
     androidVersionRules: {
       type: versionRuleSchema,
       default: () => ({
-        latestReleasedVersion: '6.4.3',
-        latestBuildNumber: '135',
+        latestReleasedVersion: '6.4.4',
+        latestBuildNumber: '136',
         minSupportedVersion: '5.20.0',
-        recommendedVersion: '6.4.3',
+        recommendedVersion: '6.4.4',
         forceUpdate: false,
         updateUrl: 'https://play.google.com/store/apps/details?id=com.mitoreboot.app',
-        releaseNotes: 'Refined login & instant verification, granular notification channel controls, encrypted signed health file links, smarter 24h CGM sync, and Capacitor 7 performance upgrades.'
+        releaseNotes: 'Refreshed Shop, Profile, Reports & Booking UI, slimmer header, reliable hardware back navigation, instant appointment slot release on cancelled payments, continuous AI voice speed switching, and security upgrades.'
       })
     },
     iosVersionRules: {
       type: versionRuleSchema,
       default: () => ({
-        latestReleasedVersion: '6.4.3',
-        latestBuildNumber: '135',
+        latestReleasedVersion: '6.4.4',
+        latestBuildNumber: '136',
         minSupportedVersion: '5.20.0',
-        recommendedVersion: '6.4.3',
+        recommendedVersion: '6.4.4',
         forceUpdate: false,
         updateUrl: 'https://apps.apple.com/app/mitoreboot/id6783705985',
-        releaseNotes: 'Refined login & instant verification, granular notification channel controls, encrypted signed health file links, smarter 24h CGM sync, and Capacitor 7 performance upgrades.'
+        releaseNotes: 'Refreshed Shop, Profile, Reports & Booking UI, slimmer header for compact iPhones, smoother back navigation, instant appointment slot release on cancelled payments, continuous AI voice playback, and security upgrades.'
       })
     },
 

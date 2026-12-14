@@ -4299,4 +4299,14 @@ export const kn = {
   "dashboard.netShort": "ನಿವ್ವಳ",
   "dashboard.logHabits": "ಅಭ್ಯಾಸಗಳನ್ನು ದಾಖಲಿಸಿ",
   "habits.aiPoweredShort": "AI ಆಧಾರಿತ",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.4) ---
+  "whatsNew.screensRefresh.title": "ನವೀಕರಿಸಿದ ಶಾಪ್, ಪ್ರೊಫೈಲ್, ವರದಿಗಳು ಮತ್ತು ಬುಕಿಂಗ್",
+  "whatsNew.screensRefresh.desc": "ಚಂದಾದಾರಿಕೆ, ಶಾಪ್, ಕಲಿಕೆ, ವರದಿಗಳು, ವಿಶ್ಲೇಷಣೆ, ಆಹಾರ ಲಾಗ್ ಮತ್ತು ವೈದ್ಯರ ಬುಕಿಂಗ್ ಪರದೆಗಳು ಸ್ಪಷ್ಟ ಕೂಪನ್ ವಿವರಗಳೊಂದಿಗೆ ನವೀಕರಣಗೊಂಡಿವೆ.",
+  "whatsNew.navHeader.title": "ಚೊಕ್ಕ ಹೆಡರ್ ಮತ್ತು ನಿಖರ ಬ್ಯಾಕ್ ನ್ಯಾವಿಗೇಷನ್",
+  "whatsNew.navHeader.desc": "ಗೋಲ್ಡ್ ಪ್ರೀಮಿಯಂ ಬ್ಯಾಡ್ಜ್, ಕಾಂಪ್ಯಾಕ್ಟ್ Ask Expert ಬಟನ್, ಶಾಪ್ ಟ್ಯಾಬ್ ಹೈಲೈಟ್ ಮತ್ತು ಸುಗಮ ಬ್ಯಾಕ್ ನ್ಯಾವಿಗೇಷನ್.",
+  "whatsNew.bookingAi.title": "ನಂಬಿಕಾರ್ಹ ಬುಕಿಂಗ್‌ಗಳು ಮತ್ತು ತಡೆರಹಿತ AI ಧ್ವನಿ",
+  "whatsNew.bookingAi.desc": "ಸ್ಥಳೀಯ ದಿನಾಂಕ ಆಧಾರಿತ ಬುಕಿಂಗ್, ರದ್ದಾದ ಪಾವತಿಗೆ ತಕ್ಷಣ ಸ್ಲಾಟ್ ಬಿಡುಗಡೆ ಮತ್ತು ಅಡಚಣೆಯಿಲ್ಲದ AI ಧ್ವನಿ ವೇಗ ಬದಲಾವಣೆ.",
+  "whatsNew.securitySync.title": "ಬಲಪಡಿಸಿದ ಭದ್ರತೆ ಮತ್ತು ಲೈವ್ AQI ನವೀಕರಣ",
+  "whatsNew.securitySync.desc": "ಸೆಷನ್ ಮತ್ತು API ಭದ್ರತೆ ಬಲಪಡಿಕೆ, ನಿಖರ ಸೂಚನೆಗಳಿಗಾಗಿ ಹಳೆಯ ಪುಶ್ ಟೋಕನ್ ಸ್ವಚ್ಛತೆ ಮತ್ತು ಲೈವ್ ಸ್ಥಳದ AQI ನವೀಕರಣ.",
 } as const;

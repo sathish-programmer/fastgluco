@@ -4286,4 +4286,14 @@ export const en = {
   "dashboard.netShort": "Net",
   "dashboard.logHabits": "Log Habits",
   "habits.aiPoweredShort": "AI powered",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.4) ---
+  "whatsNew.screensRefresh.title": "Refreshed Shop, Profile, Reports & Booking",
+  "whatsNew.screensRefresh.desc": "Compact, modern layouts across Subscription, Shop, Learn, Reports, Analysis, Food Log, and Doctor Booking with clear coupon breakdowns.",
+  "whatsNew.navHeader.title": "Sleeker Header & Reliable Back Navigation",
+  "whatsNew.navHeader.desc": "Slimmer top bar with a gold Premium badge, compact Ask Expert shortcut, accurate Shop tab highlight, and consistent back navigation.",
+  "whatsNew.bookingAi.title": "Reliable Bookings & Seamless AI Voice",
+  "whatsNew.bookingAi.desc": "Local-date appointment booking with instant slot release on cancelled payments, plus uninterrupted AI voice speed switching.",
+  "whatsNew.securitySync.title": "Hardened Security & Live AQI Refresh",
+  "whatsNew.securitySync.desc": "Strengthened session and API protection, dead push-token cleanup for reliable alerts, and live-location air quality updates.",
 } as const;

@@ -4300,4 +4300,14 @@ export const hi = {
   "dashboard.netShort": "शुद्ध",
   "dashboard.logHabits": "आदतें दर्ज करें",
   "habits.aiPoweredShort": "AI आधारित",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.4) ---
+  "whatsNew.screensRefresh.title": "नया शॉप, प्रोफ़ाइल, रिपोर्ट और बुकिंग डिज़ाइन",
+  "whatsNew.screensRefresh.desc": "सब्सक्रिप्शन, शॉप, लर्न, रिपोर्ट, विश्लेषण, फ़ूड लॉग और डॉक्टर बुकिंग स्क्रीन अब साफ़ कूपन विवरण और आधुनिक लेआउट के साथ उपलब्ध हैं।",
+  "whatsNew.navHeader.title": "स्लिम हेडर और सटीक बैक नेविगेशन",
+  "whatsNew.navHeader.desc": "गोल्ड प्रीमियम बैज, कॉम्पैक्ट Ask Expert बटन, सटीक शॉप टैब हाइलाइट और भरोसेमंद बैक नेविगेशन।",
+  "whatsNew.bookingAi.title": "भरोसेमंद बुकिंग और निर्बाध AI वॉइस",
+  "whatsNew.bookingAi.desc": "स्थानीय तिथि बुकिंग, रद्द भुगतान पर तुरंत स्लॉट रिलीज़ और बिना रुकावट AI वॉइस गति बदलाव।",
+  "whatsNew.securitySync.title": "मज़बूत सुरक्षा और लाइव AQI अपडेट",
+  "whatsNew.securitySync.desc": "सत्र और API सुरक्षा में सुधार, भरोसेमंद अलर्ट के लिए पुराने पुश टोकन की सफाई और लाइव लोकेशन AQI रिफ्रेश।",
 } as const;

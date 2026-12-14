@@ -4300,4 +4300,14 @@ export const te = {
   "dashboard.netShort": "నికరం",
   "dashboard.logHabits": "అలవాట్లను నమోదు చేయండి",
   "habits.aiPoweredShort": "AI ఆధారిత",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.4) ---
+  "whatsNew.screensRefresh.title": "కొత్త షాప్, ప్రొఫైల్, రిపోర్టులు & బుకింగ్ డిజైన్",
+  "whatsNew.screensRefresh.desc": "సబ్‌స్క్రిప్షన్, షాప్, లెర్న్, రిపోర్టులు, అనాలిసిస్, ఫుడ్ లాగ్ మరియు డాక్టర్ బుకింగ్ స్క్రీన్లు స్పష్టమైన కూపన్ వివరాలతో ఆధునికీకరించబడ్డాయి.",
+  "whatsNew.navHeader.title": "సన్నని హెడర్ & ఖచ్చితమైన బ్యాక్ నావిగేషన్",
+  "whatsNew.navHeader.desc": "గోల్డ్ ప్రీమియం బ్యాడ్జ్, కాంపాక్ట్ Ask Expert బటన్, షాప్ ట్యాబ్ హైలైట్ మరియు మెరుగైన బ్యాక్ నావిగేషన్.",
+  "whatsNew.bookingAi.title": "నమ్మకమైన బుకింగ్స్ & నిరంతర AI వాయిస్",
+  "whatsNew.bookingAi.desc": "స్థానిక తేదీ ఆధారిత అపాయింట్‌మెంట్ బుకింగ్, రద్దు అయిన పేమెంట్లకు తక్షణ స్లాట్ విడుదల మరియు అంతరాయం లేని AI వాయిస్ వేగం మార్పు.",
+  "whatsNew.securitySync.title": "బలమైన భద్రత & లైవ్ AQI అప్‌డేట్లు",
+  "whatsNew.securitySync.desc": "సెషన్ మరియు API భద్రత బలోపేతం, నమ్మకమైన అలర్ట్‌ల కోసం పాత పుష్ టోకెన్ల తొలగింపు మరియు లైవ్ లోకేషన్ AQI అప్‌డేట్.",
 } as const;
