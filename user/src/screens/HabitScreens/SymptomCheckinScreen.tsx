@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Award, Clock, Calendar, RotateCcw, Stethoscope, ChevronRight, ChevronDown, ShieldAlert, Sparkles, CheckCircle2, Play, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Award, Clock, Calendar, RotateCcw, Stethoscope, ChevronRight, ChevronDown, ShieldAlert, Bot, CheckCircle2, Play, ExternalLink } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { HabitsService } from '../../services/habitsService';
@@ -299,102 +299,119 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
   };
 
   return (
-    <div 
-      className="p-4 sm:p-6 max-w-2xl mx-auto space-y-6 animate-in fade-in duration-300 pb-24 font-sans text-slate-800 dark:text-slate-100"
-      style={{ paddingTop: 'max(2rem, env(safe-area-inset-top))' }}
+    <div
+      className="min-h-screen bg-slate-50 dark:bg-slate-950 px-4 max-w-2xl mx-auto space-y-4 animate-in fade-in duration-300 pb-24 font-sans antialiased text-slate-800 dark:text-slate-100"
     >
-      {/* HEADER - MATCHES APP HABIT SCREENS */}
-      <div className="flex items-center justify-between gap-4 mb-2 sub-page-internal-header px-1">
-        <div className="flex items-center gap-3">
-          <button 
+      {/* HEADER - WHITE STICKY TOP BAR */}
+      <div
+        className="sticky top-0 z-20 -mx-4 px-4 pb-3 bg-white dark:bg-slate-900 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3 sub-page-internal-header"
+        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <button
             onClick={onBack}
-            className="h-10 w-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition-all cursor-pointer"
+            aria-label={t('common.back', 'Back')}
+            className="h-10 w-10 shrink-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <div>
-            <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 tracking-[0.2em] uppercase flex items-center gap-1">
-              <Stethoscope className="h-3 w-3 text-emerald-500" /> {t('symptomCheck.tagline', 'Early Warning · Prevention')}
-            </span>
-            <h2 className="text-2xl font-sans font-bold text-slate-800 dark:text-slate-50 leading-none mt-1">
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight truncate">
               {t('symptomCheck.title', '3-Weekly Symptom Check-in')}
             </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+              {t('symptomCheck.tagline', 'Early Warning · Prevention')}
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {onOpenAiAssistant && (
-            <button
-              type="button"
-              onClick={onOpenAiAssistant}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-[11px] shadow-xs cursor-pointer active:scale-95 transition-all"
-            >
-              <Sparkles className="w-3 h-3 text-amber-300" />
-              <span>{t('symptomCheck.askAi', 'Ask AI')}</span>
-            </button>
-          )}
-
-          {/* Status Badge */}
-          <span className={`text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg border shrink-0 ${
-            isDue 
-              ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200/60 dark:border-amber-800/50' 
-              : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200/60 dark:border-emerald-800/50'
-          }`}>
-            {isDue ? t('dashboard.dueNow', 'Due Now') : t('dashboard.activeCheck', 'Active')}
-          </span>
-        </div>
+        {onOpenAiAssistant && (
+          <button
+            type="button"
+            onClick={onOpenAiAssistant}
+            className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-xs whitespace-nowrap cursor-pointer active:scale-95 transition-all"
+          >
+            <Bot className="w-4 h-4" />
+            <span>{t('symptomCheck.askAi', 'Ask AI')}</span>
+          </button>
+        )}
       </div>
 
-      {/* Due / Interval Banner */}
-      <div className="bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40 text-emerald-800 dark:text-emerald-200 text-xs p-4 rounded-2xl font-semibold flex items-center gap-2.5">
-        <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-        <div>
-          {!history.length ? (
-            <span>{t('symptomCheck.dueFirst', 'First check-in. Your next reminder will be set 3 weeks after you finish.')}</span>
-          ) : isDue ? (
-            <span className="font-bold text-amber-700 dark:text-amber-300">
-              {t('symptomCheck.dueLate', { date: nextDue ? formatDate(nextDue.toISOString()) : '' }, 'Your check-in was due on {{date}}. Please complete it now.')}
+      {/* Due / Interval Summary Tile */}
+      <div className={`p-4 rounded-2xl border flex items-start gap-3 ${
+        isDue
+          ? 'bg-amber-50/70 border-amber-200/80 dark:bg-amber-500/10 dark:border-amber-500/25'
+          : 'bg-emerald-50/70 border-emerald-200/80 dark:bg-emerald-500/10 dark:border-emerald-500/25'
+      }`}>
+        <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
+          isDue
+            ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400'
+            : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+        }`}>
+          <Clock className="w-5 h-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <p className={`text-sm font-semibold ${isDue ? 'text-amber-800 dark:text-amber-200' : 'text-emerald-800 dark:text-emerald-200'}`}>
+              {t('symptomCheck.nextCheckinLabel', 'Next check-in')}
+            </p>
+            {/* Status Badge */}
+            <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
+              isDue
+                ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+            }`}>
+              {isDue ? t('dashboard.dueNow', 'Due Now') : t('dashboard.activeCheck', 'Active')}
             </span>
-          ) : (
-            <span>
-              {t('symptomCheck.dueNext', { date: nextDue ? formatDate(nextDue.toISOString()) : '' }, 'Next check-in due {{date}}.')}
-            </span>
-          )}
+          </div>
+          <div className="text-xs mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
+            {!history.length ? (
+              <span>{t('symptomCheck.dueFirst', 'First check-in. Your next reminder will be set 3 weeks after you finish.')}</span>
+            ) : isDue ? (
+              <span className="font-medium text-amber-700 dark:text-amber-300">
+                {t('symptomCheck.dueLate', { date: nextDue ? formatDate(nextDue.toISOString()) : '' }, 'Your check-in was due on {{date}}. Please complete it now.')}
+              </span>
+            ) : (
+              <span>
+                {t('symptomCheck.dueNext', { date: nextDue ? formatDate(nextDue.toISOString()) : '' }, 'Next check-in due {{date}}.')}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
       {/* RESULT VIEW */}
       {result && !isEditing ? (
-        <div className="space-y-6 animate-in fade-in duration-300">
-          <div className={`p-6 sm:p-8 rounded-3xl border shadow-sm ${
-            result.score === 0 
-              ? 'bg-white dark:bg-slate-900 border-emerald-200/80 dark:border-emerald-900/40' 
-              : 'bg-white dark:bg-slate-900 border-rose-200/80 dark:border-rose-900/40'
-          }`}>
+        <div className="space-y-4 animate-in fade-in duration-300">
+          <div className="p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]">
             {result.score === 0 ? (
-              <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40 text-emerald-800 dark:text-emerald-200 text-xs p-4 rounded-2xl font-bold flex items-center gap-3">
-                <Award className="h-6 w-6 shrink-0 text-emerald-500" />
+              <div className="bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 p-4 rounded-2xl flex items-center gap-3">
+                <div className="h-10 w-10 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <Award className="h-5 w-5" />
+                </div>
                 <div>
-                  <h3 className="text-sm font-extrabold text-emerald-900 dark:text-emerald-100">
+                  <h3 className="text-[15px] font-semibold text-emerald-900 dark:text-emerald-100">
                     {t('symptomCheck.scoreZero', 'Score 0 of 12: All Clear')}
                   </h3>
-                  <p className="text-xs text-emerald-700 dark:text-emerald-300 font-normal mt-0.5">
+                  <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">
                     {t('symptomCheck.msgZero', "No symptoms reported. We'll remind you again in 3 weeks.")}
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40 text-rose-800 dark:text-rose-200 text-xs p-4 rounded-2xl font-bold flex items-start gap-3">
-                <ShieldAlert className="h-6 w-6 shrink-0 text-rose-500 mt-0.5" />
+              <div className="bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 p-4 rounded-2xl flex items-start gap-3">
+                <div className="h-10 w-10 rounded-xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <ShieldAlert className="h-5 w-5" />
+                </div>
                 <div className="flex-1">
-                  <h3 className="text-sm font-extrabold text-rose-900 dark:text-rose-100">
-                    {result.red || result.score >= 2 
+                  <h3 className="text-[15px] font-semibold text-rose-900 dark:text-rose-100">
+                    {result.red || result.score >= 2
                       ? t('symptomCheck.scoreDoctorSoon', { score: result.score }, 'Score {{score}} of 12: Please see a doctor soon')
                       : t('symptomCheck.scoreWatching', 'Score 1 of 12: Keep watching')
                     }
                   </h3>
-                  <p className="text-xs text-rose-700 dark:text-rose-300 font-normal mt-0.5 leading-relaxed">
-                    {result.red || result.score >= 2 
+                  <p className="text-xs text-rose-700 dark:text-rose-300 mt-0.5 leading-relaxed">
+                    {result.red || result.score >= 2
                       ? t('symptomCheck.msgDoctorSoon', "Book a clinic visit within the next week or two, and tell the doctor how long each symptom has been present.")
                       : t('symptomCheck.msgWatching', "If this symptom is still there at your next check-in, or gets worse, see a doctor.")
                     }
@@ -405,22 +422,22 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
 
             {/* Reported Symptoms Breakdown */}
             {result.score > 0 && (
-              <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-4">
+              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
                 <div>
-                  <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mb-2.5">
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
                     {t('symptomCheck.reportedSymptoms', 'Reported symptoms lasting over 3 weeks')}
                   </p>
-                  <div className="space-y-2">
+                  <div className="rounded-xl border border-slate-200/70 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
                     {result.yesItems.map((q) => (
-                      <div key={q.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2">
+                      <div key={q.id} className="min-h-[48px] px-3 py-2.5 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
                           <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
-                          <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
+                          <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
                             {t(`symptomCheck.q_${q.id}_title`, q.t)}
                           </span>
                         </div>
                         {q.red === 1 && (
-                          <span className="text-[9px] font-black uppercase tracking-wider bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 px-2 py-0.5 rounded shrink-0">
+                          <span className="text-[11px] font-medium whitespace-nowrap bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 px-2 py-0.5 rounded-full shrink-0">
                             {t('symptomCheck.priorityReview', 'Priority Review')}
                           </span>
                         )}
@@ -429,11 +446,11 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
                   </div>
 
                   {result.yesItems.some(q => q.id === 'br') && breastVideoConfig.isActive && breastVideoConfig.youtubeUrl && (
-                    <div className="mt-3 p-3 rounded-2xl bg-gradient-to-r from-rose-50/90 via-pink-50/60 to-rose-50/40 dark:from-rose-950/40 dark:via-pink-950/20 dark:to-slate-900 border border-rose-200/80 dark:border-rose-900/50 shadow-xs flex items-center justify-between gap-3">
+                    <div className="mt-3 p-3 rounded-2xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
                           onClick={() => setShowVideoModal(true)}
-                          className="relative w-16 h-11 sm:w-20 sm:h-13 rounded-xl overflow-hidden bg-slate-900 border border-rose-200/60 dark:border-rose-900/40 shrink-0 shadow-sm cursor-pointer group"
+                          className="relative w-16 h-11 sm:w-20 sm:h-[52px] rounded-xl overflow-hidden bg-slate-900 border border-rose-200/60 dark:border-rose-900/40 shrink-0 cursor-pointer group"
                         >
                           {getYouTubeThumbnailUrl(breastVideoConfig.youtubeUrl) ? (
                             <img
@@ -446,16 +463,16 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
                             />
                           ) : null}
                           <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 flex items-center justify-center transition-colors">
-                            <div className="w-6 h-6 rounded-full bg-rose-600/90 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                            <div className="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center">
                               <Play className="w-3 h-3 fill-white ml-0.5" />
                             </div>
                           </div>
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                             {breastVideoConfig.title || t('video.breastExamTitle', 'Animated Self Breast Examination Guide')}
                           </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                             {t('video.watchPrompt', 'Visual guide on checking for lumps, dimpling, or changes')}
                           </p>
                         </div>
@@ -463,7 +480,7 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowVideoModal(true)}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-slate-750 transition-colors cursor-pointer shadow-2xs flex items-center gap-1 shrink-0"
+                        className="h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-slate-700 transition-colors cursor-pointer flex items-center gap-1 shrink-0"
                       >
                         <Play className="w-3 h-3 fill-rose-600 dark:fill-rose-400" />
                         <span>{t('watch', 'Watch')}</span>
@@ -474,43 +491,48 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
 
                 {/* Suggested Specialists */}
                 {result.yesItems.length > 0 && (
-                  <div className="p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/50 dark:border-emerald-800/30">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 block mb-1">
-                      {t('symptomCheck.suggestedSpecialists', 'Suggested Specialist(s)')}
-                    </span>
-                    <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                      {result.yesItems
-                        .map(q => t(`symptomCheck.spec_${q.id}`, SPECIALIST_MAP[q.id] || ''))
-                        .filter(Boolean)
-                        .filter((val, i, arr) => arr.indexOf(val) === i)
-                        .join(' · ')}
-                    </p>
+                  <div className="p-3.5 rounded-xl bg-cyan-50/70 dark:bg-cyan-500/10 border border-cyan-200/80 dark:border-cyan-500/25 flex items-start gap-3">
+                    <div className="h-9 w-9 rounded-xl bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
+                      <Stethoscope className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-xs font-medium text-cyan-800 dark:text-cyan-300 block mb-0.5">
+                        {t('symptomCheck.suggestedSpecialists', 'Suggested Specialist(s)')}
+                      </span>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {result.yesItems
+                          .map(q => t(`symptomCheck.spec_${q.id}`, SPECIALIST_MAP[q.id] || ''))
+                          .filter(Boolean)
+                          .filter((val, i, arr) => arr.indexOf(val) === i)
+                          .join(' · ')}
+                      </p>
+                    </div>
                   </div>
                 )}
 
                 {/* Primary Consultation Action Callout */}
-                <div className="pt-2 space-y-3">
-                  <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 rounded-xl text-center">
-                    <p className="text-xs font-bold text-amber-800 dark:text-amber-200">
+                <div className="space-y-2.5">
+                  <div className="p-3 bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 rounded-xl">
+                    <p className="text-xs font-medium text-amber-800 dark:text-amber-200 leading-relaxed">
                       {t('symptomCheck.yesWarning', 'If Yes to any symptom, consult a specialist for thorough clinical evaluation.')}
                     </p>
                   </div>
 
                   <button
                     onClick={handleConsultSpecialist}
-                    className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                    className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
                   >
-                    <Stethoscope className="w-4 h-4" />
-                    <span>{t('symptomCheck.consultSpecialist', 'Consult a cancer specialist in your town')}</span>
+                    <Stethoscope className="w-4 h-4 shrink-0" />
+                    <span className="text-center">{t('symptomCheck.consultSpecialist', 'Consult a cancer specialist in your town')}</span>
                   </button>
 
                   {onBookAppointment && (
                     <button
                       onClick={() => onBookAppointment('symptom_checkin')}
-                      className="w-full py-3 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-750 transition-all cursor-pointer"
+                      className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all cursor-pointer"
                     >
-                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{t('symptomCheck.bookApptInApp', 'Book Doctor Consultation in App')}</span>
+                      <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
+                      <span className="text-center">{t('symptomCheck.bookApptInApp', 'Book Doctor Consultation in App')}</span>
                     </button>
                   )}
                 </div>
@@ -518,40 +540,40 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
             )}
 
             {/* Review & Edit Answers / Ask AI Assistant */}
-            <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-2.5 justify-center">
+            <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setIsEditing(true);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 hover:bg-emerald-100 transition-all cursor-pointer shadow-xs"
+                className="w-full h-11 inline-flex items-center justify-center gap-2 px-4 rounded-xl text-sm font-semibold whitespace-nowrap text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>{t('symptomCheck.reviewEditAnswers', 'Review & Edit Answers')}</span>
+                <RotateCcw className="w-4 h-4 shrink-0" />
+                <span className="truncate">{t('symptomCheck.reviewEditAnswers', 'Review & Edit Answers')}</span>
               </button>
               {onOpenAiAssistant && (
                 <button
                   type="button"
                   onClick={onOpenAiAssistant}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-11 inline-flex items-center justify-center gap-2 px-4 rounded-xl text-sm font-semibold whitespace-nowrap text-primary dark:text-blue-300 bg-blue-50 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-500/25 hover:bg-blue-100 dark:hover:bg-blue-500/20 transition-all cursor-pointer"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                  <span>{t('symptomCheck.askAi', 'Ask AI Assistant')}</span>
+                  <Bot className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{t('symptomCheck.askAi', 'Ask AI Assistant')}</span>
                 </button>
               )}
             </div>
           </div>
         </div>
       ) : (
-        /* MAIN QUESTIONNAIRE CARD - MATCHES KITCHEN SAFETY QUESTIONS LAYOUT */
-        <div className="space-y-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 sm:p-8 shadow-sm">
+        /* MAIN QUESTIONNAIRE CARD */
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]">
           {/* Active Review / Edit Mode Banner */}
           {isEditing && result && (
-            <div className="flex items-center justify-between bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 p-3 rounded-2xl">
-              <div className="flex items-center gap-2">
+            <div className="mb-4 flex items-center justify-between gap-2 bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 px-3 py-2.5 rounded-xl">
+              <div className="flex items-center gap-2 min-w-0">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span className="text-xs font-bold text-emerald-900 dark:text-emerald-100">
+                <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-100 truncate">
                   {t('symptomCheck.loggedOptions', 'Your Logged Answers')}
                 </span>
               </div>
@@ -561,7 +583,7 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
                   setIsEditing(false);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer"
+                className="text-xs font-semibold whitespace-nowrap text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer shrink-0"
               >
                 {t('symptomCheck.backToResults', 'Back to Results')} ↑
               </button>
@@ -569,49 +591,53 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
           )}
 
           {/* Card Header */}
-          <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-              {t('symptomCheck.cardHeaderTag', 'Clinical Red Flag & Early Detection')}
-            </span>
-            <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
-              {t('symptomCheck.cardHeaderTitle', '12 Early Warning Symptom Questions')}
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-              {t('symptomCheck.subtitle', 'Answer Yes or No for the last 3 weeks. It takes about a minute.')}
-            </p>
+          <div className="flex items-start gap-3 pb-3">
+            <div className="h-10 w-10 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+              <Stethoscope className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+                {t('symptomCheck.cardHeaderTitle', '12 Early Warning Symptom Questions')}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                {t('symptomCheck.subtitle', 'Answer Yes or No for the last 3 weeks. It takes about a minute.')}
+              </p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                {t('symptomCheck.cardHeaderTag', 'Clinical Red Flag & Early Detection')}
+              </p>
+            </div>
           </div>
 
           {/* Question List */}
-          <div className="space-y-6">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
             {SYMPTOM_QUESTIONS.map((q, idx) => {
               const currentAnswer = answers[q.id];
               return (
-                <div key={q.id} className={idx > 0 ? "pt-5 border-t border-slate-100 dark:border-slate-800" : ""}>
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs text-slate-400 font-bold uppercase tracking-widest">
-                      {t('symptomCheck.questionNum', { num: idx + 1 }, `Question ${idx + 1}`)}
+                <div key={q.id} className="py-4">
+                  <div className="flex items-start justify-between gap-2 mb-1">
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                      {idx + 1}. {t(`symptomCheck.q_${q.id}_title`, q.t)}
                     </p>
                     {q.red === 1 && (
-                      <span className="text-[9px] font-black uppercase tracking-wider bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/50 dark:border-rose-900/40 px-2 py-0.5 rounded">
+                      <span className="text-[11px] font-medium whitespace-nowrap bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 px-2 py-0.5 rounded-full shrink-0">
                         {t('symptomCheck.keySign', 'Key Sign')}
                       </span>
                     )}
                   </div>
-
-                  <p className="text-sm font-semibold text-slate-850 dark:text-slate-100 leading-relaxed mb-1">
-                    {idx + 1}. {t(`symptomCheck.q_${q.id}_title`, q.t)}
+                  <p className="sr-only">
+                    {t('symptomCheck.questionNum', { num: idx + 1 }, `Question ${idx + 1}`)}
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-3.5 leading-relaxed">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-relaxed">
                     {t(`symptomCheck.q_${q.id}_desc`, q.h)}
                   </p>
 
                   {/* Animated Breast Exam Video Banner for Breast Lump Question */}
                   {q.id === 'br' && breastVideoConfig.isActive && breastVideoConfig.youtubeUrl && (
-                    <div className="mb-3.5 p-3 sm:p-3.5 rounded-2xl bg-gradient-to-r from-rose-50/90 via-pink-50/60 to-rose-50/40 dark:from-rose-950/40 dark:via-pink-950/20 dark:to-slate-900 border border-rose-200/80 dark:border-rose-900/50 shadow-xs flex items-center justify-between gap-3 animate-in fade-in duration-200">
+                    <div className="mb-3 p-3 rounded-2xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 flex items-center justify-between gap-3 animate-in fade-in duration-200">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
                           onClick={() => setShowVideoModal(true)}
-                          className="relative w-16 h-11 sm:w-20 sm:h-13 rounded-xl overflow-hidden bg-slate-900 border border-rose-200/60 dark:border-rose-900/40 shrink-0 shadow-sm cursor-pointer group"
+                          className="relative w-16 h-11 sm:w-20 sm:h-[52px] rounded-xl overflow-hidden bg-slate-900 border border-rose-200/60 dark:border-rose-900/40 shrink-0 cursor-pointer group"
                         >
                           {getYouTubeThumbnailUrl(breastVideoConfig.youtubeUrl) ? (
                             <img
@@ -624,22 +650,22 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
                             />
                           ) : null}
                           <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 flex items-center justify-center transition-colors">
-                            <div className="w-6 h-6 rounded-full bg-rose-600/90 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                            <div className="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center">
                               <Play className="w-3 h-3 fill-white ml-0.5" />
                             </div>
                           </div>
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[9px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 bg-rose-100/70 dark:bg-rose-900/50 px-1.5 py-0.5 rounded">
+                            <span className="text-[11px] font-medium text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-500/20 px-2 py-0.5 rounded-full">
                               {t('video.animationBadge', 'Animated Video')}
                             </span>
-                            <span className="text-[10px] text-slate-400 font-medium">· Self Exam</span>
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400">· Self Exam</span>
                           </div>
-                          <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate mt-0.5">
+                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate mt-0.5">
                             {breastVideoConfig.title || t('video.breastExamTitle', 'Animated Self Breast Examination Guide')}
                           </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                             {t('video.watchPrompt', 'Visual guide on checking for lumps, dimpling, or changes')}
                           </p>
                         </div>
@@ -648,7 +674,7 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowVideoModal(true)}
-                          className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-slate-750 transition-colors cursor-pointer shadow-2xs flex items-center gap-1"
+                          className="h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-slate-700 transition-colors cursor-pointer flex items-center gap-1"
                         >
                           <Play className="w-3 h-3 fill-rose-600 dark:fill-rose-400" />
                           <span>{t('watch', 'Watch')}</span>
@@ -659,22 +685,23 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
                           rel="noopener noreferrer"
                           className="p-1.5 text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
                           title="Open in YouTube"
+                          aria-label="Open in YouTube"
                         >
-                          <ExternalLink className="w-3.5 h-3.5" />
+                          <ExternalLink className="w-4 h-4" />
                         </a>
                       </div>
                     </div>
                   )}
 
                   {/* Option Buttons */}
-                  <div className="flex gap-2.5 sm:gap-3">
+                  <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => handleSelectOption(q.id, 'no')}
-                      className={`flex-1 py-3 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all border cursor-pointer min-h-[44px] flex items-center justify-center ${
+                      className={`flex-1 h-10 px-3 rounded-full font-semibold text-sm whitespace-nowrap transition-all border cursor-pointer flex items-center justify-center ${
                         currentAnswer === 'no'
-                          ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-750'
+                          ? 'bg-emerald-500 border-emerald-500 text-white'
+                          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                       }`}
                     >
                       {t('no', 'No')}
@@ -683,10 +710,10 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSelectOption(q.id, 'yes')}
-                      className={`flex-1 py-3 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all border cursor-pointer min-h-[44px] flex items-center justify-center ${
+                      className={`flex-1 h-10 px-3 rounded-full font-semibold text-sm whitespace-nowrap transition-all border cursor-pointer flex items-center justify-center ${
                         currentAnswer === 'yes'
-                          ? 'bg-rose-500 border-rose-500 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-750'
+                          ? 'bg-rose-500 border-rose-500 text-white'
+                          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                       }`}
                     >
                       {t('yes', 'Yes')}
@@ -696,13 +723,13 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSelectOption(q.id, 'na')}
-                        className={`flex-1 py-3 px-2 rounded-xl font-bold text-xs transition-all border cursor-pointer min-h-[44px] flex items-center justify-center ${
+                        className={`flex-1 min-w-0 h-10 px-2 rounded-full font-semibold text-xs whitespace-nowrap transition-all border cursor-pointer flex items-center justify-center ${
                           currentAnswer === 'na'
-                            ? 'bg-slate-600 border-slate-600 text-white shadow-xs'
-                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-750'
+                            ? 'bg-slate-600 border-slate-600 text-white'
+                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
                         }`}
                       >
-                        {t('symptomCheck.notApplicable', 'Not applicable')}
+                        <span className="truncate">{t('symptomCheck.notApplicable', 'Not applicable')}</span>
                       </button>
                     )}
                   </div>
@@ -712,40 +739,40 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
           </div>
 
           {/* Submit Button */}
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
             {isEditing && result && (
-              <>
+              <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     setIsEditing(false);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="py-4 px-4 rounded-2xl font-bold text-xs sm:text-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer"
+                  className="flex-1 h-11 px-4 rounded-xl font-semibold text-sm whitespace-nowrap bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all cursor-pointer"
                 >
                   {t('common.cancel', 'Cancel')}
                 </button>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="py-4 px-3 rounded-2xl font-bold text-xs sm:text-sm border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all cursor-pointer"
+                  className="flex-1 h-11 px-3 rounded-xl font-semibold text-sm whitespace-nowrap bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all cursor-pointer"
                 >
                   {t('common.reset', 'Reset')}
                 </button>
-              </>
+              </div>
             )}
             <button
               type="button"
               onClick={handleSubmit}
               disabled={!isComplete}
-              className={`flex-1 py-4 px-5 rounded-2xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-sm ${
+              className={`w-full h-11 px-5 rounded-xl font-semibold text-sm whitespace-nowrap transition-all flex items-center justify-center gap-2 ${
                 isComplete
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer active:scale-[0.99]'
+                  ? 'bg-primary hover:bg-primary-dark text-white cursor-pointer active:scale-[0.99]'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700 cursor-not-allowed'
               }`}
             >
-              <span>{isEditing ? t('symptomCheck.updateCheckin', 'Update My Check-in') : t('symptomCheck.seeScore', 'See my score')}</span>
-              <ChevronRight className="w-4 h-4" />
+              <span className="truncate">{isEditing ? t('symptomCheck.updateCheckin', 'Update My Check-in') : t('symptomCheck.seeScore', 'See my score')}</span>
+              <ChevronRight className="w-4 h-4 shrink-0" />
             </button>
           </div>
         </div>
@@ -753,10 +780,12 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
 
       {/* Past Check-ins History */}
       {history.length > 0 && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 shadow-sm">
-          <div className="flex items-center gap-2 mb-3">
-            <Calendar className="w-4 h-4 text-slate-400" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <Calendar className="w-5 h-5" />
+            </div>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t('symptomCheck.pastCheckins', 'Past check-ins')}
             </h3>
           </div>
@@ -774,50 +803,50 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => setExpandedHistoryDate(isExpanded ? null : item.date)}
-                      className="w-full flex items-center justify-between text-xs sm:text-sm cursor-pointer hover:opacity-85 transition-opacity"
+                      className="w-full min-h-[40px] flex items-center justify-between gap-2 text-sm cursor-pointer hover:opacity-85 transition-opacity"
                     >
-                      <div className="flex items-center gap-2">
-                        <span className="text-slate-700 dark:text-slate-200 font-semibold">
+                      <div className="flex flex-col items-start min-w-0">
+                        <span className="text-slate-800 dark:text-slate-200 font-medium">
                           {formatDate(item.date)}
                         </span>
-                        <span className="text-[10px] text-teal-600 dark:text-teal-400 font-bold underline">
+                        <span className="text-xs text-primary dark:text-blue-400 font-medium">
                           {isExpanded ? t('symptomCheck.hideLoggedDetails', 'Hide details') : t('symptomCheck.viewLoggedDetails', 'View logged details')}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className={`font-bold px-2.5 py-0.5 rounded-full text-xs ${
-                          item.score === 0 
-                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/50'
-                            : 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/50 dark:border-rose-800/50'
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className={`font-semibold px-2.5 py-0.5 rounded-full text-xs whitespace-nowrap ${
+                          item.score === 0
+                            ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                            : 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400'
                         }`}>
                           {item.score} / {SYMPTOM_QUESTIONS.length}
                         </span>
-                        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-emerald-600' : ''}`} />
+                        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-primary' : ''}`} />
                       </div>
                     </button>
 
                     {/* EXPANDED ACCORDION VIEW OF LOGGED OPTIONS */}
                     {isExpanded && (
-                      <div className="mt-3 p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 rounded-2xl space-y-2.5 animate-in fade-in duration-200">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                          {item.score === 0 
+                      <div className="mt-3 p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 rounded-xl space-y-2 animate-in fade-in duration-200">
+                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                          {item.score === 0
                             ? t('symptomCheck.allClearNoSymptoms', "All 12 questions answered 'No' (All Clear)")
                             : t('symptomCheck.reportedCount', { count: item.score }, `${item.score} symptoms reported lasting 3+ weeks`)}
                         </p>
 
-                        <div className="space-y-1.5 divide-y divide-slate-100 dark:divide-slate-700/40">
+                        <div className="divide-y divide-slate-200/70 dark:divide-slate-700/50">
                           {SYMPTOM_QUESTIONS.map((q, qIdx) => {
                             const ans = itemAnswers[q.id];
                             return (
-                              <div key={q.id} className="pt-2 first:pt-0 flex items-center justify-between gap-2 text-xs">
-                                <span className="text-slate-750 dark:text-slate-200 font-medium truncate">
+                              <div key={q.id} className="py-2 flex items-center justify-between gap-2 text-xs">
+                                <span className="text-slate-700 dark:text-slate-200 font-medium truncate">
                                   {qIdx + 1}. {t(`symptomCheck.q_${q.id}_title`, q.t)}
                                 </span>
-                                <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded shrink-0 ${
+                                <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
                                   ans === 'yes'
-                                    ? 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'
+                                    ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300'
                                     : ans === 'no'
-                                      ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                                      ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                       : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                                 }`}>
                                   {ans === 'yes' ? t('yes', 'Yes') : ans === 'no' ? t('no', 'No') : t('symptomCheck.notApplicable', 'N/A')}
@@ -828,7 +857,7 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
                         </div>
 
                         {/* Button to load in main view */}
-                        <div className="pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex justify-end">
+                        <div className="pt-2 border-t border-slate-200/70 dark:border-slate-700/60 flex justify-end">
                           <button
                             type="button"
                             onClick={() => {
@@ -849,7 +878,7 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
                               setIsEditing(false);
                               window.scrollTo({ top: 0, behavior: 'smooth' });
                             }}
-                            className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                            className="text-xs font-semibold whitespace-nowrap text-primary dark:text-blue-400 hover:underline cursor-pointer"
                           >
                             {t('symptomCheck.loadThisCheckin', 'Load in Main View')} ↑
                           </button>
@@ -864,7 +893,7 @@ export const SymptomCheckinScreen: React.FC<SymptomCheckinScreenProps> = ({
       )}
 
       {/* Clinical Disclaimer Note */}
-      <p className="text-[11px] text-slate-400 leading-relaxed px-2 text-center">
+      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed px-2 text-center">
         {t('symptomCheck.disclaimer', "This check-in is a screening reminder, not a diagnosis. Many of these symptoms have common, harmless causes, but any that last more than 3 weeks deserve a doctor's review.")}
       </p>
 

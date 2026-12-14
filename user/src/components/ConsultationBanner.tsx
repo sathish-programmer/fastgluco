@@ -103,10 +103,10 @@ export const ConsultationBanner: React.FC<ConsultationBannerProps> = ({
         };
       case 'indigo':
         return {
-          container: 'bg-indigo-50 border-indigo-200',
-          title: 'text-indigo-800',
-          desc: 'text-indigo-700',
-          btn: 'bg-indigo-600 hover:bg-indigo-700 text-white'
+          container: 'bg-blue-50 border-blue-200',
+          title: 'text-blue-800',
+          desc: 'text-blue-700',
+          btn: 'bg-blue-600 hover:bg-blue-700 text-white'
         };
       case 'emerald':
         return {
@@ -117,10 +117,10 @@ export const ConsultationBanner: React.FC<ConsultationBannerProps> = ({
         };
       case 'purple':
         return {
-          container: 'bg-purple-50 border-purple-200',
-          title: 'text-purple-800',
-          desc: 'text-purple-700',
-          btn: 'bg-purple-600 hover:bg-purple-700 text-white'
+          container: 'bg-rose-50 border-rose-200',
+          title: 'text-rose-800',
+          desc: 'text-rose-700',
+          btn: 'bg-rose-600 hover:bg-rose-700 text-white'
         };
       default: // amber
         return {

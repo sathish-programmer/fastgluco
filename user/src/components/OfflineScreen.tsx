@@ -30,18 +30,18 @@ export const OfflineScreen: React.FC<OfflineScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex flex-col justify-between p-4 sm:p-6 transition-colors duration-300">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between p-4 sm:p-6 transition-colors duration-300">
       {/* Top Bar with Brand and Language Selector */}
       <header className="w-full max-w-lg mx-auto flex items-center justify-between pt-[max(1rem,calc(env(safe-area-inset-top,0px)+12px))] px-1 pb-4">
         <div className="flex items-center gap-2">
           {logoUrl ? (
             <img src={logoUrl} alt={appName} className="h-7 w-auto object-contain" />
           ) : (
-            <div className="h-7 w-7 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-xs shadow-xs">
+            <div className="h-7 w-7 rounded-xl bg-blue-600 flex items-center justify-center text-white font-semibold text-xs shadow-xs">
               M
             </div>
           )}
-          <span className="font-extrabold text-sm text-slate-800 dark:text-slate-100 tracking-tight">
+          <span className="font-semibold text-sm text-slate-800 dark:text-slate-100 tracking-tight">
             {appName}
           </span>
         </div>
@@ -53,13 +53,13 @@ export const OfflineScreen: React.FC<OfflineScreenProps> = ({
         {/* Animated Radar Pulse Icon */}
         <div className="relative mb-6">
           <div className="absolute inset-0 rounded-full bg-rose-500/20 dark:bg-rose-500/30 animate-ping duration-1000"></div>
-          <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-3xl bg-gradient-to-tr from-rose-500/10 via-rose-50/60 to-indigo-50/40 dark:from-rose-950/40 dark:via-rose-900/20 dark:to-indigo-950/30 border border-rose-200/80 dark:border-rose-800/60 shadow-xl flex items-center justify-center backdrop-blur-md">
+          <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-3xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-800/60 shadow-xl flex items-center justify-center">
             <WifiOff className="h-10 w-10 sm:h-12 sm:w-12 text-rose-500 dark:text-rose-400 stroke-[2.2]" />
           </div>
         </div>
 
         {/* Title & Description */}
-        <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight mb-2.5">
+        <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight mb-2.5">
           {t('network.offlineTitle', 'No Internet Connection')}
         </h2>
 
@@ -84,7 +84,7 @@ export const OfflineScreen: React.FC<OfflineScreenProps> = ({
           type="button"
           onClick={handleRetry}
           disabled={isRetrying}
-          className="w-full py-3.5 px-6 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98] text-white font-extrabold text-sm rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
+          className="w-full py-3.5 px-6 bg-primary hover:bg-primary-dark active:scale-[0.98] text-white font-semibold text-sm rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
         >
           <RefreshCw className={`h-4 w-4 ${isRetrying ? 'animate-spin' : ''}`} />
           <span>{isRetrying ? t('network.checking', 'Checking Connection...') : t('network.retry', 'Retry Connection')}</span>

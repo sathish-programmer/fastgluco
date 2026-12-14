@@ -3,6 +3,8 @@ import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
 import { AdminAuthProvider, useAdminAuth } from './context/AdminAuthContext';
+import { useToast } from './context/ToastContext';
+import { toPaymentConfigPayload, isMaskedSecret, canManageSensitiveActions } from './utils/paymentConfig';
 import { PaginationControls } from './components/PaginationControls';
 import { useDebouncedValue } from './utils/useDebouncedValue';
 import { downloadWithAuth } from './utils/authDownload';
@@ -109,6 +111,34 @@ import { AdminSidebar } from './components/AdminSidebar';
 
 const AdminPanelContent: React.FC = () => {
   const { admin, token, isAuthenticated, login, register, logout, error, clearError, apiUrl } = useAdminAuth();
+  const { showToast } = useToast();
+  // Delete user, payment settings, refunds and "open portal as doctor" are SuperAdmin/Admin only
+  const canManageSensitive = canManageSensitiveActions(admin?.role);
+
+  // Surface failed API calls instead of failing silently (deduped so polling can't spam toasts)
+  const lastErrorToastRef = useRef<{ msg: string; at: number }>({ msg: '', at: 0 });
+  const toastErrorOnce = (msg: string) => {
+    const now = Date.now();
+    if (lastErrorToastRef.current.msg === msg && now - lastErrorToastRef.current.at < 10000) return;
+    lastErrorToastRef.current = { msg, at: now };
+    showToast(msg, 'error');
+  };
+  const reportApiError = async (res: Response, fallback: string, opts: { quiet403?: boolean } = {}) => {
+    if (res.status === 401) return; // session expiry is handled by the auth interceptor (logout + message)
+    let data: any = null;
+    try { data = await res.clone().json(); } catch { /* non-JSON body */ }
+    if (res.status === 403) {
+      if (data?.tokenExpired === true || /token|authentication required/i.test(data?.message || '')) return;
+      if (opts.quiet403) return;
+      toastErrorOnce("You don't have permission for this action");
+      return;
+    }
+    toastErrorOnce(data?.message ? `${fallback}: ${data.message}` : `${fallback} (HTTP ${res.status})`);
+  };
+  const reportNetworkError = (e: unknown, fallback: string) => {
+    console.error(e);
+    toastErrorOnce(`${fallback}: network error, please check your connection and try again.`);
+  };
 
   // Login form state
   const [email, setEmail] = useState('');
@@ -455,6 +485,10 @@ const AdminPanelContent: React.FC = () => {
   const [doctorPortalSession, setDoctorPortalSession] = useState<{ id: string; name: string; token: string } | null>(null);
 
   const handleLaunchDoctorPortal = async (doctor: any) => {
+    if (!canManageSensitive) {
+      showToast("You don't have permission for this action", 'error');
+      return;
+    }
     try {
       const docId = doctor._id || doctor.id;
       if (!activeDoctors || activeDoctors.length === 0) {
@@ -491,6 +525,10 @@ const AdminPanelContent: React.FC = () => {
   };
 
   const handleSwitchDoctor = async (docId: string) => {
+    if (!canManageSensitive) {
+      showToast("You don't have permission for this action", 'error');
+      return;
+    }
     try {
       const res = await fetch(`${apiUrl}/admin/doctors/${docId}/token`, {
         method: 'POST',
@@ -640,6 +678,8 @@ const AdminPanelContent: React.FC = () => {
 
 
   const [paymentConfig, setPaymentConfig] = useState<any>(null);
+  // Last config as returned by the API (used to send Razorpay fields unchanged for Editors)
+  const loadedPaymentConfigRef = useRef<any>(null);
   const [savingPaymentConfig, setSavingPaymentConfig] = useState(false);
   const [paymentStats, setPaymentStats] = useState<any>(null);
   const [transactions, setTransactions] = useState<any[]>([]);
@@ -765,13 +805,14 @@ const AdminPanelContent: React.FC = () => {
       const res = await fetch(`${apiUrl}/admin/stain-reviews`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load stain reviews');
       if (res.ok) {
         setStainReviews(await res.json());
       }
       fetchActiveDoctors();
       fetchLabs();
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Failed to load stain reviews');
     } finally {
       setStainReviewsLoading(false);
     }
@@ -782,11 +823,12 @@ const AdminPanelContent: React.FC = () => {
       const res = await fetch(`${apiUrl}/admin/doctors`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load doctors', { quiet403: true });
       if (res.ok) {
         setActiveDoctors(await res.json());
       }
     } catch (e) {
-      console.error('Error fetching active doctors:', e);
+      reportNetworkError(e, 'Failed to load doctors');
     }
   };
 
@@ -795,11 +837,12 @@ const AdminPanelContent: React.FC = () => {
       const res = await fetch(`${apiUrl}/labs/admin/labs`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load labs', { quiet403: true });
       if (res.ok) {
         setLabs(await res.json());
       }
     } catch (e) {
-      console.error('Error fetching labs:', e);
+      reportNetworkError(e, 'Failed to load labs');
     }
   };
 
@@ -837,6 +880,7 @@ const AdminPanelContent: React.FC = () => {
         headers: { 'Authorization': `Bearer ${token}` },
         signal
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load patients');
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) {
@@ -850,7 +894,7 @@ const AdminPanelContent: React.FC = () => {
       }
     } catch (e) {
       if (isAbortError(e)) return;
-      console.error(e);
+      reportNetworkError(e, 'Failed to load patients');
     } finally {
       if (!signal.aborted) setPatientsLoading(false);
     }
@@ -862,13 +906,14 @@ const AdminPanelContent: React.FC = () => {
       const res = await fetch(`${apiUrl}/admin/patients/${patientId}/activity`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load patient timeline');
       if (res.ok) {
         const data = await res.json();
         setSelectedPatient(data.patient);
         setPatientTimeline(data.timeline);
       }
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Failed to load patient timeline');
     } finally {
       setPatientTimelineLoading(false);
     }
@@ -939,6 +984,7 @@ const AdminPanelContent: React.FC = () => {
         headers: { 'Authorization': `Bearer ${token}` },
         signal
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load appointments');
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) {
@@ -951,7 +997,7 @@ const AdminPanelContent: React.FC = () => {
       }
     } catch (e) {
       if (isAbortError(e)) return;
-      console.error(e);
+      reportNetworkError(e, 'Failed to load appointments');
     } finally {
       if (!signal.aborted) setAppointmentsLoading(false);
     }
@@ -975,9 +1021,10 @@ const AdminPanelContent: React.FC = () => {
       const res = await fetch(`${apiUrl}/admin/stats`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load dashboard stats');
       if (res.ok) setStats(await res.json());
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Failed to load dashboard stats');
     }
   };
 
@@ -995,6 +1042,7 @@ const AdminPanelContent: React.FC = () => {
         headers: { 'Authorization': `Bearer ${token}` },
         signal
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load users');
       if (res.ok) {
         const data = await res.json();
         setUsers(data.users || []);
@@ -1008,13 +1056,17 @@ const AdminPanelContent: React.FC = () => {
       }
     } catch (e) {
       if (isAbortError(e)) return;
-      console.error(e);
+      reportNetworkError(e, 'Failed to load users');
     } finally {
       if (!signal.aborted) setUsersLoading(false);
     }
   };
 
   const handleAdminCancelSubscription = async (userId: string, immediate: boolean = false, reason: string = '') => {
+    if (!canManageSensitive) {
+      showToast("You don't have permission for this action", 'error');
+      return;
+    }
     const confirmPrompt = immediate
       ? 'Are you sure you want to CANCEL this subscription IMMEDIATELY? Access will be revoked right now.'
       : 'Cancel auto-renewal? User access will remain active until their billing period ends.';
@@ -1046,6 +1098,10 @@ const AdminPanelContent: React.FC = () => {
   };
 
   const handleAdminGrantSubscription = async (userId: string) => {
+    if (!canManageSensitive) {
+      showToast("You don't have permission for this action", 'error');
+      return;
+    }
     if (subGrantDurationDays === -1 && !subGrantCustomDate) {
       alert('Please select a custom end date and time.');
       return;
@@ -1082,6 +1138,10 @@ const AdminPanelContent: React.FC = () => {
   };
 
   const handleAdminSendCoupon = async (userId: string) => {
+    if (!canManageSensitive) {
+      showToast("You don't have permission for this action", 'error');
+      return;
+    }
     if (!subModalUser?.email) {
       alert('This user does not have an email address to receive the coupon voucher.');
       return;
@@ -1153,13 +1213,19 @@ const AdminPanelContent: React.FC = () => {
       });
       if (response.ok) {
         fetchUsers(pagination.page);
+      } else {
+        await reportApiError(response, 'Failed to update block status');
       }
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Failed to update block status');
     }
   };
 
   const handleDeleteUser = async (userId: string) => {
+    if (!canManageSensitive) {
+      showToast("You don't have permission for this action", 'error');
+      return;
+    }
     if (!confirm('Are you sure you want to permanently delete this user and all their food logs, reports, and notifications? This action cannot be undone.')) return;
     try {
       const response = await fetch(`${apiUrl}/admin/users/${userId}`, {
@@ -1171,16 +1237,22 @@ const AdminPanelContent: React.FC = () => {
       if (response.ok) {
         alert('User account deleted successfully.');
         fetchUsers(pagination.page);
+      } else if (response.status === 403) {
+        await reportApiError(response, 'Error deleting user');
       } else {
-        const err = await response.json();
+        const err = await response.json().catch(() => ({}));
         alert(err.message || 'Error deleting user.');
       }
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Error deleting user');
     }
   };
 
   const handleRestoreUser = async (userId: string, userName?: string) => {
+    if (!canManageSensitive) {
+      showToast("You don't have permission for this action", 'error');
+      return;
+    }
     if (!confirm(`Are you sure you want to restore the account for ${userName || 'this patient'}? This will revoke the 30-day deletion quarantine and allow them to log in immediately.`)) return;
     try {
       const response = await fetch(`${apiUrl}/admin/users/${userId}/restore`, {
@@ -1197,7 +1269,7 @@ const AdminPanelContent: React.FC = () => {
         alert(err.message || 'Error restoring user.');
       }
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Error restoring user');
       alert('Error connecting to server.');
     }
   };
@@ -1211,12 +1283,13 @@ const AdminPanelContent: React.FC = () => {
       const res = await fetch(`${apiUrl}/admin/profile-edits`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load pending profile edits');
       if (res.ok) {
         const data = await res.json();
         setPendingEdits(data);
       }
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Failed to load pending profile edits');
     }
   };
 
@@ -1235,7 +1308,7 @@ const AdminPanelContent: React.FC = () => {
         alert(err.message || 'Error approving edits.');
       }
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Error approving edits');
     }
   };
 
@@ -1254,7 +1327,7 @@ const AdminPanelContent: React.FC = () => {
         alert(err.message || 'Error rejecting edits.');
       }
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Error rejecting edits');
     }
   };
 
@@ -1270,6 +1343,7 @@ const AdminPanelContent: React.FC = () => {
       const res = await fetch(`${apiUrl}/admin/users/${userId}/activity`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load user activity');
       if (res.ok) {
         const data = await res.json();
         setSelectedUserActivity(data);
@@ -1286,7 +1360,7 @@ const AdminPanelContent: React.FC = () => {
         setCoachingSessions(coachData);
       }
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Failed to load user activity');
     }
   };
 
@@ -1378,6 +1452,7 @@ const AdminPanelContent: React.FC = () => {
     try {
       const params = new URLSearchParams({ page: String(page), limit: String(ticketPagination.limit) });
       const res = await fetch(`${apiUrl}/admin/support/tickets?${params.toString()}`, { headers: { 'Authorization': `Bearer ${token}` }, signal });
+      if (!res.ok) await reportApiError(res, 'Failed to load support tickets');
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) {
@@ -1390,7 +1465,7 @@ const AdminPanelContent: React.FC = () => {
       }
     } catch (e) {
       if (isAbortError(e)) return;
-      console.error(e);
+      reportNetworkError(e, 'Failed to load support tickets');
     }
   };
 
@@ -1413,7 +1488,7 @@ const AdminPanelContent: React.FC = () => {
         const data = await res.json();
         alert(data.message || 'Error sending answer.');
       }
-    } catch (e) { console.error(e); }
+    } catch (e) { reportNetworkError(e, 'Error sending answer'); }
   };
 
   // --- SUBSCRIPTIONS & PAYMENTS API OPERATIONS ---
@@ -1423,9 +1498,10 @@ const AdminPanelContent: React.FC = () => {
       const res = await fetch(`${apiUrl}/admin/payments/plans`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load plans');
       if (res.ok) setPlans(await res.json());
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Failed to load plans');
     }
   };
 
@@ -1434,9 +1510,14 @@ const AdminPanelContent: React.FC = () => {
       const res = await fetch(`${apiUrl}/admin/payments/config`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
-      if (res.ok) setPaymentConfig(await res.json());
+      if (!res.ok) await reportApiError(res, 'Failed to load settings');
+      if (res.ok) {
+        const cfg = await res.json();
+        loadedPaymentConfigRef.current = cfg;
+        setPaymentConfig(cfg);
+      }
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Failed to load settings');
     }
   };
 
@@ -1445,9 +1526,10 @@ const AdminPanelContent: React.FC = () => {
       const res = await fetch(`${apiUrl}/admin/payments/dashboard`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load payment stats');
       if (res.ok) setPaymentStats(await res.json());
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Failed to load payment stats');
     }
   };
 
@@ -1456,13 +1538,14 @@ const AdminPanelContent: React.FC = () => {
       const res = await fetch(`${apiUrl}/admin/payments/transactions?q=${encodeURIComponent(searchQuery)}&page=${pageNumber}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) await reportApiError(res, 'Failed to load transactions');
       if (res.ok) {
         const data = await res.json();
         setTransactions(data.transactions);
         setTxPagination(data.pagination);
       }
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Failed to load transactions');
     }
   };
 
@@ -1482,18 +1565,21 @@ const AdminPanelContent: React.FC = () => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(paymentConfig)
+        // Editors can't change Razorpay fields: send them exactly as loaded (secrets as '' = keep)
+        body: JSON.stringify(toPaymentConfigPayload(paymentConfig, canManageSensitive ? undefined : loadedPaymentConfigRef.current))
       });
 
       if (response.ok) {
         alert('Payment configurations updated successfully.');
         fetchPaymentConfig();
+      } else if (response.status === 403) {
+        await reportApiError(response, 'Failed to save settings');
       } else {
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         alert(data.message || 'Failed to save settings.');
       }
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Failed to save settings');
     } finally {
       setSavingPaymentConfig(false);
     }
@@ -1530,6 +1616,22 @@ const AdminPanelContent: React.FC = () => {
   const handleRefundSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTx) return;
+    if (!canManageSensitive) {
+      showToast("You don't have permission for this action", 'error');
+      return;
+    }
+    const partialAmount = refundAmount ? parseFloat(refundAmount) : NaN;
+    if (refundAmount && (!Number.isFinite(partialAmount) || partialAmount <= 0)) {
+      alert('Please enter a valid refund amount, or leave it blank for a full refund.');
+      return;
+    }
+    const txLabel = selectedTx.gatewayOrderId || selectedTx._id;
+    const originalAmount = Number(selectedTx.amount);
+    const isFullRefund = !refundAmount || (Number.isFinite(originalAmount) && partialAmount >= originalAmount);
+    const amountLabel = isFullRefund
+      ? `a FULL refund of ₹${refundAmount ? partialAmount : selectedTx.amount}`
+      : `a PARTIAL refund of ₹${partialAmount} (original amount ₹${selectedTx.amount})`;
+    if (!window.confirm(`Issue ${amountLabel} for transaction ${txLabel}?\n\nThis sends money back to the customer and cannot be undone.`)) return;
     try {
       const response = await fetch(`${apiUrl}/admin/payments/transactions/${selectedTx._id}/refund`, {
         method: 'POST',
@@ -1547,15 +1649,20 @@ const AdminPanelContent: React.FC = () => {
         fetchTransactions(txPagination.page);
         fetchPaymentStats();
       } else {
-        alert(data.message || 'Failed to process refund.');
+        if (response.status === 403) await reportApiError(response, 'Failed to process refund');
+        else alert(data.message || 'Failed to process refund.');
       }
     } catch (e) {
-      console.error(e);
+      reportNetworkError(e, 'Failed to process refund');
     }
   };
 
   const handleOverrideSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canManageSensitive) {
+      showToast("You don't have permission for this action", 'error');
+      return;
+    }
     if (!selectedSubId) return;
     try {
       let endpoint = '';
@@ -1805,19 +1912,8 @@ const AdminPanelContent: React.FC = () => {
             </div>
           )}
 
-          <div className="text-center mt-4">
-            <button
-              type="button"
-              onClick={() => {
-                setIsRegistering(!isRegistering);
-                setValidationError(null);
-                clearError();
-              }}
-              className="text-xs font-bold text-primary hover:underline focus:outline-none"
-            >
-              {isRegistering ? 'Already have an account? Sign In' : 'Create Admin Account'}
-            </button>
-          </div>
+          {/* Public "Create Admin Account" toggle removed: /admin/auth/register requires a SuperAdmin token,
+              so self-registration from the login page always failed. Staff accounts are created by a SuperAdmin. */}
         </div>
       </div>
     );
@@ -1870,7 +1966,7 @@ const AdminPanelContent: React.FC = () => {
         openGroups={openGroups}
         toggleGroup={toggleGroup}
         activeDoctors={activeDoctors}
-        handleLaunchDoctorPortal={handleLaunchDoctorPortal}
+        handleLaunchDoctorPortal={canManageSensitive ? handleLaunchDoctorPortal : undefined}
         apiUrl={apiUrl}
         token={token}
         setActiveDoctors={setActiveDoctors}
@@ -3570,6 +3666,7 @@ const AdminPanelContent: React.FC = () => {
                                   <Activity className="h-3.5 w-3.5" />
                                   <span>Activity Logs</span>
                                 </button>
+                                {canManageSensitive && (
                                 <button
                                   onClick={() => {
                                     setSubModalUser(u);
@@ -3587,6 +3684,7 @@ const AdminPanelContent: React.FC = () => {
                                   <CreditCard className="h-3.5 w-3.5 text-indigo-600" />
                                   <span>Sub</span>
                                 </button>
+                                )}
                                 <button
                                   onClick={() => handleToggleUserBlock(u._id, u.isBlocked)}
                                   className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1 ${u.isBlocked
@@ -3606,7 +3704,7 @@ const AdminPanelContent: React.FC = () => {
                                     </>
                                   )}
                                 </button>
-                                {u.isDeleted && (
+                                {u.isDeleted && canManageSensitive && (
                                   <button
                                     onClick={() => handleRestoreUser(u._id, u.name || u.email)}
                                     className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all flex items-center space-x-1"
@@ -3616,13 +3714,15 @@ const AdminPanelContent: React.FC = () => {
                                     <span>Restore</span>
                                   </button>
                                 )}
-                                <button
-                                  onClick={() => handleDeleteUser(u._id)}
-                                  className="p-1.5 rounded-xl text-xs font-bold transition-all text-red-600 hover:bg-red-50"
-                                  title="Delete User"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
+                                {canManageSensitive && (
+                                  <button
+                                    onClick={() => handleDeleteUser(u._id)}
+                                    className="p-1.5 rounded-xl text-xs font-bold transition-all text-red-600 hover:bg-red-50"
+                                    title="Delete User"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -3738,7 +3838,7 @@ const AdminPanelContent: React.FC = () => {
 
           {/* DOCTORS MANAGEMENT VIEW */}
           {activeView === 'doctors-management' && (
-            <AdminExtDashboard apiUrl={apiUrl} token={token} defaultTab="doctors" onLaunchDoctorPortal={handleLaunchDoctorPortal} />
+            <AdminExtDashboard apiUrl={apiUrl} token={token} defaultTab="doctors" onLaunchDoctorPortal={canManageSensitive ? handleLaunchDoctorPortal : undefined} />
           )}
 
           {/* VENDORS MANAGEMENT VIEW */}
@@ -3775,6 +3875,8 @@ const AdminPanelContent: React.FC = () => {
                         type="number" min="0" max="100" required
                         value={paymentConfig.shopDiscountPercentage !== undefined ? paymentConfig.shopDiscountPercentage : 0}
                         onChange={(e) => setPaymentConfig({ ...paymentConfig, shopDiscountPercentage: parseInt(e.target.value) || 0 })}
+                        readOnly={!canManageSensitive}
+                        title={!canManageSensitive ? 'Only Admins can change prices and fees' : undefined}
                         placeholder="0" className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-white"
                       />
                     </div>
@@ -3784,6 +3886,8 @@ const AdminPanelContent: React.FC = () => {
                         type="number" min="0" step="0.01" required
                         value={paymentConfig.shopShippingFee !== undefined ? paymentConfig.shopShippingFee : 0}
                         onChange={(e) => setPaymentConfig({ ...paymentConfig, shopShippingFee: parseFloat(e.target.value) || 0 })}
+                        readOnly={!canManageSensitive}
+                        title={!canManageSensitive ? 'Only Admins can change prices and fees' : undefined}
                         placeholder="0" className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-white"
                       />
                     </div>
@@ -4360,7 +4464,7 @@ const AdminPanelContent: React.FC = () => {
 
           {/* VIEW 6: PUSH NOTIFICATION SENDER AND SCHEDULER */}
           {activeView === 'notifications' && (
-            <NotificationsView apiUrl={apiUrl} token={token} />
+            <NotificationsView apiUrl={apiUrl} token={token} canBroadcast={canManageSensitive} />
           )}
 
           {/* VIEW 6.1: FAQS */}
@@ -4536,7 +4640,9 @@ const AdminPanelContent: React.FC = () => {
                                 type="checkbox"
                                 checked={paymentConfig.enablePayments}
                                 onChange={(e) => setPaymentConfig({ ...paymentConfig, enablePayments: e.target.checked })}
-                                className="h-4 w-4 text-primary rounded border-slate-300 focus:ring-primary"
+                                disabled={!canManageSensitive}
+                                title={!canManageSensitive ? 'Only Admins can change Razorpay settings' : undefined}
+                                className="h-4 w-4 disabled:opacity-50 text-primary rounded border-slate-300 focus:ring-primary"
                               />
                               <span>Enable Live Razorpay checkout</span>
                             </label>
@@ -4549,7 +4655,9 @@ const AdminPanelContent: React.FC = () => {
                                 type="checkbox"
                                 checked={!paymentConfig.isSandbox}
                                 onChange={(e) => setPaymentConfig({ ...paymentConfig, isSandbox: !e.target.checked })}
-                                className="h-4 w-4 text-primary rounded border-slate-300 focus:ring-primary"
+                                disabled={!canManageSensitive}
+                                title={!canManageSensitive ? 'Only Admins can change Razorpay settings' : undefined}
+                                className="h-4 w-4 disabled:opacity-50 text-primary rounded border-slate-300 focus:ring-primary"
                               />
                               <span>Production Live Gateway Mode</span>
                             </label>
@@ -4621,6 +4729,8 @@ const AdminPanelContent: React.FC = () => {
                               required
                               value={paymentConfig.gstPercentage !== undefined ? paymentConfig.gstPercentage : 18}
                               onChange={(e) => setPaymentConfig({ ...paymentConfig, gstPercentage: parseInt(e.target.value) || 0 })}
+                        readOnly={!canManageSensitive}
+                        title={!canManageSensitive ? 'Only Admins can change prices and fees' : undefined}
                               placeholder="18"
                               className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-white"
                             />
@@ -4656,7 +4766,9 @@ const AdminPanelContent: React.FC = () => {
                               value={paymentConfig.askMitoQuestionFee !== undefined ? paymentConfig.askMitoQuestionFee : 100}
                               onChange={(e) => setPaymentConfig({ ...paymentConfig, askMitoQuestionFee: parseFloat(e.target.value) || 0 })}
                               placeholder="100"
-                              className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-white"
+                              readOnly={!canManageSensitive}
+                              title={!canManageSensitive ? 'Only Admins can change the Ask Mito fee' : undefined}
+                              className={`w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold ${!canManageSensitive ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : 'bg-white'}`}
                             />
                             <p className="text-[10px] text-slate-400 font-semibold mt-1">Fee per question (Default ₹100).</p>
                           </div>
@@ -4668,23 +4780,34 @@ const AdminPanelContent: React.FC = () => {
                               <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Razorpay Key ID</label>
                               <input
                                 type="text"
-                                required
+                                required={canManageSensitive}
+                                readOnly={!canManageSensitive}
                                 value={paymentConfig.razorpayKeyId || ''}
                                 onChange={(e) => setPaymentConfig({ ...paymentConfig, razorpayKeyId: e.target.value })}
                                 placeholder="rzp_test_..."
-                                className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold"
+                                className={`w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold ${!canManageSensitive ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : ''}`}
                               />
                             </div>
                             <div>
                               <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Razorpay Key Secret</label>
                               <input
                                 type="password"
-                                required
-                                value={paymentConfig.razorpayKeySecret || ''}
+                                autoComplete="new-password"
+                                // A secret is already stored (API returns it masked): blank = keep it
+                                required={canManageSensitive && !paymentConfig.hasRazorpayKeySecret && !isMaskedSecret(paymentConfig.razorpayKeySecret)}
+                                readOnly={!canManageSensitive}
+                                value={isMaskedSecret(paymentConfig.razorpayKeySecret) ? '' : (paymentConfig.razorpayKeySecret || '')}
                                 onChange={(e) => setPaymentConfig({ ...paymentConfig, razorpayKeySecret: e.target.value })}
-                                placeholder="••••••••••••"
-                                className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold"
+                                placeholder={
+                                  paymentConfig.hasRazorpayKeySecret || isMaskedSecret(paymentConfig.razorpayKeySecret)
+                                    ? `Saved (${isMaskedSecret(paymentConfig.razorpayKeySecret) ? paymentConfig.razorpayKeySecret : '••••'}) - leave blank to keep`
+                                    : 'Enter Razorpay key secret'
+                                }
+                                className={`w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold ${!canManageSensitive ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : ''}`}
                               />
+                              {!canManageSensitive && (
+                                <p className="text-[11px] text-slate-500 font-semibold mt-1">Razorpay settings can only be changed by an Admin.</p>
+                              )}
                             </div>
                           </div>
                         )}
@@ -5083,7 +5206,7 @@ const AdminPanelContent: React.FC = () => {
                               </td>
                               <td className="px-6 py-4 text-center">
                                 <div className="flex justify-center space-x-2">
-                                  {tx.status === 'success' && (
+                                  {tx.status === 'success' && canManageSensitive && (
                                     <button
                                       onClick={() => {
                                         setSelectedTx(tx);
@@ -5094,7 +5217,7 @@ const AdminPanelContent: React.FC = () => {
                                       Refund
                                     </button>
                                   )}
-                                  {tx.subscriptionId && (
+                                  {tx.subscriptionId && canManageSensitive && (
                                     <>
                                       <button
                                         onClick={() => {
@@ -6562,6 +6685,7 @@ const AdminPanelContent: React.FC = () => {
                                 View full payment records, promo coupons used, Razorpay transaction IDs, grant complimentary membership, or cancel access.
                               </p>
                             </div>
+                            {canManageSensitive && (
                             <button
                               type="button"
                               onClick={() => {
@@ -6593,6 +6717,7 @@ const AdminPanelContent: React.FC = () => {
                             <Plus className="w-3.5 h-3.5" />
                             <span>Grant / Extend Subscription</span>
                           </button>
+                            )}
                         </div>
 
                         {/* Active Subscription Overview Card */}
@@ -6637,7 +6762,7 @@ const AdminPanelContent: React.FC = () => {
                                   </h3>
                                 </div>
 
-                                {activeSub && (
+                                {activeSub && canManageSensitive && (
                                   <button
                                     type="button"
                                     onClick={() => handleAdminCancelSubscription(selectedUserActivity.user._id, false, 'Cancelled from Patient Details view')}

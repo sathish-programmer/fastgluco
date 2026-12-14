@@ -64,7 +64,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           return (
             <div
               key={toast.id}
-              className={`flex items-start justify-between p-4 rounded-2xl border ${borderColor} ${bgColor} backdrop-blur-md shadow-lg pointer-events-auto transition-all duration-300 animate-slide-in`}
+              className={`flex items-start justify-between p-4 rounded-2xl border ${borderColor} ${bgColor} shadow-lg pointer-events-auto transition-all duration-300 animate-slide-in`}
             >
               <div className="flex items-start space-x-3">
                 {icon}

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useVisiblePolling } from '../hooks/useVisiblePolling';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -17,8 +18,10 @@ import {
   Lock,
   Trash2,
   Calendar,
-  Sparkles,
-  ArrowRight
+  ArrowRight,
+  Upload,
+  Download,
+  FileBarChart
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { apiFetch } from '../utils/apiFetch';
@@ -31,6 +34,13 @@ interface ReportsProps {
 import { Capacitor } from '@capacitor/core';
 import { downloadFile } from '../utils/fileDownloader';
 
+// Client-side upload limit and processing-poll tuning
+const MAX_REPORT_UPLOAD_BYTES = 15 * 1024 * 1024;
+const POLL_INITIAL_MS = 3000;
+const POLL_MAX_MS = 30000;
+const POLL_BACKOFF_FACTOR = 1.5;
+const POLL_MAX_DURATION_MS = 10 * 60 * 1000;
+
 export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) => {
   const { token, apiUrl, branding } = useAuth();
   const { t } = useLanguage();
@@ -41,6 +51,8 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [history, setHistory] = useState<any[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState(false);
   const [reprocessingId, setReprocessingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [downloadingReportId, setDownloadingReportId] = useState<string | null>(null);
@@ -55,11 +67,30 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
     fetchHistory();
   }, [token]);
 
-  // Auto-poll history if any report is currently processing in background
+  // Auto-poll history while any report is processing in the background. Polling pauses when
+  // the app is hidden, backs off from 3s to 30s, and gives up after 10 minutes.
+  const processingKey = history
+    .filter((r: any) => r.status === 'Processing')
+    .map((r: any) => r._id)
+    .join(',');
+  const [pollIntervalMs, setPollIntervalMs] = useState<number>(POLL_INITIAL_MS);
+  const [pollTimedOut, setPollTimedOut] = useState<boolean>(false);
+  const pollStartedAtRef = useRef<number>(0);
+
   useEffect(() => {
-    const hasProcessing = history.some((r: any) => r.status === 'Processing');
-    if (hasProcessing && token) {
-      const interval = setInterval(async () => {
+    // New set of processing reports: restart the polling window
+    pollStartedAtRef.current = Date.now();
+    setPollIntervalMs(POLL_INITIAL_MS);
+    setPollTimedOut(false);
+  }, [processingKey]);
+
+  const pollProcessingReports = async () => {
+    if (!token) return;
+    if (Date.now() - pollStartedAtRef.current > POLL_MAX_DURATION_MS) {
+      setPollTimedOut(true);
+      return;
+    }
+    setPollIntervalMs((prev) => Math.min(Math.round(prev * POLL_BACKOFF_FACTOR), POLL_MAX_MS));
         try {
           const res = await apiFetch(`${apiUrl}/reports`, {
             headers: { 'Authorization': `Bearer ${token}` }
@@ -82,31 +113,41 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
 
                   let msgText = '';
                   if (count > 0) {
-                    msgText = `Successfully loaded ${count} glucose readings from "${updated.fileName}".`;
+                    msgText = t('reportsUpload.loadedReadings', { count, file: updated.fileName }, `Successfully loaded ${count} glucose readings from "${updated.fileName}".`);
                   } else if (hasSummary) {
-                    msgText = `Successfully imported LibreView AGP pattern & summary metrics from "${updated.fileName}".`;
+                    msgText = t('reportsUpload.importedAgp', { file: updated.fileName }, `Successfully imported LibreView AGP pattern & summary metrics from "${updated.fileName}".`);
                   } else {
-                    msgText = `Successfully processed "${updated.fileName}".`;
+                    msgText = t('reportsUpload.processed', { file: updated.fileName }, `Successfully processed "${updated.fileName}".`);
                   }
 
                   showToast(msgText, 'success');
                   setMessage({ text: msgText, isError: false });
                 } else if (updated && updated.status === 'Failed') {
-                  showToast(`Report processing failed: ${updated.errorMessage || 'Parsing error'}`, 'error');
-                  setMessage({ text: `Failed: ${updated.errorMessage || 'Parsing error'}`, isError: true });
+                  const reason = updated.errorMessage || t('reportsUpload.parsingError', 'Parsing error');
+                  showToast(t('reportsUpload.processingFailedToast', { reason }, `Report processing failed: ${reason}`), 'error');
+                  setMessage({ text: t('reportsUpload.failedPrefix', { reason }, `Failed: ${reason}`), isError: true });
                 }
               }
             });
             setHistory(newHistory);
           }
         } catch (_) {}
-      }, 3000);
-      return () => clearInterval(interval);
-    }
-  }, [history, token]);
+  };
+
+  useVisiblePolling(
+    pollProcessingReports,
+    pollIntervalMs,
+    !!processingKey && !!token && !pollTimedOut,
+    { immediate: false }
+  );
 
   const fetchHistory = async () => {
-    if (!token) return;
+    if (!token) {
+      setHistoryLoading(false);
+      return;
+    }
+    setHistoryLoading(true);
+    setHistoryError(false);
     try {
       const response = await apiFetch(`${apiUrl}/reports`, {
         headers: { 'Authorization': `Bearer ${token}` }
@@ -129,9 +170,14 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
           localStorage.removeItem('mito_has_cgm_reports');
         }
         setShowUpgradePrompt(false);
+      } else {
+        setHistoryError(true);
       }
     } catch (err) {
       console.error('Error fetching upload history:', err);
+      setHistoryError(true);
+    } finally {
+      setHistoryLoading(false);
     }
   };
 
@@ -144,6 +190,15 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
   const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!file || !token) return;
+
+    if (file.size > MAX_REPORT_UPLOAD_BYTES) {
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+      const maxMb = MAX_REPORT_UPLOAD_BYTES / (1024 * 1024);
+      const text = t('reportsUpload.fileTooLarge', { size: sizeMb, max: maxMb }, `This file is too large (${sizeMb} MB). Please upload a report smaller than ${maxMb} MB.`);
+      showToast(text, 'error');
+      setMessage({ text, isError: true });
+      return;
+    }
 
     setUploading(true);
     setMessage(null);
@@ -166,9 +221,10 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         return;
       }
 
-      const data = await response.json();
+      // Proxies can answer with HTML (e.g. 413 Request Entity Too Large): never let JSON parsing mask the status
+      const data = await response.json().catch(() => null);
 
-      if (response.ok) {
+      if (response.ok && data) {
         const pointReadingsCount = data.readingsCount || 0;
         const reportObj = data.report || {};
         const hasSummaryData = !!(
@@ -181,11 +237,11 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
 
         let msgText = '';
         if (pointReadingsCount > 0) {
-          msgText = `Successfully loaded ${pointReadingsCount} glucose readings from "${file.name}".`;
+          msgText = t('reportsUpload.loadedReadings', { count: pointReadingsCount, file: file.name }, `Successfully loaded ${pointReadingsCount} glucose readings from "${file.name}".`);
         } else if (hasSummaryData) {
-          msgText = `Successfully imported LibreView AGP pattern & summary metrics from "${file.name}".`;
+          msgText = t('reportsUpload.importedAgp', { file: file.name }, `Successfully imported LibreView AGP pattern & summary metrics from "${file.name}".`);
         } else {
-          msgText = `Successfully processed "${file.name}".`;
+          msgText = t('reportsUpload.processed', { file: file.name }, `Successfully processed "${file.name}".`);
         }
         
         showToast(msgText, 'success');
@@ -206,12 +262,19 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         const fileInput = document.getElementById('report-input') as HTMLInputElement;
         if (fileInput) fileInput.value = '';
         fetchHistory();
+      } else if (response.status === 413) {
+        const maxMb = MAX_REPORT_UPLOAD_BYTES / (1024 * 1024);
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+        throw new Error(data?.message || t('reportsUpload.fileTooLarge', { size: sizeMb, max: maxMb }, `This file is too large (${sizeMb} MB). Please upload a report smaller than ${maxMb} MB.`));
+      } else if (!data) {
+        throw new Error(t('reportsUpload.uploadFailedStatus', { status: response.status }, `Upload failed (error ${response.status}). Please try again.`));
       } else {
-        throw new Error(data.message || data.error || 'Failed to parse file.');
+        throw new Error(data.message || data.error || t('reportsUpload.failedToParse', 'Failed to parse file.'));
       }
     } catch (err: any) {
-      showToast(err.message || 'Error occurred during parsing.', 'error');
-      setMessage({ text: err.message || 'Error occurred during parsing.', isError: true });
+      const errText = err.message || t('reportsUpload.errorDuringParsing', 'Error occurred during parsing.');
+      showToast(errText, 'error');
+      setMessage({ text: errText, isError: true });
     } finally {
       setUploading(false);
     }
@@ -318,36 +381,43 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
     }
   };
 
+  const cardCls = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]';
+  const processedCount = history.filter((r: any) => r.status === 'Processed').length;
+  const processingCount = history.filter((r: any) => r.status === 'Processing').length;
+  const failedCount = history.filter((r: any) => r.status === 'Failed').length;
+
   if (showUpgradePrompt) {
     return (
       <motion.div 
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="pb-24 pt-12 px-6 max-w-5xl mx-auto bg-white dark:bg-slate-950 min-h-[80vh] flex flex-col items-center justify-center text-center"
+        className="pb-24 pt-12 px-6 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-[80vh] flex flex-col items-center justify-center text-center"
       >
-        <div className="h-16 w-16 bg-blue-50 dark:bg-indigo-900/30 text-primary dark:text-indigo-400 rounded-full flex items-center justify-center mb-4 shadow-soft">
-          <CreditCard className="h-8 w-8" />
+        <div className={`${cardCls} p-6 w-full max-w-sm flex flex-col items-center`}>
+          <div className="h-12 w-12 bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 rounded-xl flex items-center justify-center mb-4">
+            <CreditCard className="h-6 w-6" />
+          </div>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{isIOSAppStoreBlocked ? t('reports.featureUnavailable', 'Feature Unavailable') : t('reports.premiumFeatureLocked', 'Premium Feature Locked')}</h3>
+          <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mt-1.5 mb-5">
+            {isIOSAppStoreBlocked
+              ? t('reports.featureUnavailableIOS', 'This feature is currently unavailable on iOS.')
+              : t('reports.cgmPlanRequired', 'CGM Report Upload requires an active Basic or Premium Plan. Unlock unlimited uploads, analysis, and custom alerts.')
+            }
+          </p>
+          {!isIOSAppStoreBlocked && (
+            <button
+              onClick={() => {
+                if (onNavigateToTab) {
+                  onNavigateToTab('Subscription');
+                }
+              }}
+              className="w-full h-11 px-5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap truncate"
+            >
+              {t('reports.viewSubscriptionPlans', 'View Subscription Plans')}
+            </button>
+          )}
         </div>
-        <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">{isIOSAppStoreBlocked ? t('reports.featureUnavailable', 'Feature Unavailable') : t('reports.premiumFeatureLocked', 'Premium Feature Locked')}</h3>
-        <p className="text-xs text-slate-400 dark:text-slate-500 font-semibold max-w-xs mt-2 mb-6">
-          {isIOSAppStoreBlocked
-            ? t('reports.featureUnavailableIOS', 'This feature is currently unavailable on iOS.')
-            : t('reports.cgmPlanRequired', 'CGM Report Upload requires an active Basic or Premium Plan. Unlock unlimited uploads, analysis, and custom alerts.')
-          }
-        </p>
-        {!isIOSAppStoreBlocked && (
-          <button
-            onClick={() => {
-              if (onNavigateToTab) {
-                onNavigateToTab('Subscription');
-              }
-            }}
-            className="bg-primary hover:bg-primary/95 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-2xl shadow-soft transition-all"
-          >
-            {t('reports.viewSubscriptionPlans', 'View Subscription Plans')}
-          </button>
-        )}
       </motion.div>
     );
   }
@@ -357,48 +427,75 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="pb-36 pt-4 px-4 max-w-5xl mx-auto bg-slate-50/70 dark:bg-slate-950/70 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100"
+      className="pb-36 pt-4 px-4 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100"
     >
+      {/* Page header */}
       <motion.div 
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.4 }}
-        className="mb-6 flex items-center justify-between"
+        className="mb-5 flex items-start justify-between gap-3"
       >
-        <div>
-          <h2 className="text-xl font-bold text-slate-850 dark:text-slate-100">{t('reports.title')}</h2>
-          <p className="text-xs text-slate-400 dark:text-slate-500 font-semibold mt-1">
-            {t('reports.uploadHint')}
-          </p>
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center shrink-0">
+            <FileText className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100 leading-tight">{t('reports.title')}</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              {t('reports.uploadHint')}
+            </p>
+          </div>
         </div>
         <button
           onClick={fetchHistory}
-          className="p-2 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl transition-all text-slate-500 shadow-sm hover:bg-slate-50"
+          className="h-10 w-10 shrink-0 flex items-center justify-center bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-xl transition-colors text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
           title={t('common.refresh')}
         >
           <RefreshCw className="h-4 w-4" />
         </button>
       </motion.div>
 
+      {/* Summary tiles */}
+      <div className="grid grid-cols-3 gap-2.5 mb-5">
+        <div className="rounded-2xl border p-3 bg-blue-50/70 border-blue-200/80 dark:bg-blue-500/10 dark:border-blue-500/25">
+          <p className="text-xs font-medium text-blue-700 dark:text-blue-300 truncate">{t('reports.summaryTotal', 'Reports')}</p>
+          <p className="text-2xl font-semibold text-slate-900 dark:text-slate-100 mt-1 leading-none">{history.length}</p>
+        </div>
+        <div className="rounded-2xl border p-3 bg-emerald-50/70 border-emerald-200/80 dark:bg-emerald-500/10 dark:border-emerald-500/25">
+          <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300 truncate">{t('reports.summaryProcessed', 'Processed')}</p>
+          <p className="text-2xl font-semibold text-slate-900 dark:text-slate-100 mt-1 leading-none">{processedCount}</p>
+        </div>
+        <div className={`rounded-2xl border p-3 ${failedCount > 0 ? 'bg-rose-50/70 border-rose-200/80 dark:bg-rose-500/10 dark:border-rose-500/25' : 'bg-amber-50/70 border-amber-200/80 dark:bg-amber-500/10 dark:border-amber-500/25'}`}>
+          <p className={`text-xs font-medium truncate ${failedCount > 0 ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'}`}>
+            {failedCount > 0 ? t('reports.failed', 'Failed') : t('reports.processing', 'Processing')}
+          </p>
+          <p className="text-2xl font-semibold text-slate-900 dark:text-slate-100 mt-1 leading-none">{failedCount > 0 ? failedCount : processingCount}</p>
+        </div>
+      </div>
+
+      {/* Upload card */}
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2, duration: 0.4 }}
-        className="bg-white dark:bg-slate-900 shadow-[0_12px_24px_rgba(0,0,0,0.02)] rounded-3xl p-5 mb-8 border border-slate-100 dark:border-slate-800 relative"
+        className={`${cardCls} p-4 mb-5 relative overflow-hidden`}
       >
         {!features?.unlimitedReports && (
-          <div className="absolute inset-0 z-10 bg-white/70 dark:bg-slate-900/80 backdrop-blur-[1.5px] rounded-3xl flex flex-col items-center justify-center p-4">
-            <div className="bg-white dark:bg-slate-800 p-5 rounded-3xl shadow-[0_12px_30px_rgba(0,0,0,0.05)] text-center max-w-xs border border-slate-100 dark:border-slate-700/80">
-              <Lock className="h-7 w-7 text-amber-500 mx-auto mb-2" />
-              <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">{isIOSAppStoreBlocked ? t('reports.featureUnavailable', 'Feature Unavailable') : t('reports.premiumFeature', 'Premium Feature')}</h4>
-              <p className="text-xs text-slate-450 dark:text-slate-400 font-semibold mb-3">
+          <div className="absolute inset-0 z-10 bg-white/90 dark:bg-slate-900/95 rounded-2xl flex flex-col items-center justify-center p-4">
+            <div className="text-center max-w-xs flex flex-col items-center">
+              <div className="h-10 w-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center mb-2.5">
+                <Lock className="h-5 w-5" />
+              </div>
+              <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1">{isIOSAppStoreBlocked ? t('reports.featureUnavailable', 'Feature Unavailable') : t('reports.premiumFeature', 'Premium Feature')}</h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
                 {isIOSAppStoreBlocked ? t('reports.featureUnavailableIOS', 'This feature is currently unavailable on iOS.') : t('reports.upgradePlanToImport', 'Upgrade to a premium plan to import new CGM reports.')}
               </p>
               {!isIOSAppStoreBlocked && (
                 <button
                   type="button"
                   onClick={() => setShowUpgradePrompt(true)}
-                  className="bg-primary hover:bg-primary/95 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-soft transition-all"
+                  className="h-10 px-5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
                 >
                   {t('reports.upgradePlanBtn', 'Upgrade Plan')}
                 </button>
@@ -406,10 +503,18 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
             </div>
           </div>
         )}
-        <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-3">{t('reports.uploadCgmData')}</h3>
+        <div className="flex items-center gap-3 mb-3">
+          <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center shrink-0">
+            <Upload className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{t('reports.uploadCgmData')}</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t('reports.supportsCsvPdf', 'Supports CSV & PDF exports')}</p>
+          </div>
+        </div>
         
-        <form onSubmit={handleUploadSubmit} className="space-y-4">
-          <div className="relative group cursor-pointer border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl bg-slate-50/50 dark:bg-slate-800/50 p-6 transition-all hover:bg-slate-100/50 dark:hover:bg-slate-800 hover:border-primary/50 text-center flex flex-col items-center justify-center">
+        <form onSubmit={handleUploadSubmit} className="space-y-3">
+          <div className="relative cursor-pointer border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800/50 px-4 py-6 transition-colors hover:bg-blue-50/50 dark:hover:bg-slate-800 hover:border-primary/50 text-center flex flex-col items-center justify-center">
             <input
               id="report-input"
               type="file"
@@ -418,31 +523,33 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
               disabled={uploading}
             />
-            <div className="flex flex-col items-center">
-              <FileUp className="h-8 w-8 text-primary dark:text-primary-light mb-2.5" />
+            <div className="flex flex-col items-center min-w-0 w-full">
+              <div className="h-10 w-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700 text-primary dark:text-blue-300 flex items-center justify-center mb-2.5">
+                <FileUp className="h-5 w-5" />
+              </div>
               {file ? (
-                <div className="text-sm font-semibold text-slate-700 dark:text-slate-200 max-w-xs truncate">
+                <div className="text-sm font-medium text-slate-800 dark:text-slate-200 max-w-full truncate">
                   {file.name}
                 </div>
               ) : (
                 <>
-                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{t('reports.dragAndDrop')}</span>
-                  <span className="text-[10px] text-slate-400 font-semibold mt-1">Supports CSV & PDF exports</span>
+                  <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{t('reports.dragAndDrop')}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t('reports.supportsCsvPdf', 'Supports CSV & PDF exports')}</span>
                 </>
               )}
             </div>
           </div>
 
           {message && (
-            <div className={`p-4 text-xs font-semibold rounded-2xl border flex items-start gap-3 shadow-xs transition-all ${
+            <div className={`p-3 text-[13px] rounded-xl border flex items-start gap-2.5 ${
               message.isError 
-                ? 'bg-rose-50/90 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/50' 
-                : 'bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/50'
+                ? 'bg-rose-50/70 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-500/25' 
+                : 'bg-emerald-50/70 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/25'
             }`}>
-              <div className={`p-1.5 rounded-xl shrink-0 ${message.isError ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'}`}>
+              <div className="shrink-0 pt-0.5">
                 {message.isError ? <AlertCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
               </div>
-              <div className="flex-1 pt-0.5 leading-relaxed">
+              <div className="flex-1 leading-relaxed min-w-0 break-words">
                 {message.text}
               </div>
             </div>
@@ -451,15 +558,18 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
           <button
             type="submit"
             disabled={!file || uploading}
-            className="w-full bg-primary hover:bg-primary/95 dark:bg-primary-dark text-white font-bold text-xs py-3 rounded-2xl transition-all shadow-soft flex items-center justify-center disabled:opacity-50 cursor-pointer"
+            className="w-full h-11 px-4 bg-primary hover:bg-primary-dark text-white font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             {uploading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                {t('common.loading')}
+                <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+                <span className="truncate">{t('common.loading')}</span>
               </>
             ) : (
-              t('reports.uploadCgmData')
+              <>
+                <Upload className="h-4 w-4 shrink-0" />
+                <span className="truncate">{t('reports.uploadCgmData')}</span>
+              </>
             )}
           </button>
         </form>
@@ -471,19 +581,25 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25, duration: 0.4 }}
-        className="bg-gradient-to-br from-blue-50 to-indigo-50/60 dark:from-slate-900 dark:to-indigo-950/30 p-5 rounded-3xl border border-blue-200/80 dark:border-indigo-900/50 shadow-sm mb-6"
+        className={`${cardCls} p-4 mb-5`}
       >
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[10px] font-black uppercase tracking-wider text-blue-700 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/50 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-            <Sparkles className="h-3 w-3 fill-current" />
-            {t('reports.clinicalExport', 'Clinical Export')}
-          </span>
-          <span className="text-[10px] font-bold text-slate-400">{t('reports.onePagePdf', '1-Page PDF')}</span>
+        <div className="flex items-start gap-3 mb-3">
+          <div className="h-10 w-10 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 flex items-center justify-center shrink-0">
+            <FileBarChart className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 flex-wrap mb-1">
+              <span className="text-[11px] font-medium text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">
+                {t('reports.clinicalExport', 'Clinical Export')}
+              </span>
+              <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">{t('reports.onePagePdf', '1-Page PDF')}</span>
+            </div>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+              {t('reports.doctorSummaryTitle', 'Doctor & Dietician Consultation Summary')}
+            </h3>
+          </div>
         </div>
-        <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 tracking-tight mb-1">
-          {t('reports.doctorSummaryTitle', 'Doctor & Dietician Consultation Summary')}
-        </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-4 leading-relaxed">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
           {t('reports.doctorSummaryDesc', 'One-click clinical overview combining 14-day Time-in-Range (TIR), average blood glucose, and daily habit defense adherence.')}
         </p>
         <button
@@ -492,15 +608,15 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
             handleDownloadUserReport('week');
           }}
           disabled={isGeneratingUserReport}
-          className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-black py-3 px-4 rounded-2xl shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
+          className="w-full h-11 px-4 bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap min-w-0"
         >
           {isGeneratingUserReport ? (
-            <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+            <Loader2 className="h-4 w-4 animate-spin shrink-0" />
           ) : (
-            <FileText className="h-4 w-4" />
+            <Download className="h-4 w-4 shrink-0" />
           )}
-          <span>{isGeneratingUserReport ? t('sub.generatingPdf', 'Generating PDF...') : t('reports.exportDoctorSummaryPdf', 'Export 1-Page Doctor Summary PDF')}</span>
-          {!isGeneratingUserReport && <ArrowRight className="h-3.5 w-3.5" />}
+          <span className="truncate">{isGeneratingUserReport ? t('sub.generatingPdf', 'Generating PDF...') : t('reports.exportDoctorSummaryPdf', 'Export 1-Page Doctor Summary PDF')}</span>
+          {!isGeneratingUserReport && <ArrowRight className="h-4 w-4 shrink-0" />}
         </button>
       </motion.div>
 
@@ -509,78 +625,85 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3, duration: 0.4 }}
-        className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-[0_12px_24px_rgba(0,0,0,0.02)] mb-6"
+        className={`${cardCls} p-4 mb-5`}
       >
-        <h3 className="text-[10px] font-bold text-slate-450 dark:text-slate-400 uppercase tracking-wider mb-2 flex items-center space-x-1.5">
-          <DownloadCloud className="h-4 w-4 text-primary dark:text-primary-light" />
-          <span>{t('reports.exportCustomPdf', 'Export Custom Health Summary PDF')}</span>
-        </h3>
-        <p className="text-xs text-slate-400 font-semibold mb-4">
-          {t('reports.exportCustomDesc', 'Generate a comprehensive PDF report with your matched food and glucose trends over custom date ranges.')}
-        </p>
-        {/* Quick range pills */}
-        <div className="flex flex-wrap gap-2 mb-3">
-          {[
-            { label: t('reports.todayPill', 'Today'), value: 'day' },
-            { label: t('reports.last7Days', 'Last 7 Days'), value: 'week' },
-            { label: t('reports.last30Days', 'Last 30 Days'), value: 'month' },
-            { label: t('reports.allTime', 'All Time'), value: 'all' },
-            { label: t('reports.custom', 'Custom'), value: 'custom' },
-          ].map(({ label, value }) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => { setExportRange(value); if (value !== 'custom') { setExportCustomFrom(''); setExportCustomTo(''); } }}
-              className={`px-3 py-1.5 rounded-xl text-[10px] font-bold border transition-all ${
-                exportRange === value
-                  ? 'bg-primary text-white border-primary shadow-sm'
-                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-primary hover:text-primary'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="flex items-start gap-3 mb-3">
+          <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center shrink-0">
+            <DownloadCloud className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">{t('reports.exportCustomPdf', 'Export Custom Health Summary PDF')}</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+              {t('reports.exportCustomDesc', 'Generate a comprehensive PDF report with your matched food and glucose trends over custom date ranges.')}
+            </p>
+          </div>
+        </div>
+        {/* Range segmented control */}
+        <div className="-mx-1 px-1 overflow-x-auto mb-3">
+          <div className="inline-flex min-w-full p-1 gap-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+            {[
+              { label: t('reports.todayPill', 'Today'), value: 'day' },
+              { label: t('reports.last7Days', 'Last 7 Days'), value: 'week' },
+              { label: t('reports.last30Days', 'Last 30 Days'), value: 'month' },
+              { label: t('reports.allTime', 'All Time'), value: 'all' },
+              { label: t('reports.custom', 'Custom'), value: 'custom' },
+            ].map(({ label, value }) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => { setExportRange(value); if (value !== 'custom') { setExportCustomFrom(''); setExportCustomTo(''); } }}
+                className={`flex-1 h-8 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                  exportRange === value
+                    ? 'bg-white dark:bg-slate-900 text-primary dark:text-blue-300 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Custom date range */}
         {exportRange === 'custom' && (
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 mb-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5">
-            <div className="flex items-center gap-1.5 flex-1 min-w-[120px]">
-              <Calendar className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">{t('reports.from', 'From')}</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+            <label className="flex items-center gap-2 h-11 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl min-w-0">
+              <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">{t('reports.from', 'From')}</span>
               <input
                 type="date"
                 value={exportCustomFrom}
                 max={exportCustomTo || getTodayStr()}
                 onChange={(e) => setExportCustomFrom(e.target.value)}
-                className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-transparent focus:outline-none border-none cursor-pointer flex-1 min-w-0"
+                className="text-sm text-slate-800 dark:text-slate-200 bg-transparent focus:outline-none border-none cursor-pointer flex-1 min-w-0"
               />
-            </div>
-            <div className="flex items-center gap-1.5 flex-1 min-w-[120px]">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">{t('reports.to', 'To')}</span>
+            </label>
+            <label className="flex items-center gap-2 h-11 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl min-w-0">
+              <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">{t('reports.to', 'To')}</span>
               <input
                 type="date"
                 value={exportCustomTo}
                 min={exportCustomFrom}
                 max={getTodayStr()}
                 onChange={(e) => setExportCustomTo(e.target.value)}
-                className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-transparent focus:outline-none border-none cursor-pointer flex-1 min-w-0"
+                className="text-sm text-slate-800 dark:text-slate-200 bg-transparent focus:outline-none border-none cursor-pointer flex-1 min-w-0"
               />
-            </div>
+            </label>
           </div>
         )}
 
         <button
           onClick={() => handleDownloadUserReport()}
           disabled={isGeneratingUserReport}
-          className="w-full bg-primary hover:bg-primary/95 dark:bg-primary-dark disabled:opacity-50 text-white text-xs font-bold px-5 py-2.5 rounded-2xl shadow-soft transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+          className="w-full h-11 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 text-slate-800 dark:text-slate-100 text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
         >
           {isGeneratingUserReport ? (
-            <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent" />
+            <Loader2 className="h-4 w-4 animate-spin shrink-0 text-primary" />
           ) : (
-            <FileText className="h-3.5 w-3.5" />
+            <Download className="h-4 w-4 shrink-0 text-primary dark:text-blue-300" />
           )}
-          <span>{isGeneratingUserReport ? t('sub.generatingPdf', 'Generating PDF...') : t('reports.downloadPdf', 'Download PDF')}</span>
+          <span className="truncate">{isGeneratingUserReport ? t('sub.generatingPdf', 'Generating PDF...') : t('reports.downloadPdf', 'Download PDF')}</span>
         </button>
       </motion.div>
 
@@ -590,94 +713,132 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4, duration: 0.4 }}
       >
-        <div className="flex items-center space-x-2 mb-4">
-          <History className="h-4 w-4 text-slate-400" />
-          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">{t('reports.reportHistory', 'Report History')}</h3>
+        <div className="flex items-end justify-between gap-2 mb-3 px-0.5">
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t('reports.reportHistory', 'Report History')}</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t('reports.historyCaption', 'Your uploaded CGM files')}</p>
+          </div>
+          <History className="h-4 w-4 text-slate-400 shrink-0 mb-0.5" />
         </div>
 
-        <div className="space-y-3.5">
-          {history.length === 0 ? (
-            <div className="text-center p-8 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl text-xs font-semibold text-slate-400 shadow-[0_12px_24px_rgba(0,0,0,0.02)]">
-              {t('reports.noReportsYet', 'No reports uploaded yet.')}
+        {history.length === 0 && historyLoading ? (
+          <div className={`${cardCls} divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden`} aria-busy="true">
+            {[0, 1, 2].map(i => (
+              <div key={i} className="flex items-center gap-3 px-4 py-3 min-h-[3.5rem] animate-pulse">
+                <div className="h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 shrink-0" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="h-3 w-2/3 rounded bg-slate-100 dark:bg-slate-800" />
+                  <div className="h-2.5 w-1/3 rounded bg-slate-100 dark:bg-slate-800" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : history.length === 0 && historyError ? (
+          <div className={`${cardCls} p-6 flex flex-col items-center text-center`}>
+            <div className="h-12 w-12 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 flex items-center justify-center mb-3">
+              <AlertCircle className="h-6 w-6" />
             </div>
-          ) : (
-            history.map((report) => (
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+              {t('reports.historyLoadFailed', "Couldn't load your reports.")}
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">{t('reports.historyLoadFailedCaption', 'Check your connection and try again.')}</p>
+            <button
+              type="button"
+              onClick={fetchHistory}
+              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              <RefreshCw className="h-4 w-4" />
+              {t('common.retry', 'Retry')}
+            </button>
+          </div>
+        ) : history.length === 0 ? (
+          <div className={`${cardCls} p-6 flex flex-col items-center text-center`}>
+            <div className="h-12 w-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mb-3">
+              <FileText className="h-6 w-6" />
+            </div>
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+              {t('reports.noReportsYet', 'No reports uploaded yet.')}
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">{t('reports.emptyCaption', 'Upload a CSV or PDF export from your CGM app to see it here.')}</p>
+          </div>
+        ) : (
+          <div className={`${cardCls} divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden`}>
+            {history.map((report) => {
+              const isPdf = /\.pdf$/i.test(report.fileName || '');
+              return (
               <motion.div 
                 key={report._id} 
-                whileHover={{ scale: 1.01 }}
-                className="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-[0_12px_24px_rgba(0,0,0,0.02)] flex items-center justify-between transition-all hover:shadow-md"
+                className="flex items-center gap-3 px-4 py-3 min-h-[3.5rem]"
               >
-                <div className="flex items-start space-x-3.5 max-w-[70%]">
-                  <div className="p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl mt-0.5 shrink-0">
-                    <FileText className="h-5 w-5 text-primary dark:text-primary-light" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate max-w-[180px] sm:max-w-xs" title={report.fileName}>
-                      {report.fileName}
-                    </h4>
-                    <span className="text-[9px] font-semibold text-slate-400 dark:text-slate-500 block mt-0.5">
-                      {new Date(report.updatedAt || report.createdAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
-                    </span>
-                    <div className="flex items-center space-x-1.5 mt-1.5">
-                      {report.status === 'Processed' && (
-                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                          {report.parsedReadingsCount > 0 ? (
-                            <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 px-2.5 py-0.5 rounded-full">
-                              <CheckCircle2 className="h-3 w-3 mr-1 shrink-0 text-emerald-500 dark:text-emerald-400" />
-                              {report.parsedReadingsCount} {t('reports.readingsCount', 'readings')}
-                            </span>
-                          ) : (
-                            <span className="text-[9px] font-bold text-blue-600 dark:text-blue-400 flex items-center bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-800 px-2.5 py-0.5 rounded-full">
-                              <CheckCircle2 className="h-3 w-3 mr-1 shrink-0 text-blue-500 dark:text-blue-400" />
-                              {report.hourlyPatternSummaries && report.hourlyPatternSummaries.length > 0
-                                ? `${report.hourlyPatternSummaries.length} ${t('reports.medianPoints', 'median points')}`
-                                : report.dailySummaries && report.dailySummaries.length > 0
-                                  ? `${report.dailySummaries.length} ${t('reports.dailySummariesCount', 'daily summaries')}`
-                                  : t('reports.agpSummaryData', 'AGP Summary Data')}
-                            </span>
-                          )}
-                          {report.detectedReportType && (
-                            <span className="text-[8px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
-                              {report.detectedReportType === 'LIBRE_WEBSITE_AGP_DAILY_LOG' ? t('reports.libreViewPdf', 'LibreView PDF') : t('reports.scannedDailyLog', 'Scanned Daily Log')}
-                            </span>
-                          )}
-                        </div>
-                      )}
-                      {report.status === 'Processing' && (
-                        <span className="text-[9px] font-bold text-primary dark:text-primary-light flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 px-2.5 py-0.5 rounded-full">
-                          <Loader2 className="h-3 w-3 mr-1 shrink-0 animate-spin" />
-                          {t('reports.processing', 'Processing')}
-                        </span>
-                      )}
-                      {report.status === 'Failed' && (
-                        <span className="text-[9px] font-bold text-rose-600 dark:text-rose-400 flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 px-2.5 py-0.5 rounded-full" title={report.errorMessage}>
-                          <XCircle className="h-3 w-3 mr-1 shrink-0 text-rose-500 dark:text-rose-400" />
-                          {t('reports.failed', 'Failed')}
-                        </span>
-                      )}
-                    </div>
+                <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${isPdf ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'}`}>
+                  <FileText className="h-5 w-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate" title={report.fileName}>
+                    {report.fileName}
+                  </h4>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5 truncate">
+                    {new Date(report.updatedAt || report.createdAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    {report.status === 'Processed' && (
+                      <>
+                        {report.parsedReadingsCount > 0 ? (
+                          <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 inline-flex items-center bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">
+                            <CheckCircle2 className="h-3 w-3 mr-1 shrink-0" />
+                            {report.parsedReadingsCount} {t('reports.readingsCount', 'readings')}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] font-medium text-blue-700 dark:text-blue-300 inline-flex items-center bg-blue-50 dark:bg-blue-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">
+                            <CheckCircle2 className="h-3 w-3 mr-1 shrink-0" />
+                            {report.hourlyPatternSummaries && report.hourlyPatternSummaries.length > 0
+                              ? `${report.hourlyPatternSummaries.length} ${t('reports.medianPoints', 'median points')}`
+                              : report.dailySummaries && report.dailySummaries.length > 0
+                                ? `${report.dailySummaries.length} ${t('reports.dailySummariesCount', 'daily summaries')}`
+                                : t('reports.agpSummaryData', 'AGP Summary Data')}
+                          </span>
+                        )}
+                        {report.detectedReportType && (
+                          <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">
+                            {report.detectedReportType === 'LIBRE_WEBSITE_AGP_DAILY_LOG' ? t('reports.libreViewPdf', 'LibreView PDF') : t('reports.scannedDailyLog', 'Scanned Daily Log')}
+                          </span>
+                        )}
+                      </>
+                    )}
+                    {report.status === 'Processing' && (
+                      <span className="text-[11px] font-medium text-amber-700 dark:text-amber-300 inline-flex items-center bg-amber-50 dark:bg-amber-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">
+                        <Loader2 className="h-3 w-3 mr-1 shrink-0 animate-spin" />
+                        {t('reports.processing', 'Processing')}
+                      </span>
+                    )}
+                    {report.status === 'Failed' && (
+                      <span className="text-[11px] font-medium text-rose-700 dark:text-rose-300 inline-flex items-center bg-rose-50 dark:bg-rose-500/15 px-2 py-0.5 rounded-full whitespace-nowrap" title={report.errorMessage}>
+                        <XCircle className="h-3 w-3 mr-1 shrink-0" />
+                        {t('reports.failed', 'Failed')}
+                      </span>
+                    )}
                   </div>
                 </div>
 
-                <div className="text-right flex items-center space-x-1 shrink-0">
+                <div className="flex items-center shrink-0 -mr-1.5">
                   {features?.exportReports && (
                     <button
                       onClick={() => handleDownloadReport(report._id, report.fileName)}
                       disabled={downloadingReportId === report._id}
-                      className="p-2 rounded-xl text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-primary dark:hover:text-primary-light transition-all disabled:opacity-50 cursor-pointer"
+                      className="h-9 w-9 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary dark:hover:text-blue-300 transition-colors disabled:opacity-50 cursor-pointer"
                       title={t('downloadOriginalReport')}
                     >
                       {downloadingReportId === report._id ? (
                         <Loader2 className="h-4 w-4 animate-spin text-primary" />
                       ) : (
-                        <DownloadCloud className="h-4 w-4" />
+                        <Download className="h-4 w-4" />
                       )}
                     </button>
                   )}
                   <button
                     onClick={() => handleReprocess(report._id)}
                     disabled={reprocessingId === report._id || report.status === 'Processing'}
-                    className="p-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-all text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 disabled:opacity-50 shrink-0"
+                    className="h-9 w-9 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 disabled:opacity-50 shrink-0"
                     title={t('reprocessReport')}
                   >
                     <RefreshCw className={`h-4 w-4 ${reprocessingId === report._id ? 'animate-spin' : ''}`} />
@@ -685,7 +846,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
                   <button
                     onClick={() => setReportToDelete({ id: report._id, name: report.fileName })}
                     disabled={deletingId === report._id}
-                    className="p-2 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-xl transition-all text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-50 shrink-0"
+                    className="h-9 w-9 flex items-center justify-center hover:bg-rose-50 dark:hover:bg-rose-500/15 rounded-lg transition-colors text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-300 disabled:opacity-50 shrink-0"
                     title={t('deleteReportAction')}
                   >
                     {deletingId === report._id
@@ -694,34 +855,35 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
                   </button>
                 </div>
               </motion.div>
-            ))
-          )}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </motion.div>
 
-      {/* Modern Premium Delete Confirmation Modal */}
+      {/* Delete Confirmation Modal */}
       {reportToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-sm border border-slate-150 dark:border-slate-800 shadow-2xl animate-scaleIn text-slate-800 dark:text-slate-100 text-center">
-            <div className="mx-auto w-12 h-12 bg-rose-50 dark:bg-rose-950/30 text-rose-500 rounded-2xl flex items-center justify-center mb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 animate-fadeIn">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 w-full max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-xl animate-scaleIn text-slate-800 dark:text-slate-100 text-center">
+            <div className="mx-auto h-12 w-12 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 rounded-xl flex items-center justify-center mb-3">
               <Trash2 className="h-6 w-6" />
             </div>
-            <h3 className="text-base font-black text-slate-900 dark:text-slate-100 mb-1">{t('reports.deleteReportConfirmTitle', 'Delete Report?')}</h3>
-            <p className="text-xs text-slate-400 font-semibold leading-relaxed mb-5">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">{t('reports.deleteReportConfirmTitle', 'Delete Report?')}</h3>
+            <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed mb-5 break-words">
               {t('reports.deleteReportConfirmDesc', 'Are you sure you want to delete {{name}}? This action cannot be undone.').replace('{{name}}', reportToDelete.name)}
             </p>
-            <div className="flex space-x-3">
+            <div className="flex gap-2.5">
               <button
                 type="button"
                 onClick={() => setReportToDelete(null)}
-                className="flex-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-extrabold py-3 rounded-2xl transition-all"
+                className="flex-1 min-w-0 h-11 px-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors whitespace-nowrap truncate"
               >
                 {t('common.cancel', 'Cancel')}
               </button>
               <button
                 type="button"
                 onClick={confirmDeleteReport}
-                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold py-3 rounded-2xl transition-all shadow-md shadow-rose-600/20"
+                className="flex-1 min-w-0 h-11 px-3 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap truncate"
               >
                 {t('reports.yesDelete', 'Yes, Delete')}
               </button>

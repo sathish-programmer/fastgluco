@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Plus, Trash2, Edit, UserCheck, UserX, Upload, Image as ImageIcon, Stethoscope } from 'lucide-react';
+import { EmptyRow, LoadingRow } from './ui/TableStates';
+import { useAdminAuth } from '../context/AdminAuthContext';
+import { canManageSensitiveActions } from '../utils/paymentConfig';
 
 
 const formatDate = (dateStr: string | undefined | null, withTime = false): string => {
@@ -41,10 +44,14 @@ interface AdminExtDashboardProps {
 }
 
 export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?: 'doctors' | 'availability' | 'vendors' | 'orders' | 'reports' }> = ({ apiUrl, token, defaultTab, onLaunchDoctorPortal }) => {
+  const { admin } = useAdminAuth();
+  // Creating / editing doctors (incl. passwords) is Admin-only on the API
+  const canEditDoctors = canManageSensitiveActions(admin?.role);
   const [activeTab, setActiveTab] = useState<'doctors' | 'availability' | 'vendors' | 'orders' | 'reports'>(defaultTab || 'doctors');
   
   // Doctors Management
   const [doctors, setDoctors] = useState<any[]>([]);
+  const [doctorsLoading, setDoctorsLoading] = useState(true);
   const [showDocModal, setShowDocModal] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const avatarFileRef = useRef<HTMLInputElement>(null);
@@ -76,12 +83,14 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
 
   // Vendor Management
   const [vendors, setVendors] = useState<any[]>([]);
+  const [vendorsLoading, setVendorsLoading] = useState(true);
   const [showVendorModal, setShowVendorModal] = useState(false);
   const [vendorForm, setVendorForm] = useState({ _id: '', name: '', email: '', password: '', isActive: true });
   const [editingVendorId, setEditingVendorId] = useState<string | null>(null);
 
   // Order Assignments
   const [orders, setOrders] = useState<any[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
   const [assigningOrderId, setAssigningOrderId] = useState<string | null>(null);
   const [selectedVendorId, setSelectedVendorId] = useState('');
 
@@ -131,6 +140,8 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
       }
     } catch (e) {
       console.error(e);
+    } finally {
+      setDoctorsLoading(false);
     }
   };
 
@@ -214,6 +225,8 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
       if (res.ok) setVendors(await res.json());
     } catch (e) {
       console.error(e);
+    } finally {
+      setVendorsLoading(false);
     }
   };
 
@@ -246,6 +259,8 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
       if (res.ok) setOrders(await res.json());
     } catch (e) {
       console.error(e);
+    } finally {
+      setOrdersLoading(false);
     }
   };
 
@@ -337,6 +352,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                   Doctor Dashboard
                 </button>
               )}
+              {canEditDoctors && (
               <button
                 onClick={() => {
                 setDocForm({
@@ -370,6 +386,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
             >
               <Plus className="h-4 w-4" /> Add Doctor
             </button>
+              )}
             </div>
           </div>
 
@@ -387,6 +404,8 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-semibold text-slate-700">
+                {doctorsLoading && doctors.length === 0 && <LoadingRow colSpan={7} text="Loading doctors..." />}
+                {!doctorsLoading && doctors.length === 0 && <EmptyRow colSpan={7} text="No doctors onboarded yet. Add one." />}
                 {doctors.map(doc => {
                   const avatarSrc = getAdminAvatarUrl(doc.avatar, apiUrl);
                   const initial = doc.name.replace(/^(Dr\.?|Ms\.?|Mr\.?)\s*/i, '').charAt(0) || 'D';
@@ -493,6 +512,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                             <span className="hidden sm:inline">Portal</span>
                           </button>
                         )}
+                        {canEditDoctors && (
                         <button
                           onClick={() => {
                             setDocForm({
@@ -527,6 +547,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                         >
                           <Edit className="h-4 w-4" />
                         </button>
+                        )}
                         <button
                           onClick={() => handleDocDelete(doc._id)}
                           className="p-2 text-red-500 bg-red-50 hover:bg-red-100 rounded-xl cursor-pointer"
@@ -647,6 +668,8 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-semibold text-slate-700">
+                {vendorsLoading && vendors.length === 0 && <LoadingRow colSpan={3} text="Loading vendors..." />}
+                {!vendorsLoading && vendors.length === 0 && <EmptyRow colSpan={3} text="No vendor partners yet. Add one." />}
                 {vendors.map(v => (
                   <tr key={v._id}>
                     <td className="px-6 py-4">
@@ -704,6 +727,8 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-semibold text-slate-700">
+                {ordersLoading && orders.length === 0 && <LoadingRow colSpan={5} text="Loading orders..." />}
+                {!ordersLoading && orders.length === 0 && <EmptyRow colSpan={5} text="No orders yet." />}
                 {orders.map(o => (
                   <tr key={o._id}>
                     <td className="px-6 py-4">
@@ -768,6 +793,8 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                 </tr>
               </thead>
               <tbody className="text-slate-700">
+                {(ordersLoading || vendorsLoading) && vendorStats.length === 0 && <LoadingRow colSpan={3} text="Loading vendor stats..." />}
+                {!ordersLoading && !vendorsLoading && vendorStats.length === 0 && <EmptyRow colSpan={3} text="No vendor fulfilment data yet." />}
                 {vendorStats.map((vs, idx) => (
                   <tr key={idx} className="border-b border-slate-50/50">
                     <td className="py-3">{vs.name}</td>

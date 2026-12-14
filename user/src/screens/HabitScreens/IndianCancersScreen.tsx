@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Play, X } from 'lucide-react';
+import { ArrowLeft, Play, X, PieChart as PieIcon } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -147,47 +147,47 @@ export const IndianCancersScreen: React.FC<IndianCancersScreenProps> = ({ onBack
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-6 text-slate-500">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-6 text-sm text-slate-500 dark:text-slate-400">
         {t('common.loading', 'Loading Indian Cancers & Risks data...')}
       </div>
     );
   }
 
   return (
-    <div 
-      className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-20 px-4 max-w-2xl mx-auto space-y-6 transition-colors duration-300"
-      style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top))' }}
-    >
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-20 px-4 max-w-2xl mx-auto space-y-4 font-sans text-slate-800 dark:text-slate-100 transition-colors duration-300">
       
       {/* Header */}
-      <div className="flex items-center gap-3 sub-page-internal-header">
-        <button onClick={onBack} className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 active:scale-95 transition-all">
+      <div
+        className="sticky top-0 z-20 -mx-4 flex items-center gap-3 border-b border-slate-200/70 bg-white px-4 pb-3 dark:border-slate-800 dark:bg-slate-900 sub-page-internal-header"
+        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+      >
+        <button onClick={onBack} aria-label={t('common.back', 'Back')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <div>
-          <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100 font-sans">{t('indianCancersTitle', 'Indian Cancers & Risks')}</h1>
-          <p className="text-xs text-slate-500">{t('indianCancersSub', 'Understand common cancers in India and their associated risk factors.')}</p>
+        <div className="min-w-0">
+          <h1 className="truncate text-base font-semibold leading-tight text-slate-900 dark:text-slate-100">{t('indianCancersTitle', 'Indian Cancers & Risks')}</h1>
+          <p className="truncate text-xs text-slate-500 dark:text-slate-400">{t('indianCancersSub', 'Understand common cancers in India and their associated risk factors.')}</p>
         </div>
       </div>
 
       {/* Tab Buttons */}
-      <div className="grid grid-cols-2 p-1.5 bg-slate-100 dark:bg-slate-900 rounded-2xl border border-slate-200/50 dark:border-slate-800">
+      <div className="grid grid-cols-2 gap-1 rounded-full bg-slate-100 p-1 dark:bg-slate-800">
         <button
           onClick={() => { setActiveTab('Men'); setActivePieIndex(0); }}
-          className={`py-2.5 rounded-xl text-xs font-bold transition-all ${
+          className={`h-9 whitespace-nowrap rounded-full text-sm font-semibold transition-all ${
             activeTab === 'Men' 
-              ? 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 shadow-sm' 
-              : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
+              ? 'bg-white text-teal-600 shadow-sm dark:bg-slate-700 dark:text-teal-300' 
+              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
           {t('men', 'Men')}
         </button>
         <button
           onClick={() => { setActiveTab('Women'); setActivePieIndex(0); }}
-          className={`py-2.5 rounded-xl text-xs font-bold transition-all ${
+          className={`h-9 whitespace-nowrap rounded-full text-sm font-semibold transition-all ${
             activeTab === 'Women' 
-              ? 'bg-white dark:bg-slate-800 text-pink-600 dark:text-pink-400 shadow-sm' 
-              : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
+              ? 'bg-white text-pink-600 shadow-sm dark:bg-slate-700 dark:text-pink-300' 
+              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
           {t('women', 'Women')}
@@ -196,8 +196,13 @@ export const IndianCancersScreen: React.FC<IndianCancersScreenProps> = ({ onBack
 
       {/* Donut Chart Card */}
       {currentList.length > 0 && (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/60 dark:border-slate-800 p-6 flex flex-col items-center shadow-sm">
-          <h2 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">{t('incidenceShare', 'Top Cancer Sites Share')}</h2>
+        <div className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-2 flex items-center gap-3">
+            <div className="flex h-10 w-10 rounded-xl shrink-0 items-center justify-center bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
+              <PieIcon className="h-5 w-5" />
+            </div>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t('incidenceShare', 'Top Cancer Sites Share')}</h2>
+          </div>
           
           <div className="w-full h-56 relative flex items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">
@@ -230,8 +235,8 @@ export const IndianCancersScreen: React.FC<IndianCancersScreenProps> = ({ onBack
               </PieChart>
             </ResponsiveContainer>
             <div className="absolute flex flex-col items-center justify-center text-center pointer-events-none">
-              <span className="text-3xl font-black font-mono text-slate-800 dark:text-slate-100">{selectedCancer?.percentage}%</span>
-              <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider max-w-[120px] truncate">{t(`cancer.${selectedCancer?.name}`, selectedCancer?.name)}</span>
+              <span className="text-[28px] font-semibold leading-none tabular-nums text-slate-900 dark:text-slate-100">{selectedCancer?.percentage}%</span>
+              <span className="mt-1 max-w-[110px] truncate text-xs text-slate-500 dark:text-slate-400">{t(`cancer.${selectedCancer?.name}`, selectedCancer?.name)}</span>
             </div>
           </div>
         </div>
@@ -239,18 +244,18 @@ export const IndianCancersScreen: React.FC<IndianCancersScreenProps> = ({ onBack
 
       {/* Detail and Risk Factors Card */}
       {selectedCancer && (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/60 dark:border-slate-800 p-6 space-y-4 shadow-sm">
+        <div className="space-y-4 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:border-slate-800 dark:bg-slate-900">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: currentAccent }}>{t('indianCancers.selectedSite', 'Selected Site')}</span>
-            <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">{t(`cancer.${selectedCancer.name}`, selectedCancer.name)}</h3>
-            <p className="text-xs text-slate-500 leading-relaxed mt-1">{t(`cancerDesc.${selectedCancer.name}`, selectedCancer.description)}</p>
+            <span className="text-xs font-medium" style={{ color: currentAccent }}>{t('indianCancers.selectedSite', 'Selected Site')}</span>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t(`cancer.${selectedCancer.name}`, selectedCancer.name)}</h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t(`cancerDesc.${selectedCancer.name}`, selectedCancer.description)}</p>
           </div>
 
           <div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">{t('indianCancers.majorRiskFactors', 'Major Risk Factors')}</span>
+            <span className="mb-2 block text-sm font-semibold text-slate-900 dark:text-slate-100">{t('indianCancers.majorRiskFactors', 'Major Risk Factors')}</span>
             <div className="flex flex-wrap gap-1.5">
               {selectedCancer.riskFactors.map((factor, idx) => (
-                <span key={idx} className="text-xs font-semibold px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full">
+                <span key={idx} className="rounded-full border border-rose-200/80 bg-rose-50 px-2.5 py-0.5 text-[11px] font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
                   {t(`cancerRisk.${factor}`, factor)}
                 </span>
               ))}
@@ -260,19 +265,20 @@ export const IndianCancersScreen: React.FC<IndianCancersScreenProps> = ({ onBack
           {/* Video Card in User App if configured */}
           {selectedCancer.videos && selectedCancer.videos.length > 0 && (
             <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">{t('indianCancers.watchAwarenessVideos', 'Watch Awareness Videos')}</span>
-              <div className="grid gap-3">
+              <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{t('indianCancers.watchAwarenessVideos', 'Watch Awareness Videos')}</span>
+              <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
                 {selectedCancer.videos.map((video) => (
                   <button
                     key={video._id}
                     onClick={() => setActiveVideo(video)}
-                    className="w-full bg-slate-50 dark:bg-slate-950 hover:bg-slate-100/70 border border-slate-200/60 dark:border-slate-850 p-3 rounded-2xl flex items-center gap-3 text-left transition-all active:scale-[0.98]"
+                    className="flex min-h-12 w-full items-center gap-3 bg-white p-3 text-left transition-colors hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800"
                   >
                     <div className="relative w-16 h-12 rounded-lg bg-slate-200 dark:bg-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
                       {resolveThumbnail(video.thumbnailUrl || '', video.videoUrl) && !imageErrors[video._id] ? (
                         <img 
                           src={resolveThumbnail(video.thumbnailUrl || '', video.videoUrl)} 
                           alt="" 
+                          loading="lazy" 
                           className="w-full h-full object-cover" 
                           onError={() => setImageErrors(prev => ({ ...prev, [video._id]: true }))}
                         />
@@ -286,9 +292,9 @@ export const IndianCancersScreen: React.FC<IndianCancersScreenProps> = ({ onBack
                       </div>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{video.title}</h4>
+                      <h4 className="truncate text-sm font-medium text-slate-800 dark:text-slate-200">{video.title}</h4>
                       {video.description && (
-                        <p className="text-[10px] text-slate-400 truncate mt-0.5">{video.description}</p>
+                        <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{video.description}</p>
                       )}
                     </div>
                   </button>
@@ -300,46 +306,47 @@ export const IndianCancersScreen: React.FC<IndianCancersScreenProps> = ({ onBack
       )}
 
       {/* Legend for quickly switching */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/60 dark:border-slate-800 p-6 space-y-3 shadow-sm">
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">{t('indianCancers.siteDistribution', 'Indian Cancer Site Distribution')}</span>
-        <div className="grid gap-2">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:border-slate-800 dark:bg-slate-900">
+        <span className="block px-4 pb-2 pt-4 text-base font-semibold text-slate-900 dark:text-slate-100">{t('indianCancers.siteDistribution', 'Indian Cancer Site Distribution')}</span>
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
           {currentList.map((c, i) => (
             <button
               key={c._id || c.name}
               onClick={() => setActivePieIndex(i)}
-              className={`w-full flex items-center justify-between p-3 rounded-2xl transition-all border text-left ${
+              className={`flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
                 activePieIndex === i 
-                  ? 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 font-bold' 
-                  : 'border-transparent hover:bg-slate-50/50'
+                  ? 'bg-slate-50 font-semibold dark:bg-slate-800/60' 
+                  : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
               }`}
             >
-              <div className="flex items-center gap-3">
-                <div className="h-3.5 w-3.5 rounded-full shrink-0" style={{ background: currentColors[i % currentColors.length] }}></div>
-                <span className="text-xs text-slate-700 dark:text-slate-350">{t(`cancer.${c.name}`, c.name)}</span>
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="h-3 w-3 rounded-full shrink-0" style={{ background: currentColors[i % currentColors.length] }}></div>
+                <span className="truncate text-sm text-slate-700 dark:text-slate-300">{t(`cancer.${c.name}`, c.name)}</span>
               </div>
-              <span className="text-xs font-bold font-mono" style={{ color: activePieIndex === i ? currentAccent : undefined }}>{c.percentage}%</span>
+              <span className="shrink-0 text-sm font-semibold tabular-nums" style={{ color: activePieIndex === i ? currentAccent : undefined }}>{c.percentage}%</span>
             </button>
           ))}
         </div>
       </div>
 
       {/* Attribution & Disclaimer */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/60 dark:border-slate-800 p-5 shadow-sm">
-        <p className="text-[10.5px] text-slate-500 dark:text-slate-450 leading-relaxed">
+      <div className="px-1">
+        <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
           <strong className="text-slate-700 dark:text-slate-300">{t('indianCancers.dataAttribution', 'Data Attribution:')}</strong> {t('indianCancers.dataAttributionDesc', 'New case estimates based on IARC / GLOBOCAN 2024 India Fact Sheet.')}
         </p>
-        <p className="text-[10.5px] text-slate-500 dark:text-slate-450 leading-relaxed mt-2">
-          <strong className="text-slate-750 dark:text-slate-300">{t('indianCancers.disclaimer', 'Disclaimer:')}</strong> {t('indianCancers.disclaimerDesc', 'Tobacco use (smoked and chewed) is the single largest preventable driver of cancer in India, contributing heavily to oral, lung, and oesophageal cancers. Cervical cancer is highly preventable through HPV vaccination and regular screening. Percentages reflect the share of new cases within each sex, not absolute risk.')}
+        <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+          <strong className="text-slate-700 dark:text-slate-300">{t('indianCancers.disclaimer', 'Disclaimer:')}</strong> {t('indianCancers.disclaimerDesc', 'Tobacco use (smoked and chewed) is the single largest preventable driver of cancer in India, contributing heavily to oral, lung, and oesophageal cancers. Cervical cancer is highly preventable through HPV vaccination and regular screening. Percentages reflect the share of new cases within each sex, not absolute risk.')}
         </p>
       </div>
 
       {/* Video Modal Player */}
       {activeVideo && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl border border-slate-800 relative">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="bg-slate-900 rounded-2xl w-full max-w-2xl overflow-hidden shadow-xl border border-slate-800 relative">
             <button
               onClick={() => setActiveVideo(null)}
-              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/40 hover:bg-black/60 text-white transition-all"
+              aria-label={t('common.close', 'Close')}
+              className="absolute top-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/40 hover:bg-black/60 text-white transition-colors"
             >
               <X className="h-5 w-5" />
             </button>
@@ -348,7 +355,7 @@ export const IndianCancersScreen: React.FC<IndianCancersScreenProps> = ({ onBack
                 {renderVideoPlayer(activeVideo.videoUrl, activeVideo.title)}
               </div>
               <div className="px-2 pb-2">
-                <h3 className="text-sm font-bold text-white">{activeVideo.title}</h3>
+                <h3 className="text-sm font-semibold text-white">{activeVideo.title}</h3>
                 {activeVideo.description && (
                   <p className="text-xs text-slate-400 mt-1">{activeVideo.description}</p>
                 )}

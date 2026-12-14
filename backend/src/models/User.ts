@@ -170,4 +170,14 @@ userSchema.pre('findOne', function () {
   }
 });
 
+// Never send the (encrypted) LibreLinkUp password to any client; expose only whether one is saved
+const hideLibrePassword = (_doc: any, ret: any) => {
+  if (ret && Object.prototype.hasOwnProperty.call(ret, 'librePassword')) {
+    ret.hasLibrePassword = Boolean(ret.librePassword);
+    delete ret.librePassword;
+  }
+  return ret;
+};
+userSchema.set('toJSON', { transform: hideLibrePassword });
+
 export const User = model<IUser>('User', userSchema);

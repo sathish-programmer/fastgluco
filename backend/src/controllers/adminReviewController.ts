@@ -8,13 +8,19 @@ import { User } from '../models/User';
 import DoctorRecommendation from '../models/DoctorRecommendation';
 import { AuditLog } from '../models/AuditLog';
 import { AdminNotificationService } from '../services/adminNotificationService';
+import { escapeRegex } from '../utils/escapeRegex';
 
 export const getStainReviews = async (req: Request, res: Response) => {
   try {
     const adminId = (req as any).user?.id;
 
-    // Fetch all logs of type TobaccoStainTracker
-    const logs = await HabitLog.find({ type: 'TobaccoStainTracker' })
+    // Fetch logs of type TobaccoStainTracker (doctors: only logs assigned to them)
+    const query: any = { type: 'TobaccoStainTracker' };
+    if ((req as any).user?.role === 'Doctor') {
+      if (!mongoose.isValidObjectId(adminId)) return res.json([]);
+      query.assignedDoctorId = adminId;
+    }
+    const logs = await HabitLog.find(query)
       .populate('userId', 'name email mobileNumber')
       .populate('assignedDoctorId', 'name specialty description avatar')
       .sort({ timestamp: -1 });
@@ -64,8 +70,15 @@ export const submitRecommendation = async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'recommendationText and channels array are required' });
     }
 
+    if (!mongoose.isValidObjectId(logId)) {
+      return res.status(400).json({ message: 'Invalid log id' });
+    }
     const log = await HabitLog.findById(logId);
     if (!log) {
+      return res.status(404).json({ message: 'Stain tracker log not found' });
+    }
+    // Doctors may only review stain logs assigned to them
+    if ((req as any).user?.role === 'Doctor' && String(log.assignedDoctorId || '') !== String(adminId)) {
       return res.status(404).json({ message: 'Stain tracker log not found' });
     }
 
@@ -284,7 +297,27 @@ export const getStainImage = async (req: Request, res: Response) => {
     const { filename } = req.params;
 
     // Prevent path traversal attacks
-    const safeFilename = path.basename(filename);
+    const safeFilename = path.basename(String(filename || ''));
+    if (!safeFilename || safeFilename === '.' || safeFilename === '..' || safeFilename !== filename) {
+      return res.status(400).json({ message: 'Invalid filename' });
+    }
+
+    // Only serve files that are actually referenced by a stain-tracker HabitLog
+    // (stored as value.imageUrl = '/uploads/<file>' or an absolute URL ending in '/<file>').
+    // Doctors additionally need the log to be assigned to them.
+    const logQuery: any = {
+      type: 'TobaccoStainTracker',
+      'value.imageUrl': { $regex: `(^|/)${escapeRegex(safeFilename)}$` }
+    };
+    if ((req as any).user?.role === 'Doctor') {
+      if (!mongoose.isValidObjectId(adminId)) return res.status(404).json({ message: 'Image not found' });
+      logQuery.assignedDoctorId = adminId;
+    }
+    const referenced = await HabitLog.exists(logQuery);
+    if (!referenced) {
+      return res.status(404).json({ message: 'Image not found' });
+    }
+
     const filePath = path.join(process.cwd(), 'uploads', safeFilename);
     await StorageService.ensureLocal(safeFilename); // restore from R2 if the local cache copy was cleaned up
 

@@ -1,10 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  X, Send, CheckCircle2,
-  Upload, RefreshCw, ArrowRight, Pencil, Check,
-  Volume2, VolumeX, Sparkles, Bell, BellOff, Clock,
-  Zap
-} from 'lucide-react';
+import { X, Send, CheckCircle2, Upload, RefreshCw, ArrowRight, Pencil, Check, Volume2, VolumeX, Bell, BellOff, Clock, Zap, Bot } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Capacitor } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
@@ -26,7 +21,7 @@ import {
   localizeReminderMsg
 } from '../utils/dailyLoggingLocalization';
 import { RoboAvatar } from './RoboAvatar';
-import { useTtsSpeed } from '../utils/ttsHelper';
+import { useTtsSpeed, setNativeRangeHandler, snapToWordStart } from '../utils/ttsHelper';
 import { apiFetch } from '../utils/apiFetch';
 
 interface WorkflowStep {
@@ -97,6 +92,12 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
   const ttsSpeedRef = useRef(ttsSpeed);
   useEffect(() => { ttsSpeedRef.current = ttsSpeed; }, [ttsSpeed]);
   const lastSpokenTextRef = useRef<string>('');
+  // Playback position, so a speed change continues from the current word
+  const speechGenRef = useRef(0);
+  const supersededGenRef = useRef<number | null>(null);
+  const speechOffsetRef = useRef(0);
+  const spokenIndexRef = useRef(0);
+  const lastOnDoneRef = useRef<(() => void) | undefined>(undefined);
   const [showQuickShortcuts, setShowQuickShortcuts] = useState<boolean>(false);
 
   // Edit state
@@ -695,7 +696,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
   }, [editingMessageId]);
 
   // Text-To-Speech (Native Android/iOS + Web Speech Synthesis fallback)
-  const speakQuestion = async (text: string, onDone?: () => void, customRate?: number) => {
+  const speakQuestion = async (text: string, onDone?: () => void, customRate?: number, startOffset = 0) => {
     // Immediately stop mic so it doesn't record speaker audio
     stopListening();
 
@@ -709,8 +710,14 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
 
     setIsSpeaking(true);
     lastSpokenTextRef.current = text;
+    lastOnDoneRef.current = onDone;
+    const gen = ++speechGenRef.current;
+    const isSuperseded = () => supersededGenRef.current === gen;
+    speechOffsetRef.current = startOffset;
+    spokenIndexRef.current = 0;
 
-    const clean = text.replace(/[*_#•]/g, '').trim();
+    const fullClean = text.replace(/[*_#•]/g, '').trim();
+    const clean = fullClean.slice(startOffset).trim() ? fullClean.slice(startOffset) : fullClean;
     if (!clean) {
       setIsSpeaking(false);
       if (onDone) onDone();
@@ -725,6 +732,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
       try {
         setIsSpeaking(true);
         try { await TextToSpeech.stop(); } catch {}
+        setNativeRangeHandler((start) => { if (speechGenRef.current === gen) spokenIndexRef.current = start; });
         await TextToSpeech.speak({
           text: clean,
           lang: ttsLocale,
@@ -736,9 +744,11 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
       } catch (err) {
         console.warn('Native TTS error:', err);
       } finally {
-        setIsSpeaking(false);
-        if (onDone) {
-          setTimeout(onDone, 400);
+        if (!isSuperseded()) {
+          setIsSpeaking(false);
+          if (onDone) {
+            setTimeout(onDone, 400);
+          }
         }
       }
       return;
@@ -791,7 +801,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
 
       let doneFired = false;
       const handleFinish = () => {
-        if (doneFired) return;
+        if (doneFired || isSuperseded()) return;
         doneFired = true;
         setIsSpeaking(false);
         if (onDone) {
@@ -801,6 +811,9 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
 
       utterance.onend = handleFinish;
       utterance.onerror = handleFinish;
+      utterance.onboundary = (e: SpeechSynthesisEvent) => {
+        if (speechGenRef.current === gen && typeof e.charIndex === 'number') spokenIndexRef.current = e.charIndex;
+      };
 
       utterance.onstart = () => {
         setIsSpeaking(true);
@@ -847,13 +860,19 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
     const nextSpeed = cycleTtsSpeed();
     ttsSpeedRef.current = nextSpeed;
     if (isSpeaking && lastSpokenTextRef.current && !isVoiceMutedRef.current) {
+      // Continue from the word being spoken (not from the start) and keep the original "done" step
+      const fullClean = lastSpokenTextRef.current.replace(/[*_#•]/g, '').trim();
+      const resumeAt = snapToWordStart(fullClean, speechOffsetRef.current + spokenIndexRef.current);
+      const textToResume = lastSpokenTextRef.current;
+      const onDoneToKeep = lastOnDoneRef.current;
+      supersededGenRef.current = speechGenRef.current;
       if (Capacitor.isNativePlatform()) {
         try { TextToSpeech.stop(); } catch {}
       } else if (typeof window !== 'undefined' && window.speechSynthesis) {
         window.speechSynthesis.cancel();
       }
       setTimeout(() => {
-        speakQuestion(lastSpokenTextRef.current, undefined, nextSpeed);
+        speakQuestion(textToResume, onDoneToKeep, nextSpeed, resumeAt);
       }, 80);
     }
   };
@@ -2732,33 +2751,33 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
   return (
     <AnimatePresence>
       {/* Full-screen overlay */}
-      <div className="fixed inset-0 z-50 flex flex-col bg-slate-950/80 backdrop-blur-xl">
+      <div className="fixed inset-0 z-50 flex flex-col bg-slate-900/60">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 30 }}
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col w-full h-full max-w-lg mx-auto bg-gradient-to-b from-blue-600 via-slate-50 to-slate-50 dark:via-slate-950 dark:to-slate-950 shadow-2xl overflow-hidden"
+          className="flex flex-col w-full h-full max-w-lg mx-auto bg-slate-50 dark:bg-slate-950 overflow-hidden"
           style={{ maxHeight: '100dvh' }}
         >
           {/* ── HEADER ── */}
-          <div className="bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 px-3.5 sm:px-4 pt-[max(env(safe-area-inset-top),12px)] pb-3 text-white flex-shrink-0">
-            <div className="flex items-center justify-between gap-2 mb-2.5">
-              <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+          <div className="bg-blue-600 dark:bg-blue-700 px-4 pt-[max(env(safe-area-inset-top),12px)] pb-3 text-white flex-shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="relative shrink-0">
-                  <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center shadow-inner overflow-hidden p-0.5">
-                    <RoboAvatar isSpeaking={isSpeaking} size={32} />
+                  <div className="h-11 w-11 rounded-2xl bg-white flex items-center justify-center overflow-hidden">
+                    <RoboAvatar isSpeaking={isSpeaking} size={36} />
                   </div>
-                  <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
-                    <span className={`relative inline-flex rounded-full h-2.5 w-2.5 border-2 border-indigo-600 ${isSpeaking ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'}`} />
-                  </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-black text-xs sm:text-sm text-white tracking-tight truncate">
+                  <h3 className="text-[16px] font-semibold text-white leading-tight truncate">
                     {t('chatbot.aiAssistant', 'AI Assistant')}
                   </h3>
-                  <p className="text-[9.5px] sm:text-[10px] font-medium text-blue-100/80 truncate mt-0.5">
-                    {userMode === 'TREATMENT' ? t('chatbot.cancerTreatmentCheckin', 'Cancer Treatment Daily Check-in') : userMode === 'SECONDARY_PREVENTION' ? t('chatbot.cancerPreventionCheckin', 'Survivor Recovery Daily Check-in') : t('chatbot.cancerPreventionCheckin', 'Cancer Prevention Daily Check-in')}
+                  <p className="text-xs text-white/80 truncate mt-0.5 flex items-center gap-1.5">
+                    <span className={`inline-block h-2 w-2 rounded-full shrink-0 ${isSpeaking ? 'bg-amber-300 animate-pulse' : 'bg-emerald-400'}`} />
+                    <span className="truncate">
+                      {userMode === 'TREATMENT' ? t('chatbot.cancerTreatmentCheckin', 'Cancer Treatment Daily Check-in') : userMode === 'SECONDARY_PREVENTION' ? t('chatbot.cancerPreventionCheckin', 'Survivor Recovery Daily Check-in') : t('chatbot.cancerPreventionCheckin', 'Cancer Prevention Daily Check-in')}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -2768,63 +2787,58 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                 <button
                   type="button"
                   onClick={() => setShowReminderSettings(prev => !prev)}
-                  className={`h-8 w-8 sm:w-auto px-0 sm:px-2.5 rounded-full border flex items-center justify-center sm:justify-start gap-1 transition-all cursor-pointer ${
+                  className={`h-9 w-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                     showReminderSettings
-                      ? 'bg-white text-blue-600 border-white shadow-xs font-black'
+                      ? 'bg-white text-blue-600'
                       : reminderEnabled && reminderTime
-                        ? 'bg-white/20 hover:bg-white/30 border-white/30 text-white font-bold'
-                        : 'bg-white/10 hover:bg-white/20 border-white/20 text-white/70'
+                        ? 'bg-white/25 hover:bg-white/30 text-white'
+                        : 'bg-white/15 hover:bg-white/25 text-white'
                   }`}
                   title={t('checkinReminderTime')}
                 >
-                  <Bell className="h-3.5 w-3.5 text-amber-300 shrink-0" />
+                  <Bell className="h-4 w-4 shrink-0" />
                   {reminderEnabled && reminderTime && (
-                    <span className="text-[8.5px] sm:text-[9px] uppercase tracking-wider font-black whitespace-nowrap hidden sm:inline">
+                    <span className="sr-only">
                       {formatDisplayTime(reminderTime)}
                     </span>
                   )}
                 </button>
 
-                {/* Combined Media Voice & Speed Pill */}
-                <div className="flex items-center h-8 rounded-full border border-white/25 bg-white/15 overflow-hidden shrink-0 shadow-2xs">
-                  <button
-                    type="button"
-                    onClick={toggleVoiceMute}
-                    className={`h-full px-2 sm:px-2.5 flex items-center gap-1 transition-all cursor-pointer ${
-                      isSpeaking
-                        ? 'bg-amber-400 text-slate-900 font-bold animate-pulse'
-                        : isVoiceMuted
-                          ? 'text-rose-300 hover:bg-white/10'
-                          : 'text-white hover:bg-white/10'
-                    }`}
-                    title={isSpeaking ? t('common.stopSpeaking', 'Stop Speaking') : isVoiceMuted ? t('common.tapToListen', 'Muted (Tap to Listen)') : t('common.tapToMute', 'AI Voice Active (Tap to Mute)')}
-                  >
-                    {isSpeaking ? (
-                      <Volume2 className="h-3.5 w-3.5 shrink-0" />
-                    ) : isVoiceMuted ? (
-                      <VolumeX className="h-3.5 w-3.5 shrink-0 text-rose-300" />
-                    ) : (
-                      <Volume2 className="h-3.5 w-3.5 shrink-0" />
-                    )}
-                    <span className="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider hidden sm:inline">
-                      {isSpeaking ? t('common.stop', 'Stop') : isVoiceMuted ? t('chatbot.muted', 'Muted') : t('chatbot.unmuted', 'Voice')}
-                    </span>
-                  </button>
+                {/* Voice mute */}
+                <button
+                  type="button"
+                  onClick={toggleVoiceMute}
+                  className={`h-9 w-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                    isSpeaking
+                      ? 'bg-white text-blue-600'
+                      : 'bg-white/15 hover:bg-white/25 text-white'
+                  }`}
+                  title={isSpeaking ? t('common.stopSpeaking', 'Stop Speaking') : isVoiceMuted ? t('common.tapToListen', 'Muted (Tap to Listen)') : t('common.tapToMute', 'AI Voice Active (Tap to Mute)')}
+                >
+                  {isSpeaking ? (
+                    <Volume2 className="h-4 w-4 shrink-0" />
+                  ) : isVoiceMuted ? (
+                    <VolumeX className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <Volume2 className="h-4 w-4 shrink-0" />
+                  )}
+                  <span className="sr-only">
+                    {isSpeaking ? t('common.stop', 'Stop') : isVoiceMuted ? t('chatbot.muted', 'Muted') : t('chatbot.unmuted', 'Voice')}
+                  </span>
+                </button>
 
-                  <div className="w-[1px] h-3.5 bg-white/25 shrink-0" />
+                {/* Speed pill */}
+                <button
+                  type="button"
+                  onClick={handleCycleSpeed}
+                  className="h-8 px-2.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition-colors cursor-pointer flex items-center justify-center shrink-0 active:scale-95"
+                  title={t('common.playbackSpeed', 'Hearing Speed (Tap to cycle)')}
+                >
+                  {ttsSpeed}x
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={handleCycleSpeed}
-                    className="h-full px-2 text-[9.5px] sm:text-[10px] font-black text-white hover:bg-white/20 transition-all cursor-pointer flex items-center justify-center shrink-0 active:scale-95"
-                    title={t('common.playbackSpeed', 'Hearing Speed (Tap to cycle)')}
-                  >
-                    {ttsSpeed}x
-                  </button>
-                </div>
-
-                <button onClick={handleModalClose} className="h-8 w-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center transition-all cursor-pointer shrink-0" aria-label={t('common.close')}>
-                  <X className="h-4 w-4 text-white" />
+                <button onClick={handleModalClose} className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors cursor-pointer shrink-0" aria-label={t('common.close')}>
+                  <X className="h-[18px] w-[18px] text-white" />
                 </button>
               </div>
             </div>
@@ -2835,36 +2849,38 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/25 mb-3 text-white"
+                className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 mt-3 text-slate-800 dark:text-slate-100"
               >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-black text-white flex items-center gap-1.5">
-                    <Clock className="h-4 w-4 text-blue-200" />
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                    <span className="h-7 w-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center shrink-0">
+                      <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                    </span>
                     {t('chatModal.dailyAiReminderTitle', 'Daily AI Check-in Reminder')}
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowReminderSettings(false)}
-                    className="text-white/70 hover:text-white text-xs font-bold"
+                    className="h-7 w-7 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 text-xs font-semibold flex items-center justify-center"
                   >
                     ✕
                   </button>
                 </div>
-                <p className="text-[10.5px] text-blue-100/90 mb-2.5 font-medium">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
                   {t('chatModal.selectReminderTimeDesc', 'Select a reminder time or turn off alerts completely:')}
                 </p>
 
                 {/* Quick Presets */}
-                <div className="grid grid-cols-4 gap-1.5 mb-2.5">
+                <div className="grid grid-cols-4 gap-1.5 mb-3">
                   {['20:00', '20:30', '21:00', '21:30'].map(t => (
                     <button
                       key={t}
                       type="button"
                       onClick={() => handleSaveReminder(t)}
-                      className={`py-1.5 rounded-xl text-[10px] font-bold border transition-all cursor-pointer ${
+                      className={`h-9 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
                         reminderEnabled && reminderTime === t
-                          ? 'bg-white text-blue-700 border-white shadow-xs font-black'
-                          : 'bg-white/10 text-white border-white/20 hover:bg-white/20'
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-950/40'
                       }`}
                     >
                       {formatDisplayTime(t)}
@@ -2873,18 +2889,18 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                 </div>
 
                 {/* Custom Time Picker */}
-                <div className="flex items-center gap-2 bg-white/20 p-2 rounded-xl border border-white/25 mb-2.5">
-                  <span className="text-[10px] font-black text-white/80 uppercase tracking-wider shrink-0">{t('chatModal.customTime', 'Custom Time:')}</span>
+                <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl mb-3">
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0 pl-1">{t('chatModal.customTime', 'Custom Time:')}</span>
                   <input
                     type="time"
                     value={customTimeInput}
                     onChange={(e) => setCustomTimeInput(e.target.value)}
-                    className="flex-1 text-xs font-black text-white bg-transparent border-none focus:outline-none cursor-pointer"
+                    className="flex-1 min-w-0 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-transparent border-none focus:outline-none cursor-pointer"
                   />
                   <button
                     type="button"
                     onClick={() => handleSaveReminder(customTimeInput)}
-                    className="px-3 py-1 bg-white hover:bg-blue-50 text-blue-700 text-[10.5px] font-black rounded-lg shadow-xs transition-all cursor-pointer shrink-0"
+                    className="h-8 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer shrink-0"
                   >
                     {t('chatModal.setTime', 'Set Time')}
                   </button>
@@ -2895,7 +2911,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                   <button
                     type="button"
                     onClick={handleCancelReminder}
-                    className="w-full py-1.5 bg-rose-500/30 hover:bg-rose-500/40 border border-rose-400/40 text-rose-100 rounded-xl text-[10.5px] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer mb-2"
+                    className="w-full h-9 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 rounded-xl text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer mb-2"
                   >
                     <BellOff className="h-3.5 w-3.5" />
                     Turn Off Daily Reminder
@@ -2903,24 +2919,24 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                 )}
 
                 {reminderStatusMsg && (
-                  <p className="text-[11px] font-bold text-emerald-300 mb-2 flex items-center gap-1">
+                  <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-2 flex items-center gap-1">
                     <Check className="h-3.5 w-3.5" /> {reminderStatusMsg}
                   </p>
                 )}
 
                 {/* Test Alert Button */}
-                <div className="flex items-center justify-between pt-2 border-t border-white/10">
-                  <span className="text-[9.5px] text-blue-100/70 font-medium">
+                <div className="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     {typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'denied' ? (
-                      <span className="text-rose-300 font-bold">{t('chatModal.blockedInBrowser', 'Blocked in browser settings')}</span>
+                      <span className="text-rose-600 dark:text-rose-400 font-medium">{t('chatModal.blockedInBrowser', 'Blocked in browser settings')}</span>
                     ) : (
-                      <span className="flex items-center gap-1"><Bell className="h-3 w-3 inline text-blue-200" /> {reminderEnabled ? 'Active Alert Channel' : 'Alerts Disabled'}</span>
+                      <span className="flex items-center gap-1"><Bell className="h-3 w-3 inline text-slate-400" /> {reminderEnabled ? 'Active Alert Channel' : 'Alerts Disabled'}</span>
                     )}
                   </span>
                   <button
                     type="button"
                     onClick={() => triggerTestNotification()}
-                    className="text-[10px] font-bold text-white bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded-md flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 px-2 py-1 rounded-lg flex items-center gap-1 cursor-pointer"
                   >
                     <Bell className="h-3 w-3" /> Test Alert Now
                   </button>
@@ -2930,12 +2946,12 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
 
             {/* Progress bar */}
             {workflow && !isCompleted && (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[10px] font-bold text-blue-100/80">
-                  <span>{localizeStepTitle(currentStep?.stepId, currentStep?.title)}</span>
-                  <span>{Math.min(activeStepIndex + 1, workflow.steps.length)} / {workflow.steps.length}</span>
+              <div className="mt-3 space-y-1.5">
+                <div className="flex items-center justify-between gap-2 text-xs text-white/80">
+                  <span className="truncate">{localizeStepTitle(currentStep?.stepId, currentStep?.title)}</span>
+                  <span className="shrink-0 tabular-nums">{Math.min(activeStepIndex + 1, workflow.steps.length)} / {workflow.steps.length}</span>
                 </div>
-                <div className="w-full bg-white/20 rounded-full h-1.5 overflow-hidden">
+                <div className="w-full bg-white/20 rounded-full h-1 overflow-hidden">
                   <motion.div
                     className="h-full bg-white rounded-full"
                     initial={{ width: 0 }}
@@ -2951,8 +2967,8 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-slate-50 dark:bg-slate-950 overscroll-contain">
             {loading ? (
               <div className="flex flex-col items-center justify-center h-full gap-3 text-slate-400">
-                <RefreshCw className="h-6 w-6 animate-spin" />
-                <span className="text-xs font-bold">{t('chatModal.loadingCheckIn', 'Loading your check-in...')}</span>
+                <RefreshCw className="h-6 w-6 animate-spin text-blue-600 dark:text-blue-400" />
+                <span className="text-sm text-slate-500 dark:text-slate-400">{t('chatModal.loadingCheckIn', 'Loading your check-in...')}</span>
               </div>
             ) : (
               <>
@@ -2966,14 +2982,14 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                   >
                     {/* ── Already-logged badge with value & Edit button ── */}
                     {msg.isLoggedBadge ? (
-                      <div className="w-full p-3 my-1 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 rounded-2xl flex items-center justify-between shadow-2xs">
-                        <div className="flex items-center gap-2.5">
-                          <div className="h-7 w-7 rounded-xl bg-emerald-500/20 flex items-center justify-center border border-emerald-500/30 shrink-0">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <div className="w-full px-3.5 py-3 my-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="h-8 w-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center shrink-0">
+                            <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                           </div>
-                          <div>
-                            <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100">{localizeStepTitle(msg.stepId, msg.title)}</p>
-                            <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{localizeStepTitle(msg.stepId, msg.title)}</p>
+                            <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5">
                               {msg.loggedValue || (curLang === 'ta' ? 'பதிவு செய்யப்பட்டது · கையேடு பதிவு' : curLang === 'hi' ? 'दर्ज किया गया · मैन्युअल प्रविष्टि' : curLang === 'kn' ? 'ದಾಖಲಿಸಲಾಗಿದೆ · ಕೈಪಿಡಿ ನಮೂದು' : curLang === 'te' ? 'లాగ్ చేయబడింది · మాన్యువల్ ఎంట్రీ' : 'Logged · Manual Entry')}
                             </p>
                           </div>
@@ -2984,9 +3000,9 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                               <button
                                 type="button"
                                 onClick={handleCancelEdit}
-                                className="px-2.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold rounded-xl border border-rose-300 shadow-2xs transition-all flex items-center gap-1 cursor-pointer"
+                                className="h-8 px-3 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-medium rounded-full border border-rose-200 dark:border-rose-900/60 transition-colors flex items-center gap-1 cursor-pointer"
                               >
-                                <X className="h-3 w-3" />
+                                <X className="h-3.5 w-3.5" />
                                 <span>{t('common.cancel', 'Cancel')}</span>
                               </button>
                             ) : (
@@ -2994,9 +3010,9 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                                 type="button"
                                 onClick={() => handleStartEditLoggedStep(msg.stepId!)}
                                 disabled={editingStepId !== null}
-                                className="px-2.5 py-1 bg-white dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold rounded-xl border border-emerald-300 dark:border-emerald-700 shadow-2xs transition-all flex items-center gap-1 cursor-pointer disabled:opacity-40"
+                                className="h-8 px-3 bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-blue-700 dark:text-blue-300 text-xs font-medium rounded-full border border-blue-200 dark:border-blue-900/60 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-40"
                               >
-                                <Pencil className="h-3 w-3" />
+                                <Pencil className="h-3.5 w-3.5" />
                                 <span>{t('chatbot.edit', 'Edit')}</span>
                               </button>
                             )}
@@ -3007,11 +3023,11 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                       <>
                         {/* ── Bot bubble ── */}
                         {msg.sender === 'bot' && (
-                          <div className="flex items-start gap-2 max-w-[90%]">
-                            <div className="shrink-0 mt-0.5">
-                              <RoboAvatar isSpeaking={isSpeaking && msgIdx === messages.length - 1} size={28} />
+                          <div className="flex items-start gap-2 max-w-[88%]">
+                            <div className="shrink-0 h-8 w-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center overflow-hidden">
+                              <RoboAvatar isSpeaking={isSpeaking && msgIdx === messages.length - 1} size={26} />
                             </div>
-                            <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-2xl rounded-tl-sm px-4 py-3 text-xs font-medium text-slate-800 dark:text-slate-100 leading-relaxed shadow-sm">
+                            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-md px-4 py-3 text-[15px] text-slate-800 dark:text-slate-100 leading-relaxed">
                               {msg.text}
                             </div>
                           </div>
@@ -3019,9 +3035,11 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
 
                         {/* ── Multi-Habit NLP Summary Card ── */}
                         {msg.isMultiHabitSummary && msg.multiHabitsList && (
-                          <div className="bg-gradient-to-br from-indigo-50/90 to-blue-50/90 dark:from-indigo-950/40 dark:to-blue-950/40 border border-indigo-200 dark:border-indigo-800/60 rounded-2xl p-3.5 shadow-sm my-2 max-w-[95%]">
-                            <div className="flex items-center gap-1.5 text-xs font-black text-indigo-700 dark:text-indigo-300 mb-2">
-                              <Sparkles className="h-4 w-4 text-indigo-600 animate-pulse" />
+                          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl my-2 ml-10 max-w-[88%] overflow-hidden">
+                            <div className="flex items-center gap-2 px-3.5 py-3 text-sm font-semibold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800">
+                              <span className="h-7 w-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center shrink-0">
+                                <Bot className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                              </span>
                               <span>
                                 {curLang === 'ta' ? `${msg.multiHabitsList.length} பழக்கங்கள் தானாகக் கண்டறியப்பட்டன:` :
                                  curLang === 'kn' ? `${msg.multiHabitsList.length} ಅಭ್ಯಾಸಗಳನ್ನು ಸ್ವಯಂ ಪತ್ತೆಹಚ್ಚಲಾಗಿದೆ:` :
@@ -3030,10 +3048,10 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                                  `Auto-Detected ${msg.multiHabitsList.length} Habits:`}
                               </span>
                             </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            <div className="divide-y divide-slate-100 dark:divide-slate-800">
                               {msg.multiHabitsList.map((h, i) => (
-                                <div key={i} className="flex items-center gap-2 bg-white dark:bg-slate-900/80 px-2.5 py-1.5 rounded-xl border border-indigo-100 dark:border-indigo-900/40 text-[11px] font-bold text-slate-800 dark:text-slate-200">
-                                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                                <div key={i} className="flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-200">
+                                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                   <span className="truncate">{h.name}</span>
                                 </div>
                               ))}
@@ -3043,75 +3061,78 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
 
                         {/* ── User bubble ── */}
                         {msg.sender === 'user' && (
-                          <div className="flex flex-col items-end gap-1.5 max-w-[90%]">
+                          <div className="flex flex-col items-end gap-1 max-w-[85%]">
                             {editingMessageId === msg.id ? (
                               /* ── Inline edit mode ── */
-                              <div className="flex items-center gap-2 bg-white dark:bg-slate-800 border border-blue-300 dark:border-blue-600 rounded-2xl px-3 py-2 shadow-md w-72">
+                              <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-700 rounded-2xl pl-3.5 pr-2 py-2 w-72 max-w-full">
                                 <input
                                   ref={editInputRef}
                                   type="text"
                                   value={editInputText}
                                   onChange={e => setEditInputText(e.target.value)}
                                   onKeyDown={e => { if (e.key === 'Enter') handleSaveEdit(msg); if (e.key === 'Escape') setEditingMessageId(null); }}
-                                  className="flex-1 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-transparent focus:outline-none placeholder-slate-400"
+                                  className="flex-1 min-w-0 text-[15px] text-slate-800 dark:text-slate-100 bg-transparent focus:outline-none placeholder-slate-400"
                                   placeholder={t('chatbot.inputPlaceholder', 'Edit your answer...')}
                                 />
-                                <button onClick={() => handleSaveEdit(msg)} className="h-6 w-6 rounded-lg bg-emerald-600 hover:bg-emerald-700 flex items-center justify-center transition-all cursor-pointer shrink-0">
-                                  <Check className="h-3 w-3 text-white" />
+                                <button onClick={() => handleSaveEdit(msg)} className="h-8 w-8 rounded-lg bg-blue-600 hover:bg-blue-700 flex items-center justify-center transition-colors cursor-pointer shrink-0">
+                                  <Check className="h-4 w-4 text-white" />
                                 </button>
-                                <button onClick={() => setEditingMessageId(null)} className="h-6 w-6 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 flex items-center justify-center transition-all cursor-pointer shrink-0">
-                                  <X className="h-3 w-3 text-slate-600 dark:text-slate-300" />
+                                <button onClick={() => setEditingMessageId(null)} className="h-8 w-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors cursor-pointer shrink-0">
+                                  <X className="h-4 w-4 text-slate-500 dark:text-slate-300" />
                                 </button>
                               </div>
                             ) : (
                               /* ── User answer bubble + visible edit button ── */
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-1.5">
                                 {msg.stepId && (
                                   <button
                                     onClick={() => { setEditingMessageId(msg.id); setEditInputText(msg.text); }}
-                                    className="h-7 w-7 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center justify-center transition-all cursor-pointer shadow-xs group"
+                                    className="h-8 w-8 rounded-full text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-blue-400 flex items-center justify-center transition-colors cursor-pointer"
                                     title="Edit answer"
                                   >
-                                    <Pencil className="h-3 w-3 text-slate-400 group-hover:text-blue-500 transition-colors" />
+                                    <Pencil className="h-3.5 w-3.5" />
                                   </button>
                                 )}
-                                <div className="bg-gradient-to-br from-blue-600 to-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-3 text-xs font-semibold leading-relaxed shadow-md shadow-blue-500/15">
+                                <div className="bg-primary text-white rounded-2xl rounded-tr-md px-4 py-3 text-[15px] leading-relaxed">
                                   {localizeOptionText(msg.text)}
                                 </div>
                               </div>
                             )}
-                            <span className="text-[9px] font-bold text-slate-400 mr-1">{msg.timestamp}</span>
+                            <span className="text-[11px] text-slate-400 mr-1">{msg.timestamp}</span>
                           </div>
                         )}
 
                         {/* ── Option pills (only for current active step) ── */}
                         {msg.sender === 'bot' && msg.options && msg.options.length > 0 && !isCompleted && msg.stepId === currentStep?.stepId && (
-                          <div className="flex flex-wrap gap-2 mt-2.5 pl-8">
-                            {msg.options.map((opt, i) => {
-                              const displayOpt = localizeOptionText(opt);
-                              return (
-                                <motion.button
-                                  key={i}
-                                  whileTap={{ scale: 0.95 }}
-                                  onClick={() => advanceToNextStep(opt)}
-                                  className="bg-white dark:bg-slate-800 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 hover:border-blue-600 rounded-2xl px-4 py-2.5 text-xs font-bold shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer flex items-center gap-1.5"
-                                >
-                                  {displayOpt}
-                                  <ArrowRight className="h-3 w-3 opacity-50" />
-                                </motion.button>
-                              );
-                            })}
+                          <div className="mt-3 pl-10 w-full">
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">{t('chatbot.chooseReply', 'Choose a reply')}</p>
+                            <div className="flex flex-wrap gap-2">
+                              {msg.options.map((opt, i) => {
+                                const displayOpt = localizeOptionText(opt);
+                                return (
+                                  <motion.button
+                                    key={i}
+                                    whileTap={{ scale: 0.97 }}
+                                    onClick={() => advanceToNextStep(opt)}
+                                    className="min-h-10 py-2 px-4 rounded-full border border-blue-200 dark:border-blue-900/70 bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-300 text-sm font-medium text-left hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors cursor-pointer flex items-center gap-1.5"
+                                  >
+                                    {displayOpt}
+                                    <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
+                                  </motion.button>
+                                );
+                              })}
+                            </div>
                           </div>
                         )}
 
                         {/* ── File upload (only for current step) ── */}
                         {msg.sender === 'bot' && msg.inputType === 'FILE' && !isCompleted && msg.stepId === currentStep?.stepId && (
-                          <div className="mt-2.5 pl-8">
+                          <div className="mt-3 pl-10">
                             <input ref={fileInputRef} type="file" accept=".pdf,.csv,.png,.jpg" onChange={handleFileUpload} className="hidden" />
                             <button
                               onClick={() => fileInputRef.current?.click()}
                               disabled={isUploading}
-                              className="flex items-center gap-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold px-4 py-2.5 rounded-2xl text-xs shadow-md hover:opacity-90 transition-all cursor-pointer"
+                              className="h-10 flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 rounded-full text-sm transition-colors cursor-pointer disabled:opacity-40"
                             >
                               <Upload className="h-4 w-4" />
                               {isUploading
@@ -3131,76 +3152,82 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                   <motion.div
                     initial={{ opacity: 0, scale: 0.98, y: 10 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-lg my-4 text-center"
+                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 my-4"
                   >
-                    <div className="inline-flex items-center justify-center h-12 w-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/50 dark:border-blue-900/40 mx-auto mb-3">
-                      <CheckCircle2 className="h-6 w-6" />
+                    <div className="flex items-start gap-3">
+                      <div className="h-11 w-11 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="h-6 w-6" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                          {t('chatModal.dailyHealthSummary', 'Daily Health Summary')}
+                        </p>
+                        <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 leading-snug mt-0.5">
+                          {t('chatModal.checkInLoggedSuccessfully', 'Check-in Logged Successfully')}
+                        </h3>
+                      </div>
                     </div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-black uppercase tracking-wider mb-1.5">
-                      {t('chatModal.dailyHealthSummary', 'Daily Health Summary')}
-                    </div>
-                    <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-                      {t('chatModal.checkInLoggedSuccessfully', 'Check-in Logged Successfully')}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto leading-relaxed">
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">
                       {t('chatModal.logsUpdatedDesc', 'Your circadian fasting, cellular repair, and risk prevention logs are updated on your dashboard.')}
                     </p>
 
                     {/* All Logged In Status Banner */}
-                    <div className="my-4 p-3.5 bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 rounded-2xl text-left flex items-start gap-3">
-                      <div className="h-9 w-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 border border-emerald-500/20">
-                        <CheckCircle2 className="h-5 w-5" />
+                    <div className="my-4 p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-xl text-left flex items-start gap-3">
+                      <div className="h-8 w-8 rounded-lg bg-white dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="h-4 w-4" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-black text-emerald-950 dark:text-emerald-100">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">
                             {t('chatModal.allCheckinsLogged', 'All Daily Check-ins Logged')}
                           </span>
-                          <span className="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-200/70 dark:bg-emerald-800/70 text-emerald-800 dark:text-emerald-200 uppercase tracking-wider">
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-200 shrink-0">
                             {t('chatModal.syncedStatus', 'Synced')}
                           </span>
                         </div>
-                        <p className="text-[11px] text-emerald-700/90 dark:text-emerald-300/80 mt-0.5 leading-snug">
+                        <p className="text-xs text-emerald-700 dark:text-emerald-300/90 mt-0.5 leading-snug">
                           {t('chatModal.allCheckinsSyncedDesc', 'All responses are logged and calculated in your Cellular Dashboard.')}
                         </p>
                       </div>
                     </div>
 
                     {/* Tips to Reduce Damage Section */}
-                    <div className="bg-slate-50/90 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-800 text-left mb-4">
-                      <div className="flex items-center gap-1.5 mb-3">
-                        <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                        <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 text-left mb-4 overflow-hidden">
+                      <div className="flex items-center gap-2 px-3.5 py-3 border-b border-slate-100 dark:border-slate-800">
+                        <span className="h-7 w-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center shrink-0">
+                          <Bot className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                        </span>
+                        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                           {t('chatModal.tipsToReduceDamage', 'Tips to Reduce Damage Based on Your Logs')}
                         </span>
                       </div>
-                      <div className="space-y-2.5 text-xs">
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800">
                         {sessionSummary.tipsToReduceDamage && sessionSummary.tipsToReduceDamage.length > 0 ? (
                           sessionSummary.tipsToReduceDamage.map((item, idx) => (
-                            <div key={idx} className="flex items-start gap-3 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800 text-slate-800 dark:text-slate-200">
-                              <span className={`h-5 w-5 rounded-md ${item.category === 'damage' ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400' : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'} font-black flex items-center justify-center text-[10px] shrink-0 mt-0.5`}>
+                            <div key={idx} className="flex items-start gap-3 px-3.5 py-3 text-slate-800 dark:text-slate-200">
+                              <span className={`h-6 w-6 rounded-lg ${item.category === 'damage' ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400' : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'} font-semibold flex items-center justify-center text-xs shrink-0 mt-0.5`}>
                                 {idx + 1}
                               </span>
-                              <div>
-                                <strong className="block text-[11.5px] font-bold text-slate-900 dark:text-slate-100">{item.title}</strong>
-                                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed mt-0.5">{item.desc}</p>
+                              <div className="min-w-0">
+                                <strong className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{item.title}</strong>
+                                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-0.5">{item.desc}</p>
                               </div>
                             </div>
                           ))
                         ) : (
                           <>
-                            <div className="flex items-start gap-3 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800 text-slate-800 dark:text-slate-200">
-                              <span className="h-5 w-5 rounded-md bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 font-black flex items-center justify-center text-[10px] shrink-0 mt-0.5">1</span>
-                              <div>
-                                <strong className="block text-[11.5px] font-bold text-slate-900 dark:text-slate-100">{t('chatModal.reduceDamage', 'Reduce Damage')}</strong>
-                                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed mt-0.5">{sessionSummary.priorityActionHints[0] || t('chatModal.fallbackDamageHint', 'Avoid environmental toxins, eliminate plastic food storage, and ensure restful sleep.')}</p>
+                            <div className="flex items-start gap-3 px-3.5 py-3 text-slate-800 dark:text-slate-200">
+                              <span className="h-6 w-6 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 font-semibold flex items-center justify-center text-xs shrink-0 mt-0.5">1</span>
+                              <div className="min-w-0">
+                                <strong className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{t('chatModal.reduceDamage', 'Reduce Damage')}</strong>
+                                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-0.5">{sessionSummary.priorityActionHints[0] || t('chatModal.fallbackDamageHint', 'Avoid environmental toxins, eliminate plastic food storage, and ensure restful sleep.')}</p>
                               </div>
                             </div>
-                            <div className="flex items-start gap-3 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800 text-slate-800 dark:text-slate-200">
-                              <span className="h-5 w-5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 font-black flex items-center justify-center text-[10px] shrink-0 mt-0.5">2</span>
-                              <div>
-                                <strong className="block text-[11.5px] font-bold text-slate-900 dark:text-slate-100">{t('chatModal.boostRepair', 'Boost Repair')}</strong>
-                                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed mt-0.5">{sessionSummary.priorityActionHints[1] || t('chatModal.fallbackRepairHint', 'Maintain 14-hour intermittent fasting and 20 minutes of daily aerobic movement.')}</p>
+                            <div className="flex items-start gap-3 px-3.5 py-3 text-slate-800 dark:text-slate-200">
+                              <span className="h-6 w-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 font-semibold flex items-center justify-center text-xs shrink-0 mt-0.5">2</span>
+                              <div className="min-w-0">
+                                <strong className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{t('chatModal.boostRepair', 'Boost Repair')}</strong>
+                                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-0.5">{sessionSummary.priorityActionHints[1] || t('chatModal.fallbackRepairHint', 'Maintain 14-hour intermittent fasting and 20 minutes of daily aerobic movement.')}</p>
                               </div>
                             </div>
                           </>
@@ -3210,7 +3237,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
 
                     <button
                       onClick={handleModalClose}
-                      className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs sm:text-sm rounded-2xl shadow-md transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
+                      className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition-colors active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
                     >
                       <span>{t('viewCellularDashboardTitle')}</span>
                       <ArrowRight className="h-4 w-4" />
@@ -3225,7 +3252,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
 
           {/* ── INPUT BAR / DONE BAR ── */}
           {!isCompleted ? (
-            <div className="flex-shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800">
+            <div className="flex-shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
               {/* Quick Shortcuts Bar (toggled or shown on tap) */}
               <AnimatePresence>
                 {showQuickShortcuts && (
@@ -3233,31 +3260,31 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="px-3 pt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs border-b border-slate-100 dark:border-slate-800/60 pb-2"
+                    className="px-3 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar text-sm border-b border-slate-100 dark:border-slate-800 pb-3"
                   >
-                    <span className="text-[9.5px] font-black text-slate-400 uppercase tracking-wider shrink-0 flex items-center gap-1 mr-1">
-                      <Zap className="h-3 w-3 text-amber-500" /> {t('chatModal.fastAnswer', 'Fast Answer:')}
+                    <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0 flex items-center gap-1 mr-0.5">
+                      <Zap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> {t('chatModal.fastAnswer', 'Fast Answer:')}
                     </span>
                     {currentStep?.inputType === 'YES_NO' ? (
                       <>
                         <button
                           type="button"
                           onClick={() => { advanceToNextStep('Yes'); setShowQuickShortcuts(false); }}
-                          className="px-3 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0"
+                          className="h-9 px-3.5 bg-white hover:bg-emerald-50 text-emerald-700 dark:bg-slate-900 dark:hover:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/70 border border-emerald-200 rounded-full text-sm font-medium transition-colors cursor-pointer shrink-0"
                         >
                           👍 {localizeOptionText('Yes')}
                         </button>
                         <button
                           type="button"
                           onClick={() => { advanceToNextStep('No'); setShowQuickShortcuts(false); }}
-                          className="px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800 border border-rose-200 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0"
+                          className="h-9 px-3.5 bg-white hover:bg-rose-50 text-rose-700 dark:bg-slate-900 dark:hover:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/70 border border-rose-200 rounded-full text-sm font-medium transition-colors cursor-pointer shrink-0"
                         >
                           👎 {localizeOptionText('No')}
                         </button>
                         <button
                           type="button"
                           onClick={() => { advanceToNextStep('Skipped'); setShowQuickShortcuts(false); }}
-                          className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0"
+                          className="h-9 px-3.5 bg-white hover:bg-slate-50 text-slate-600 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-full text-sm font-medium transition-colors cursor-pointer shrink-0"
                         >
                           ⏭️ {localizeOptionText('Skip')}
                         </button>
@@ -3268,7 +3295,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                           key={i}
                           type="button"
                           onClick={() => { advanceToNextStep(opt); setShowQuickShortcuts(false); }}
-                          className="px-3 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800 border border-blue-200 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0"
+                          className="h-9 px-3.5 bg-white hover:bg-blue-50 text-blue-700 dark:bg-slate-900 dark:hover:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/70 border border-blue-200 rounded-full text-sm font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                         >
                           {localizeOptionText(opt)}
                         </button>
@@ -3278,21 +3305,21 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                         <button
                           type="button"
                           onClick={() => { advanceToNextStep('7 hours'); setShowQuickShortcuts(false); }}
-                          className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
+                          className="h-9 px-3.5 bg-white hover:bg-blue-50 text-blue-700 dark:bg-slate-900 dark:hover:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/70 border border-blue-200 rounded-full text-sm font-medium transition-colors cursor-pointer shrink-0"
                         >
                           {localizeOptionText('7 hrs')}
                         </button>
                         <button
                           type="button"
                           onClick={() => { advanceToNextStep('8 hours'); setShowQuickShortcuts(false); }}
-                          className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
+                          className="h-9 px-3.5 bg-white hover:bg-blue-50 text-blue-700 dark:bg-slate-900 dark:hover:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/70 border border-blue-200 rounded-full text-sm font-medium transition-colors cursor-pointer shrink-0"
                         >
                           {localizeOptionText('8 hrs')}
                         </button>
                         <button
                           type="button"
                           onClick={() => { advanceToNextStep('Skipped'); setShowQuickShortcuts(false); }}
-                          className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
+                          className="h-9 px-3.5 bg-white hover:bg-slate-50 text-slate-600 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-full text-sm font-medium transition-colors cursor-pointer shrink-0"
                         >
                           {localizeOptionText('Skip')}
                         </button>
@@ -3304,33 +3331,32 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
 
               <form
                 onSubmit={handleSendSubmit}
-                className="px-3 py-3 flex items-center gap-2"
+                className="px-3 pt-3 pb-3 flex items-center gap-2"
                 style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 12px)' }}
               >
                 {/* Left Shortcuts Button */}
                 <button
                   type="button"
                   onClick={() => setShowQuickShortcuts(prev => !prev)}
-                  className={`h-11 px-3 rounded-2xl flex items-center gap-1.5 shrink-0 transition-all duration-200 cursor-pointer border ${
+                  className={`h-11 px-3 rounded-xl flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer border text-sm font-medium ${
                     showQuickShortcuts
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/25 font-black'
-                      : 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 font-bold'
+                      ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-800'
+                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                   title={t('quickAnswerShortcuts')}
                 >
-                  <Zap className={`h-4 w-4 ${showQuickShortcuts ? 'fill-current text-amber-300 animate-pulse' : 'text-blue-600 dark:text-blue-400'}`} />
-                  <span className="text-[11px]">{t('chatbot.shortcuts', 'Shortcuts')}</span>
+                  <Zap className={`h-4 w-4 text-blue-600 dark:text-blue-400 ${showQuickShortcuts ? 'fill-current' : ''}`} />
+                  <span className="text-xs">{t('chatbot.shortcuts', 'Shortcuts')}</span>
                 </button>
 
-                {/* Text input with left Sparkles icon */}
-                <div className="relative flex-1 flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus-within:border-blue-500 dark:focus-within:border-blue-500 rounded-2xl transition-colors min-w-0">
-                  <Sparkles className="h-4 w-4 text-blue-500/80 dark:text-blue-400/80 ml-3 shrink-0" />
+                {/* Text input */}
+                <div className="relative flex-1 flex items-center h-11 bg-slate-100 dark:bg-slate-800 border border-transparent focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:border-blue-300 dark:focus-within:border-blue-700 rounded-xl transition-colors min-w-0">
                   <input
                     type={currentStep?.inputType === 'NUMBER' ? 'number' : 'text'}
                     value={inputText}
                     onChange={e => setInputText(e.target.value)}
                     placeholder={t('chatbot.inputPlaceholder', 'Type your answer or select an option...')}
-                    className="flex-1 min-w-0 bg-transparent border-none px-2.5 py-3 text-xs font-semibold text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"
+                    className="flex-1 min-w-0 h-full bg-transparent border-none px-3.5 text-[15px] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"
                   />
                 </div>
 
@@ -3338,7 +3364,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                 <button
                   type="submit"
                   disabled={!inputText.trim()}
-                  className="h-11 w-11 bg-gradient-to-br from-blue-600 to-indigo-600 text-white rounded-2xl flex items-center justify-center shrink-0 shadow-md shadow-blue-500/20 disabled:opacity-40 hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+                  className="h-11 w-11 bg-blue-600 hover:bg-blue-700 text-white rounded-xl flex items-center justify-center shrink-0 disabled:opacity-40 disabled:hover:bg-blue-600 active:scale-95 transition-colors cursor-pointer"
                 >
                   <Send className="h-4 w-4" />
                 </button>
@@ -3347,19 +3373,21 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
             </div>
           ) : (
             <div
-              className="flex-shrink-0 px-4 py-4 bg-emerald-50 dark:bg-emerald-950/30 border-t border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-between"
+              className="flex-shrink-0 px-4 py-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3"
               style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 16px)' }}
             >
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                <div>
-                  <p className="text-sm font-black text-emerald-700 dark:text-emerald-400">{t('nudge.checkinDone', 'All Done!')}</p>
-                  <p className="text-[10px] font-bold text-emerald-600/70 dark:text-emerald-500">{t('habits.habitLogged', { habit: '' }, 'Dashboard updated')}</p>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="h-9 w-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('nudge.checkinDone', 'All Done!')}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('habits.habitLogged', { habit: '' }, 'Dashboard updated')}</p>
                 </div>
               </div>
               <button
                 onClick={handleModalClose}
-                className="bg-gradient-to-br from-emerald-600 to-teal-600 hover:opacity-90 text-white font-extrabold text-xs px-6 py-3 rounded-2xl shadow-md transition-all cursor-pointer active:scale-95"
+                className="h-11 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-6 rounded-xl transition-colors cursor-pointer active:scale-95 shrink-0"
               >
                 {t('common.done', 'Done')}
               </button>

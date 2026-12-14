@@ -110,7 +110,47 @@ export interface SpeakOptions {
   onError?: (err?: any) => void;
 }
 
+// ── Playback position tracking (lets a speed change continue from the current word) ──
+let nativeRangeHandler: ((start: number) => void) | null = null;
+let nativeRangeListenerReady = false;
+
+/** Route native "word started" events (Android/iOS) to the current speech; pass null to detach. */
+export const setNativeRangeHandler = (handler: ((start: number) => void) | null): void => {
+  nativeRangeHandler = handler;
+  if (!handler || nativeRangeListenerReady || !Capacitor.isNativePlatform()) return;
+  nativeRangeListenerReady = true;
+  try {
+    TextToSpeech.addListener('onRangeStart', (info) => {
+      if (nativeRangeHandler && typeof info?.start === 'number') nativeRangeHandler(info.start);
+    }).catch(() => { nativeRangeListenerReady = false; });
+  } catch {
+    nativeRangeListenerReady = false;
+  }
+};
+
+/** Move an index back to the start of the word it falls in, so resumed speech never starts mid-word. */
+export const snapToWordStart = (text: string, index: number): number => {
+  let i = Math.max(0, Math.min(index, text.length));
+  while (i > 0 && !/\s/.test(text[i - 1])) i--;
+  return i;
+};
+
+interface SpeechSession {
+  fullText: string;
+  offset: number;
+  spokenIndex: number;
+  language: string;
+  pitch: number;
+  onStart?: () => void;
+  onEnd?: () => void;
+  onError?: (err?: any) => void;
+  superseded: boolean;
+}
+
+let activeSession: SpeechSession | null = null;
+
 export const stopSpeaking = (): void => {
+  activeSession = null;
   if (Capacitor.isNativePlatform()) {
     try { TextToSpeech.stop(); } catch {}
   }
@@ -143,13 +183,60 @@ export const speakText = ({
     return false;
   }
 
-  const activeRate = typeof rate === 'number' ? rate : getStoredTtsSpeed();
+  return runSpeech({
+    fullText: clean,
+    offset: 0,
+    spokenIndex: 0,
+    language,
+    pitch,
+    onStart,
+    onEnd,
+    onError,
+    superseded: false
+  }, typeof rate === 'number' ? rate : getStoredTtsSpeed());
+};
+
+/**
+ * Change the speed of the speech that is playing now and continue from the current word
+ * instead of starting the message again. Returns false when nothing is playing (the caller
+ * can then fall back to speaking the message from the start).
+ */
+export const resumeSpeakingAtRate = (rate: number): boolean => {
+  const session = activeSession;
+  if (!session) return false;
+  const resumeAt = snapToWordStart(session.fullText, session.offset + session.spokenIndex);
+  if (!session.fullText.slice(resumeAt).trim()) return false;
+  session.superseded = true;
+  stopSpeaking();
+  setTimeout(() => {
+    runSpeech({ ...session, offset: resumeAt, spokenIndex: 0, superseded: false }, rate);
+  }, 60);
+  return true;
+};
+
+const runSpeech = (session: SpeechSession, activeRate: number): boolean => {
+  const { language, pitch } = session;
+  const clean = session.fullText.slice(session.offset);
+  activeSession = session;
+  const isCurrent = () => !session.superseded;
+  const onStart = () => { if (isCurrent() && session.onStart) session.onStart(); };
+  const onEnd = () => {
+    if (!isCurrent()) return;
+    if (activeSession === session) activeSession = null;
+    if (session.onEnd) session.onEnd();
+  };
+  const onError = (err?: any) => {
+    if (!isCurrent()) return;
+    if (activeSession === session) activeSession = null;
+    if (session.onError) session.onError(err);
+  };
   const ttsLocale = getTtsLocale(language);
 
   // ── Native Mobile TTS (Android & iOS) ──
   if (Capacitor.isNativePlatform()) {
     try {
       TextToSpeech.stop().catch(() => {});
+      setNativeRangeHandler((start) => { if (activeSession === session) session.spokenIndex = start; });
       if (onStart) onStart();
       TextToSpeech.speak({
         text: clean,
@@ -239,6 +326,9 @@ export const speakText = ({
 
     utterance.onend = handleEnd;
     utterance.onerror = handleError;
+    utterance.onboundary = (e: SpeechSynthesisEvent) => {
+      if (activeSession === session && typeof e.charIndex === 'number') session.spokenIndex = e.charIndex;
+    };
 
     window.speechSynthesis.speak(utterance);
     return true;

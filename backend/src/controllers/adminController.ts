@@ -37,8 +37,11 @@ import { PaymentTransaction } from '../models/PaymentTransaction';
 import { Invoice } from '../models/Invoice';
 import { RevenueAnalyticsService } from '../services/revenueAnalyticsService';
 import { MITOREBOOT_LIBRARY_RESOURCES } from '../data/educationalLibrarySeeds';
+import { UserDataPurgeService } from '../services/userDataPurgeService';
+import { pickProfileEdits } from '../utils/profileEditFields';
+import { getDoctorPatientIds } from '../middlewares/doctorOwnership';
+import { getJwtSecret } from '../utils/jwtSecret';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret_key_12345!';
 
 const getYoutubeId = (url: string): string | null => {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
@@ -301,7 +304,7 @@ export class AdminController {
       if (admin.laboratoryId) {
         payload.laboratoryId = admin.laboratoryId;
       }
-      const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '24h' });
+      const token = jwt.sign(payload, getJwtSecret(), { expiresIn: '24h' });
 
       // Determine platform context (location/device/time)
       const ip = (req.headers['x-forwarded-for'] as string || req.socket.remoteAddress || '').split(',')[0].trim();
@@ -389,7 +392,7 @@ export class AdminController {
 
       await admin.save();
 
-      const token = jwt.sign({ id: admin._id, email: admin.email, role: admin.role }, JWT_SECRET, { expiresIn: '24h' });
+      const token = jwt.sign({ id: admin._id, email: admin.email, role: admin.role }, getJwtSecret(), { expiresIn: '24h' });
       return res.status(201).json({
         message: 'Admin account created successfully.',
         token,
@@ -669,7 +672,7 @@ export class AdminController {
       }
 
       const usersQuery = User.find(filter)
-        .select('-passwordHash')
+        .select('-passwordHash -librePassword')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(l);
@@ -1187,12 +1190,9 @@ export class AdminController {
         return res.status(404).json({ message: 'User not found.' });
       }
 
-      await User.deleteOne({ _id: id });
-      
-      // Clean up related user records to prevent orphan data
-      await FoodLog.deleteMany({ userId: id });
-      await CGMReport.deleteMany({ userId: id });
-      await Notification.deleteMany({ userId: id });
+      // Erase the account with all personal/health records and files (billing and medical-practice
+      // records required by law are kept, see UserDataPurgeService)
+      await UserDataPurgeService.purgeUser(id);
 
       await AuditLog.create({
         adminId: req.user?.id,
@@ -1298,7 +1298,7 @@ export class AdminController {
           }
 
           // Check if it exists
-          const existing = await FoodMaster.findOne({ name: { $regex: new RegExp(`^${item.name}$`, 'i') } });
+          const existing = await FoodMaster.findOne({ name: { $regex: new RegExp(`^${escapeRegex(item.name)}$`, 'i') } });
           if (existing) {
              Object.assign(existing, item);
              await existing.save();
@@ -1694,7 +1694,7 @@ export class AdminController {
 
         // 2. Email exact match (case-insensitive)
         if (!user && cleanQuery.includes('@')) {
-          user = await User.findOne({ email: { $regex: new RegExp(`^${cleanQuery}$`, 'i') } });
+          user = await User.findOne({ email: { $regex: new RegExp(`^${escapeRegex(cleanQuery)}$`, 'i') } });
         }
 
         // 3. Mobile Number match (exact, with/without country code, or last 10 digits)
@@ -1713,7 +1713,7 @@ export class AdminController {
 
         // 4. Name match (case-insensitive)
         if (!user) {
-          user = await User.findOne({ name: { $regex: new RegExp(`^${cleanQuery}$`, 'i') } });
+          user = await User.findOne({ name: { $regex: new RegExp(`^${escapeRegex(cleanQuery)}$`, 'i') } });
         }
 
         // 5. Fuzzy match on email prefix or typo (e.g. sathishkumarsk vs sathishkumark)
@@ -1822,7 +1822,7 @@ export class AdminController {
     try {
       const { id } = req.params;
 
-      const user = await User.findById(id).select('-passwordHash').setOptions({ includeDeleted: true });
+      const user = await User.findById(id).select('-passwordHash -librePassword').setOptions({ includeDeleted: true });
       if (!user) {
         return res.status(404).json({ message: 'User not found.' });
       }
@@ -2111,12 +2111,12 @@ export class AdminController {
           filter.$or = [{ name: rx }, { email: rx }, { mobileNumber: rx }];
         }
         const [items, total] = await Promise.all([
-          User.find(filter).select('-passwordHash').sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(),
+          User.find(filter).select('-passwordHash -librePassword').sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(),
           User.countDocuments(filter)
         ]);
         return res.status(200).json(pagedResponse(items, total, page, limit));
       }
-      const users = await User.find({ pendingProfileEdits: { $ne: null } }).select('-passwordHash').sort({ updatedAt: -1 }).lean();
+      const users = await User.find({ pendingProfileEdits: { $ne: null } }).select('-passwordHash -librePassword').sort({ updatedAt: -1 }).lean();
       return res.status(200).json(users);
     } catch (err: any) {
       return res.status(500).json({ message: err.message || 'Error fetching pending profile edits' });
@@ -2132,7 +2132,17 @@ export class AdminController {
       }
 
       // Merge edits
-      const edits = user.pendingProfileEdits;
+      // Apply only normal profile fields, whatever was stored in the request
+      const edits = pickProfileEdits(user.pendingProfileEdits);
+      // Email / phone must still be free when the edit is approved.
+      if (edits.email) {
+        const taken = await User.findOne({ email: String(edits.email).toLowerCase().trim(), _id: { $ne: user._id } }).select('_id').lean();
+        if (taken) return res.status(409).json({ message: 'That email is now used by another account. Reject this edit instead.' });
+      }
+      if (edits.mobileNumber) {
+        const taken = await User.findOne({ mobileNumber: String(edits.mobileNumber), _id: { $ne: user._id } }).select('_id').lean();
+        if (taken) return res.status(409).json({ message: 'That phone number is now used by another account. Reject this edit instead.' });
+      }
       Object.assign(user, edits);
 
       // Recalculate TDEE if demographics changed
@@ -2335,7 +2345,7 @@ export class AdminController {
     try {
       const { type } = req.params;
       let doc = await LegalDocument.findOne({
-        type: { $regex: new RegExp(`^${type.replace(/[\s_-]/g, '')}$`, 'i') }
+        type: { $regex: new RegExp(`^${escapeRegex(String(type).replace(/[\s_-]/g, ''))}$`, 'i') }
       });
       if (!doc && type.toLowerCase().includes('terms')) {
         doc = await LegalDocument.findOne({ type: 'TermsOfService' });
@@ -2353,7 +2363,7 @@ export class AdminController {
       const { content } = req.body;
       const docType = type.toLowerCase().includes('terms') ? 'TermsOfService' : type;
       let doc = await LegalDocument.findOne({
-        type: { $regex: new RegExp(`^${docType.replace(/[\s_-]/g, '')}$`, 'i') }
+        type: { $regex: new RegExp(`^${escapeRegex(String(docType).replace(/[\s_-]/g, ''))}$`, 'i') }
       });
       if (!doc) {
         doc = new LegalDocument({ type: docType, content });
@@ -2450,9 +2460,14 @@ export class AdminController {
     try {
       const { paginate, page, limit, skip } = parsePaging(req.query);
       const filter: any = { isDeleted: { $ne: true } };
+      // Doctors only see patients linked to them (appointment, assigned stain review or lab booking).
+      const doctorScope: any = req.user?.role === 'Doctor'
+        ? { _id: { $in: await getDoctorPatientIds(req.user.id) } }
+        : null;
+      const scoped = (f: any) => (doctorScope ? { $and: [f, doctorScope] } : f);
 
       if (!paginate) {
-        const all = await User.find(filter).select('name email mobileNumber createdAt').lean();
+        const all = await User.find(scoped(filter)).select('name email mobileNumber createdAt').lean();
         return res.status(200).json(await enrichPatients(all));
       }
 
@@ -2490,9 +2505,10 @@ export class AdminController {
       }
 
       const sort = parseSort(req.query.sort, ['createdAt', 'name'], { createdAt: -1, _id: -1 });
+      const finalFilter = scoped(filter);
       const [docs, total] = await Promise.all([
-        User.find(filter).select('name email mobileNumber createdAt').sort(sort).skip(skip).limit(limit).lean(),
-        User.countDocuments(filter)
+        User.find(finalFilter).select('name email mobileNumber createdAt').sort(sort).skip(skip).limit(limit).lean(),
+        User.countDocuments(finalFilter)
       ]);
       return res.status(200).json(pagedResponse(await enrichPatients(docs), total, page, limit));
     } catch (error) {
@@ -3136,7 +3152,7 @@ export class AdminController {
       const query: any = {};
 
       if (search) {
-        const searchRegex = new RegExp((search as string).trim(), 'i');
+        const searchRegex = new RegExp(escapeRegex((search as string).trim()), 'i');
         query.$or = [
           { recipient: searchRegex },
           { recipientName: searchRegex },

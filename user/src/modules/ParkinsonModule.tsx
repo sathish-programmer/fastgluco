@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Brain, Activity, Plus, Pill, Sparkles, Heart, History, ChevronRight, X, CheckCircle2 } from 'lucide-react';
+import { Brain, Activity, Plus, Pill, Heart, History, ChevronRight, X, CheckCircle2 } from 'lucide-react';
 import { Card, SectionTitle, Slider1to10, YesNoToggle, TalkToDoctorCard, ConditionSaveButton, ConditionHistoryModal } from './shared/ConditionUI';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -298,42 +298,46 @@ export const ParkinsonModule: React.FC = () => {
     <div className="space-y-5 relative">
       {/* Toast Confirmation */}
       {saveToast && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] bg-slate-900/95 text-white dark:bg-white dark:text-slate-900 px-4 py-2 rounded-2xl shadow-xl border border-slate-700/40 text-xs font-bold flex items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] bg-slate-900/95 text-white dark:bg-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-[0_10px_28px_-10px_rgba(15,23,42,0.45)] border border-slate-700/40 text-sm font-medium flex items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-200">
           <CheckCircle2 className="h-4 w-4 text-emerald-400 dark:text-emerald-600 shrink-0" />
           <span>{saveToast}</span>
         </div>
       )}
 
       {/* Module Title Banner */}
-      <div className="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 rounded-3xl p-6 text-white shadow-xl">
-        <div className="flex items-center gap-2 mb-1.5">
-          <Sparkles className="h-5 w-5 text-amber-200" />
-          <span className="text-xs font-black uppercase tracking-widest text-violet-100">{t('protocols.neuroprotectiveCare')}</span>
+      <div className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] p-4">
+        <div className="flex items-start gap-3">
+          <div className="h-10 w-10 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 flex items-center justify-center shrink-0">
+            <Brain className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-cyan-700 dark:text-cyan-300">{t('protocols.neuroprotectiveCare')}</p>
+            <h1 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50 leading-snug">{t('protocols.parkinsonProtocol')}</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed max-w-xl">
+              {t('protocols.parkinsonSubtitle')}
+            </p>
+          </div>
         </div>
-        <h1 className="text-xl font-black tracking-tight text-white">{t('protocols.parkinsonProtocol')}</h1>
-        <p className="text-xs text-violet-100/90 mt-1 leading-relaxed max-w-xl">
-          {t('protocols.parkinsonSubtitle')}
-        </p>
 
         {/* Live Multi-Metric Counters & Progress */}
-        <div className="mt-4 pt-4 border-t border-white/20 space-y-3">
+        <div className="mt-4 space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <div className="bg-white/10 rounded-2xl p-2.5 backdrop-blur-md">
-              <span className="text-[10px] font-bold text-violet-200 block truncate">{t('protocols.dopamineBoostersToday')}</span>
-              <span className="text-xs font-black text-white">{t('protocols.activeBoosters', { count: boosterCount })}</span>
+            <div className="rounded-xl p-3 bg-teal-50/70 border border-teal-200/80 dark:bg-teal-500/10 dark:border-teal-500/25">
+              <span className="text-xs font-medium text-teal-700 dark:text-teal-300 block truncate">{t('protocols.dopamineBoostersToday')}</span>
+              <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">{t('protocols.activeBoosters', { count: boosterCount })}</span>
             </div>
-            <div className="bg-white/10 rounded-2xl p-2.5 backdrop-blur-md">
-              <span className="text-[10px] font-bold text-violet-200 block truncate">{t('protocols.symptomsTracked', 'Symptom Slots')}</span>
-              <span className="text-xs font-black text-white">{t('protocols.slotsLoggedCount', { count: loggedSlotsCount }, `${loggedSlotsCount} / 4 Logged`)}</span>
+            <div className="rounded-xl p-3 bg-cyan-50/70 border border-cyan-200/80 dark:bg-cyan-500/10 dark:border-cyan-500/25">
+              <span className="text-xs font-medium text-cyan-700 dark:text-cyan-300 block truncate">{t('protocols.symptomsTracked', 'Symptom Slots')}</span>
+              <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">{t('protocols.slotsLoggedCount', { count: loggedSlotsCount }, `${loggedSlotsCount} / 4 Logged`)}</span>
             </div>
-            <div className="bg-white/10 rounded-2xl p-2.5 backdrop-blur-md col-span-2 sm:col-span-1">
-              <span className="text-[10px] font-bold text-violet-200 block truncate">{t('protocols.medsTaken', 'Meds Taken')}</span>
-              <span className="text-xs font-black text-white">{t('protocols.medsTakenCount', { taken: medsTakenCount, total: drugLog.length || 0 }, `${medsTakenCount} / ${drugLog.length || 0} Doses`)}</span>
+            <div className="rounded-xl p-3 bg-emerald-50/70 border border-emerald-200/80 dark:bg-emerald-500/10 dark:border-emerald-500/25 col-span-2 sm:col-span-1">
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300 block truncate">{t('protocols.medsTaken', 'Meds Taken')}</span>
+              <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">{t('protocols.medsTakenCount', { taken: medsTakenCount, total: drugLog.length || 0 }, `${medsTakenCount} / ${drugLog.length || 0} Doses`)}</span>
             </div>
           </div>
-          <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-amber-300 to-emerald-300 transition-all duration-500 rounded-full"
+              className="h-full bg-cyan-500 transition-all duration-500 rounded-full"
               style={{ width: `${Math.min(100, Math.round(((boosterCount + (loggedSlotsCount > 0 ? 3 : 0)) / 12) * 100))}%` }}
             ></div>
           </div>
@@ -353,7 +357,7 @@ export const ParkinsonModule: React.FC = () => {
       {/* Symptom Severity by Time of Day */}
       <Card>
         <SectionTitle icon={Brain}>{t('protocols.symptomSeverityByTime')}</SectionTitle>
-        <p className="text-[11px] text-slate-400 dark:text-slate-500 mb-3">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
           {t('protocols.symptomSeverityDesc')}
         </p>
         <div className="space-y-4">
@@ -366,15 +370,15 @@ export const ParkinsonModule: React.FC = () => {
               <div key={slot} className="border-t border-slate-100 dark:border-slate-800 pt-3.5 first:border-t-0 first:pt-0">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-black text-violet-600 dark:text-violet-400">{slot}</span>
+                    <span className="text-sm font-semibold text-cyan-700 dark:text-cyan-300">{slot}</span>
                     {lastSavedSlot === slot && (
-                      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200/50 dark:border-emerald-900/40 flex items-center gap-1 animate-in fade-in">
+                      <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full flex items-center gap-1 animate-in fade-in">
                         <CheckCircle2 className="h-3 w-3" /> {t('protocols.autoSaved', 'Saved')}
                       </span>
                     )}
                   </div>
                   {avgSlotScore && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-300 border border-violet-200/50 dark:border-violet-900/40">
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
                       {t('protocols.avgSeverity', { score: avgSlotScore })}
                     </span>
                   )}
@@ -405,11 +409,11 @@ export const ParkinsonModule: React.FC = () => {
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.6} />
                 <XAxis dataKey="time" stroke="#64748b" fontSize={11} />
                 <YAxis stroke="#64748b" fontSize={11} domain={[1, 10]} />
-                <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #334155', borderRadius: '12px', color: '#fff', fontSize: '11px' }} />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
+                <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #334155', borderRadius: '12px', color: '#fff', fontSize: '12px' }} />
+                <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '12px' }} />
                 <Line type="monotone" dataKey="Tremor" stroke="#EF4444" strokeWidth={2.5} connectNulls dot={{ r: 3.5 }} />
                 <Line type="monotone" dataKey="Rigidity" stroke="#F59E0B" strokeWidth={2.5} connectNulls dot={{ r: 3.5 }} />
-                <Line type="monotone" dataKey="Bradykinesia" stroke="#8B5CF6" strokeWidth={2.5} connectNulls dot={{ r: 3.5 }} />
+                <Line type="monotone" dataKey="Bradykinesia" stroke="#0891B2" strokeWidth={2.5} connectNulls dot={{ r: 3.5 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -425,42 +429,43 @@ export const ParkinsonModule: React.FC = () => {
             placeholder={t('protocols.drugNamePlaceholder')}
             value={drugName}
             onChange={(e) => setDrugName(e.target.value)}
-            className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500"
+            className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl h-11 px-3 text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-primary"
           />
           <input
             type="text"
             placeholder={t('protocols.dosePlaceholder')}
             value={drugDose}
             onChange={(e) => setDrugDose(e.target.value)}
-            className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500"
+            className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl h-11 px-3 text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-primary"
           />
           <input
             type="time"
             value={drugTime}
             onChange={(e) => setDrugTime(e.target.value)}
-            className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500"
+            className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl h-11 px-3 text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-primary"
           />
         </div>
         <button
           type="button"
           onClick={addDrug}
-          className="w-full py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-black rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 mb-3"
+          className="w-full h-11 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5 mb-3"
         >
           <Plus className="h-4 w-4" /> {t('protocols.logDoseTiming')}
         </button>
 
         {drugLog.length > 0 ? (
           <div className="space-y-2">
+            <div className="rounded-xl border border-slate-200/70 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
             {drugLog.map(d => (
               <div
                 key={d.id}
-                className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs"
+                className="min-h-12 px-3 py-2.5 flex items-center justify-between text-xs"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <button
                     type="button"
                     onClick={() => toggleDrugTaken(d.id)}
-                    className={`h-5 w-5 rounded-md border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                    className={`h-6 w-6 rounded-md border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                       d.taken !== false
                         ? 'bg-emerald-500 border-emerald-500 text-white'
                         : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900'
@@ -470,63 +475,64 @@ export const ParkinsonModule: React.FC = () => {
                     {d.taken !== false && <CheckCircle2 className="h-3.5 w-3.5" />}
                   </button>
                   <div className="min-w-0">
-                    <p className={`font-bold text-xs truncate ${d.taken !== false ? 'text-slate-900 dark:text-slate-100' : 'text-slate-400 line-through'}`}>
+                    <p className={`font-medium text-sm truncate ${d.taken !== false ? 'text-slate-900 dark:text-slate-100' : 'text-slate-400 line-through'}`}>
                       {d.name}
                     </p>
-                    <p className="text-[10.5px] text-slate-400">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       {d.dose}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-violet-600 dark:text-violet-400 font-black text-xs px-2 py-0.5 rounded-md bg-violet-50 dark:bg-violet-950/50 border border-violet-200/50 dark:border-violet-900/40">
+                  <span className="text-cyan-700 dark:text-cyan-300 font-semibold text-xs px-2 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-500/15 tabular-nums">
                     {d.time}
                   </span>
                   <button
                     type="button"
                     onClick={() => removeDrug(d.id)}
-                    className="text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 p-1 text-xs font-bold transition-colors cursor-pointer"
+                    className="h-8 w-8 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 flex items-center justify-center transition-colors cursor-pointer"
                     title="Delete entry"
                   >
-                    ✕
+                    <X className="h-4 w-4" />
                   </button>
                 </div>
               </div>
             ))}
+            </div>
 
             {/* View Full History Button */}
             <button
               type="button"
               onClick={() => setShowMedModal(true)}
-              className="w-full mt-2 p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 hover:bg-slate-200/80 dark:hover:bg-slate-800 transition-all flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer"
+              className="w-full min-h-12 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors flex items-center justify-between gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer text-left"
             >
-              <span className="flex items-center gap-1.5">
-                <History className="h-3.5 w-3.5 text-violet-500" />
+              <span className="flex items-center gap-2.5 min-w-0">
+                <span className="h-9 w-9 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 flex items-center justify-center shrink-0"><History className="h-4 w-4" /></span>
                 {t('protocols.medicationSchedule')} ({t('protocols.recordedCount', { count: drugLog.length, defaultValue: `${drugLog.length} Recorded` })})
               </span>
-              <span className="text-violet-600 dark:text-violet-400 flex items-center gap-0.5 text-[11px]">
+              <span className="text-primary font-semibold flex items-center gap-0.5 text-xs shrink-0">
                 {t('protocols.manage', 'Manage')} <ChevronRight className="h-3.5 w-3.5" />
               </span>
             </button>
           </div>
         ) : (
-          <p className="text-xs text-slate-400 dark:text-slate-500 italic">{t('protocols.noDosesLoggedToday', 'No medication doses logged today. Enter your dose details above to track schedule adherence.')}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t('protocols.noDosesLoggedToday', 'No medication doses logged today. Enter your dose details above to track schedule adherence.')}</p>
         )}
       </Card>
 
       {/* Medication History Modal */}
       {showMedModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[999] flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-slate-900/60 z-[999] flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-md w-full border border-slate-200/70 dark:border-slate-800 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.3)] flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200">
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-xl bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-300 flex items-center justify-center">
+                <div className="h-10 w-10 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 flex items-center justify-center shrink-0">
                   <Pill className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-slate-800 dark:text-slate-100">{t('protocols.medicationSchedule')}</h3>
-                  <p className="text-[10.5px] text-slate-400">{t('protocols.doseTimingsAdherence', 'Daily dose timings & adherence')}</p>
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t('protocols.medicationSchedule')}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('protocols.doseTimingsAdherence', 'Daily dose timings & adherence')}</p>
                 </div>
               </div>
               <button
@@ -539,11 +545,11 @@ export const ParkinsonModule: React.FC = () => {
             </div>
 
             {/* List */}
-            <div className="flex-1 overflow-y-auto space-y-2 py-3 pr-1">
+            <div className="flex-1 overflow-y-auto my-3 rounded-2xl border border-slate-200/70 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
               {drugLog.map(d => (
                 <div
                   key={d.id}
-                  className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 text-xs"
+                  className="min-h-12 p-3 flex items-center justify-between gap-3 text-xs"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <button
@@ -558,21 +564,21 @@ export const ParkinsonModule: React.FC = () => {
                       {d.taken !== false && <CheckCircle2 className="h-4 w-4" />}
                     </button>
                     <div className="min-w-0">
-                      <p className={`font-extrabold text-xs truncate ${d.taken !== false ? 'text-slate-900 dark:text-slate-100' : 'text-slate-400 line-through'}`}>
+                      <p className={`font-medium text-sm truncate ${d.taken !== false ? 'text-slate-900 dark:text-slate-100' : 'text-slate-400 line-through'}`}>
                         {d.name}
                       </p>
-                      <p className="text-[11px] text-slate-400">
-                        {d.dose} · {t('protocols.scheduledFor', 'Scheduled for')} <strong className="text-violet-600 dark:text-violet-400">{d.time}</strong>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {d.dose} · {t('protocols.scheduledFor', 'Scheduled for')} <strong className="font-semibold text-cyan-700 dark:text-cyan-300">{d.time}</strong>
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => removeDrug(d.id)}
-                    className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 flex items-center justify-center text-xs font-bold transition-all cursor-pointer shrink-0"
+                    className="h-8 w-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                     title={t('common.delete')}
                   >
-                    ✕
+                    <X className="h-4 w-4" />
                   </button>
                 </div>
               ))}
@@ -583,7 +589,7 @@ export const ParkinsonModule: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowMedModal(false)}
-                className="w-full py-2.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-black rounded-xl cursor-pointer hover:opacity-95 transition-opacity"
+                className="w-full h-11 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
               >
                 {t('protocols.closeSchedule', 'Close Schedule')}
               </button>
@@ -609,7 +615,7 @@ export const ParkinsonModule: React.FC = () => {
             placeholder={t('protocols.lovedActivityPlaceholder', 'What activity did you enjoy?')}
             value={lovedActivityNote}
             onChange={(e) => setLovedActivityNote(e.target.value)}
-            className="w-full mt-2 mb-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-none"
+            className="w-full mt-2 mb-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl h-11 px-3 text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-primary"
           />
         )}
         <YesNoToggle
@@ -620,7 +626,7 @@ export const ParkinsonModule: React.FC = () => {
         />
 
         <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <span className="text-[10.5px] font-black uppercase tracking-wider text-slate-400 block mb-2">
+          <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 block mb-2">
             {t('protocols.selectDopamineBoosters', 'Select Dopamine Boosters Experienced Today:')}
           </span>
           <div className="flex flex-wrap gap-2">
@@ -629,10 +635,10 @@ export const ParkinsonModule: React.FC = () => {
                 key={b.key}
                 type="button"
                 onClick={() => toggleBooster(b.key)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                className={`px-3 h-9 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
                   boosters[b.key]
-                    ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
-                    : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                    ? 'bg-teal-50 text-teal-700 border-teal-300 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/40'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                 }`}
               >
                 {t(b.labelKey, b.defaultLabel)}
@@ -660,22 +666,22 @@ export const ParkinsonModule: React.FC = () => {
             <div className="space-y-1.5 mt-1 text-[11px] text-slate-600 dark:text-slate-300">
               <div className="flex flex-wrap items-center gap-2">
                 {val.boosterCount !== undefined && (
-                  <span className="font-black px-2 py-0.5 rounded-md text-violet-600 bg-violet-50 dark:bg-violet-950/40">
+                  <span className="font-semibold px-2 py-0.5 rounded-full text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-500/15">
                     Boosters: {val.boosterCount} active
                   </span>
                 )}
                 {val.medsTakenCount !== undefined && (
-                  <span className="font-black px-2 py-0.5 rounded-md text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40">
+                  <span className="font-semibold px-2 py-0.5 rounded-full text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15">
                     Meds: {val.medsTakenCount} doses
                   </span>
                 )}
                 {val.loggedSlotsCount !== undefined && (
-                  <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                  <span className="font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
                     Symptom Slots: {val.loggedSlotsCount}/4
                   </span>
                 )}
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1 text-[10.5px] pt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1 text-[11px] pt-1">
                 {val.slept8 !== undefined && (
                   <span>8h Sleep: <b>{val.slept8 ? 'Yes' : 'No'}</b></span>
                 )}
@@ -687,7 +693,7 @@ export const ParkinsonModule: React.FC = () => {
                 )}
               </div>
               {Array.isArray(val.drugLog) && val.drugLog.length > 0 && (
-                <div className="pt-1 text-[10.5px] text-violet-600 dark:text-violet-400 font-bold border-t border-slate-100 dark:border-slate-800">
+                <div className="pt-1 text-[11px] text-cyan-700 dark:text-cyan-300 font-medium border-t border-slate-100 dark:border-slate-800">
                   Meds: {val.drugLog.map((d: any) => `${d.name} (${d.time || 'Daily'})`).join(', ')}
                 </div>
               )}

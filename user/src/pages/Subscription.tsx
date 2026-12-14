@@ -2,37 +2,14 @@ import React, { useState, useEffect } from 'react';
 
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import {
-  Check,
-  X,
-  CreditCard,
-  Calendar,
-  FileText,
-  ArrowLeft,
-  ArrowRight,
-  AlertTriangle,
-  Award,
-  Percent,
-  Sparkles,
-  Download,
-  ShieldCheck,
-  Ticket,
-  Loader2,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  RefreshCw,
-  Zap,
-  Filter,
-  RotateCcw,
-  Receipt,
-  ChevronDown
-} from 'lucide-react';
+import { Check, X, CreditCard, Calendar, FileText, ArrowLeft, ArrowRight, AlertTriangle, Award, Percent, Download, ShieldCheck, Ticket, Loader2, CheckCircle2, AlertCircle, Clock, RefreshCw, Zap, Filter, RotateCcw, Receipt, ChevronDown, Lock, Crown, BadgeCheck, Info, Gift, Compass, BadgePercent, Tag } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 import { Capacitor } from '@capacitor/core';
 import { downloadFile } from '../utils/fileDownloader';
 import { ensureRazorpay } from '../utils/loadRazorpay';
 import { apiFetch } from '../utils/apiFetch';
+import HealthBandPattern from '../components/ui/HealthBandPattern';
 
 interface FeatureFlag {
   unlimitedReports: boolean;
@@ -107,6 +84,56 @@ interface SubscriptionPageProps {
   isBlocking?: boolean;
 }
 
+// ---- Presentation-only helpers (no business logic) ----
+const cardCls = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm';
+const pillBase = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap';
+const pillTone = {
+  emerald: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300',
+  amber: 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300',
+  rose: 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300',
+  indigo: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300',
+  blue: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300',
+  slate: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+};
+const filterChipCls = (active: boolean) =>
+  `h-9 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+    active
+      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+  }`;
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  transition: { delay, duration: 0.35 }
+});
+// Share of the current period still remaining (0-100), used only for the hero progress bar
+const getRemainingPct = (start?: string, end?: string): number | null => {
+  if (!start || !end) return null;
+  const s = new Date(start).getTime();
+  const e = new Date(end).getTime();
+  if (isNaN(s) || isNaN(e) || e <= s) return null;
+  return Math.min(100, Math.max(0, ((e - Date.now()) / (e - s)) * 100));
+};
+
+const SectionTitle: React.FC<{
+  icon: React.ElementType;
+  title: React.ReactNode;
+  hint?: React.ReactNode;
+  tone?: string;
+  right?: React.ReactNode;
+}> = ({ icon: Icon, title, hint, tone = 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300', right }) => (
+  <div className="flex items-center gap-3">
+    <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${tone}`}>
+      <Icon className="h-[18px] w-[18px]" />
+    </span>
+    <div className="min-w-0 flex-1">
+      <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">{title}</h3>
+      {hint && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{hint}</p>}
+    </div>
+    {right}
+  </div>
+);
+
 const LOCALE_MAP: Record<string, string> = {
   en: 'en-US',
   ta: 'ta-IN',
@@ -118,6 +145,11 @@ const LOCALE_MAP: Record<string, string> = {
 export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSuccess, isBlocking = false }) => {
   const { user, token, apiUrl, branding } = useAuth();
   const { t, language } = useLanguage();
+  // Renders a translated sentence containing a {{date}} placeholder with the date in bold
+  const withBoldDate = (text: string, date: string) => {
+    const [before, after = ''] = text.split('{{date}}');
+    return <>{before}<strong>{date}</strong>{after}</>;
+  };
   const activeLocale = LOCALE_MAP[language] || 'en-US';
   const isIOSAppStoreBlocked = Capacitor.getPlatform() === 'ios' && !branding.enableIOSExternalPayments;
 
@@ -234,7 +266,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     const diffMs = new Date(dateVal).getTime() - Date.now();
     if (diffMs <= 0) {
       return (
-        <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-full border border-rose-200/60 dark:border-rose-900/40">
+        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
           Expired
         </span>
       );
@@ -243,7 +275,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     const days = Math.floor(totalHours / 24);
     if (days >= 2) {
       return (
-        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-900/40">
+        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
           in {days}d
         </span>
       );
@@ -251,14 +283,14 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     if (totalHours >= 1) {
       const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
       return (
-        <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full border border-amber-200/60 dark:border-amber-900/40">
+        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
           in {totalHours}h {mins}m
         </span>
       );
     }
     const mins = Math.max(1, Math.floor(diffMs / (1000 * 60)));
     return (
-      <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-full border border-rose-200/60 dark:border-rose-900/40 animate-pulse">
+      <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300 animate-pulse">
         in {mins}m
       </span>
     );
@@ -376,6 +408,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     } else if (billingDateFilter === 'CUSTOM') {
       if (billingStartDate) {
         const start = new Date(billingStartDate);
+        start.setHours(0, 0, 0, 0); // local midnight (a bare YYYY-MM-DD parses as 05:30 IST)
         list = list.filter((inv) => new Date(inv.createdAt) >= start);
       }
       if (billingEndDate) {
@@ -399,6 +432,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     } else if (billingDateFilter === 'CUSTOM') {
       if (billingStartDate) {
         const start = new Date(billingStartDate);
+        start.setHours(0, 0, 0, 0); // local midnight (a bare YYYY-MM-DD parses as 05:30 IST)
         list = list.filter((tx) => new Date(tx.createdAt) >= start);
       }
       if (billingEndDate) {
@@ -544,10 +578,10 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       });
 
       const orderData = await orderRes.json();
-      if (!orderRes.ok) throw new Error(orderData.message || 'Failed to initialize order.');
+      if (!orderRes.ok) throw new Error(orderData.message || t('subPay.failedToInitOrder', 'Failed to initialize order.'));
 
       if (orderData.gateway === 'free') {
-        setSuccessMsg(`Congratulations! Your promo subscription to ${orderData.planName} has been successfully activated.`);
+        setSuccessMsg(t('subPay.promoActivated', { plan: orderData.planName }, `Congratulations! Your promo subscription to ${orderData.planName} has been successfully activated.`));
         setAppliedCoupon(null);
         setCouponCode('');
         setCouponSuccess(null);
@@ -571,9 +605,9 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
           })
         });
         const verifyData = await verifyRes.json();
-        if (!verifyRes.ok) throw new Error(verifyData.message || 'Mock payment verification failed.');
+        if (!verifyRes.ok) throw new Error(verifyData.message || t('subPay.mockVerifyFailed', 'Mock payment verification failed.'));
 
-        setSuccessMsg(`Congratulations! Your subscription to ${orderData.planName} has been successfully activated.`);
+        setSuccessMsg(t('subPay.subscriptionActivated', { plan: orderData.planName }, `Congratulations! Your subscription to ${orderData.planName} has been successfully activated.`));
         setActionLoading(false);
         await fetchData();
         window.dispatchEvent(new CustomEvent('subscription-updated'));
@@ -605,14 +639,14 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                 })
               });
               const verifyData = await verifyRes.json();
-              if (!verifyRes.ok) throw new Error(verifyData.message || 'Payment verification failed.');
+              if (!verifyRes.ok) throw new Error(verifyData.message || t('subPay.paymentVerifyFailed', 'Payment verification failed.'));
 
-              setSuccessMsg(`Congratulations! Your payment has been verified and your subscription to ${orderData.planName} is now active.`);
+              setSuccessMsg(t('subPay.paymentVerifiedActive', { plan: orderData.planName }, `Congratulations! Your payment has been verified and your subscription to ${orderData.planName} is now active.`));
               await fetchData();
               window.dispatchEvent(new CustomEvent('subscription-updated'));
               if (onSuccess) onSuccess();
             } catch (err: any) {
-              setError(err.message || 'Error verifying Razorpay payment signature.');
+              setError(err.message || t('subPay.paymentVerifyError', 'Error verifying Razorpay payment signature.'));
             } finally {
               setActionLoading(false);
             }
@@ -805,29 +839,33 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
     ];
 
     return (
-      <ul className="space-y-2 my-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
+      <ul className="space-y-2.5 mt-2.5">
         {featureLabels.map((f) => {
           const hasFeature = f.alwaysIncluded ? true : !!(features as any)[f.key];
           const isHighlighted = f.highlight;
           return (
-            <li key={f.key} className="flex items-start gap-2.5 py-0.5">
+            <li key={f.key} className="flex items-start gap-2.5">
               {hasFeature ? (
-                <Check className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+                <span className="h-5 w-5 rounded-full flex items-center justify-center shrink-0 mt-px bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
+                  <Check className="h-3 w-3" strokeWidth={3} />
+                </span>
               ) : (
-                <X className="h-4 w-4 text-slate-300 dark:text-slate-600 shrink-0 mt-0.5" />
+                <span className="h-5 w-5 rounded-full flex items-center justify-center shrink-0 mt-px bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                  <X className="h-3 w-3" strokeWidth={3} />
+                </span>
               )}
               <div className="flex-1 flex flex-wrap items-center justify-between gap-1.5 min-w-0">
-                <span className={`text-xs leading-snug ${
+                <span className={`text-[13px] leading-snug ${
                   hasFeature
                     ? isHighlighted
-                      ? 'font-bold text-indigo-700 dark:text-indigo-300'
+                      ? 'font-semibold text-blue-700 dark:text-blue-300'
                       : 'text-slate-700 dark:text-slate-200 font-medium'
                     : 'text-slate-400 dark:text-slate-500 line-through'
                 }`}>
                   {f.label}
                 </span>
                 {isHighlighted && hasFeature && (
-                  <span className="text-[8px] bg-indigo-600 text-white px-2 py-0.5 rounded-full uppercase tracking-wider font-black shrink-0 shadow-2xs">
+                  <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium shrink-0 bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
                     {t('sub.included', 'Included')}
                   </span>
                 )}
@@ -841,49 +879,57 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
 
   if (loading) {
     return (
-      <div className="min-h-full bg-slate-50 dark:bg-slate-950 flex flex-col pt-12 pb-24 px-6 md:px-10 lg:px-16">
-        <div className="w-full max-w-3xl mx-auto flex-1 flex flex-col justify-center items-center space-y-2">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">{t('sub.fetchingPlans', 'Fetching plans and billing data...')}</span>
+      <div className="min-h-full bg-slate-50 dark:bg-slate-950 flex flex-col pt-12 pb-24 px-4">
+        <div className="w-full max-w-2xl mx-auto flex-1 flex flex-col justify-center items-center gap-3">
+          <div className="h-14 w-14 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-center">
+            <Loader2 className="h-6 w-6 text-primary animate-spin" />
+          </div>
+          <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">{t('sub.fetchingPlans', 'Fetching plans and billing data...')}</span>
         </div>
       </div>
     );
   }
 
+  // Display-only: which date the current-plan hero counts down to, and how much of the period remains
+  const heroEndDate = activeSub
+    ? (activeSub.status === 'trialing' && activeSub.trialEndDate ? activeSub.trialEndDate : activeSub.endDate)
+    : undefined;
+  const heroRemainingPct = activeSub ? getRemainingPct(activeSub.startDate, heroEndDate) : null;
+
   return (
-    <div className="pb-32 px-4 sm:px-6 md:px-10 lg:px-16 max-w-3xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-full h-full overflow-y-auto w-full">
-      {/* Sleek Sticky Header */}
-      <div 
-        className={`sticky top-0 z-40 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 -mx-4 sm:-mx-6 md:-mx-10 lg:-mx-16 px-4 sm:px-6 md:px-10 lg:px-16 pb-3 ${isBlocking ? 'mb-6' : 'mb-4'} shadow-xs flex items-center justify-between`}
+    <div className="pb-28 px-4 max-w-2xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-full h-full overflow-y-auto w-full font-sans antialiased text-slate-800 dark:text-slate-100">
+      {/* Sticky Header */}
+      <div
+        className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/70 dark:border-slate-800 text-slate-900 dark:text-white -mx-4 px-4 pb-3 flex items-center justify-between gap-3"
         style={isBlocking ? { paddingTop: 'calc(env(safe-area-inset-top, 24px) + 12px)' } : { paddingTop: '12px' }}
       >
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-3 min-w-0">
           {!isBlocking && (
-            <button 
-              onClick={onBack} 
-              className="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all shadow-2xs cursor-pointer"
+            <button
+              onClick={onBack}
+              className="h-10 w-10 shrink-0 rounded-xl flex items-center justify-center bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
               title={t('goBackTitle')}
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
           )}
-          <div>
-            <h1 className="font-black text-slate-900 dark:text-slate-100 text-lg sm:text-xl tracking-tight leading-tight">
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold leading-tight text-slate-900 dark:text-white truncate">
               Subscription & Plans
             </h1>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
               Manage your membership & clinical features
             </p>
           </div>
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2 shrink-0">
           {isTrialActive && (
             <button
               onClick={() => {
                 if (onSuccess) onSuccess();
                 else if (onBack) onBack();
               }}
-              className="text-xs font-black text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 rounded-full border border-emerald-200 dark:border-emerald-800/60 transition-all cursor-pointer shadow-xs active:scale-95"
+              className="h-9 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20 transition-colors cursor-pointer"
             >
               <span>Explore App</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -892,7 +938,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
           {isBlocking && (
             <button
               onClick={onBack}
-              className="text-xs font-extrabold text-rose-600 hover:text-rose-700 flex items-center space-x-1 px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 rounded-full border border-rose-200 dark:border-rose-800/50 transition-all cursor-pointer shadow-xs"
+              className="h-9 px-3.5 rounded-full text-xs font-semibold flex items-center bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/20 transition-colors cursor-pointer"
             >
               <span>{t('signOutAction')}</span>
             </button>
@@ -900,75 +946,201 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
         </div>
       </div>
 
+      {/* Active Subscription Hero + Management */}
+      {activeSub && activePlanDetails ? (
+        <>
+          <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 px-5 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
+            <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+            <div className="relative flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <span className={`${pillBase} bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-primary dark:text-blue-300`}>
+                  {activeSub.status === 'trialing' ? <Gift className="h-3 w-3" /> : <Crown className="h-3 w-3" />}
+                  <span>{activeSub.status === 'trialing' ? '48-Hour Free Trial Active' : t('sub.yourCurrentTier', 'Your Current Tier')}</span>
+                </span>
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white leading-tight mt-2 break-words">
+                  {activePlanDetails.name}
+                </h2>
+                <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                  {activeSub.status === 'trialing' && (
+                    <span className={`${pillBase} bg-amber-50 text-amber-700 border border-amber-100 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/20`}>
+                      {t('sub.freeTrial', 'Free Trial')}
+                    </span>
+                  )}
+                  {activeSub.status === 'active' && !activeSub.cancelAtPeriodEnd && (
+                    <span className={`${pillBase} bg-emerald-50 text-emerald-700 border border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20`}>
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      {t('subscriptionUi.statusActive', 'Active')}
+                    </span>
+                  )}
+                  {activeSub.cancelAtPeriodEnd && (
+                    <span className={`${pillBase} bg-rose-50 text-rose-700 border border-rose-100 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/20`}>
+                      {t('subscriptionUi.statusCancelled', 'Cancelled')}
+                    </span>
+                  )}
+                  {activeSub.status !== 'trialing' && (
+                    <span className={`${pillBase} bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-primary dark:text-blue-300`}>
+                      <RefreshCw className="h-3 w-3" />
+                      {activeSub.autoPayEnabled ? 'AutoPay ON' : 'AutoPay OFF'}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                {activeSub.status === 'trialing' ? (
+                  <>
+                    <p className="text-2xl font-bold text-slate-900 dark:text-white leading-none tabular-nums">₹0</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Free (48 Hours)</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-2xl font-bold text-slate-900 dark:text-white leading-none tabular-nums">
+                      ₹{activeSub.billingCycle === 'yearly' ? activePlanDetails.yearlyPrice : activePlanDetails.monthlyPrice}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                      / {activeSub.billingCycle === 'yearly' ? 'year' : 'month'}
+                    </p>
+                  </>
+                )}
+              </div>
+            </div>
+
+          </motion.section>
+
+          {/* Overlapping plan details card */}
+          <motion.section {...fadeUp(0.08)} className="relative z-10 -mt-10 mb-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)]">
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {activeSub.status === 'trialing'
+                ? `You are currently in your 48-Hour Free Trial period with complimentary access to ${activePlanDetails.name} features. No payment was charged. You may explore the app freely, or subscribe below to keep uninterrupted access once your trial ends.`
+                : activePlanDetails.description}
+            </p>
+
+            <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="flex items-center justify-between gap-3 py-3">
+                <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                  <Calendar className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                  <span>{t('startDateLabel', 'Start Date')}</span>
+                </span>
+                <span className="text-[13px] font-medium text-slate-900 dark:text-white text-right">
+                  {formatSubscriptionDateTime(activeSub.startDate)}
+                </span>
+              </div>
+              <div className="pt-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                    <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                    <span>{activeSub.status === 'trialing' ? t('sub.trialExpiry', 'Trial Expiry') : activeSub.cancelAtPeriodEnd ? t('sub.expiryDate', 'Expiry Date') : t('sub.renewalDate', 'Renewal Date')}</span>
+                  </span>
+                  <span className="text-[13px] font-medium text-slate-900 dark:text-white text-right">
+                    {formatSubscriptionDateTime(activeSub.status === 'trialing' && activeSub.trialEndDate ? activeSub.trialEndDate : activeSub.endDate)}
+                  </span>
+                </div>
+                <div className="mt-2.5 flex items-center gap-2.5">
+                  {heroRemainingPct !== null && (
+                    <div className="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div className="h-full rounded-full bg-primary dark:bg-blue-500 transition-all" style={{ width: `${heroRemainingPct}%` }} />
+                    </div>
+                  )}
+                  <span className={heroRemainingPct !== null ? 'shrink-0' : 'ml-auto'}>
+                    {getRemainingTimeBadge(activeSub.status === 'trialing' && activeSub.trialEndDate ? activeSub.trialEndDate : activeSub.endDate)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        </>
+      ) : (
+        <>
+          <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 px-5 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
+            <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+            <div className="relative flex items-start gap-3">
+              <span className="h-10 w-10 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
+                <Crown className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white leading-tight">Unlock Full {branding.appName} Access</h3>
+              </div>
+            </div>
+          </motion.section>
+          <motion.section {...fadeUp(0.08)} className="relative z-10 -mt-10 mb-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)] flex items-start gap-3">
+            <span className="h-9 w-9 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300 flex items-center justify-center shrink-0">
+              <Info className="h-4 w-4" />
+            </span>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Choose a premium tier to upload CGM reports, calculate insights, and receive spike alerts.
+            </p>
+          </motion.section>
+        </>
+      )}
+
       {/* Dynamic Top Banner: Trial Active Welcome vs. Full Access Locked */}
       {isTrialActive ? (
-        <div className="mb-6 p-6 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-900 text-white shadow-xl relative overflow-hidden border border-indigo-500/30">
-          {/* Ambient Glow */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="relative z-10">
+        <motion.section {...fadeUp(0.02)} className={`${cardCls} mb-4 p-5`}>
+          <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-black uppercase tracking-wider text-emerald-300">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-300 animate-pulse" />
+              <span className={`${pillBase} ${pillTone.emerald}`}>
+                <Gift className="w-3.5 h-3.5" />
                 <span>48-Hour Free Trial Active</span>
-              </div>
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-emerald-200 border border-emerald-400/20 flex items-center gap-1.5">
+              </span>
+              <span className={`${pillBase} ${pillTone.slate}`}>
                 <Clock className="w-3.5 h-3.5" />
                 <span>{liveTrialText || `${trialHoursRemaining}h remaining`}</span>
               </span>
             </div>
 
-            <h2 className="text-lg sm:text-xl font-black tracking-tight leading-snug">
+            <h2 className="text-base font-semibold leading-snug text-slate-900 dark:text-white">
               Welcome to {branding.appName}! You&apos;re on Free Trial
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-200 mt-2 leading-relaxed">
+            <p className="text-[13px] text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
               You currently have full, complimentary access to explore all premium features—CGM spike analysis, meal logs, food scanner, and doctor consultations.
             </p>
 
-            <div className="mt-3.5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/20 text-amber-200 text-xs leading-relaxed flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <div className="mt-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs leading-relaxed flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold">Important: </span>
+                <span className="font-semibold">Important: </span>
                 Once your 48-hour trial ends, you will need an active subscription plan to continue accessing the app. You can subscribe to an annual plan below anytime to keep uninterrupted access.
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="mt-5 flex flex-col sm:flex-row gap-3">
+            <div className="mt-4">
               <button
                 onClick={() => {
                   if (onSuccess) onSuccess();
                   else if (onBack) onBack();
                 }}
-                className="flex-1 py-3.5 px-5 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-600 hover:to-teal-600 text-white text-xs sm:text-sm font-black rounded-2xl shadow-lg hover:shadow-xl active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Sparkles className="w-4 h-4 text-amber-200" />
+                <Compass className="w-4 h-4" />
                 <span>Explore App Now (Free Access)</span>
-                <ArrowRight className="w-4 h-4 ml-0.5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
-        </div>
+        </motion.section>
       ) : isBlocking ? (
-        <div className="mb-5 p-5 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-primary text-white shadow-lg relative overflow-hidden border border-indigo-800/40">
-          <div className="relative z-10">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-black uppercase tracking-wider mb-2.5 text-amber-300">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Full Access Locked</span>
-            </div>
-            <h2 className="text-base sm:text-lg font-black tracking-tight leading-snug">
-              Unlock Unlimited {branding.appName} Access
+        <motion.section {...fadeUp(0.02)} className="mb-4 rounded-2xl p-4 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 flex items-start gap-3">
+          <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+            <Lock className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+              {t('subPay.fullAccessLocked', 'Full Access Locked')}
+            </p>
+            <h2 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-snug mt-0.5">
+              {t('subPay.unlockUnlimited', { app: branding.appName }, `Unlock Unlimited ${branding.appName} Access`)}
             </h2>
-            <p className="text-xs text-indigo-100/90 mt-1 leading-relaxed">
-              Your free trial has ended. Subscribe or apply a promo coupon below to access your daily habits, CGM reports, and food scanner.
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+              {t('subPay.trialEnded', 'Your free trial has ended. Subscribe or apply a promo coupon below to access your daily habits, CGM reports, and food scanner.')}
             </p>
           </div>
-        </div>
+        </motion.section>
       ) : null}
 
       {error && (
-        <div className="mb-4 p-3.5 bg-red-50 dark:bg-red-950/30 text-rose-700 dark:text-rose-300 text-xs font-semibold rounded-2xl border border-red-200 dark:border-red-800/50 flex items-center justify-between gap-2 shadow-xs">
-          <div className="flex items-center space-x-2 min-w-0">
+        <div className="mb-4 p-3.5 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 text-sm font-medium rounded-xl border border-rose-200 dark:border-rose-500/25 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
             <AlertTriangle className="h-4 w-4 shrink-0 text-rose-500" />
             <span className="truncate">{error}</span>
           </div>
@@ -976,7 +1148,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
             type="button"
             onClick={() => fetchData()}
             disabled={loading}
-            className="px-3 py-1 bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-slate-700 text-[11px] font-bold rounded-lg border border-red-200 dark:border-red-800 transition-all shrink-0 cursor-pointer shadow-2xs flex items-center gap-1"
+            className="h-8 px-3 bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-slate-800 text-xs font-semibold rounded-lg ring-1 ring-rose-200 dark:ring-rose-500/30 transition shrink-0 cursor-pointer flex items-center gap-1"
           >
             {loading && <Loader2 className="w-3 h-3 animate-spin" />}
             <span>Retry</span>
@@ -985,280 +1157,197 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       )}
 
       {successMsg && (
-        <div className="mb-4 p-3.5 bg-green-50 text-green-700 text-xs font-semibold rounded-2xl border border-green-100 flex items-start space-x-2">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-green-600 mt-0.5" />
+        <div className="mb-4 p-3.5 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 text-sm font-medium rounded-xl border border-emerald-200 dark:border-emerald-500/25 flex items-start gap-2">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
           <span>{successMsg}</span>
         </div>
       )}
 
-      {/* Active Subscription Banner */}
+      {/* Subscription management (below the hero band) */}
       {activeSub && activePlanDetails ? (
-        <div className="relative overflow-hidden bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-soft mb-6">
-          {/* Subtle Ambient Accent */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl pointer-events-none"></div>
-
-          <div className="flex justify-between items-start mb-3 relative z-10">
-            <div>
-              <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border ${
-                activeSub.status === 'trialing'
-                  ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60'
-                  : 'text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 border-slate-200/60 dark:border-slate-700'
-              }`}>
-                {activeSub.status === 'trialing' ? '✨ 48-Hour Free Trial Active' : t('sub.yourCurrentTier', 'Your Current Tier')}
-              </span>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-2 flex items-center gap-2">
-                <span style={{ color: activePlanDetails.color }}>{activePlanDetails.name}</span>
-                {activeSub.status === 'trialing' && (
-                  <span className="text-[9.5px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-700/60 px-2 py-0.5 rounded-md leading-none self-center">
-                    {t('sub.freeTrial', 'Free Trial')}
-                  </span>
-                )}
-              </h3>
-            </div>
-            <div className="text-right">
-              {activeSub.status === 'trialing' ? (
-                <>
-                  <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">
-                    ₹0
-                  </span>
-                  <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-extrabold block">
-                    Free (48 Hours)
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="text-lg font-black text-slate-900 dark:text-slate-100">
-                    ₹{activeSub.billingCycle === 'yearly' ? activePlanDetails.yearlyPrice : activePlanDetails.monthlyPrice}
-                  </span>
-                  <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold block">
-                    / {activeSub.billingCycle === 'yearly' ? 'year' : 'month'}
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
-
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed mb-4">
-            {activeSub.status === 'trialing'
-              ? `You are currently in your 48-Hour Free Trial period with complimentary access to ${activePlanDetails.name} features. No payment was charged. You may explore the app freely, or subscribe below to keep uninterrupted access once your trial ends.`
-              : activePlanDetails.description}
-          </p>
-
-          <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-2.5">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
-              <span className="flex items-center space-x-1.5 shrink-0">
-                <Calendar className="h-4 w-4 text-slate-400 dark:text-slate-500" />
-                <span>{t('startDateLabel', 'Start Date')}</span>
-              </span>
-              <span className="text-slate-800 dark:text-slate-100 font-bold whitespace-nowrap">
-                {formatSubscriptionDateTime(activeSub.startDate)}
-              </span>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
-              <span className="flex items-center space-x-1.5 shrink-0">
-                <Clock className="h-4 w-4 text-slate-400 dark:text-slate-500" />
-                <span>{activeSub.status === 'trialing' ? t('sub.trialExpiry', 'Trial Expiry') : activeSub.cancelAtPeriodEnd ? t('sub.expiryDate', 'Expiry Date') : t('sub.renewalDate', 'Renewal Date')}</span>
-              </span>
-              <div className="flex flex-wrap items-center sm:justify-end gap-1.5">
-                <span className="text-slate-800 dark:text-slate-100 font-bold whitespace-nowrap">
-                  {formatSubscriptionDateTime(activeSub.status === 'trialing' && activeSub.trialEndDate ? activeSub.trialEndDate : activeSub.endDate)}
-                </span>
-                {getRemainingTimeBadge(activeSub.status === 'trialing' && activeSub.trialEndDate ? activeSub.trialEndDate : activeSub.endDate)}
-              </div>
-            </div>
-
-            {/* Existing Subscriber AutoPay Management Card */}
-            {activeSub.status !== 'trialing' && (
-              <div className="mt-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-750">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <RefreshCw className="w-4 h-4 text-primary" />
-                    <span className="text-xs font-black text-slate-800 dark:text-slate-100">
-                      AutoPay & Recurring Renewal
-                    </span>
-                  </div>
-                  <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${
-                    activeSub.autoPayEnabled
-                      ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800'
-                      : 'bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                  }`}>
+        <>
+          {/* Existing Subscriber AutoPay Management Card */}
+          {activeSub.status !== 'trialing' && (
+            <motion.section {...fadeUp(0.1)} className={`${cardCls} p-4 mb-4`}>
+              <SectionTitle
+                icon={RefreshCw}
+                title="AutoPay & Recurring Renewal"
+                right={
+                  <span className={`${pillBase} shrink-0 ${activeSub.autoPayEnabled ? pillTone.emerald : pillTone.slate}`}>
                     {activeSub.autoPayEnabled && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />}
                     <span>{activeSub.autoPayEnabled ? 'AutoPay ON' : 'AutoPay OFF'}</span>
                   </span>
+                }
+              />
+
+              <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="flex items-center justify-between gap-3 py-3">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">Recurring Amount</span>
+                  <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+                    ₹{(activeSub.recurringAmount || (activeSub.billingCycle === 'yearly' ? activePlanDetails.yearlyPrice : activePlanDetails.monthlyPrice)).toFixed(2)}
+                    <span className="text-xs font-medium text-slate-400 ml-1">/ {activeSub.billingCycle === 'yearly' ? 'year' : 'month'}</span>
+                  </span>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] mb-3">
-                  <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 flex items-center justify-between sm:block">
-                    <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">Recurring Amount</span>
-                    <span className="font-extrabold text-slate-800 dark:text-slate-200 text-xs whitespace-nowrap">
-                      ₹{(activeSub.recurringAmount || (activeSub.billingCycle === 'yearly' ? activePlanDetails.yearlyPrice : activePlanDetails.monthlyPrice)).toFixed(2)}
-                      <span className="text-[10px] font-normal text-slate-400 ml-1">/ {activeSub.billingCycle === 'yearly' ? 'year' : 'month'}</span>
-                    </span>
-                  </div>
-
-                  <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 flex items-center justify-between sm:block">
-                    <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">Next Deduction</span>
-                    <span className="font-extrabold text-slate-800 dark:text-slate-200 text-xs whitespace-nowrap">
-                      {activeSub.autoPayEnabled
-                        ? formatShortDate(activeSub.nextBillingDate || activeSub.endDate)
-                        : 'None (Manual)'}
-                    </span>
-                  </div>
+                <div className="flex items-center justify-between gap-3 py-3">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">Next Deduction</span>
+                  <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                    {activeSub.autoPayEnabled
+                      ? formatShortDate(activeSub.nextBillingDate || activeSub.endDate)
+                      : 'None (Manual)'}
+                  </span>
                 </div>
-
                 {activeSub.mandateDetails && (
-                  <div className="mb-3 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between px-1">
-                    <span>Payment Method:</span>
-                    <span className="font-bold text-slate-700 dark:text-slate-200">
-                      {activeSub.mandateDetails.authType || activeSub.mandateDetails.method || 'Card / UPI'} {activeSub.mandateDetails.last4 ? `(ending ${activeSub.mandateDetails.last4})` : ''}
+                  <div className="flex items-center justify-between gap-3 py-3">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">Payment Method</span>
+                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 text-right flex items-center gap-1.5 min-w-0">
+                      <CreditCard className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                      <span className="truncate">
+                        {activeSub.mandateDetails.authType || activeSub.mandateDetails.method || 'Card / UPI'} {activeSub.mandateDetails.last4 ? `(ending ${activeSub.mandateDetails.last4})` : ''}
+                      </span>
                     </span>
                   </div>
                 )}
+              </div>
 
-                {activeSub.lastPaymentStatus === 'failed' && (
-                  <div className="mb-3 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <span className="font-bold block">Last AutoPay charge failed</span>
-                      <span className="text-[10px] text-rose-600/90 dark:text-rose-400 truncate block">
-                        {activeSub.lastFailureReason || 'Card declined or mandate expired.'}
-                      </span>
-                    </div>
+              {activeSub.lastPaymentStatus === 'failed' && (
+                <div className="mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <span className="text-sm font-semibold block">{t('subPay.lastAutopayFailed', 'Last AutoPay charge failed')}</span>
+                    <span className="text-xs text-rose-600/90 dark:text-rose-400 block mt-0.5 break-words">
+                      {activeSub.lastFailureReason || t('subPay.cardDeclined', 'Card declined or mandate expired.')}
+                    </span>
                   </div>
-                )}
+                </div>
+              )}
 
+              <div className="mt-4">
                 {activeSub.autoPayEnabled ? (
                   <button
                     onClick={() => setShowDisableAutoPayModal(true)}
                     disabled={autoPayActionLoading}
-                    className="w-full py-2.5 px-3 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 hover:border-rose-300 dark:hover:border-rose-800 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                    className="w-full h-11 px-4 rounded-xl bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-500/30 text-sm font-semibold transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
                   >
-                    {autoPayActionLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
+                    {autoPayActionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
                     <span>Turn Off AutoPay</span>
                   </button>
                 ) : (
                   <button
                     onClick={() => setShowEnableAutoPayModal(true)}
                     disabled={autoPayActionLoading}
-                    className="w-full py-2.5 px-3 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm flex items-center justify-center gap-1.5"
+                    className="w-full h-11 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
                   >
-                    {autoPayActionLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
+                    {autoPayActionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
                     <span>Enable AutoPay (Recurring Renewal)</span>
                   </button>
                 )}
               </div>
-            )}
+            </motion.section>
+          )}
 
-            {activeSub.cancelAtPeriodEnd ? (
-              <div className="space-y-2.5 pt-2">
-                <div className="p-3 bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 text-xs font-bold rounded-2xl border border-amber-200/80 dark:border-amber-900/40 flex items-start space-x-2">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500 mt-0.5" />
-                  <div>
-                    <span className="font-extrabold block">Subscription Cancelled</span>
-                    <span className="font-medium text-[11px] block mt-0.5">
-                      Auto-renewal is turned off. Your premium features remain active until {formatSubscriptionDateTime(activeSub.status === 'trialing' && activeSub.trialEndDate ? activeSub.trialEndDate : activeSub.endDate)}.
-                    </span>
-                  </div>
+          {activeSub.cancelAtPeriodEnd ? (
+            <motion.section {...fadeUp(0.12)} className={`${cardCls} p-4 mb-6 space-y-4`}>
+              <div className="flex items-start gap-3">
+                <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300">
+                  <AlertTriangle className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">Subscription Cancelled</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                    Auto-renewal is turned off. Your premium features remain active until {formatSubscriptionDateTime(activeSub.status === 'trialing' && activeSub.trialEndDate ? activeSub.trialEndDate : activeSub.endDate)}.
+                  </p>
                 </div>
-                <button
-                  onClick={handleReactivateSubscription}
-                  disabled={actionLoading}
-                  className="w-full bg-primary hover:bg-primary-dark text-white text-xs font-bold py-3 rounded-2xl transition-all shadow-sm cursor-pointer"
-                >
-                  {actionLoading ? t('common.processing', 'Processing...') : 'Reactivate Subscription'}
-                </button>
               </div>
-            ) : (
-              <div className="pt-2 space-y-2">
-                {activeSub.status === 'trialing' && (
-                  <button
-                    onClick={() => {
-                      if (onSuccess) onSuccess();
-                      else if (onBack) onBack();
-                    }}
-                    className="w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-600 hover:to-teal-600 text-white text-xs sm:text-sm font-black py-3 rounded-2xl transition-all shadow-md hover:shadow-lg active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
-                  >
-                    <Sparkles className="w-4 h-4 text-amber-200" />
-                    <span>Explore App Now (Trial Active)</span>
-                    <ArrowRight className="w-4 h-4 ml-0.5" />
-                  </button>
-                )}
+              <button
+                onClick={handleReactivateSubscription}
+                disabled={actionLoading}
+                className="w-full h-11 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {actionLoading ? t('common.processing', 'Processing...') : 'Reactivate Subscription'}
+              </button>
+            </motion.section>
+          ) : (
+            <div className="mb-6 space-y-2.5">
+              {activeSub.status === 'trialing' && (
                 <button
-                  onClick={() => setShowCancelConfirmModal(true)}
-                  disabled={actionLoading}
-                  className="w-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 text-xs font-bold py-2.5 rounded-2xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  onClick={() => {
+                    if (onSuccess) onSuccess();
+                    else if (onBack) onBack();
+                  }}
+                  className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <X className="w-3.5 h-3.5" />
-                  <span>{actionLoading ? 'Processing...' : (activeSub.status === 'trialing' ? 'Cancel Free Trial' : 'Cancel Subscription')}</span>
+                  <Compass className="w-4 h-4" />
+                  <span>Explore App Now (Trial Active)</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
-              </div>
-            )}
-          </div>
-        </div>
+              )}
+              <button
+                onClick={() => setShowCancelConfirmModal(true)}
+                disabled={actionLoading}
+                className="w-full h-11 rounded-xl bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 text-sm font-semibold transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
+              >
+                <X className="w-4 h-4" />
+                <span>{actionLoading ? 'Processing...' : (activeSub.status === 'trialing' ? 'Cancel Free Trial' : 'Cancel Subscription')}</span>
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <>
           {cancelledSub && (
-            <div className="mb-6 p-4 bg-rose-50 dark:bg-rose-950/20 text-rose-900 dark:text-rose-200 rounded-3xl border border-rose-200/80 dark:border-rose-900/40 flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black uppercase tracking-wider text-rose-800 dark:text-rose-300">Subscription Cancelled</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 bg-rose-200/60 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200 rounded-full">Inactive</span>
+            <motion.section {...fadeUp(0.04)} className="mb-4 p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 flex items-start gap-3">
+              <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300">
+                <AlertTriangle className="h-4 w-4" />
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[15px] font-semibold text-rose-900 dark:text-rose-200 leading-tight">Subscription Cancelled</span>
+                  <span className={`${pillBase} ${pillTone.rose} shrink-0`}>Inactive</span>
                 </div>
-                <p className="text-xs font-medium mt-1 text-rose-700/90 dark:text-rose-300/80">
+                <p className="text-xs mt-1 leading-relaxed text-rose-800/90 dark:text-rose-300/90">
                   Your subscription has been cancelled and access is deactivated. Choose a plan below or apply a promo coupon code to reactivate your access.
                 </p>
-                <div className="mt-3">
-                  <button
-                    onClick={handleReactivateSubscription}
-                    disabled={actionLoading}
-                    className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition shadow-sm cursor-pointer disabled:opacity-50"
-                  >
-                    {actionLoading ? 'Processing...' : 'Reactivate Subscription'}
-                  </button>
-                </div>
+                <button
+                  onClick={handleReactivateSubscription}
+                  disabled={actionLoading}
+                  className="mt-3 h-10 px-4 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {actionLoading ? 'Processing...' : 'Reactivate Subscription'}
+                </button>
               </div>
-            </div>
+            </motion.section>
           )}
-          <div className="bg-primary/5 border border-primary/10 dark:bg-primary/10 dark:border-primary/20 rounded-3xl p-5 mb-6 text-center">
-            <Sparkles className="h-8 w-8 text-primary mx-auto mb-2 animate-bounce" />
-            <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">Unlock Full {branding.appName} Access</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
-              Choose a premium tier to upload CGM reports, calculate insights, and receive spike alerts.
-            </p>
-          </div>
         </>
       )}
 
       {/* Modern Cancel Auto-Renewal Modal */}
       {showCancelConfirmModal && activeSub && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-md animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-sm border border-slate-150 dark:border-slate-800 shadow-2xl animate-scaleIn text-slate-800 dark:text-slate-100 text-center">
-            <div className="mx-auto w-12 h-12 bg-rose-50 dark:bg-rose-950/30 text-rose-500 rounded-2xl flex items-center justify-center mb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 animate-fadeIn">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 w-full max-w-sm border border-slate-200 dark:border-slate-800 shadow-lg animate-scaleIn text-slate-800 dark:text-slate-100 text-center">
+            <div className="mx-auto w-12 h-12 bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-xl flex items-center justify-center mb-3">
               <AlertTriangle className="h-6 w-6" />
             </div>
-            <h3 className="text-base font-black text-slate-900 dark:text-slate-100 mb-1">
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-1.5">
               {activeSub.status === 'trialing' ? 'Cancel Free Trial?' : 'Cancel Subscription?'}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold leading-relaxed mb-5">
+            <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
               {activeSub.status === 'trialing'
                 ? 'Your free trial auto-renewal will be cancelled and you will not be billed. You will retain access until the 48-hour trial period finishes.'
                 : `Your subscription auto-renewal will be turned off immediately. You will retain full access until ${formatShortDate(activeSub.endDate)}. After this date, you will not be charged again.`
               }
             </p>
-            <div className="flex space-x-3">
+            <div className="flex gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowCancelConfirmModal(false)}
-                className="flex-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-extrabold py-3 rounded-2xl transition-all"
+                className="flex-1 h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
               >
                 Keep Active
               </button>
               <button
                 type="button"
                 onClick={confirmCancelAutoRenew}
-                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold py-3 rounded-2xl transition-all shadow-md shadow-rose-600/20"
+                className="flex-1 h-11 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition-colors"
               >
                 Confirm Cancel
               </button>
@@ -1268,39 +1357,25 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       )}
 
       {/* Pricing Cards Listing */}
-      <div className="mb-8">
-        {/* Modern Section Header for Subscription Plans */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <h4 className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-              <span>{t('sub.membershipPlans', 'Mito_Reboot Membership Plans')}</span>
-            </h4>
-            <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium mt-0.5">
-              Choose your plan and select AutoPay for uninterrupted health tracking
-            </p>
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 self-start sm:self-auto shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-            <span className="text-[11px] font-black text-indigo-700 dark:text-indigo-300">
-              {(() => {
-                const best = plans.reduce((m, p) => Math.max(m, getYearlyDiscountPct(p)), 0);
-                return best > 0 ? `Save up to ${best}% with Annual Billing` : 'Annual billing available';
-              })()}
-            </span>
-          </div>
+      <section className="mb-6">
+        {/* Section Header for Subscription Plans */}
+        <div className="mb-3">
+          <SectionTitle
+            icon={Crown}
+            title={t('sub.membershipPlans', 'Mito_Reboot Membership Plans')}
+            hint="Choose your plan and select AutoPay for uninterrupted health tracking"
+          />
         </div>
 
-        {/* Billing Cycle Switcher Tabs */}
-        <div className="flex bg-slate-100 dark:bg-slate-850 p-1 rounded-2xl mb-5 max-w-xs border border-slate-200/80 dark:border-slate-800">
+        {/* Billing Cycle Segmented Control */}
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-2.5">
           <button
             type="button"
             onClick={() => setBillingCycle('monthly')}
-            className={`flex-1 py-2 text-xs font-black rounded-xl transition-all ${
+            className={`h-10 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
               billingCycle === 'monthly'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
             Monthly
@@ -1308,36 +1383,51 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
           <button
             type="button"
             onClick={() => setBillingCycle('yearly')}
-            className={`flex-1 py-2 text-xs font-black rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+            className={`h-10 rounded-lg text-sm font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
               billingCycle === 'yearly'
-                ? 'bg-primary text-white shadow-xs'
-                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
             <span>Annual</span>
-            <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${
-              billingCycle === 'yearly' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700'
-            }`}>
+            <span className={`${pillBase} ${pillTone.emerald}`}>
               Best Value
             </span>
           </button>
         </div>
 
+        <div className="flex justify-center mb-4">
+          <span className={`${pillBase} ${pillTone.indigo} text-xs py-1 px-3`}>
+            <BadgePercent className="w-3.5 h-3.5" />
+            <span>
+              {(() => {
+                const best = plans.reduce((m, p) => Math.max(m, getYearlyDiscountPct(p)), 0);
+                return best > 0 ? `Save up to ${best}% with Annual Billing` : 'Annual billing available';
+              })()}
+            </span>
+          </span>
+        </div>
+
         {/* Coupon Input Area */}
         {branding.enableSubscriptionCoupons && !isIOSAppStoreBlocked && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft mb-6 transition-all">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                <Ticket className="w-3.5 h-3.5 text-primary" />
-                <span>{t('sub.haveCoupon', 'Have a promo coupon code?')}</span>
-              </label>
+          <div className={`${cardCls} p-4 mb-4`}>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
+                  <Ticket className="h-4 w-4" />
+                </span>
+                <label className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                  {t('sub.haveCoupon', 'Have a promo coupon code?')}
+                </label>
+              </div>
               {appliedCoupon && (
-                <span className="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                <span className={`${pillBase} ${pillTone.emerald} shrink-0`}>
+                  <CheckCircle2 className="w-3 h-3" />
                   Applied: {appliedCoupon.code}
                 </span>
               )}
             </div>
-            <div className="flex gap-2">
+            <div className="relative">
               <input
                 type="text"
                 placeholder={t('enterPromoCodePlaceholder', 'e.g. SAVE20, FREE100')}
@@ -1347,7 +1437,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   if (couponError) setCouponError(null);
                 }}
                 disabled={couponLoading || !!appliedCoupon}
-                className="flex-1 px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/60 uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white dark:focus:bg-slate-900 disabled:opacity-60 transition-all"
+                className="w-full h-11 pl-3.5 pr-28 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder:normal-case placeholder:tracking-normal placeholder:font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white dark:focus:bg-slate-800 disabled:opacity-60 transition-colors"
               />
               {appliedCoupon ? (
                 <button
@@ -1357,7 +1447,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                     setCouponCode('');
                     setCouponSuccess(null);
                   }}
-                  className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-extrabold px-4 py-2.5 rounded-xl transition-all border border-slate-200 dark:border-slate-700"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 px-3.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold ring-1 ring-slate-200 dark:ring-slate-700 transition"
                 >
                   Clear
                 </button>
@@ -1367,7 +1457,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   id="apply-coupon-btn"
                   onClick={handleApplyCoupon}
                   disabled={couponLoading || !couponCode.trim()}
-                  className="bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-black px-5 py-2.5 rounded-xl transition-all shadow-md shadow-primary/20 flex items-center gap-1.5 shrink-0"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 px-4 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold transition-colors flex items-center gap-1.5"
                 >
                   {couponLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{couponLoading ? 'Checking...' : 'Apply'}</span>
@@ -1375,13 +1465,13 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               )}
             </div>
             {couponError && (
-              <div className="mt-2.5 flex items-center gap-2 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200/60 dark:border-rose-900/40 text-rose-700 dark:text-rose-400 text-xs font-semibold">
+              <div className="mt-2.5 flex items-center gap-2 px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-medium">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0 text-rose-500" />
                 <span>{couponError}</span>
               </div>
             )}
             {couponSuccess && (
-              <div className="mt-2.5 flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/40 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
+              <div className="mt-2.5 flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-500" />
                 <span>{couponSuccess}</span>
               </div>
@@ -1395,7 +1485,6 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
             const isPaidActive = activeSub && activeSub.status === 'active' && new Date(activeSub.endDate) > new Date();
             const isActivePlan = isPaidActive;
             const price = billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
-            const color = plan.color || '#4F46E5';
             const currencySymbol = '₹';
             const cycleText = billingCycle === 'yearly' ? 'year' : 'month';
             const cycleShort = billingCycle === 'yearly' ? 'yr' : 'mo';
@@ -1439,147 +1528,178 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
             }
 
             return (
-              <div
+              <motion.div
                 key={plan._id}
-                className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-soft transition-all hover:border-slate-300 dark:hover:border-slate-700 relative"
+                {...fadeUp(0.08)}
+                className={`${cardCls} overflow-hidden relative transition-shadow ${
+                  isActivePlan ? 'ring-2 ring-emerald-500/60 dark:ring-emerald-400/50' : ''
+                }`}
               >
-                {/* Accent line */}
-                <div className="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-primary to-indigo-600"></div>
 
-                <div className="p-5 sm:p-6">
-                  <div className="flex items-center justify-between gap-2 flex-wrap mb-1.5">
-                    <h4 className="text-lg sm:text-xl font-black tracking-tight" style={{ color: color }}>
-                      {plan.name}
-                    </h4>
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full text-white bg-indigo-600 shadow-xs">
-                        {plan.badge || (billingCycle === 'yearly' ? 'Best Value' : 'Flexible')}
-                      </span>
-                      {!activeSub && (
-                        <span className="text-[10px] font-black px-2.5 py-0.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 rounded-full flex items-center gap-1">
-                          <Sparkles className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                          <span>{planTrialHours} Hours Free Trial</span>
-                        </span>
-                      )}
+                <div className="p-4">
+                  {/* Plan name + badge */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h4
+                        className="text-lg font-semibold leading-tight text-slate-900 dark:text-white"
+                        style={plan.color && plan.color.toLowerCase() !== '#4f46e5' ? { color: plan.color } : undefined}
+                      >
+                        {plan.name}
+                      </h4>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                        {plan.description}
+                      </p>
+                    </div>
+                    <span className={`${pillBase} shrink-0 ${pillTone.blue}`}>
+                      {plan.badge || (billingCycle === 'yearly' ? 'Best Value' : 'Flexible')}
+                    </span>
+                  </div>
+
+                  {/* Price headline */}
+                  <div className="mt-4 flex items-end justify-between gap-3">
+                    <div className="min-w-0">
                       {hasOriginalPrice && (
-                        <span className="text-[10px] font-black px-2.5 py-0.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 rounded-full flex items-center gap-1">
+                        <span className="block text-xs font-medium text-slate-400 line-through">{currencySymbol}{origPrice}</span>
+                      )}
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums">{currencySymbol}{price}</span>
+                        <span className="text-sm font-medium text-slate-500 dark:text-slate-400">/ {cycleText}</span>
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-1.5 shrink-0">
+                      {hasOriginalPrice && (
+                        <span className={`${pillBase} ${pillTone.rose}`}>
                           <Percent className="h-3 w-3" />
                           <span>{discountPct}% OFF</span>
                         </span>
                       )}
+                      {!activeSub && (
+                        <span className={`${pillBase} ${pillTone.emerald}`}>
+                          <Gift className="h-3 w-3" />
+                          <span>{planTrialHours} Hours Free Trial</span>
+                        </span>
+                      )}
                     </div>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed mb-4">
-                    {plan.description}
-                  </p>
 
-                  {/* Price breakdown: Base, GST, Total */}
-                  <div className="mb-4 text-xs font-semibold text-slate-600 dark:text-slate-400 space-y-1.5 bg-slate-50/80 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 bg-gradient-to-r from-amber-500/10 via-amber-400/10 to-orange-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 p-2.5 rounded-xl text-xs font-bold mb-2">
-                      <span className="flex items-center gap-1.5 shrink-0">
-                        <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                        <span>{billingCycle === 'yearly' ? `Annual Deal (Save ${discountPct}%)` : 'Monthly Flexible Billing'}</span>
-                      </span>
-                      <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-                        {hasOriginalPrice && (
-                          <span className="line-through text-slate-400 text-xs font-medium whitespace-nowrap">{currencySymbol}{origPrice}</span>
-                        )}
-                        <span className="text-amber-600 dark:text-amber-400 font-black text-sm whitespace-nowrap">
-                          {currencySymbol}{price} <span className="text-xs font-semibold text-amber-500">/ {cycleText}</span>
-                        </span>
-                      </div>
-                    </div>
+                  {/* Deal strip */}
+                  <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-blue-700 dark:text-blue-300">
+                    <Tag className="h-3.5 w-3.5 shrink-0" />
+                    <span>{billingCycle === 'yearly' ? `Annual Deal (Save ${discountPct}%)` : 'Monthly Flexible Billing'}</span>
+                  </div>
 
+                  {/* Price breakdown receipt: Base, Coupon, GST, Total */}
+                  <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-[13px] text-slate-600 dark:text-slate-400 space-y-2">
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-1">
+                      <Receipt className="h-3.5 w-3.5" />
+                      {t('subscriptionUi.priceBreakdown', 'Price breakdown')}
+                    </p>
                     {discount > 0 ? (
                       <>
-                        <div className="flex justify-between">
+                        <div className="flex items-center justify-between gap-3">
                           <span>{subscriptionGstInclusive ? t('sub.planPriceInclTax', 'Plan Price (Incl. Tax)') : t('basePlanPriceLabel', 'Base Plan Price:')}</span>
-                          <span className="text-slate-800 dark:text-slate-200 font-extrabold flex items-center gap-1.5">
+                          <span className="text-slate-800 dark:text-slate-200 font-semibold flex items-center gap-1.5 tabular-nums">
                             {hasOriginalPrice && (
-                              <span className="line-through text-slate-400 text-[11px] font-normal">{currencySymbol}{origPrice}</span>
+                              <span className="line-through text-slate-400 text-xs font-normal">{currencySymbol}{origPrice}</span>
                             )}
                             <span>{currencySymbol}{price.toFixed(2)}</span>
                           </span>
                         </div>
-                        <div className="flex justify-between text-rose-500 text-[10px] font-bold">
-                          <span>Coupon Discount ({appliedCoupon?.code}):</span>
-                          <span>-{currencySymbol}{discount.toFixed(2)}</span>
+                        <div className="flex items-center justify-between gap-3 text-emerald-600 dark:text-emerald-400 font-semibold">
+                          <span className="flex items-center gap-1.5 min-w-0">
+                            <Ticket className="h-3.5 w-3.5 shrink-0" />
+                            <span className="truncate">Coupon Discount ({appliedCoupon?.code}):</span>
+                          </span>
+                          <span className="tabular-nums shrink-0">-{currencySymbol}{discount.toFixed(2)}</span>
                         </div>
-                        <div className="flex justify-between text-[11px]">
+                        <div className="flex items-center justify-between gap-3">
                           <span>{t('sub.taxableBasePrice', 'Taxable Base Price')}:</span>
-                          <span className="text-slate-800 dark:text-slate-200 font-bold">{currencySymbol}{taxableBase.toFixed(2)}</span>
+                          <span className="text-slate-800 dark:text-slate-200 font-semibold tabular-nums">{currencySymbol}{taxableBase.toFixed(2)}</span>
                         </div>
                       </>
                     ) : (
-                      <div className="flex justify-between">
+                      <div className="flex items-center justify-between gap-3">
                         <span>{subscriptionGstInclusive ? t('basePlanPriceExclLabel', 'Base Plan Price (Excl. Tax)') : t('basePlanPriceLabel', 'Base Plan Price')}</span>
-                        <span className="text-slate-800 dark:text-slate-200 font-extrabold flex items-center gap-1.5">
+                        <span className="text-slate-800 dark:text-slate-200 font-semibold flex items-center gap-1.5 tabular-nums">
                           {hasOriginalPrice && (
-                            <span className="line-through text-slate-400 text-[11px] font-normal">{currencySymbol}{origPrice}</span>
+                            <span className="line-through text-slate-400 text-xs font-normal">{currencySymbol}{origPrice}</span>
                           )}
                           <span>{currencySymbol}{taxableBase.toFixed(2)}</span>
                         </span>
                       </div>
                     )}
-                    <div className="flex justify-between text-[11px]">
+                    <div className="flex items-center justify-between gap-3">
                       <span>GST ({gstPercentage}%{subscriptionGstInclusive ? ' Included' : ''}):</span>
-                      <span className="text-slate-800 dark:text-slate-200 font-bold">{currencySymbol}{gstAmount.toFixed(2)}</span>
+                      <span className="text-slate-800 dark:text-slate-200 font-semibold tabular-nums">{currencySymbol}{gstAmount.toFixed(2)}</span>
                     </div>
-                    <div className="border-t border-slate-200/60 dark:border-slate-750/50 my-1"></div>
-                    <div className="flex justify-between font-black text-slate-900 dark:text-slate-100 text-sm">
-                      <span className="flex items-baseline space-x-0.5">
-                        <span>Total Price</span>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold ml-1">/ {cycleText}</span>
+                    <div className="border-t border-dashed border-slate-300 dark:border-slate-700 !my-3" />
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="flex items-baseline gap-1">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-white">Total Price</span>
+                        <span className="text-xs font-medium text-slate-400 dark:text-slate-500">/ {cycleText}</span>
                       </span>
-                      <span className="text-primary font-black">{currencySymbol}{totalToPay.toFixed(2)}</span>
+                      <span className="text-lg font-semibold text-primary dark:text-blue-400 tabular-nums">{currencySymbol}{totalToPay.toFixed(2)}</span>
                     </div>
-                    {!activeSub && <div className="pt-1 flex items-center justify-between">
-                      <span className="text-[10px] font-extrabold text-blue-700 dark:text-blue-300 bg-blue-50/90 dark:bg-blue-900/30 border border-blue-200/80 dark:border-blue-800/40 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
-                        <Sparkles className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                    {!activeSub && <div className="pt-1">
+                      <span className={`${pillBase} ${pillTone.blue}`}>
+                        <Gift className="w-3 h-3" />
                         <span>Free for {planTrialHours} hours • Then {currencySymbol}{price} / {cycleText}</span>
                       </span>
                     </div>}
                   </div>
 
                   {/* Feature Checklist */}
-                  <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
+                  <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      {t('subscriptionUi.whatsIncluded', "What's included")}
+                    </p>
                     {renderFeatureList(plan.features, plan)}
                   </div>
 
                   {/* AutoPay Opt-in Card (During Purchase) */}
                   {!isActivePlan && !isIOSAppStoreBlocked && (
-                    <div className="my-4 p-4 rounded-2xl bg-gradient-to-r from-blue-50/70 via-indigo-50/50 to-blue-50/70 dark:from-slate-800/80 dark:via-indigo-950/30 dark:to-slate-800/80 border border-blue-200/80 dark:border-indigo-800/50 transition-all">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <RefreshCw className={`w-4 h-4 ${enableAutoPay ? 'text-primary' : 'text-slate-400'}`} />
-                            <span className="text-xs font-black text-slate-800 dark:text-slate-100">
+                    <div className={`mt-4 p-3.5 rounded-xl transition-colors ${
+                      enableAutoPay
+                        ? 'bg-blue-50 dark:bg-blue-500/10'
+                        : 'bg-slate-50 dark:bg-slate-800/50'
+                    }`}>
+                      <div className="flex items-start gap-3">
+                        <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
+                          enableAutoPay
+                            ? 'bg-white text-primary dark:bg-slate-900 dark:text-blue-300'
+                            : 'bg-white text-slate-400 dark:bg-slate-900 dark:text-slate-500'
+                        }`}>
+                          <RefreshCw className="w-4 h-4" />
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">
                               Enable AutoPay (Recurring Deduction)
                             </span>
-                            <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
+                            <span className={`${pillBase} ${pillTone.emerald}`}>
                               Recommended
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
+                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
                             {enableAutoPay
                               ? `Recurring automatic deduction of ₹${totalToPay.toFixed(2)} every ${cycleText}. Uninterrupted CGM reports, food insights & consultations.`
                               : 'One-time manual payment without recurring mandate authorization.'}
                           </p>
-                          <div className="mt-2 text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-semibold">
-                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <div className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-medium">
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                             <span>Powered by Razorpay eMandate • Turn off anytime in 1 click</span>
                           </div>
                         </div>
 
                         {/* Toggle Switch */}
-                        <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+                        <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-1.5">
                           <input
                             type="checkbox"
                             checked={enableAutoPay}
                             onChange={(e) => setEnableAutoPay(e.target.checked)}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                          <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-primary transition-colors"></div>
                         </label>
                       </div>
                     </div>
@@ -1588,28 +1708,28 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   {/* Action Buttons */}
                   <div className="mt-4 space-y-2">
                     {isActivePlan ? (
-                      <div className="text-center py-3 text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200 dark:border-emerald-900/40 font-extrabold flex items-center justify-center space-x-1.5 shadow-xs">
-                        <Check className="h-4 w-4 text-emerald-500" />
+                      <div className="min-h-[44px] py-2.5 px-4 text-sm text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl font-semibold flex items-center justify-center gap-2">
+                        <BadgeCheck className="h-4 w-4 text-emerald-500" />
                         <span>Active {activeSub?.billingCycle === 'yearly' ? 'Annual' : 'Monthly'} Subscription</span>
                       </div>
                     ) : isTrialActive ? (
                       <div className="space-y-2">
-                        <div className="p-3 bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 text-xs font-bold rounded-2xl border border-amber-200/70 dark:border-amber-900/30 flex items-center justify-between">
-                          <span className="flex items-center gap-1.5">
-                            <Sparkles className="h-4 w-4 text-amber-500 shrink-0" />
+                        <div className="p-3 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-medium rounded-xl flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-1.5 min-w-0">
+                            <Gift className="h-4 w-4 text-amber-500 shrink-0" />
                             <span>Free Trial Active ({liveTrialText || `${trialHoursRemaining}h remaining`})</span>
                           </span>
-                          <span className="text-[10px] font-extrabold bg-amber-200/60 dark:bg-amber-900/60 px-2 py-0.5 rounded-md">
+                          <span className={`${pillBase} bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-300 shrink-0`}>
                             48h SLA
                           </span>
                         </div>
                         <button
                           onClick={() => handleSubscribe(plan._id)}
                           disabled={actionLoading}
-                          className="w-full text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-md hover:shadow-lg active:scale-[0.99] flex items-center justify-center space-x-2 transition-all disabled:opacity-50 cursor-pointer bg-primary hover:bg-primary-dark"
+                          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
                         >
-                          {enableAutoPay ? <RefreshCw className="h-4.5 w-4.5" /> : <CreditCard className="h-4.5 w-4.5" />}
-                          <span className="text-xs sm:text-sm font-black tracking-wide">
+                          {enableAutoPay ? <RefreshCw className="h-4 w-4 shrink-0" /> : <CreditCard className="h-4 w-4 shrink-0" />}
+                          <span>
                             {totalToPay <= 0
                               ? `🎁 Activate Free Membership`
                               : enableAutoPay
@@ -1619,7 +1739,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                         </button>
                       </div>
                     ) : isIOSAppStoreBlocked ? (
-                      <div className="text-center py-3 text-xs text-slate-500 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 font-bold px-2">
+                      <div className="min-h-[44px] py-2.5 px-4 text-sm text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 rounded-xl font-medium flex items-center justify-center text-center">
                         <span>{t('sub.iosIapSoon', 'In-App Purchases coming soon to iOS')}</span>
                       </div>
                     ) : canStartTrial ? (
@@ -1627,14 +1747,14 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                         <button
                           onClick={handleStartTrial}
                           disabled={trialLoading || actionLoading}
-                          className="w-full bg-gradient-to-r from-primary via-indigo-600 to-primary hover:from-primary-dark hover:to-indigo-700 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-lg hover:shadow-xl active:scale-[0.99] flex items-center justify-center space-x-2 transition-all disabled:opacity-50 cursor-pointer"
+                          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
                         >
                           {trialLoading ? (
-                            <Loader2 className="h-4.5 w-4.5 animate-spin" />
+                            <Loader2 className="h-4 w-4 animate-spin shrink-0" />
                           ) : (
-                            <Sparkles className="h-4.5 w-4.5 text-amber-300 animate-pulse" />
+                            <Gift className="h-4 w-4 shrink-0" />
                           )}
-                          <span className="text-xs sm:text-sm font-black tracking-wide">
+                          <span>
                             {trialLoading ? 'Activating Free Trial...' : `Start ${planTrialHours}-Hour Free Trial (No Card Needed)`}
                           </span>
                         </button>
@@ -1642,16 +1762,16 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                         <button
                           onClick={() => handleSubscribe(plan._id)}
                           disabled={actionLoading || trialLoading}
-                          className="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-extrabold py-3 px-4 rounded-2xl transition-all cursor-pointer flex items-center justify-center space-x-2 text-xs border border-slate-200/80 dark:border-slate-700"
+                          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold border border-slate-200 dark:border-slate-700 transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                         >
-                          {enableAutoPay ? <RefreshCw className="h-4 w-4" /> : <CreditCard className="h-4 w-4" />}
+                          {enableAutoPay ? <RefreshCw className="h-4 w-4 shrink-0" /> : <CreditCard className="h-4 w-4 shrink-0" />}
                           <span>{enableAutoPay ? `Subscribe with AutoPay (${currencySymbol}${totalToPay.toFixed(2)}/${cycleShort})` : `Subscribe Once (${currencySymbol}${totalToPay.toFixed(2)}/${cycleShort})`}</span>
                         </button>
                       </div>
                     ) : (
                       <div className="space-y-2">
                         {hasUsedTrial && (
-                          <div className="p-2.5 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center gap-1.5">
+                          <div className="p-3 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs font-medium rounded-xl flex items-start gap-2">
                             <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" />
                             <span>Your {planTrialHours}-hour free trial has ended. Subscribe to unlock all features.</span>
                           </div>
@@ -1659,11 +1779,10 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                         <button
                           onClick={() => handleSubscribe(plan._id)}
                           disabled={actionLoading}
-                          className="w-full text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-md hover:shadow-lg active:scale-[0.99] flex items-center justify-center space-x-2 transition-all disabled:opacity-50 cursor-pointer"
-                          style={{ backgroundColor: color }}
+                          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
                         >
-                          {enableAutoPay ? <RefreshCw className="h-4.5 w-4.5" /> : <CreditCard className="h-4.5 w-4.5" />}
-                          <span className="text-xs sm:text-sm font-black tracking-wide">
+                          {enableAutoPay ? <RefreshCw className="h-4 w-4 shrink-0" /> : <CreditCard className="h-4 w-4 shrink-0" />}
+                          <span>
                             {enableAutoPay
                               ? `Subscribe with AutoPay (${currencySymbol}${totalToPay.toFixed(2)} / ${cycleText})`
                               : `Pay Once (${currencySymbol}${totalToPay.toFixed(2)} / ${cycleText})`}
@@ -1673,156 +1792,167 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                     )}
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
-      </div>
+
+        {/* Trust row (reuses claims already present on this page) */}
+        {!isIOSAppStoreBlocked && plans.length > 0 && (
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="flex flex-col items-center text-center gap-1.5 px-1">
+              <span className="h-9 w-9 rounded-xl flex items-center justify-center bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
+                <ShieldCheck className="h-4 w-4" />
+              </span>
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
+                {t('subscriptionUi.trustSecure', 'Secure Razorpay checkout')}
+              </span>
+            </div>
+            <div className="flex flex-col items-center text-center gap-1.5 px-1">
+              <span className="h-9 w-9 rounded-xl flex items-center justify-center bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
+                <RefreshCw className="h-4 w-4" />
+              </span>
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
+                {t('subscriptionUi.trustAutopay', 'Turn off AutoPay anytime')}
+              </span>
+            </div>
+            <div className="flex flex-col items-center text-center gap-1.5 px-1">
+              <span className="h-9 w-9 rounded-xl flex items-center justify-center bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
+                <FileText className="h-4 w-4" />
+              </span>
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
+                {t('subscriptionUi.trustInvoice', 'GST tax invoice for every payment')}
+              </span>
+            </div>
+          </div>
+        )}
+      </section>
 
       {/* Invoice & Payment History Directory */}
       {(invoices.length > 0 || transactions.length > 0) && (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-soft space-y-5">
-          {/* Section Header & Date Range Filter */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <h4 className="text-xs font-black text-slate-800 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2">
-                <Receipt className="h-4 w-4 text-primary" />
-                <span>{t('sub.billingInvoiceHistory', 'Billing & Payment History')}</span>
-              </h4>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Download tax invoices and review all transaction receipts
-              </p>
-            </div>
+        <motion.section {...fadeUp(0.1)} className={`${cardCls} p-4 mb-4 space-y-4`}>
+          <SectionTitle
+            icon={Receipt}
+            title={t('sub.billingInvoiceHistory', 'Billing & Payment History')}
+            hint="Download tax invoices and review all transaction receipts"
+          />
 
-            {/* Date Preset Filter Pills */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setBillingDateFilter('ALL')}
-                className={`px-2.5 py-1 rounded-xl text-[10px] font-black transition-all cursor-pointer ${
-                  billingDateFilter === 'ALL'
-                    ? 'bg-primary text-white shadow-2xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
-                }`}
-              >
-                All Time
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingDateFilter('30D')}
-                className={`px-2.5 py-1 rounded-xl text-[10px] font-black transition-all cursor-pointer ${
-                  billingDateFilter === '30D'
-                    ? 'bg-primary text-white shadow-2xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
-                }`}
-              >
-                30 Days
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingDateFilter('90D')}
-                className={`px-2.5 py-1 rounded-xl text-[10px] font-black transition-all cursor-pointer ${
-                  billingDateFilter === '90D'
-                    ? 'bg-primary text-white shadow-2xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
-                }`}
-              >
-                90 Days
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingDateFilter('CUSTOM')}
-                className={`px-2.5 py-1 rounded-xl text-[10px] font-black flex items-center gap-1 transition-all cursor-pointer ${
-                  billingDateFilter === 'CUSTOM'
-                    ? 'bg-primary text-white shadow-2xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
-                }`}
-              >
-                <Filter className="w-2.5 h-2.5" />
-                Custom
-              </button>
-            </div>
+          {/* Date Preset Filter (segmented) */}
+          <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+            <button
+              type="button"
+              onClick={() => setBillingDateFilter('ALL')}
+              className={filterChipCls(billingDateFilter === 'ALL')}
+            >
+              All Time
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingDateFilter('30D')}
+              className={filterChipCls(billingDateFilter === '30D')}
+            >
+              30 Days
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingDateFilter('90D')}
+              className={filterChipCls(billingDateFilter === '90D')}
+            >
+              90 Days
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingDateFilter('CUSTOM')}
+              className={`${filterChipCls(billingDateFilter === 'CUSTOM')} flex items-center justify-center gap-1`}
+            >
+              <Filter className="w-3 h-3" />
+              Custom
+            </button>
           </div>
 
           {/* Custom Date Range Picker inputs (only shown when CUSTOM preset selected) */}
           {billingDateFilter === 'CUSTOM' && (
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/60 dark:border-slate-700 flex flex-wrap items-center gap-3 text-xs">
-              <span className="font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1 text-[11px]">
-                <Calendar className="w-3.5 h-3.5 text-primary" /> Filter Range:
-              </span>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] text-slate-400 font-semibold">From:</span>
-                <input
-                  type="date"
-                  value={billingStartDate}
-                  onChange={(e) => setBillingStartDate(e.target.value)}
-                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-slate-800 dark:text-slate-100 text-[11px] font-bold focus:outline-none focus:border-primary"
-                />
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-primary" /> Filter Range:
+                </span>
+                {(billingStartDate || billingEndDate) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBillingStartDate('');
+                      setBillingEndDate('');
+                    }}
+                    className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Clear Dates
+                  </button>
+                )}
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] text-slate-400 font-semibold">To:</span>
-                <input
-                  type="date"
-                  value={billingEndDate}
-                  onChange={(e) => setBillingEndDate(e.target.value)}
-                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-slate-800 dark:text-slate-100 text-[11px] font-bold focus:outline-none focus:border-primary"
-                />
+              <div className="grid grid-cols-2 gap-2">
+                <div className="min-w-0">
+                  <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">From:</span>
+                  <input
+                    type="date"
+                    value={billingStartDate}
+                    onChange={(e) => setBillingStartDate(e.target.value)}
+                    className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">To:</span>
+                  <input
+                    type="date"
+                    value={billingEndDate}
+                    onChange={(e) => setBillingEndDate(e.target.value)}
+                    className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  />
+                </div>
               </div>
-              {(billingStartDate || billingEndDate) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBillingStartDate('');
-                    setBillingEndDate('');
-                  }}
-                  className="text-[10px] font-bold text-rose-600 hover:underline ml-auto flex items-center gap-1"
-                >
-                  <RotateCcw className="w-2.5 h-2.5" />
-                  Clear Dates
-                </button>
-              )}
             </div>
           )}
 
           {/* Invoices List */}
           {invoices.length > 0 && (
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase font-black text-slate-400 dark:text-slate-500 tracking-wider">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   Tax Invoices ({filteredInvoices.length})
                 </span>
-                <span className="text-[10px] text-slate-400 font-medium">
+                <span className="text-[11px] text-slate-400 dark:text-slate-500">
                   Showing {Math.min(invoiceDisplayLimit, filteredInvoices.length)} of {filteredInvoices.length}
                 </span>
               </div>
 
               {filteredInvoices.length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+                <div className="py-6 px-4 text-center text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl">
                   No invoices found for the selected date range.
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {filteredInvoices.slice(0, invoiceDisplayLimit).map((inv) => (
-                    <div
-                      key={inv._id}
-                      className="p-3 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100/80 dark:hover:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-800/80 transition-all flex items-center justify-between gap-3 text-xs"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="p-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-700/60 text-primary shrink-0">
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {filteredInvoices.slice(0, invoiceDisplayLimit).map((inv) => (
+                      <div
+                        key={inv._id}
+                        className="flex items-center gap-3 py-3"
+                      >
+                        <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
                           <FileText className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-bold text-slate-800 dark:text-slate-100 truncate block">
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
                               {inv.invoiceNumber}
                             </span>
                             {inv.isRecurring && (
-                              <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shrink-0">
+                              <span className={`${pillBase} ${pillTone.emerald} shrink-0`}>
                                 AutoPay
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium block mt-0.5">
+                          <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
                             {new Date(inv.createdAt).toLocaleDateString(activeLocale, {
                               day: 'numeric',
                               month: 'short',
@@ -1830,32 +1960,30 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                             })}
                           </span>
                         </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <span className="font-black text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums shrink-0">
                           ₹{inv.totalAmount.toFixed(2)}
                         </span>
                         <button
                           type="button"
                           onClick={() => setSelectedInvoice(inv)}
-                          className="p-2 bg-white dark:bg-slate-900 hover:bg-primary hover:text-white dark:hover:bg-primary text-slate-600 dark:text-slate-300 rounded-xl border border-slate-200 dark:border-slate-700 transition-all cursor-pointer shadow-2xs"
+                          className="h-9 w-9 shrink-0 rounded-lg flex items-center justify-center border border-slate-200 dark:border-slate-700 text-primary dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors cursor-pointer"
                           title="View / Download Invoice"
+                          aria-label="View / Download Invoice"
                         >
                           <Download className="w-4 h-4" />
                         </button>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
 
                   {/* Load More Invoices Button */}
                   {filteredInvoices.length > invoiceDisplayLimit && (
                     <button
                       type="button"
                       onClick={() => setInvoiceDisplayLimit((prev) => prev + 5)}
-                      className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer mt-1"
+                      className="w-full h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <ChevronDown className="w-3.5 h-3.5" />
+                      <ChevronDown className="w-4 h-4" />
                       <span>Load More Invoices ({filteredInvoices.length - invoiceDisplayLimit} remaining)</span>
                     </button>
                   )}
@@ -1866,69 +1994,80 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
 
           {/* Transactions List */}
           {transactions.length > 0 && (
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase font-black text-slate-400 dark:text-slate-500 tracking-wider">
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   Payment Transactions ({filteredTransactions.length})
                 </span>
-                <span className="text-[10px] text-slate-400 font-medium">
+                <span className="text-[11px] text-slate-400 dark:text-slate-500">
                   Showing {Math.min(transactionDisplayLimit, filteredTransactions.length)} of {filteredTransactions.length}
                 </span>
               </div>
 
               {filteredTransactions.length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+                <div className="py-6 px-4 text-center text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl">
                   No payment transactions found for the selected date range.
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {filteredTransactions.slice(0, transactionDisplayLimit).map((tx) => (
-                    <div
-                      key={tx._id}
-                      className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between gap-3 text-xs border border-slate-200/60 dark:border-slate-800/60"
-                    >
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-black text-slate-800 dark:text-slate-200 text-xs sm:text-sm">
-                            ₹{tx.amount}
-                          </span>
-                          {tx.isRecurring && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60">
-                              AutoPay
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {filteredTransactions.slice(0, transactionDisplayLimit).map((tx) => (
+                      <div
+                        key={tx._id}
+                        className="flex items-center gap-3 py-3"
+                      >
+                        <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
+                          tx.status === 'success'
+                            ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300'
+                            : tx.status === 'failed'
+                            ? 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300'
+                            : 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300'
+                        }`}>
+                          <CreditCard className="w-4 h-4" />
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                              ₹{tx.amount}
                             </span>
-                          )}
-                          <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${
-                            tx.status === 'success'
-                              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
-                              : tx.status === 'failed'
-                              ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60'
-                              : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
-                          }`}>
-                            {tx.status}
+                            {tx.isRecurring && (
+                              <span className={`${pillBase} ${pillTone.indigo}`}>
+                                AutoPay
+                              </span>
+                            )}
+                            <span className={`${pillBase} capitalize ${
+                              tx.status === 'success'
+                                ? pillTone.emerald
+                                : tx.status === 'failed'
+                                ? pillTone.rose
+                                : pillTone.amber
+                            }`}>
+                              {tx.status}
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono truncate block mt-0.5">
+                            {tx.gatewayPaymentId || tx._id}
                           </span>
                         </div>
-                        <span className="text-[10px] text-slate-400 font-mono truncate block">
-                          {tx.gatewayPaymentId || tx._id}
+                        <span className="text-xs text-slate-500 dark:text-slate-400 font-medium shrink-0">
+                          {new Date(tx.createdAt).toLocaleDateString(activeLocale, {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric'
+                          })}
                         </span>
                       </div>
-                      <span className="text-[10px] text-slate-400 font-semibold shrink-0">
-                        {new Date(tx.createdAt).toLocaleDateString(activeLocale, {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric'
-                        })}
-                      </span>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
 
                   {/* Load More Transactions Button */}
                   {filteredTransactions.length > transactionDisplayLimit && (
                     <button
                       type="button"
                       onClick={() => setTransactionDisplayLimit((prev) => prev + 5)}
-                      className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer mt-1"
+                      className="w-full h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <ChevronDown className="w-3.5 h-3.5" />
+                      <ChevronDown className="w-4 h-4" />
                       <span>Load More Transactions ({filteredTransactions.length - transactionDisplayLimit} remaining)</span>
                     </button>
                   )}
@@ -1936,108 +2075,107 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               )}
             </div>
           )}
-        </div>
+        </motion.section>
       )}
 
       {/* Invoice Modal Details */}
       {selectedInvoice && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden relative animate-fade-in">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
-              <span className="text-xs font-black text-slate-800 dark:text-slate-100 flex items-center space-x-1">
-                <FileText className="h-4 w-4 text-primary" />
-                <span>{t('sub.invoiceDetails', 'Invoice Details')}</span>
+        <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-end sm:items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-5 shadow-lg border border-slate-200 dark:border-slate-800 overflow-hidden relative animate-fade-in">
+            <div className="flex justify-between items-center gap-3 mb-4">
+              <span className="flex items-center gap-2.5 min-w-0">
+                <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
+                  <FileText className="h-4 w-4" />
+                </span>
+                <span className="text-[15px] font-semibold text-slate-900 dark:text-white truncate">{t('sub.invoiceDetails', 'Invoice Details')}</span>
               </span>
               <button
                 onClick={() => setSelectedInvoice(null)}
-                className="text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full cursor-pointer"
+                className="h-8 px-3 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer shrink-0"
               >
                 {t('common.close', 'Close')}
               </button>
             </div>
 
-            <div className="space-y-2 mb-6 text-xs text-slate-500 dark:text-slate-400 font-semibold">
-              <div className="flex justify-between">
-                <span>{t('sub.invoiceNumber', 'Invoice Number:')}</span>
-                <span className="text-slate-800 dark:text-slate-100 font-bold">{selectedInvoice.invoiceNumber}</span>
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3.5 space-y-2.5 mb-4 text-[13px] text-slate-500 dark:text-slate-400">
+              <div className="flex justify-between gap-3">
+                <span className="shrink-0">{t('sub.invoiceNumber', 'Invoice Number:')}</span>
+                <span className="text-slate-800 dark:text-slate-100 font-semibold text-right break-all">{selectedInvoice.invoiceNumber}</span>
               </div>
-              <div className="flex justify-between">
-                <span>{t('sub.paymentReference', 'Payment Reference:')}</span>
-                <span className="text-slate-850 dark:text-slate-200 font-mono text-[10px]">{selectedInvoice.paymentTransactionId || t('sub.promoCodeManual', 'Promo Code / Manual')}</span>
+              <div className="flex justify-between gap-3">
+                <span className="shrink-0">{t('sub.paymentReference', 'Payment Reference:')}</span>
+                <span className="text-slate-800 dark:text-slate-200 font-mono text-[11px] text-right break-all">{selectedInvoice.paymentTransactionId || t('sub.promoCodeManual', 'Promo Code / Manual')}</span>
               </div>
-              <div className="flex justify-between">
-                <span>{t('sub.billingDate', 'Billing Date:')}</span>
-                <span className="text-slate-800 dark:text-slate-100 font-bold">{formatShortDate(selectedInvoice.createdAt)}</span>
+              <div className="flex justify-between gap-3">
+                <span className="shrink-0">{t('sub.billingDate', 'Billing Date:')}</span>
+                <span className="text-slate-800 dark:text-slate-100 font-semibold text-right">{formatShortDate(selectedInvoice.createdAt)}</span>
               </div>
-              <div className="flex justify-between">
-                <span>{t('sub.billingName', 'Billing Name:')}</span>
-                <span className="text-slate-800 dark:text-slate-100 font-bold">{selectedInvoice.billingName}</span>
+              <div className="flex justify-between gap-3">
+                <span className="shrink-0">{t('sub.billingName', 'Billing Name:')}</span>
+                <span className="text-slate-800 dark:text-slate-100 font-semibold text-right break-words">{selectedInvoice.billingName}</span>
               </div>
-              <div className="flex justify-between">
-                <span>{t('sub.billingEmail', 'Billing Email:')}</span>
-                <span className="text-slate-800 dark:text-slate-100 font-bold">{selectedInvoice.billingEmail}</span>
+              <div className="flex justify-between gap-3">
+                <span className="shrink-0">{t('sub.billingEmail', 'Billing Email:')}</span>
+                <span className="text-slate-800 dark:text-slate-100 font-semibold text-right break-all">{selectedInvoice.billingEmail}</span>
               </div>
-              <div className="border-t border-slate-200/60 dark:border-slate-800/60 my-2"></div>
-              <div className="flex justify-between">
+              <div className="border-t border-dashed border-slate-300 dark:border-slate-700 !my-3"></div>
+              <div className="flex justify-between gap-3">
                 <span>{t('sub.baseAmountTaxable', 'Base Amount (Taxable):')}</span>
-                <span className="text-slate-800 dark:text-slate-100 font-bold">₹{selectedInvoice.amount.toFixed(2)}</span>
+                <span className="text-slate-800 dark:text-slate-100 font-semibold tabular-nums">₹{selectedInvoice.amount.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="flex items-center space-x-1">
+              <div className="flex justify-between gap-3">
+                <span className="flex items-center gap-1">
                   <Percent className="h-3 w-3 text-slate-400" />
                   <span>GST ({Math.round((selectedInvoice.taxAmount / (selectedInvoice.amount || 1)) * 100)}%):</span>
                 </span>
-                <span className="text-slate-800 dark:text-slate-100 font-bold">₹{selectedInvoice.taxAmount.toFixed(2)}</span>
+                <span className="text-slate-800 dark:text-slate-100 font-semibold tabular-nums">₹{selectedInvoice.taxAmount.toFixed(2)}</span>
               </div>
-              <div className="border-t border-slate-200 dark:border-slate-800 my-2"></div>
-              <div className="flex justify-between text-sm font-extrabold text-slate-800 dark:text-slate-100">
-                <span>{t('shop.totalPaid', 'Total Paid')}:</span>
-                <span className="text-primary font-black">₹{selectedInvoice.totalAmount.toFixed(2)}</span>
+              <div className="border-t border-dashed border-slate-300 dark:border-slate-700 !my-3"></div>
+              <div className="flex justify-between items-center gap-3">
+                <span className="text-sm font-semibold text-slate-900 dark:text-white">{t('shop.totalPaid', 'Total Paid')}:</span>
+                <span className="text-lg text-primary dark:text-blue-400 font-semibold tabular-nums">₹{selectedInvoice.totalAmount.toFixed(2)}</span>
               </div>
             </div>
 
-            <div className="mb-4">
+            <div className="mb-3">
               <button
                 onClick={() => handleDownloadPDF(selectedInvoice._id, selectedInvoice.invoiceNumber)}
                 disabled={actionLoading}
-                className="w-full bg-primary hover:bg-primary-dark text-white text-xs font-bold py-2.5 rounded-xl transition-all shadow-sm flex items-center justify-center space-x-1.5 disabled:opacity-50 cursor-pointer"
+                className="w-full h-11 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 <Download className="h-4 w-4" />
                 <span>{actionLoading ? t('sub.generatingPdf', 'Generating PDF...') : t('diag.downloadInvoicePdf', 'Download Invoice PDF')}</span>
               </button>
             </div>
 
-            <div className="bg-blue-50 border border-blue-100 p-3 rounded-2xl flex items-center space-x-2 text-[10px] font-bold text-blue-800">
-              <Award className="h-4.5 w-4.5 text-blue-600 shrink-0" />
+            <div className="bg-blue-50 dark:bg-blue-500/10 p-3 rounded-xl flex items-center gap-2 text-[11px] font-medium text-blue-800 dark:text-blue-200">
+              <Award className="h-4 w-4 text-blue-600 dark:text-blue-300 shrink-0" />
               <span>Thank you for choosing {branding.appName}. Keep tracking to live anti-gravity health!</span>
             </div>
           </div>
         </div>
       )}
       {showTrialPopup && !activeSub && canStartTrial && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-6 max-w-sm w-full border border-slate-100 dark:border-slate-800 shadow-2xl relative overflow-hidden transition-all duration-300">
-            {/* Background design elements */}
-            <div className="absolute -top-10 -right-10 w-32 h-32 bg-primary/10 rounded-full blur-2xl" />
-            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl" />
-            
-            <button 
+        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-4 animate-fadeIn">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-sm w-full border border-slate-200 dark:border-slate-800 shadow-lg relative overflow-hidden">
+
+            <button
               onClick={() => setShowTrialPopup(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 transition-colors"
+              className="absolute top-4 right-4 h-8 w-8 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition-colors z-10"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
 
-            <div className="text-center pt-4">
-              <div className="inline-flex items-center justify-center p-4 bg-primary/10 text-primary rounded-[2rem] mb-4 shadow-soft">
-                <Sparkles className="h-8 w-8 text-primary animate-pulse" />
+            <div className="relative text-center pt-4">
+              <div className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-300 mb-4">
+                <Gift className="h-7 w-7" />
               </div>
-              
-              <h3 className="text-lg font-black text-slate-800 dark:text-slate-100 tracking-tight leading-tight">
+
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white leading-tight">
                 Claim {primaryTrialHours}-Hour Free Trial!
               </h3>
-              
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium leading-relaxed">
+
+              <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
                 Enjoy complete access to CGM reports, glucose spike analysis, AI food scanner, and coaching. Free for {primaryTrialHours} hours, then ₹{primaryPlanPrice.toLocaleString('en-IN')}/year{primaryOrigPrice > primaryPlanPrice ? ` (slashed from ₹${primaryOrigPrice.toLocaleString('en-IN')})` : ''}. No credit card required!
               </p>
 
@@ -2045,19 +2183,19 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                 <button
                   onClick={handleStartTrial}
                   disabled={trialLoading}
-                  className="w-full bg-gradient-to-r from-primary to-indigo-600 hover:from-primary-dark hover:to-indigo-700 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-soft transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] text-xs flex items-center justify-center space-x-2"
+                  className="w-full h-11 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {trialLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    <Sparkles className="w-4 h-4 text-amber-300" />
+                    <Gift className="w-4 h-4" />
                   )}
                   <span>{trialLoading ? 'Activating Trial...' : `Start ${primaryTrialHours}-Hour Free Trial`}</span>
                 </button>
-                
+
                 <button
                   onClick={() => setShowTrialPopup(false)}
-                  className="w-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold py-2.5 px-4 rounded-2xl transition-all duration-200 text-xs"
+                  className="w-full h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors"
                 >
                   Explore Membership Details
                 </button>
@@ -2068,62 +2206,62 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       )}
       {/* Enable AutoPay Confirmation Modal */}
       {showEnableAutoPayModal && activeSub && activePlanDetails && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 dark:border-slate-800 relative">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
-              <div className="flex items-center space-x-2">
-                <div className="p-2 rounded-xl bg-primary/10 text-primary">
-                  <Zap className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-black text-slate-800 dark:text-slate-100">
-                    Enable AutoPay (Recurring Renewal)
+        <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 animate-fadeIn">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-lg border border-slate-200 dark:border-slate-800 relative">
+            <div className="flex justify-between items-start gap-3 mb-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
+                  <Zap className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">
+                    {t('subPay.enableAutopayTitle', 'Enable AutoPay (Recurring Renewal)')}
                   </h3>
-                  <p className="text-[11px] text-slate-400 font-medium">Automatic hassle-free subscription renewal</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('subPay.enableAutopaySubtitle', 'Automatic hassle-free subscription renewal')}</p>
                 </div>
               </div>
               <button
                 onClick={() => setShowEnableAutoPayModal(false)}
-                className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="h-8 w-8 shrink-0 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-3 mb-5 text-xs">
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 space-y-2 border border-slate-100 dark:border-slate-800">
-                <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400 font-medium">Plan:</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-100">{activePlanDetails.name}</span>
+            <div className="space-y-3 mb-5">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 border-y border-slate-100 dark:border-slate-800 text-[13px]">
+                <div className="flex justify-between gap-3 py-2.5">
+                  <span className="text-slate-500 dark:text-slate-400">{t('subPay.planLabel', 'Plan:')}</span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-100 text-right">{activePlanDetails.name}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400 font-medium">Billing Period:</span>
-                  <span className="font-bold capitalize text-slate-800 dark:text-slate-100">{activeSub.billingCycle}</span>
+                <div className="flex justify-between gap-3 py-2.5">
+                  <span className="text-slate-500 dark:text-slate-400">{t('subPay.billingPeriod', 'Billing Period:')}</span>
+                  <span className="font-semibold capitalize text-slate-800 dark:text-slate-100">{activeSub.billingCycle}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400 font-medium">Recurring Amount:</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-100">
-                    ₹{(activeSub.recurringAmount || (activeSub.billingCycle === 'yearly' ? activePlanDetails.yearlyPrice : activePlanDetails.monthlyPrice)).toFixed(2)} / {activeSub.billingCycle === 'yearly' ? 'year' : 'month'}
+                <div className="flex justify-between gap-3 py-2.5">
+                  <span className="text-slate-500 dark:text-slate-400">{t('subPay.recurringAmount', 'Recurring Amount:')}</span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-100 text-right tabular-nums">
+                    ₹{(activeSub.recurringAmount || (activeSub.billingCycle === 'yearly' ? activePlanDetails.yearlyPrice : activePlanDetails.monthlyPrice)).toFixed(2)} / {activeSub.billingCycle === 'yearly' ? t('subPay.perYear', 'year') : t('subPay.perMonth', 'month')}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400 font-medium">First Auto-Debit Date:</span>
-                  <span className="font-bold text-primary">
+                <div className="flex justify-between gap-3 py-2.5">
+                  <span className="text-slate-500 dark:text-slate-400">{t('subPay.firstAutoDebit', 'First Auto-Debit Date:')}</span>
+                  <span className="font-semibold text-primary dark:text-blue-400 text-right">
                     {formatSubscriptionDateTime(activeSub.endDate)}
                   </span>
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 text-[11px] text-indigo-900 dark:text-indigo-200 leading-relaxed space-y-1.5">
-                <div className="font-bold flex items-center gap-1 text-indigo-700 dark:text-indigo-300">
+              <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-xs text-slate-700 dark:text-slate-200 leading-relaxed space-y-1.5">
+                <div className="font-semibold text-sm flex items-center gap-1.5 text-blue-700 dark:text-blue-300">
                   <ShieldCheck className="w-4 h-4 shrink-0" />
-                  <span>No Double Charge Guarantee</span>
+                  <span>{t('subPay.noDoubleCharge', 'No Double Charge Guarantee')}</span>
                 </div>
                 <p>
-                  Your card/mandate will be verified and authorized securely via Razorpay. Your current paid access remains valid until <strong>{formatSubscriptionDateTime(activeSub.endDate)}</strong>. The first recurring renewal charge will take place on this date.
+                  {withBoldDate(t('subPay.noDoubleChargeBody', 'Your card/mandate will be verified and authorized securely via Razorpay. Your current paid access remains valid until {{date}}. The first recurring renewal charge will take place on this date.'), formatSubscriptionDateTime(activeSub.endDate))}
                 </p>
-                <p className="text-[10px] text-indigo-600/80 dark:text-indigo-400">
-                  You can disable AutoPay anytime from this page before the renewal date with no cancellation fees.
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {t('subPay.disableAnytime', 'You can disable AutoPay anytime from this page before the renewal date with no cancellation fees.')}
                 </p>
               </div>
             </div>
@@ -2135,16 +2273,16 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
                   handleEnableAutoPay();
                 }}
                 disabled={autoPayActionLoading}
-                className="w-full bg-primary hover:bg-primary-dark text-white font-extrabold py-3 px-4 rounded-2xl transition-all shadow-sm text-xs flex items-center justify-center space-x-2 cursor-pointer"
+                className="w-full h-11 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
               >
                 {autoPayActionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
-                <span>Authorize AutoPay Mandate</span>
+                <span>{t('subPay.authorizeMandate', 'Authorize AutoPay Mandate')}</span>
               </button>
               <button
                 onClick={() => setShowEnableAutoPayModal(false)}
-                className="w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold py-2.5 px-4 rounded-2xl transition-all text-xs cursor-pointer"
+                className="w-full h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors cursor-pointer"
               >
-                Cancel
+                {t('common.cancel', 'Cancel')}
               </button>
             </div>
           </div>
@@ -2153,45 +2291,45 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
 
       {/* Disable AutoPay Confirmation Modal */}
       {showDisableAutoPayModal && activeSub && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 dark:border-slate-800 relative">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
-              <div className="flex items-center space-x-2">
-                <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600">
-                  <AlertTriangle className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-black text-slate-800 dark:text-slate-100">
-                    Disable AutoPay?
+        <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 animate-fadeIn">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-lg border border-slate-200 dark:border-slate-800 relative">
+            <div className="flex justify-between items-start gap-3 mb-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
+                  <AlertTriangle className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">
+                    {t('subPay.disableAutopayTitle', 'Disable AutoPay?')}
                   </h3>
-                  <p className="text-[11px] text-slate-400 font-medium">Turn off automatic renewals</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('subPay.disableAutopaySubtitle', 'Turn off automatic renewals')}</p>
                 </div>
               </div>
               <button
                 onClick={() => setShowDisableAutoPayModal(false)}
-                className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="h-8 w-8 shrink-0 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-3 mb-5 text-xs text-slate-600 dark:text-slate-300">
+            <div className="space-y-3 mb-5 text-[13px] text-slate-600 dark:text-slate-300">
               <p className="leading-relaxed">
-                Are you sure you want to turn off AutoPay? We will immediately cancel the recurring deduction mandate with Razorpay.
+                {t('subPay.disableConfirm', 'Are you sure you want to turn off AutoPay? We will immediately cancel the recurring deduction mandate with Razorpay.')}
               </p>
 
-              <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/40 text-emerald-900 dark:text-emerald-200 text-[11px] leading-relaxed space-y-1">
-                <div className="font-bold flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300">
+              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 text-xs leading-relaxed space-y-1">
+                <div className="font-semibold text-sm flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300">
                   <Check className="w-4 h-4 shrink-0" />
-                  <span>Your Current Paid Period Remains Protected</span>
+                  <span>{t('subPay.periodProtected', 'Your Current Paid Period Remains Protected')}</span>
                 </div>
                 <p>
-                  Your current subscription will remain fully active with all features until <strong>{formatSubscriptionDateTime(activeSub.endDate)}</strong>. Disabling AutoPay will not cancel or shorten your active period.
+                  {withBoldDate(t('subPay.periodProtectedBody', 'Your current subscription will remain fully active with all features until {{date}}. Disabling AutoPay will not cancel or shorten your active period.'), formatSubscriptionDateTime(activeSub.endDate))}
                 </p>
               </div>
 
-              <p className="text-[11px] text-slate-400">
-                After this date, your subscription will not renew automatically and you can manually renew anytime.
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {t('subPay.afterDateNoRenew', 'After this date, your subscription will not renew automatically and you can manually renew anytime.')}
               </p>
             </div>
 
@@ -2199,16 +2337,16 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
               <button
                 onClick={handleDisableAutoPay}
                 disabled={autoPayActionLoading}
-                className="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-3 px-4 rounded-2xl transition-all shadow-sm text-xs flex items-center justify-center space-x-2 cursor-pointer"
+                className="w-full h-11 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
               >
                 {autoPayActionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
-                <span>Yes, Turn Off AutoPay</span>
+                <span>{t('subPay.yesTurnOff', 'Yes, Turn Off AutoPay')}</span>
               </button>
               <button
                 onClick={() => setShowDisableAutoPayModal(false)}
-                className="w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold py-2.5 px-4 rounded-2xl transition-all text-xs cursor-pointer"
+                className="w-full h-11 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-colors cursor-pointer"
               >
-                Keep AutoPay Active
+                {t('subPay.keepActive', 'Keep AutoPay Active')}
               </button>
             </div>
           </div>

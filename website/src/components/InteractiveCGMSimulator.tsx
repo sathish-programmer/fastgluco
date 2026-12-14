@@ -40,7 +40,7 @@ export const InteractiveCGMSimulator: React.FC = () => {
   const areaPoints = `40,190 ${points} 460,190`;
 
   return (
-    <div className="w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-card border border-slate-200/80 dark:border-slate-800 transition-all">
+    <div className="w-full bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-slate-200/80 transition-all">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider mb-2">

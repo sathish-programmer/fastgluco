@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Heart } from 'lucide-react';
+import { ArrowLeft, Heart, Smile, Meh, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { HabitsService } from '../../services/habitsService';
@@ -47,63 +47,72 @@ export const IntimacyCheckScreen: React.FC<IntimacyCheckScreenProps> = ({ onBack
   };
 
   return (
-    <div 
-      className="pb-24 pt-6 px-4 max-w-5xl mx-auto bg-slate-50 min-h-screen font-sans antialiased text-slate-800"
-      style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))' }}
-    >
-      <div className="flex items-center gap-4 mb-10 sub-page-internal-header">
-        <button 
+    <div className="pb-24 px-4 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100">
+      <div
+        className="sticky top-0 z-20 -mx-4 mb-4 flex items-center gap-3 border-b border-slate-200/70 bg-white px-4 pb-3 dark:border-slate-800 dark:bg-slate-900 sub-page-internal-header"
+        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+      >
+        <button
           onClick={onBack}
-          className="h-10 w-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-50 shadow-sm transition-all"
+          aria-label={t('common.back', 'Back')}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <div>
-          <span className="text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">{t('intimacyHeader', 'Whole Health · Intimacy')}</span>
-          <h2 className="text-2xl font-sans font-bold text-slate-800 leading-none mt-1">{t('healthyIntimacyTitle', 'A private check-in')}</h2>
+        <div className="min-w-0">
+          <h2 className="truncate text-base font-semibold leading-tight text-slate-900 dark:text-slate-100">{t('healthyIntimacyTitle', 'A private check-in')}</h2>
+          <p className="truncate text-xs text-slate-500 dark:text-slate-400">{t('intimacyHeader', 'Whole Health · Intimacy')}</p>
         </div>
       </div>
 
-      <div className="text-center mb-8">
-        <div className="w-16 h-16 rounded-full border border-rose-100 bg-white shadow-sm flex items-center justify-center mx-auto mb-6">
-          <Heart className="h-6 w-6 text-rose-500 fill-rose-50" />
+      <div className="mb-4 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-4 flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
+            <Heart className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold leading-snug text-slate-900 dark:text-slate-100">
+              {t('intimacyQuestion', 'Are you happy with your sex life?')}
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              {t('intimacyEducationNote', 'One honest tap — kept on this device, never shared. Intimacy is a quiet window into circulation, hormones and mood.')}
+            </p>
+          </div>
         </div>
-        <h3 className="text-2xl font-sans text-slate-800 font-bold mb-4 px-8 leading-tight">
-          {t('intimacyQuestion', 'Are you happy with your sex life?')}
-        </h3>
-        <p className="text-xs text-slate-500 leading-relaxed px-6">
-          {t('intimacyEducationNote', 'One honest tap — kept on this device, never shared. Intimacy is a quiet window into circulation, hormones and mood.')}
-        </p>
-      </div>
 
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        <button 
-          onClick={() => handleSelect('yes')}
-          disabled={loading}
-          className={`p-5 rounded-2xl border transition-all flex flex-col items-center gap-3 shadow-sm disabled:opacity-70 ${selected === 'yes' ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-white hover:border-emerald-200'}`}
-        >
-          <span className="text-3xl">😌</span>
-          <span className="font-bold text-slate-700 text-sm">{t('yesSafeHappy', "Yes, I'm good")}</span>
-        </button>
-        <button 
-          onClick={() => handleSelect('no')}
-          disabled={loading}
-          className={`p-5 rounded-2xl border transition-all flex flex-col items-center gap-3 shadow-sm disabled:opacity-70 ${selected === 'no' ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-white hover:border-amber-200'}`}
-        >
-          <span className="text-3xl">😐</span>
-          <span className="font-bold text-slate-700 text-sm">{t('noOrDiscomfort', 'Not really')}</span>
-        </button>
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            onClick={() => handleSelect('yes')}
+            disabled={loading}
+            className={`flex h-11 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-3 text-sm font-semibold transition-colors disabled:opacity-70 ${selected === 'yes' ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}
+          >
+            <Smile className="h-4 w-4 shrink-0" />
+            <span className="truncate">{t('yesSafeHappy', "Yes, I'm good")}</span>
+          </button>
+          <button
+            onClick={() => handleSelect('no')}
+            disabled={loading}
+            className={`flex h-11 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-3 text-sm font-semibold transition-colors disabled:opacity-70 ${selected === 'no' ? 'border-amber-500 bg-amber-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-amber-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}
+          >
+            <Meh className="h-4 w-4 shrink-0" />
+            <span className="truncate">{t('noOrDiscomfort', 'Not really')}</span>
+          </button>
+        </div>
       </div>
 
       {selected === 'yes' && (
-        <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 animate-fade-in shadow-sm">
-          <h4 className="font-bold text-emerald-800 mb-2 flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]"></span>
-            {t('common.confirmed', "That's worth protecting")}
-          </h4>
-          <p className="text-xs text-emerald-700 leading-relaxed">
-            {t('intimacyEducationNote', 'A satisfying sex life tracks with healthy circulation, balanced hormones and steady mood — keep nurturing it.')}
-          </p>
+        <div className="mb-4 flex items-start gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4 animate-fade-in dark:border-emerald-500/25 dark:bg-emerald-500/10">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h4 className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+              {t('common.confirmed', "That's worth protecting")}
+            </h4>
+            <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+              {t('intimacyEducationNote', 'A satisfying sex life tracks with healthy circulation, balanced hormones and steady mood — keep nurturing it.')}
+            </p>
+          </div>
         </div>
       )}
 

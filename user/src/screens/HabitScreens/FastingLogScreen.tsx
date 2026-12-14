@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Moon, Check, Trash2 } from 'lucide-react';
+import { ArrowLeft, Moon, Check, Clock, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { HabitsService, type HabitLog } from '../../services/habitsService';
@@ -80,59 +80,68 @@ export const FastingLogScreen: React.FC<FastingLogScreenProps> = ({ onBack, init
   };
 
   return (
-    <div 
-      className="pb-24 pt-6 px-4 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors duration-300"
-      style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))' }}
-    >
-      <div className="flex items-center gap-4 mb-6 sub-page-internal-header">
-        <button 
+    <div className="pb-24 px-4 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors duration-300">
+      <div
+        className="sticky top-0 z-20 -mx-4 mb-4 flex items-center gap-3 border-b border-slate-200/70 bg-white px-4 pb-3 dark:border-slate-800 dark:bg-slate-900 sub-page-internal-header"
+        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+      >
+        <button
           onClick={onBack}
-          className="h-10 w-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition-all"
+          aria-label={t('common.back', 'Back')}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <div>
-          <span className="text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">{t('habits.fasting', 'Repair · Fasting')}</span>
-          <h2 className="text-2xl font-sans font-bold text-slate-800 dark:text-slate-100 leading-none mt-1">{t('dashboard.fastingWindow', 'Give cells a break')}</h2>
+        <div className="min-w-0">
+          <h2 className="truncate text-base font-semibold leading-tight text-slate-900 dark:text-slate-100">{t('dashboard.fastingWindow', 'Give cells a break')}</h2>
+          <p className="truncate text-xs text-slate-500 dark:text-slate-400">{t('habits.fasting', 'Repair · Fasting')}</p>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-2xl p-4 mb-4">
-        <h3 className="font-bold text-slate-800 dark:text-slate-100 mb-1.5">{t('dashboard.eatingWindow', 'Fasting & Eating Window')}</h3>
-        <p className="text-xs text-slate-550 dark:text-slate-450 leading-relaxed">
-          {t('habits.fastingEatingWindowGuidelines', 'Eating window guidelines: Wind up dinner by 7 PM, take breakfast by 9 AM. Maintain your calorie intake, and avoid processed and unhealthy food.')}
-        </p>
-      </div>
-
-      <div className="bg-white dark:bg-slate-900 border border-emerald-100 dark:border-emerald-950/20 shadow-[0_8px_30px_rgba(16,185,129,0.04)] rounded-2xl p-6 mb-4 text-center relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-50 dark:bg-emerald-950/20 rounded-bl-full -z-10"></div>
-        <div className="text-5xl font-mono font-black text-emerald-500 tracking-widest mb-2 drop-shadow-sm">01:21</div>
-        <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-450 font-bold">
-          <Moon className="h-4 w-4 text-emerald-400 fill-emerald-100" />
-          <span>{t('dashboard.activeFasting', 'Fasting — repair pathways are working')}</span>
+      <div className="mb-4 flex items-start gap-3 rounded-2xl border border-blue-200/80 bg-blue-50/70 p-4 dark:border-blue-500/25 dark:bg-blue-500/10">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+          <Clock className="h-5 w-5" />
+        </div>
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold text-blue-700 dark:text-blue-300">{t('dashboard.eatingWindow', 'Fasting & Eating Window')}</h3>
+          <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            {t('habits.fastingEatingWindowGuidelines', 'Eating window guidelines: Wind up dinner by 7 PM, take breakfast by 9 AM. Maintain your calorie intake, and avoid processed and unhealthy food.')}
+          </p>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-3xl p-5 mb-4">
-        <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase block mb-4">{t('habits.logHabit', { habit: t('habits.fasting') })}</span>
+      <div className="mb-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4 dark:border-emerald-500/25 dark:bg-emerald-500/10">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+            <Moon className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[28px] font-semibold leading-none tabular-nums text-emerald-700 dark:text-emerald-300">01:21</div>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{t('dashboard.activeFasting', 'Fasting — repair pathways are working')}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mb-4 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:border-slate-800 dark:bg-slate-900">
+        <h3 className="mb-4 text-base font-semibold text-slate-900 dark:text-slate-100">{t('habits.logHabit', { habit: t('habits.fasting') })}</h3>
         
-        <div className="flex flex-col gap-4 mb-5">
+        <div className="mb-5 flex flex-col gap-4">
           <div>
-            <label className="text-[10px] font-bold text-slate-500 dark:text-slate-450 mb-1.5 block uppercase tracking-wider">{t('habits.started', 'Started')}</label>
+            <label className="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400">{t('habits.started', 'Started')}</label>
             <input 
               type="datetime-local" 
               value={started}
               onChange={(e) => setStarted(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-950/30"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:placeholder:text-slate-500"
             />
           </div>
           <div>
-            <label className="text-[10px] font-bold text-slate-500 dark:text-slate-450 mb-1.5 block uppercase tracking-wider">{t('habits.ended', 'Ended')}</label>
+            <label className="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400">{t('habits.ended', 'Ended')}</label>
             <input 
               type="datetime-local" 
               value={ended}
               onChange={(e) => setEnded(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-950/30"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:placeholder:text-slate-500"
             />
           </div>
         </div>
@@ -140,25 +149,25 @@ export const FastingLogScreen: React.FC<FastingLogScreenProps> = ({ onBack, init
         <button 
           onClick={handleLog}
           disabled={loading}
-          className="w-full py-3.5 rounded-xl font-bold text-white bg-emerald-500 hover:bg-emerald-600 transition-all shadow-sm disabled:opacity-50"
+          className="h-11 w-full whitespace-nowrap rounded-xl bg-primary font-semibold text-white transition-colors hover:bg-primary-dark disabled:opacity-50 cursor-pointer"
         >
           {loading ? t('common.loading') : t('common.save')}
         </button>
       </div>
 
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase block">
+      <div className="mb-4">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h3 className="min-w-0 truncate text-base font-semibold text-slate-900 dark:text-slate-100">
             {historyFilter === '365' ? t('fasting.recentFasts365', 'Fasting History (1 Year)') : historyFilter === '30' ? t('fasting.recentFasts30', 'Fasting History (30 Days)') : t('fasting.recentFasts', 'Recent Fasts (7 Days)')}
-          </span>
-          <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+          </h3>
+          <div className="inline-flex shrink-0 rounded-full bg-slate-100 p-0.5 dark:bg-slate-800">
             <button
               type="button"
               onClick={() => setHistoryFilter('7')}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
+              className={`h-7 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold transition-all cursor-pointer ${
                 historyFilter === '7'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-2xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
+                  ? 'bg-white text-primary shadow-sm dark:bg-slate-700 dark:text-white'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               7D
@@ -166,10 +175,10 @@ export const FastingLogScreen: React.FC<FastingLogScreenProps> = ({ onBack, init
             <button
               type="button"
               onClick={() => setHistoryFilter('30')}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
+              className={`h-7 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold transition-all cursor-pointer ${
                 historyFilter === '30'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-2xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
+                  ? 'bg-white text-primary shadow-sm dark:bg-slate-700 dark:text-white'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               30D
@@ -177,10 +186,10 @@ export const FastingLogScreen: React.FC<FastingLogScreenProps> = ({ onBack, init
             <button
               type="button"
               onClick={() => setHistoryFilter('365')}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
+              className={`h-7 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold transition-all cursor-pointer ${
                 historyFilter === '365'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-2xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
+                  ? 'bg-white text-primary shadow-sm dark:bg-slate-700 dark:text-white'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               1Y
@@ -188,32 +197,34 @@ export const FastingLogScreen: React.FC<FastingLogScreenProps> = ({ onBack, init
           </div>
         </div>
         {loadingHistory ? (
-          <div className="text-center py-8">
-            <div className="w-6 h-6 border-2 border-slate-200 border-t-slate-400 rounded-full animate-spin mx-auto mb-3"></div>
+          <div className="rounded-2xl border border-slate-200/70 bg-white py-8 text-center dark:border-slate-800 dark:bg-slate-900">
+            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-slate-200 border-t-primary"></div>
           </div>
         ) : history.length === 0 ? (
-          <div className="text-center py-8">
-            <p className="text-xs text-slate-400">{t('common.noDataFound')}</p>
+          <div className="rounded-2xl border border-slate-200/70 bg-white py-8 text-center dark:border-slate-800 dark:bg-slate-900">
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t('common.noDataFound')}</p>
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
             {history.map((h) => (
-              <div key={h.id || (h as any)._id} className="bg-white border border-slate-200 shadow-sm rounded-xl p-3 flex justify-between items-center">
-                <div>
-                  <span className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                    <Check className="h-4 w-4 text-emerald-500" /> {t('common.completed')}
-                  </span>
-                  <span className="text-[10px] text-slate-400 mt-1 block">
+              <div key={h.id || (h as any)._id} className="flex min-h-12 items-center gap-3 px-4 py-3">
+                <div className="flex h-8 w-8 rounded-lg shrink-0 items-center justify-center bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
+                  <Check className="h-4 w-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-slate-800 dark:text-slate-200">{t('common.completed')}</span>
+                  <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
                     {new Date(h.timestamp || (h as any).createdAt).toLocaleDateString(activeLocale, { month: 'short', day: 'numeric' })} · {new Date(h.timestamp || (h as any).createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleDeleteLog(h.id || (h as any)._id)}
-                  className="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg transition-colors cursor-pointer"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-500/10 cursor-pointer"
                   title={t('common.delete', 'Delete')}
+                  aria-label={t('common.delete', 'Delete')}
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             ))}

@@ -86,13 +86,39 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<'home' | 'privacy-policy' | 'terms-and-conditions'>(getInitialTab());
   const [showQRModal, setShowQRModal] = useState<boolean>(false);
 
+  // Capture the landing URL once, before any effect can rewrite it (deep links like /open?target=x)
+  const [initialLocation] = useState(() =>
+    typeof window === 'undefined'
+      ? { pathname: '/', search: '' }
+      : { pathname: window.location.pathname, search: window.location.search }
+  );
+  const isDeepLinkPath = (p: string) => {
+    const lp = p.toLowerCase();
+    return lp.startsWith('/open') || lp === '/app' || lp === '/app/';
+  };
+
   // Sync URL with tab state so the links are shareable
   useEffect(() => {
     const path = activeTab === 'home' ? '/' : `/${activeTab}`;
-    if (window.location.pathname !== path) {
-      window.history.pushState({}, '', path);
-    }
+    const current = window.location.pathname;
+    // Never rewrite deep-link landing URLs (/open, /open-app, /app)
+    if (activeTab === 'home' && isDeepLinkPath(current)) return;
+    // /privacy-policy.html etc. already represent the same tab
+    if (current === path || current === `${path}.html`) return;
+    window.history.pushState({}, '', path);
   }, [activeTab]);
+
+  // Browser back/forward: map the path back to a tab
+  useEffect(() => {
+    const onPopState = () => {
+      const path = window.location.pathname.toLowerCase();
+      if (path.includes('privacy')) setActiveTab('privacy-policy');
+      else if (path.includes('terms')) setActiveTab('terms-and-conditions');
+      else setActiveTab('home');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Per-page <title>, description and canonical URL (the home page keeps the SEO tags from index.html)
   useEffect(() => {
@@ -123,9 +149,8 @@ export default function App() {
 
   // Deep-link auto launcher if arriving on /open, /open-app, or /app
   useEffect(() => {
-    const p = window.location.pathname.toLowerCase();
-    if (p.includes('/open') || p === '/app') {
-      const searchParams = new URLSearchParams(window.location.search);
+    if (isDeepLinkPath(initialLocation.pathname)) {
+      const searchParams = new URLSearchParams(initialLocation.search);
       const target = searchParams.get('target') || searchParams.get('screen') || searchParams.get('tab') || searchParams.get('path') || '';
       openAppOrStore(target);
     }
@@ -150,7 +175,8 @@ export default function App() {
 
   // Smart Deep-Link: Opens app if installed on device, otherwise falls back to App Store / Google Play
   const openAppOrStore = (path = '') => {
-    const cleanPath = path.replace(/^\//, '');
+    // Encode each path segment so query-supplied targets can't inject into the scheme/intent URL
+    const cleanPath = path.replace(/^\//, '').split('/').map(encodeURIComponent).join('/');
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
     const isAndroid = /Android/.test(navigator.userAgent);
 
@@ -204,15 +230,11 @@ export default function App() {
     const fetchData = async () => {
       try {
         const baseUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5001/api' : 'https://api.mitoreboot.in/api');
-        const [priv, terms, fq, config, fnd] = await Promise.all([
-          fetch(`${baseUrl}/legal/PrivacyPolicy`).then(r => r.json()).catch(() => ({ content: '' })),
-          fetch(`${baseUrl}/legal/TermsOfService`).then(r => r.json()).catch(() => ({ content: '' })),
+        const [fq, config, fnd] = await Promise.all([
           fetch(`${baseUrl}/faqs?platform=Website`).then(r => r.json()).catch(() => []),
           fetch(`${baseUrl}/config/public`).then(r => r.json()).catch(() => ({})),
           fetch(`${baseUrl}/founders`).then(r => r.json()).catch(() => [])
         ]);
-        if (priv.content) setPrivacyData(priv.content);
-        if (terms.content) setTermsData(terms.content);
         setFaqsData(fq && fq.length > 0 ? fq : defaultFaqs);
         setFoundersData(fnd);
         if (config.appName) {
@@ -230,6 +252,26 @@ export default function App() {
     };
     fetchData();
   }, []);
+
+  // Legal documents are only fetched when their tab is actually shown
+  const [loadedLegal, setLoadedLegal] = useState<{ privacy: boolean; terms: boolean }>({ privacy: false, terms: false });
+  useEffect(() => {
+    const isPrivacy = activeTab === 'privacy-policy';
+    const isTerms = activeTab === 'terms-and-conditions';
+    if ((!isPrivacy && !isTerms) || (isPrivacy && loadedLegal.privacy) || (isTerms && loadedLegal.terms)) return;
+    const baseUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5001/api' : 'https://api.mitoreboot.in/api');
+    const docType = isPrivacy ? 'PrivacyPolicy' : 'TermsOfService';
+    let cancelled = false;
+    fetch(`${baseUrl}/legal/${docType}`)
+      .then(r => r.json())
+      .catch(() => ({ content: '' }))
+      .then((doc: any) => {
+        if (cancelled || !doc?.content) return;
+        if (isPrivacy) setPrivacyData(doc.content); else setTermsData(doc.content);
+        setLoadedLegal(prev => (isPrivacy ? { ...prev, privacy: true } : { ...prev, terms: true }));
+      });
+    return () => { cancelled = true; };
+  }, [activeTab, loadedLegal.privacy, loadedLegal.terms]);
 
   // Contact Form State
   const [contactName, setContactName] = useState('');
@@ -1322,7 +1364,7 @@ export default function App() {
                 key={idx}
                 className="bg-white p-3 sm:p-4 rounded-3xl border border-slate-200 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all"
               >
-                <span className="text-[9px] sm:text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1.5">
+                <span className="text-[11px] sm:text-xs font-extrabold text-slate-600 uppercase tracking-wider block mb-1.5">
                   {scr.title}
                 </span>
                 <div className="aspect-[9/20] bg-white border border-slate-200/70 rounded-2xl overflow-hidden relative group">
@@ -1333,7 +1375,7 @@ export default function App() {
                     loading="lazy"
                   />
                 </div>
-                <span className="text-[10px] font-bold text-slate-600 block mt-2.5 text-center truncate">
+                <span className="text-[11px] sm:text-xs font-bold text-slate-600 block mt-2.5 text-center truncate">
                   {scr.desc}
                 </span>
               </div>
@@ -1504,6 +1546,7 @@ export default function App() {
                           src={getEmbedUrl(founder.videoUrl)}
                           className="absolute inset-0 w-full h-full border-none"
                           title={`Video of ${founder.name}`}
+                          loading="lazy"
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                           allowFullScreen
                         />
@@ -1823,15 +1866,13 @@ const Header: React.FC<{
     <header className="glass-panel border-b border-slate-200/80 py-3.5 px-4 sm:px-6 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto flex justify-between items-center">
         {/* Brand Logo & Name with TM */}
-        <div
-          onClick={() => { onTabChange('home'); setMobileMenuOpen(false); }}
+        <a
+          href="/"
+          onClick={(e) => { e.preventDefault(); onTabChange('home'); setMobileMenuOpen(false); }}
+          aria-label="Mito Reboot home"
           className="flex items-center space-x-2.5 cursor-pointer select-none"
         >
-          {branding.appLogoUrl ? (
-            <img src={branding.appLogoUrl} alt="Logo" className="h-7 w-auto object-contain rounded-lg" />
-          ) : (
-            <img src="/favicon.jpg" alt="Logo" className="h-7 w-auto object-contain rounded-lg shadow-2xs" />
-          )}
+          <img src={branding.appLogoUrl || '/favicon-64.png'} alt="Logo" width={28} height={28} className="h-7 w-7 object-contain rounded-lg shadow-2xs" />
           <div className="flex flex-col text-left">
             <BrandName
               appName={branding.appName}
@@ -1843,7 +1884,7 @@ const Header: React.FC<{
               </span>
             )}
           </div>
-        </div>
+        </a>
 
         {/* Desktop Navigation Links */}
         <nav className="hidden lg:flex items-center space-x-6 text-xs font-bold text-slate-600">
@@ -1952,11 +1993,7 @@ const Footer: React.FC<{
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
           <div className="space-y-3 max-w-md text-left">
             <div className="flex items-center space-x-2.5">
-              {branding.appLogoUrl ? (
-                <img src={branding.appLogoUrl} alt="Logo" className="h-7 w-auto object-contain rounded-lg" />
-              ) : (
-                <img src="/favicon.jpg" alt="Logo" className="h-7 w-auto object-contain rounded-lg" />
-              )}
+              <img src={branding.appLogoUrl || '/favicon-64.png'} alt="Logo" width={28} height={28} loading="lazy" className="h-7 w-7 object-contain rounded-lg" />
               <BrandName
                 appName={branding.appName}
                 className="text-white text-lg font-black tracking-tight"

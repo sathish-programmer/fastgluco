@@ -132,17 +132,17 @@ export const MitoProgressCard: React.FC<MitoProgressCardProps> = ({
                 d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
               />
             </svg>
-            <span className="absolute text-sm font-black text-slate-900 dark:text-slate-100">
+            <span className="absolute text-sm font-semibold text-slate-900 dark:text-slate-100">
               {totalScore}%
             </span>
           </div>
 
           <div className="min-w-0">
             <div className="flex items-center space-x-1.5">
-              <h4 className="text-sm font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+              <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
                 {t('mitoProgress.title', 'Mito Progress')}
               </h4>
-              <span className="text-[9px] font-extrabold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full">
                 {t('mitoProgress.wellnessIndicator', 'Wellness Indicator')}
               </span>
             </div>
@@ -163,7 +163,7 @@ export const MitoProgressCard: React.FC<MitoProgressCardProps> = ({
 
       {/* Breakdown Modal */}
       {showBreakdown && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/70">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -172,10 +172,10 @@ export const MitoProgressCard: React.FC<MitoProgressCardProps> = ({
           >
             <div className="flex justify-between items-center mb-4">
               <div>
-                <h3 className="text-base font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
                   {t('mitoProgress.breakdownTitle', 'Mito Progress Breakdown')}
                 </h3>
-                <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
                   {t('mitoProgress.breakdownSubtitle', 'Engagement & Wellness Indicator (Non-medical)')}
                 </span>
               </div>
@@ -191,10 +191,10 @@ export const MitoProgressCard: React.FC<MitoProgressCardProps> = ({
               {metrics.map((m, i) => (
                 <div key={i} className="p-3.5 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-100 dark:border-slate-800">
                   <div className="flex justify-between items-center mb-1.5">
-                    <span className="text-xs font-extrabold text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       {m.name}
                     </span>
-                    <span className="text-xs font-black text-primary">
+                    <span className="text-xs font-semibold text-primary">
                       {m.score}%
                     </span>
                   </div>
@@ -205,7 +205,7 @@ export const MitoProgressCard: React.FC<MitoProgressCardProps> = ({
                       style={{ width: `${m.score}%` }}
                     />
                   </div>
-                  <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 leading-normal">
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-normal">
                     {m.tip}
                   </p>
                   {m.score < 100 && onTakeImprovementAction && (
@@ -214,7 +214,7 @@ export const MitoProgressCard: React.FC<MitoProgressCardProps> = ({
                         setShowBreakdown(false);
                         onTakeImprovementAction(m.actionKey);
                       }}
-                      className="mt-2 text-[10px] font-bold text-primary hover:underline flex items-center space-x-1"
+                      className="mt-2 text-[11px] font-bold text-primary hover:underline flex items-center space-x-1"
                     >
                       <span>{t('improveScoreBtn')}</span>
                       <ChevronRight className="h-3 w-3" />
@@ -224,7 +224,7 @@ export const MitoProgressCard: React.FC<MitoProgressCardProps> = ({
               ))}
             </div>
 
-            <div className="mt-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-[10px] text-amber-700 dark:text-amber-300 font-medium">
+            <div className="mt-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-[11px] text-amber-700 dark:text-amber-300 font-medium">
               <span className="font-bold">{t('common.note', 'Note')}: </span>
               {t('mitoProgress.disclaimerDesc', 'This score measures habit consistency and application engagement. It is not a medical diagnosis or health risk assessment.')}
             </div>

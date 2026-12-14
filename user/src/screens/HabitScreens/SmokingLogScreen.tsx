@@ -149,21 +149,22 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
   const totalToday = count + chewingCount;
 
   return (
-    <div 
-      className="pb-24 pt-6 px-4 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100"
-      style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))' }}
-    >
+    <div className="pb-24 px-4 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors duration-300">
       {/* Header */}
-      <div className="flex items-center gap-4 mb-6 sub-page-internal-header">
-        <button 
+      <div
+        className="sticky top-0 z-20 -mx-4 mb-4 flex items-center gap-3 border-b border-slate-200/70 bg-white px-4 pb-3 dark:border-slate-800 dark:bg-slate-900 sub-page-internal-header"
+        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+      >
+        <button
           onClick={onBack}
-          className="h-10 w-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition-all"
+          aria-label={t('common.back', 'Back')}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <div>
-          <span className="text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">{t('habits.tobaccoHeader', 'Damage · Tobacco Exposure')}</span>
-          <h2 className="text-2xl font-sans font-bold text-slate-800 dark:text-slate-50 leading-none mt-1">{t('habits.smokingAndTobacco', 'Smoking & Chewing Tobacco')}</h2>
+        <div className="min-w-0">
+          <h2 className="truncate text-base font-semibold leading-tight text-slate-900 dark:text-slate-100">{t('habits.smokingAndTobacco', 'Smoking & Chewing Tobacco')}</h2>
+          <p className="truncate text-xs text-slate-500 dark:text-slate-400">{t('habits.tobaccoHeader', 'Damage · Tobacco Exposure')}</p>
         </div>
       </div>
 
@@ -171,14 +172,14 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
       <AiBannerQuickNudge onOpenAiCheckin={onOpenAiCheckin} />
 
       {/* Clinical Advisory Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-2xl p-4 my-6">
+      <div className="my-4 rounded-2xl border border-rose-200/80 bg-rose-50/70 p-4 dark:border-rose-500/25 dark:bg-rose-500/10">
         <div className="flex items-start gap-3">
-          <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 shrink-0 mt-0.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
             <ShieldAlert className="h-5 w-5" />
           </div>
-          <div>
-            <h3 className="font-bold text-slate-800 dark:text-slate-200 text-sm mb-1">{t('habits.tobaccoAdvisoryTitle', 'Combustible & Smokeless Tobacco Risks')}</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          <div className="min-w-0">
+            <h3 className="mb-0.5 text-sm font-semibold text-rose-700 dark:text-rose-300">{t('habits.tobaccoAdvisoryTitle', 'Combustible & Smokeless Tobacco Risks')}</h3>
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               {t('habits.tobaccoAdvisoryDesc', 'Both smoking (cigarettes, bidis) and chewing tobacco (gutkha, khaini, paan masala with zarda) release potent carcinogenic nitrosamines (NNK, NNN), accelerating cellular DNA mutations and driving oral & respiratory malignancies.')}
             </p>
           </div>
@@ -186,18 +187,20 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
       </div>
 
       {/* Main Logging Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-3xl p-5 mb-8 space-y-6">
+      <div className="mb-4 space-y-5 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:border-slate-800 dark:bg-slate-900">
         
         {/* Section 1: Cigarettes & Bidis Smoked */}
         <div className="space-y-3">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-2">
-              <Cigarette className="h-4 w-4 text-slate-400" />
-              <span className="text-xs text-slate-700 dark:text-slate-300 font-bold">{t('habits.cigarettesSmoked', '1. Cigarettes / Bidis Smoked')}</span>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 rounded-xl shrink-0 items-center justify-center bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
+                <Cigarette className="h-5 w-5" />
+              </div>
+              <span className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100">{t('habits.cigarettesSmoked', '1. Cigarettes / Bidis Smoked')}</span>
             </div>
-            <div className="flex items-baseline gap-1 bg-rose-50 dark:bg-rose-950/30 px-3 py-1 rounded-lg border border-rose-100 dark:border-rose-900/40">
-              <span className="text-xl font-sans font-bold text-rose-500">{count}</span>
-              <span className="text-[10px] font-bold text-rose-400 uppercase tracking-widest">{t('habits.sticks', 'sticks')}</span>
+            <div className="flex shrink-0 items-baseline gap-1 rounded-xl border border-rose-200/80 bg-rose-50/70 px-3 py-1 dark:border-rose-500/25 dark:bg-rose-500/10">
+              <span className="text-2xl font-semibold tabular-nums text-rose-600 dark:text-rose-400">{count}</span>
+              <span className="text-xs text-rose-700 dark:text-rose-300">{t('habits.sticks', 'sticks')}</span>
             </div>
           </div>
 
@@ -208,7 +211,7 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
               max="40" 
               value={count} 
               onChange={(e) => setCount(parseInt(e.target.value) || 0)}
-              className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500 outline-none shadow-inner"
+              className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full appearance-none cursor-pointer accent-rose-500 outline-none"
               style={{
                 background: `linear-gradient(to right, #F43F5E 0%, #F43F5E ${(count / 40) * 100}%, #F1F5F9 ${(count / 40) * 100}%, #F1F5F9 100%)`
               }}
@@ -216,13 +219,13 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
           </div>
 
           {/* Quick Presets */}
-          <div className="flex gap-2">
+          <div className="grid grid-cols-6 gap-1.5">
             {[0, 1, 3, 5, 10, 20].map(val => (
               <button
                 key={val}
                 type="button"
                 onClick={() => setCount(val)}
-                className={`flex-1 py-1.5 px-2 rounded-lg text-[10px] font-bold transition-all border ${count === val ? 'bg-rose-500 text-white border-rose-500 shadow-xs' : 'bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100'}`}
+                className={`h-8 min-w-0 truncate whitespace-nowrap rounded-full border px-1 text-[11px] font-medium transition-colors ${count === val ? 'border-rose-500 bg-rose-500 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'}`}
               >
                 {val === 0 ? t('habits.cleanPreset', '0 (Clean)') : val}
               </button>
@@ -234,14 +237,16 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
 
         {/* Section 2: Tobacco Chewed (Gutkha / Khaini / Paan) */}
         <div className="space-y-3">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-2">
-              <Flame className="h-4 w-4 text-amber-500" />
-              <span className="text-xs text-slate-700 dark:text-slate-300 font-bold">{t('habits.tobaccoChewed', '2. Tobacco Chewed (Gutkha / Khaini / Paan)')}</span>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 rounded-xl shrink-0 items-center justify-center bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">
+                <Flame className="h-5 w-5" />
+              </div>
+              <span className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100">{t('habits.tobaccoChewed', '2. Tobacco Chewed (Gutkha / Khaini / Paan)')}</span>
             </div>
-            <div className="flex items-baseline gap-1 bg-amber-50 dark:bg-amber-950/30 px-3 py-1 rounded-lg border border-amber-100 dark:border-amber-900/40">
-              <span className="text-xl font-sans font-bold text-amber-600 dark:text-amber-400">{chewingCount}</span>
-              <span className="text-[10px] font-bold text-amber-500 uppercase tracking-widest">{t('habits.pouches', 'pouches')}</span>
+            <div className="flex shrink-0 items-baseline gap-1 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-1 dark:border-amber-500/25 dark:bg-amber-500/10">
+              <span className="text-2xl font-semibold tabular-nums text-amber-600 dark:text-amber-400">{chewingCount}</span>
+              <span className="text-xs text-amber-700 dark:text-amber-300">{t('habits.pouches', 'pouches')}</span>
             </div>
           </div>
 
@@ -252,7 +257,7 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
               max="20" 
               value={chewingCount} 
               onChange={(e) => setChewingCount(parseInt(e.target.value) || 0)}
-              className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500 outline-none shadow-inner"
+              className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full appearance-none cursor-pointer accent-amber-500 outline-none"
               style={{
                 background: `linear-gradient(to right, #D97706 0%, #D97706 ${(chewingCount / 20) * 100}%, #F1F5F9 ${(chewingCount / 20) * 100}%, #F1F5F9 100%)`
               }}
@@ -260,13 +265,13 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
           </div>
 
           {/* Quick Presets */}
-          <div className="flex gap-2">
+          <div className="grid grid-cols-6 gap-1.5">
             {[0, 1, 2, 4, 8, 12].map(val => (
               <button
                 key={val}
                 type="button"
                 onClick={() => setChewingCount(val)}
-                className={`flex-1 py-1.5 px-2 rounded-lg text-[10px] font-bold transition-all border ${chewingCount === val ? 'bg-amber-500 text-white border-amber-500 shadow-xs' : 'bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100'}`}
+                className={`h-8 min-w-0 truncate whitespace-nowrap rounded-full border px-1 text-[11px] font-medium transition-colors ${chewingCount === val ? 'border-amber-500 bg-amber-500 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'}`}
               >
                 {val === 0 ? t('habits.cleanPreset', '0 (Clean)') : val}
               </button>
@@ -275,23 +280,23 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
         </div>
 
         {/* Combined Daily Status */}
-        <div className={`p-4 rounded-2xl border flex items-center justify-between ${totalToday === 0 ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/40 text-emerald-800 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/20 border-rose-100 dark:border-rose-900/40 text-rose-800 dark:text-rose-300'}`}>
-          <div className="flex items-center gap-2.5">
+        <div className={`flex items-center justify-between gap-3 rounded-xl border p-3 ${totalToday === 0 ? 'border-emerald-200/80 bg-emerald-50/70 text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300' : 'border-rose-200/80 bg-rose-50/70 text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300'}`}>
+          <div className="flex min-w-0 items-center gap-2.5">
             {totalToday === 0 ? (
               <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             ) : (
               <ShieldAlert className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0" />
             )}
-            <div>
-              <p className="text-xs font-bold">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold">
                 {totalToday === 0 ? t('habits.smokeFreeDay', 'Smoke & Tobacco-Free Clean Day') : t('habits.totalTobaccoExposures', { count: totalToday }, `Total Tobacco Exposures: ${totalToday}`)}
               </p>
-              <p className="text-[10px] opacity-80">
+              <p className="text-xs opacity-80">
                 {totalToday === 0 ? t('habits.scoreNoDamage', 'Score: 0 (No damage added)') : t('habits.scoreDamageAdded', 'Score: -1 (Damage flag added)')}
               </p>
             </div>
           </div>
-          <span className={`text-xs font-black px-2.5 py-1 rounded-xl ${totalToday === 0 ? 'bg-emerald-200/60 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200' : 'bg-rose-200/60 dark:bg-rose-900/60 text-rose-900 dark:text-rose-200'}`}>
+          <span className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${totalToday === 0 ? 'bg-white text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-white text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'}`}>
             {totalToday === 0 ? t('habits.pts0', '0 pts') : t('habits.ptsMinus1', '-1 pt')}
           </span>
         </div>
@@ -299,7 +304,7 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
         <button 
           onClick={handleLog}
           disabled={loading}
-          className="w-full py-3.5 rounded-xl font-bold text-white shadow-sm transition-all bg-rose-500 hover:bg-rose-600 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+          className="flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary font-semibold text-white transition-colors hover:bg-primary-dark disabled:opacity-50 cursor-pointer"
         >
           {loading ? t('habits.saving', 'Saving...') : saveSuccess ? (
             <>
@@ -311,23 +316,23 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
       </div>
 
       {/* 14-Day Trend Section */}
-      <div className="mb-8">
-        <div className="flex justify-between items-center mb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 tracking-widest uppercase">
+      <div className="mb-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {historyFilter === '365' ? t('habits.oneYearTrendTapering', '1-Year Tapering Trend') : historyFilter === '30' ? t('habits.thirtyDayTrendTapering', '30-Day Tapering Trend') : t('habits.sevenDayTrendTapering', '7-Day Tapering Trend')}
-            </span>
+            </h3>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+            <div className="inline-flex shrink-0 rounded-full bg-slate-100 p-0.5 dark:bg-slate-800">
               <button
                 type="button"
                 onClick={() => setHistoryFilter('7')}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
+                className={`h-7 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold transition-all cursor-pointer ${
                   historyFilter === '7'
-                    ? 'bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-2xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
+                    ? 'bg-white text-primary shadow-sm dark:bg-slate-700 dark:text-white'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 7D
@@ -335,10 +340,10 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
               <button
                 type="button"
                 onClick={() => setHistoryFilter('30')}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
+                className={`h-7 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold transition-all cursor-pointer ${
                   historyFilter === '30'
-                    ? 'bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-2xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
+                    ? 'bg-white text-primary shadow-sm dark:bg-slate-700 dark:text-white'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 30D
@@ -346,17 +351,17 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
               <button
                 type="button"
                 onClick={() => setHistoryFilter('365')}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
+                className={`h-7 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold transition-all cursor-pointer ${
                   historyFilter === '365'
-                    ? 'bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-2xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
+                    ? 'bg-white text-primary shadow-sm dark:bg-slate-700 dark:text-white'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 1Y
               </button>
             </div>
             {tobaccoFreeDays > 0 && (
-              <span className="text-[10px] font-extrabold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-800/40">
+              <span className="whitespace-nowrap rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
                 {t('habits.tobaccoFreeDaysCount', { count: tobaccoFreeDays }, `${tobaccoFreeDays} Tobacco-Free Days`)}
               </span>
             )}
@@ -364,43 +369,37 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
         </div>
 
         {/* Quick Stats Grid */}
-        <div className="grid grid-cols-3 gap-3 mb-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 shadow-2xs">
-            <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">{t('habits.totalLogged', 'Total Logged')}</span>
-            <span className="text-lg font-black text-rose-500 mt-0.5 block">{totalExposure14Days} <span className="text-xs font-semibold text-slate-400">{t('habits.totalWord', 'total')}</span></span>
+        <div className="mb-4 grid grid-cols-3 gap-2">
+          <div className="min-w-0 rounded-2xl border border-rose-200/80 bg-rose-50/70 p-3 dark:border-rose-500/25 dark:bg-rose-500/10">
+            <span className="block truncate text-xs font-medium text-rose-700 dark:text-rose-300">{t('habits.totalLogged', 'Total Logged')}</span>
+            <span className="mt-0.5 block truncate text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">{totalExposure14Days} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">{t('habits.totalWord', 'total')}</span></span>
           </div>
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 shadow-2xs">
-            <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">{t('habits.dailyAvg', 'Daily Avg')}</span>
-            <span className="text-lg font-black text-slate-800 dark:text-slate-100 mt-0.5 block">{avgExposurePerDay} <span className="text-xs font-semibold text-slate-400">/day</span></span>
+          <div className="min-w-0 rounded-2xl border border-blue-200/80 bg-blue-50/70 p-3 dark:border-blue-500/25 dark:bg-blue-500/10">
+            <span className="block truncate text-xs font-medium text-blue-700 dark:text-blue-300">{t('habits.dailyAvg', 'Daily Avg')}</span>
+            <span className="mt-0.5 block truncate text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">{avgExposurePerDay} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/day</span></span>
           </div>
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 shadow-2xs">
-            <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">{t('habits.daysTracked', 'Days Tracked')}</span>
-            <span className="text-lg font-black text-emerald-500 mt-0.5 block">{history.length} <span className="text-xs font-semibold text-slate-400">/14</span></span>
+          <div className="min-w-0 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-3 dark:border-emerald-500/25 dark:bg-emerald-500/10">
+            <span className="block truncate text-xs font-medium text-emerald-700 dark:text-emerald-300">{t('habits.daysTracked', 'Days Tracked')}</span>
+            <span className="mt-0.5 block truncate text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">{history.length} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/14</span></span>
           </div>
         </div>
 
         {/* Modern Trend Chart Box */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-soft rounded-3xl p-5">
+        <div className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:border-slate-800 dark:bg-slate-900">
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="smokeGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#F43F5E" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#F43F5E" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" opacity={0.6} />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 9, fill: '#94A3B8', fontWeight: 700 }}
+                  tick={{ fontSize: 11, fill: '#94A3B8', fontWeight: 500 }}
                   axisLine={false}
                   tickLine={false}
                   minTickGap={15}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 9, fill: '#94A3B8', fontWeight: 700 }}
+                  tick={{ fontSize: 11, fill: '#94A3B8', fontWeight: 500 }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -409,10 +408,10 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
                     if (active && payload && payload.length) {
                       const data = payload[0].payload;
                       return (
-                        <div className="bg-slate-900 text-white p-2.5 rounded-xl text-xs shadow-xl border border-slate-800 font-sans space-y-1">
-                          <p className="text-[9px] font-bold text-slate-400 uppercase">{data.date}</p>
-                          <p className="font-black text-rose-400">{data.total} {t('habits.totalExposuresWord', 'Total Exposures')}</p>
-                          <div className="text-[10px] text-slate-300 flex gap-2">
+                        <div className="bg-slate-900 text-white p-2.5 rounded-xl text-xs shadow-lg border border-slate-800 font-sans space-y-1">
+                          <p className="text-[11px] font-medium text-slate-400">{data.date}</p>
+                          <p className="font-semibold text-rose-300">{data.total} {t('habits.totalExposuresWord', 'Total Exposures')}</p>
+                          <div className="text-[11px] text-slate-300 flex gap-2">
                             <span>{t('habits.smokedLabel', 'Smoked')}: {data.sticks}</span>
                             <span>•</span>
                             <span>{t('habits.chewedLabel', 'Chewed')}: {data.chewing}</span>
@@ -427,9 +426,9 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
                   type="monotone"
                   dataKey="total"
                   stroke="#F43F5E"
-                  strokeWidth={3}
-                  fillOpacity={1}
-                  fill="url(#smokeGradient)"
+                  strokeWidth={2}
+                  fillOpacity={0.12}
+                  fill="#F43F5E"
                   dot={{ r: 4, fill: '#F43F5E', stroke: '#FFFFFF', strokeWidth: 2 }}
                   activeDot={{ r: 6, fill: '#F43F5E', stroke: '#FFFFFF', strokeWidth: 2 }}
                 />
@@ -440,11 +439,11 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
 
         {/* History List */}
         {history.length > 0 && (
-          <div className="mt-6">
-            <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase block mb-3">
+          <div className="mt-4">
+            <h3 className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-100">
               {t('habits.recentLogs', 'Recent Logs')}
-            </span>
-            <div className="flex flex-col gap-2">
+            </h3>
+            <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
               {history.map((h) => {
                 const val = h.value || {};
                 const sticks = val.cigarettesCount ?? (val.chewingCount === undefined ? (val.count ?? 0) : 0);
@@ -453,28 +452,30 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
                 const isClean = total === 0;
 
                 return (
-                  <div key={h.id || (h as any)._id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-xl p-3 flex justify-between items-center">
-                    <div>
-                      <span className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-                        {isClean ? '🎉' : '🚬'} {isClean ? t('habits.zeroTobaccoClean', '0 tobacco (Clean day)') : `${sticks} smoked · ${chewing} chewed`}
+                  <div key={h.id || (h as any)._id} className="flex min-h-12 items-center gap-3 px-4 py-3">
+                    <div className={isClean ? 'flex h-8 w-8 rounded-lg shrink-0 items-center justify-center bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400' : 'flex h-8 w-8 rounded-lg shrink-0 items-center justify-center bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400'}>
+                      {isClean ? <CheckCircle2 className="h-4 w-4" /> : <Cigarette className="h-4 w-4" />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-slate-800 dark:text-slate-200">
+                        {isClean ? t('habits.zeroTobaccoClean', '0 tobacco (Clean day)') : `${sticks} smoked · ${chewing} chewed`}
                       </span>
-                      <span className="text-[10px] text-slate-400 mt-1 block">
+                      <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
                         {new Date(h.timestamp || (h as any).createdAt).toLocaleDateString(activeLocale, { month: 'short', day: 'numeric' })} · {new Date(h.timestamp || (h as any).createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {isClean ? (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                      ) : (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300">
+                    <div className="flex shrink-0 items-center gap-1">
+                      {isClean ? null : (
+                        <span className="whitespace-nowrap rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
                           Risk -1
                         </span>
                       )}
                       <button
                         type="button"
                         onClick={() => handleDeleteLog(h.id || (h as any)._id)}
-                        className="p-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-300 hover:text-rose-500 rounded-lg transition-colors cursor-pointer"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-500/10 cursor-pointer"
                         title={t('common.delete', 'Delete')}
+                        aria-label={t('common.delete', 'Delete')}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

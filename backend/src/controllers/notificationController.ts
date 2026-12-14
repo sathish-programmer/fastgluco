@@ -1,16 +1,32 @@
+import mongoose from 'mongoose';
 import { Request, Response } from 'express';
 import { Notification } from '../models/Notification';
 import { User } from '../models/User';
 import { AuthRequest } from '../middlewares/authMiddleware';
 
+// Broadcasts (no userId) are one shared document, so per-user read/dismissed state lives in
+// readBy/dismissedBy on that document instead of the shared isRead/isDeleted flags.
+const BROADCAST = { $or: [{ userId: null }, { userId: { $exists: false } }] };
+const visibleTo = (userId: string) => ({
+  $or: [
+    { userId },
+    { $and: [BROADCAST, { dismissedBy: { $ne: userId } }] }
+  ],
+  isDeleted: false
+});
+const asObjectId = (id: string) => new mongoose.Types.ObjectId(id);
+
 export class NotificationController {
   /** Get count of unread notifications for the logged‑in user */
   public static async getUnreadCount(req: AuthRequest, res: Response) {
     try {
+      const userId = req.user!.id;
       const count = await Notification.countDocuments({
-        $or: [{ userId: req.user!.id }, { userId: null }, { userId: { $exists: false } }],
-        isRead: false,
-        isDeleted: false
+        isDeleted: false,
+        $or: [
+          { userId, isRead: false },
+          { $and: [BROADCAST, { readBy: { $ne: asObjectId(userId) } }, { dismissedBy: { $ne: asObjectId(userId) } }] }
+        ]
       });
       return res.status(200).json({ unreadCount: count });
     } catch (error: any) {
@@ -21,13 +37,21 @@ export class NotificationController {
   /** List recent notifications (latest 10) */
   public static async listRecent(req: AuthRequest, res: Response) {
     try {
-      const notifications = await Notification.find({
-        $or: [{ userId: req.user!.id }, { userId: null }, { userId: { $exists: false } }],
-        isDeleted: false
-      })
+      const userId = req.user!.id;
+      const notifications = await Notification.find(visibleTo(asObjectId(userId) as any))
+        .select('+readBy')
         .sort({ createdAt: -1 })
-        .limit(10);
-      return res.status(200).json(notifications);
+        .limit(10)
+        .lean();
+      // Same shape as before; isRead is per user for broadcasts, and readBy is never sent out
+      const result = notifications.map((n: any) => {
+        const { readBy, dismissedBy, ...rest } = n;
+        if (!n.userId) {
+          rest.isRead = Array.isArray(readBy) && readBy.some((r: any) => String(r) === String(userId));
+        }
+        return rest;
+      });
+      return res.status(200).json(result);
     } catch (error: any) {
       return res.status(500).json({ message: error.message || 'Failed to list notifications' });
     }
@@ -37,9 +61,12 @@ export class NotificationController {
   public static async markAsRead(req: AuthRequest, res: Response) {
     try {
       const { id } = req.params;
+      if (!mongoose.isValidObjectId(id)) return res.status(400).json({ message: 'Invalid notification id' });
+      const userId = req.user!.id;
+      await Notification.updateOne({ _id: id, userId, isDeleted: false }, { $set: { isRead: true } });
       await Notification.updateOne(
-        { _id: id, $or: [{ userId: req.user!.id }, { userId: null }, { userId: { $exists: false } }], isDeleted: false },
-        { $set: { isRead: true } }
+        { $and: [{ _id: id, isDeleted: false }, BROADCAST] },
+        { $addToSet: { readBy: asObjectId(userId) } }
       );
       return res.status(200).json({ message: 'Notification marked as read' });
     } catch (error: any) {
@@ -50,9 +77,11 @@ export class NotificationController {
   /** Mark all notifications as read */
   public static async markAllAsRead(req: AuthRequest, res: Response) {
     try {
+      const userId = req.user!.id;
+      await Notification.updateMany({ userId, isRead: false, isDeleted: false }, { $set: { isRead: true } });
       await Notification.updateMany(
-        { $or: [{ userId: req.user!.id }, { userId: null }, { userId: { $exists: false } }], isRead: false, isDeleted: false },
-        { $set: { isRead: true } }
+        { $and: [BROADCAST, { isDeleted: false, readBy: { $ne: asObjectId(userId) } }] },
+        { $addToSet: { readBy: asObjectId(userId) } }
       );
       return res.status(200).json({ message: 'All notifications marked as read' });
     } catch (error: any) {
@@ -67,12 +96,14 @@ export class NotificationController {
       if (id === 'clear-all') {
         return NotificationController.clearAll(req, res);
       }
-      if (!id || id.length !== 24) {
+      if (!id || !mongoose.isValidObjectId(id)) {
         return res.status(400).json({ message: 'Invalid notification id' });
       }
+      const userId = req.user!.id;
+      await Notification.updateOne({ _id: id, userId }, { $set: { isDeleted: true } });
       await Notification.updateOne(
-        { _id: id, $or: [{ userId: req.user!.id }, { userId: null }, { userId: { $exists: false } }] },
-        { $set: { isDeleted: true } }
+        { $and: [{ _id: id }, BROADCAST] },
+        { $addToSet: { dismissedBy: asObjectId(userId) } }
       );
       return res.status(200).json({ message: 'Notification deleted' });
     } catch (error: any) {
@@ -83,9 +114,11 @@ export class NotificationController {
   /** Clear all notifications for the user */
   public static async clearAll(req: AuthRequest, res: Response) {
     try {
+      const userId = req.user!.id;
+      await Notification.updateMany({ userId, isDeleted: false }, { $set: { isDeleted: true } });
       await Notification.updateMany(
-        { $or: [{ userId: req.user!.id }, { userId: null }, { userId: { $exists: false } }], isDeleted: false },
-        { $set: { isDeleted: true } }
+        { $and: [BROADCAST, { isDeleted: false, dismissedBy: { $ne: asObjectId(userId) } }] },
+        { $addToSet: { dismissedBy: asObjectId(userId) } }
       );
       return res.status(200).json({ message: 'All notifications cleared' });
     } catch (error: any) {

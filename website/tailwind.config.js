@@ -1,5 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  // The site has a single light theme. Without this, Tailwind's default `media` strategy applied the
+  // few stray `dark:` classes for visitors whose OS is in dark mode (navy card with dark text).
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",

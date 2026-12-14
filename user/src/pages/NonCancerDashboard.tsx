@@ -21,7 +21,6 @@ import {
   Palette,
   ShieldCheck,
   Microscope,
-  ArrowRight,
   Calendar,
   X,
   Scale,
@@ -36,9 +35,13 @@ import {
   Bot,
   DownloadCloud,
   Utensils,
-  Sparkles,
+  MessageCircle,
+  HeartHandshake,
+  AlertTriangle,
+  Plus,
   Filter,
   ChevronDown,
+  ChevronRight,
   Loader2,
   Wind,
   TrendingUp,
@@ -146,10 +149,25 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
   }, []);
 
   useEffect(() => {
+    // Hardware back: same destination as the on-screen back arrow.
+    const BACK_PARENT: Record<string, string> = {
+      AntioxidantsShop: 'Antioxidants',
+      GastritisShop: 'Gastritis',
+      GeneticShop: 'Genetic',
+      EnvironmentalShop: 'Environmental'
+    };
     const handleBack = (e: Event) => {
       if (e.defaultPrevented) return;
+      // An embedded shop with a product or basket open closes that first (ShopScreen handles it).
+      if ((window as any).shopSubViewActive) return;
       if (activeScreen) {
-        setActiveScreen(null);
+        const parent = BACK_PARENT[activeScreen];
+        if (parent) {
+          setActiveScreen(parent);
+        } else {
+          setActiveScreen(null);
+          fetchHabitsAndAppointments();
+        }
       }
     };
     window.addEventListener('appBackButton', handleBack);
@@ -175,6 +193,14 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
       window.removeEventListener('navigateToHomeDashboard', handleGoHome);
     };
   }, []);
+
+  // Tell the bottom navigation when a shop view is open inside Home so the Shop tab is highlighted.
+  useEffect(() => {
+    const SHOP_SCREENS = ['Shop', 'AntioxidantsShop', 'SaferProducts', 'GastritisShop', 'GeneticShop', 'WigShop', 'EnvironmentalShop'];
+    const open = !!activeScreen && SHOP_SCREENS.includes(activeScreen);
+    window.dispatchEvent(new CustomEvent('homeShopView', { detail: open }));
+  }, [activeScreen]);
+  useEffect(() => () => { window.dispatchEvent(new CustomEvent('homeShopView', { detail: false })); }, []);
 
   const [habits, setHabits] = useState<HabitLog[]>([]);
   const [shopQuery, setShopQuery] = useState<string>('');
@@ -1993,15 +2019,16 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
     return (
       <div className={`sub-page-safe-wrapper min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col ${isShopScreen ? 'is-shop' : ''}`}>
         {!isShopScreen && (
-          <header className="sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 z-50 px-4 pt-[calc(env(safe-area-inset-top,24px)+12px)] pb-3 w-full flex items-center gap-4 transition-colors duration-300">
+          <header className="sticky top-0 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 z-50 px-4 pt-[calc(env(safe-area-inset-top,24px)+12px)] pb-3 w-full flex items-center gap-4 transition-colors duration-300">
             <button
               onClick={handleCloseActiveScreen}
+              aria-label={t('common.back', 'Back')}
               className="h-10 w-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition-all cursor-pointer"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
             <div>
-              <span className="text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase block">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
                 {activeScreen === 'IndianCancers' ? t('habits.cancerAwareness', 'Cancer Awareness') : t('habits.trackHabit', 'Track Habit')}
               </span>
               <h2 className="text-xl font-sans font-bold text-slate-800 dark:text-slate-100 leading-none mt-0.5">
@@ -2074,7 +2101,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
   // Treatment Mode
   if (activeMode === 'TREATMENT' && !showTugOfWar) {
     return (
-      <div className="pb-36 pt-4 px-0 max-w-5xl mx-auto bg-gradient-to-b from-slate-50/90 to-slate-100/80 dark:from-slate-950/90 dark:to-slate-900/80 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-200 transition-colors duration-300">
+      <div className="pb-36 pt-4 px-0 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-200 transition-colors duration-300">
         {/* <ModeSwitcher /> */}
         <Dashboard onNavigateToTab={onNavigateToTab} onBackToTugOfWar={() => setShowTugOfWar(true)} />
       </div>
@@ -2141,7 +2168,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
   return (
     <PullToRefresh onRefresh={() => fetchHabitsAndAppointments(true)}>
-      <div className="pb-24 pt-4 px-3.5 sm:px-4 max-w-5xl mx-auto bg-gradient-to-b from-slate-50/90 to-slate-100/80 dark:from-slate-900/90 dark:to-slate-950/80 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-200 transition-colors duration-300">
+      <div className="pb-24 pt-4 px-3.5 sm:px-4 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-200 transition-colors duration-300">
 
         {/* Feature Discovery & Ask Mito Modals */}
         <AskMitoDrawer
@@ -2154,17 +2181,17 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
         <div className="mb-4">
           <div className="flex items-center justify-between gap-2.5">
             <div className="min-w-0 flex-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
-                {new Date().toLocaleDateString(activeLocale, { weekday: 'long', day: 'numeric', month: 'short' }).toUpperCase()}
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+                {new Date().toLocaleDateString(activeLocale, { weekday: 'long', day: 'numeric', month: 'short' })}
               </span>
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight leading-tight mt-0.5 truncate">
+              <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-tight mt-0.5 truncate">
                 {(() => {
                   const h = new Date().getHours();
                   if (h >= 5 && h < 12) return t('dashboard.goodMorning', 'Good Morning');
                   if (h >= 12 && h < 18) return t('dashboard.goodAfternoon', 'Good Afternoon');
                   return t('dashboard.goodEvening', 'Good Evening');
                 })()},{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
+                <span className="text-primary dark:text-blue-400">
                   {user?.name?.split(' ')[0] || 'Friend'}
                 </span>
               </h2>
@@ -2273,7 +2300,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         href={upcomingAppt.meetingLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-block mt-2 text-[10px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-lg shadow-sm transition-all"
+                        className="inline-block mt-2 text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-lg shadow-sm transition-all"
                       >
                         {upcomingAppt.meetingLink.includes('calendar.app.google') || upcomingAppt.meetingLink.includes('calendar.google.com')
                           ? t('dash.openGoogleCalendar', 'Open Google Calendar Invite')
@@ -2287,7 +2314,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                     localStorage.setItem(`dismissed_appt_${upcomingAppt._id}`, 'true');
                     setIsApptDismissed(true);
                   }}
-                  className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-650 dark:hover:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all shrink-0"
+                  className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all shrink-0"
                   title={t('dismissAlertTitle')}
                 >
                   <X className="h-4 w-4" />
@@ -2296,27 +2323,27 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
             )}
 
             {!isCancerPatient && (
-              <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 mb-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] dark:shadow-none transition-all duration-300">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-4 sm:p-5 mb-6 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none transition-colors duration-300">
                 {/* Header: Title & Identity (Top), Mode & Filter Toolbar (Responsive) */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 mb-3.5 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
                   {/* Brand / Section Identity */}
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-rose-500 via-indigo-600 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0" title={t('healthDefenseTitle')}>
-                      <ShieldPlus className="w-5 h-5 stroke-[2.2]" />
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center shrink-0" title={t('healthDefenseTitle')}>
+                      <ShieldPlus className="w-5 h-5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 tracking-tight whitespace-nowrap">
+                        <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                           {t('dashboard.cellularBalance', 'Cellular Balance')}
                         </h3>
                         {streak > 0 && timePeriod === 'today' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
-                            <Flame className="w-2.5 h-2.5 text-amber-500 fill-amber-500" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-300 shrink-0">
+                            <Flame className="w-3 h-3 text-orange-500 fill-orange-500" />
                             {streak}d
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500 font-medium truncate">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                         {t('dashboard.lifestyleVsDefense', 'Lifestyle Stress vs Restorative Defense')}
                       </p>
                     </div>
@@ -2325,12 +2352,12 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                   {/* Right / Controls Toolbar: Mode Toggle + Timeframe Dropdown + Report Button */}
                   <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto relative">
                     {/* View Mode Toggle: Trend Graph vs State Gauge */}
-                    <div className="flex items-center bg-slate-100/90 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60 shrink-0">
+                    <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl shrink-0">
                       <button
                         type="button"
                         onClick={() => setBalanceViewMode('summary')}
-                        className={`px-2.5 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${balanceViewMode === 'summary'
-                          ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                        className={`h-8 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${balanceViewMode === 'summary'
+                          ? 'bg-white dark:bg-slate-900 text-primary dark:text-blue-400 shadow-sm'
                           : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
                           }`}
                         title="View balance gauge summary"
@@ -2341,8 +2368,8 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                       <button
                         type="button"
                         onClick={() => setBalanceViewMode('graph')}
-                        className={`px-2.5 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${balanceViewMode === 'graph'
-                          ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                        className={`h-8 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${balanceViewMode === 'graph'
+                          ? 'bg-white dark:bg-slate-900 text-primary dark:text-blue-400 shadow-sm'
                           : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
                           }`}
                         title="View day-by-day trend graph"
@@ -2359,14 +2386,14 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowPeriodFilter(!showPeriodFilter)}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-xl border transition-all cursor-pointer shadow-xs active:scale-95 ${showPeriodFilter
-                            ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800'
-                            : 'text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 bg-slate-100/90 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 border-slate-200/60 dark:border-slate-700/60'
+                          className={`inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold rounded-xl border transition-colors cursor-pointer active:scale-95 ${showPeriodFilter
+                            ? 'bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 border-blue-200 dark:border-blue-500/30'
+                            : 'text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700'
                             }`}
                           title={t('selectTimeframeTitle')}
                         >
-                          <Filter className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                          <span className="font-extrabold text-[10.5px] sm:text-xs">
+                          <Filter className="w-3.5 h-3.5 text-primary dark:text-blue-400 shrink-0" />
+                          <span className="font-semibold text-xs">
                             {timePeriod === 'today' ? t('dashboard.today', 'Today') : timePeriod === 'weekly' ? '7D' : timePeriod === 'monthly' ? '30D' : '1Y'}
                           </span>
                           <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${showPeriodFilter ? 'rotate-180' : ''}`} />
@@ -2380,7 +2407,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                               onClick={() => setShowPeriodFilter(false)}
                             />
                             <div className="absolute right-0 top-full mt-1.5 w-44 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200/80 dark:border-slate-800 p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-                              <div className="px-2.5 py-1 text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800/80 mb-1">
+                              <div className="px-2.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 mb-1">
                                 {t('common.filter', 'Filter Time Range')}
                               </div>
                               {[
@@ -2400,15 +2427,15 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                       setShowPeriodFilter(false);
                                     }}
                                     className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left transition-all cursor-pointer ${active
-                                      ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-bold'
-                                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium'
+                                      ? 'bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 font-semibold'
+                                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium'
                                       }`}
                                   >
                                     <div>
-                                      <div className="text-xs">{item.label}</div>
-                                      <div className="text-[9px] text-slate-400 dark:text-slate-500">{item.desc}</div>
+                                      <div className="text-[13px]">{item.label}</div>
+                                      <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">{item.desc}</div>
                                     </div>
-                                    {active && <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0" />}
+                                    {active && <span className="w-1.5 h-1.5 rounded-full bg-primary dark:bg-blue-400 shrink-0" />}
                                   </button>
                                 );
                               })}
@@ -2422,15 +2449,16 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         type="button"
                         disabled={isDownloadingReport}
                         onClick={downloadDocumentedReport}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 bg-slate-100/90 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 rounded-xl border border-slate-200/60 dark:border-slate-700/60 transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 h-9 w-9 min-[420px]:w-auto min-[420px]:px-3 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
                         title={t('downloadDocumentedReportTitle')}
+                        aria-label={t('dashboard.reportButton', 'Report')}
                       >
                         {isDownloadingReport ? (
-                          <Loader2 className="w-3.5 h-3.5 text-indigo-500 animate-spin shrink-0" />
+                          <Loader2 className="w-3.5 h-3.5 text-primary dark:text-blue-400 animate-spin shrink-0" />
                         ) : (
-                          <DownloadCloud className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                          <DownloadCloud className="w-3.5 h-3.5 text-primary dark:text-blue-400 shrink-0" />
                         )}
-                        <span>{isDownloadingReport ? t('dashboard.preparing', 'Preparing...') : t('dashboard.reportButton', 'Report')}</span>
+                        <span className="hidden min-[420px]:inline">{isDownloadingReport ? t('dashboard.preparing', 'Preparing...') : t('dashboard.reportButton', 'Report')}</span>
                       </button>
                     </div>
                   </div>
@@ -2443,20 +2471,20 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                     {/* Three Redesigned Summary Cards: Repair habits, Stress indicators, Overall balance */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                       {/* 1. REPAIR HABITS CARD */}
-                      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-transparent dark:from-emerald-950/40 dark:via-emerald-900/20 dark:to-transparent border border-emerald-500/25 dark:border-emerald-500/30 p-3.5 shadow-sm transition-all hover:border-emerald-500/40 hover:shadow-md">
+                      <div className="relative overflow-hidden rounded-2xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 p-3.5 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none transition-colors">
                         <div className="flex items-center justify-between gap-1.5">
-                          <div className="flex items-center gap-1.5 text-xs font-black text-emerald-800 dark:text-emerald-300">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.8)] shrink-0" />
+                          <div className="flex items-center gap-1.5 text-[13px] font-semibold text-emerald-800 dark:text-emerald-300">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                             <span className="whitespace-nowrap">{t('dashboard.repairHabits', 'Repair Habits')}</span>
                             <div className="group relative inline-flex items-center cursor-help">
                               <Info className="w-3 h-3 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-300 transition-colors shrink-0" />
-                              <div className="absolute left-0 bottom-full mb-1.5 hidden group-hover:block z-50 w-52 p-2 bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur text-white text-[10px] rounded-xl shadow-xl border border-slate-700 leading-relaxed pointer-events-none">
+                              <div className="absolute left-0 bottom-full mb-1.5 hidden group-hover:block z-50 w-52 p-2 bg-slate-900/95 dark:bg-slate-800/95 text-white text-[11px] rounded-xl shadow-xl border border-slate-700 leading-relaxed pointer-events-none">
                                 {t('dashboard.repairHabitsDesc', 'Restorative lifestyle habits supporting cellular repair (fasting, stillness, movement, sleep).')}
                               </div>
                             </div>
                           </div>
                           {/* Status badge */}
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 shrink-0">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 shrink-0">
                             {timePeriod === 'today' ? (
                               repairCount >= 7 ? 'Optimal' : repairCount > 0 ? 'Active' : 'Needs attention'
                             ) : (
@@ -2477,14 +2505,14 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                           </span>
                         </div>
                         <div className="flex items-baseline gap-1.5 mt-2">
-                          <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                          <span className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
                             {timePeriod === 'today' ? repairCount : Math.round(Number(cellularTrendData.avgRepair))}
                           </span>
                           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                             {timePeriod === 'today' ? 'habits logged' : 'habits / day avg'}
                           </span>
                         </div>
-                        <div className="mt-1 flex items-center justify-between text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                        <div className="mt-1 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
                           <span className="truncate">
                             {timePeriod === 'today' ? 'Restorative habits logged today' : `Period avg: ${cellularTrendData.avgRepair} habits/day`}
                           </span>
@@ -2492,20 +2520,20 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                       </div>
 
                       {/* 2. STRESS INDICATORS CARD */}
-                      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-rose-500/10 via-rose-500/5 to-transparent dark:from-rose-950/40 dark:via-rose-900/20 dark:to-transparent border border-rose-500/25 dark:border-rose-500/30 p-3.5 shadow-sm transition-all hover:border-rose-500/40 hover:shadow-md">
+                      <div className="relative overflow-hidden rounded-2xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 p-3.5 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none transition-colors">
                         <div className="flex items-center justify-between gap-1.5">
-                          <div className="flex items-center gap-1.5 text-xs font-black text-rose-800 dark:text-rose-300">
-                            <span className="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.8)] shrink-0" />
+                          <div className="flex items-center gap-1.5 text-[13px] font-semibold text-rose-800 dark:text-rose-300">
+                            <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                             <span className="whitespace-nowrap">{t('dashboard.stressIndicators', 'Stress Indicators')}</span>
                             <div className="group relative inline-flex items-center cursor-help">
                               <Info className="w-3 h-3 text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 transition-colors shrink-0" />
-                              <div className="absolute left-0 bottom-full mb-1.5 hidden group-hover:block z-50 w-52 p-2 bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur text-white text-[10px] rounded-xl shadow-xl border border-slate-700 leading-relaxed pointer-events-none">
+                              <div className="absolute left-0 bottom-full mb-1.5 hidden group-hover:block z-50 w-52 p-2 bg-slate-900/95 dark:bg-slate-800/95 text-white text-[11px] rounded-xl shadow-xl border border-slate-700 leading-relaxed pointer-events-none">
                                 {t('dashboard.stressIndicatorsDesc', 'Oxidative damage load, poor sleep, dietary spikes, or environmental exposures.')}
                               </div>
                             </div>
                           </div>
                           {/* Status badge */}
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black border shrink-0 ${(timePeriod === 'today' && damageCount > (repairCount || 3)) || (timePeriod !== 'today' && cellularTrendData.damageDiffPct > 0)
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${(timePeriod === 'today' && damageCount > (repairCount || 3)) || (timePeriod !== 'today' && cellularTrendData.damageDiffPct > 0)
                             ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/25'
                             : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
                             }`}>
@@ -2529,14 +2557,14 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                           </span>
                         </div>
                         <div className="flex items-baseline gap-1.5 mt-2">
-                          <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                          <span className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
                             {timePeriod === 'today' ? damageCount : Math.round(Number(cellularTrendData.avgDamage))}
                           </span>
                           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                             {timePeriod === 'today' ? 'indicators logged' : 'indicators / day avg'}
                           </span>
                         </div>
-                        <div className="mt-1 flex items-center justify-between text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                        <div className="mt-1 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
                           <span className="truncate">
                             {timePeriod === 'today' ? 'Active lifestyle stress triggers' : `Period avg: ${cellularTrendData.avgDamage} indicators/day`}
                           </span>
@@ -2544,14 +2572,14 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                       </div>
 
                       {/* 3. OVERALL BALANCE CARD */}
-                      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent dark:from-indigo-950/40 dark:via-indigo-900/20 dark:to-transparent border border-indigo-500/25 dark:border-indigo-500/30 p-3.5 shadow-sm transition-all hover:border-indigo-500/40 hover:shadow-md">
+                      <div className="relative overflow-hidden rounded-2xl bg-blue-50/70 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-500/25 p-3.5 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none transition-colors">
                         <div className="flex items-center justify-between gap-1.5">
-                          <div className="flex items-center gap-1.5 text-xs font-black text-indigo-800 dark:text-indigo-300">
-                            <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                          <div className="flex items-center gap-1.5 text-[13px] font-semibold text-blue-800 dark:text-blue-300">
+                            <Scale className="w-3.5 h-3.5 text-primary dark:text-blue-400 shrink-0" />
                             <span className="whitespace-nowrap">{t('dashboard.overallBalance', 'Overall Balance')}</span>
                             <div className="group relative inline-flex items-center cursor-help">
-                              <Info className="w-3 h-3 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors shrink-0" />
-                              <div className="absolute right-0 sm:left-0 bottom-full mb-1.5 hidden group-hover:block z-50 w-52 p-2 bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur text-white text-[10px] rounded-xl shadow-xl border border-slate-700 leading-relaxed pointer-events-none">
+                              <Info className="w-3 h-3 text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 transition-colors shrink-0" />
+                              <div className="absolute right-0 sm:left-0 bottom-full mb-1.5 hidden group-hover:block z-50 w-52 p-2 bg-slate-900/95 dark:bg-slate-800/95 text-white text-[11px] rounded-xl shadow-xl border border-slate-700 leading-relaxed pointer-events-none">
                                 {t('dashboard.overallBalanceDesc', 'Net margin between repair habits and stress. Positive score indicates cellular healing dominance.')}
                               </div>
                             </div>
@@ -2562,7 +2590,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                             const isGood = netVal > 0;
                             const isEquil = netVal === 0;
                             return (
-                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black border shrink-0 ${isGood
+                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${isGood
                                 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
                                 : isEquil
                                   ? 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/25'
@@ -2579,20 +2607,20 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                             const isPositive = netVal >= 0;
                             return (
                               <>
-                                <span className={`text-3xl font-black tracking-tight ${isPositive ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                                <span className={`text-3xl font-bold tracking-tight ${isPositive ? 'text-primary dark:text-blue-400' : 'text-rose-600 dark:text-rose-400'}`}>
                                   {isPositive ? `+${netVal}` : netVal}
                                 </span>
                                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                                  {timePeriod === 'today' ? 'net margin' : 'net margin / day'}
+                                  {timePeriod === 'today' ? t('dashboard.netMarginLower', 'net margin') : t('dashboard.netMarginPerDay', 'net margin / day')}
                                 </span>
                               </>
                             );
                           })()}
                         </div>
-                        <div className="mt-1 flex items-center justify-between text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                        <div className="mt-1 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
                           <span className="truncate">
                             {timePeriod === 'today'
-                              ? (repairCount >= damageCount ? 'Restorative defense ahead of stress' : 'Lifestyle stress outpaces repair')
+                              ? (repairCount >= damageCount ? t('dashboard.restorativeAhead', 'Restorative defense ahead of stress') : t('dashboard.stressOutpacesRepair', 'Lifestyle stress outpaces repair'))
                               : `Period net: ${parseFloat(cellularTrendData.avgNet) >= 0 ? `+${cellularTrendData.avgNet}` : cellularTrendData.avgNet} net/day`}
                           </span>
                         </div>
@@ -2601,11 +2629,11 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
                     {/* Trend Graph or Empty State */}
                     {cellularTrendData.chartData.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center p-8 text-center bg-slate-50/60 dark:bg-slate-800/30 rounded-2xl border border-dashed border-slate-200/80 dark:border-slate-800">
-                        <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center mb-2 text-indigo-500">
+                      <div className="flex flex-col items-center justify-center p-6 text-center bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">
+                        <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center mb-2 text-primary dark:text-blue-300">
                           <Activity className="w-5 h-5" />
                         </div>
-                        <h4 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
+                        <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                           No trend data available for today yet
                         </h4>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-sm mt-1">
@@ -2614,65 +2642,65 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowChatbotModal(true)}
-                          className="mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-all cursor-pointer active:scale-95"
+                          className="mt-3.5 inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-[13px] font-semibold bg-primary hover:bg-primary-dark text-white transition-colors cursor-pointer active:scale-95"
                         >
-                          <Sparkles className="w-3.5 h-3.5" />
-                          <span>Start Daily Check-in</span>
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span className="whitespace-nowrap">{t('dashboard.startDailyCheckin', 'Start Daily Check-in')}</span>
                         </button>
                       </div>
                     ) : (
-                      <div className="w-full bg-gradient-to-b from-slate-50/70 via-white to-slate-50/40 dark:from-slate-900/60 dark:via-slate-900/40 dark:to-slate-900/70 rounded-3xl p-3.5 sm:p-4 border border-slate-200/90 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                      <div className="w-full bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 dark:border-slate-800 relative overflow-hidden">
                         {/* Mini Header Inside Chart Canvas */}
-                        <div className="flex items-center justify-between pb-2 mb-2 px-1 text-xs border-b border-slate-100 dark:border-slate-800/80 flex-wrap gap-2">
+                        <div className="flex items-center justify-between pb-2.5 mb-2 px-1 text-xs border-b border-slate-100 dark:border-slate-800 flex-wrap gap-2">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-[10.5px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                            <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
                               {timePeriod === 'today'
-                                ? "Today's Check-ins"
+                                ? t('dashboard.todaysCheckins', "Today's Check-ins")
                                 : timePeriod === 'weekly'
-                                  ? '7-Day Rhythm'
+                                  ? t('dashboard.sevenDayRhythm', '7-Day Rhythm')
                                   : timePeriod === 'monthly'
-                                    ? '30-Day Trajectory'
-                                    : 'Annual Overview'}
+                                    ? t('dashboard.thirtyDayTrajectory', '30-Day Trajectory')
+                                    : t('dashboard.annualOverview', 'Annual Overview')}
                             </span>
                             {timePeriod === 'weekly' && cellularTrendData.chartData.length >= 2 && (
-                              <span className="text-[9px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-1.5 py-0.5 rounded-full border border-indigo-200/60 dark:border-indigo-800/60 whitespace-nowrap">
+                              <span className="text-[11px] font-medium text-primary dark:text-blue-300 bg-blue-50 dark:bg-blue-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">
                                 {cellularTrendData.chartData[0]?.label} – {cellularTrendData.chartData[cellularTrendData.chartData.length - 1]?.label}
                               </span>
                             )}
                           </div>
 
-                          <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] font-bold shrink-0">
+                          <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] font-bold shrink-0">
                             {/* Universal Toggle between Capsules, Bars, and Line for ALL time periods */}
-                            <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 border border-slate-300/70 dark:border-slate-700">
+                            <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">
                               <button
                                 type="button"
                                 onClick={() => setChartDisplayMode('capsules')}
-                                className={`px-2 py-0.5 rounded-md text-[9.5px] whitespace-nowrap transition-all cursor-pointer ${chartDisplayMode === 'capsules'
-                                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-2xs font-black'
+                                className={`px-2 py-0.5 rounded-md text-[11px] whitespace-nowrap transition-all cursor-pointer ${chartDisplayMode === 'capsules'
+                                    ? 'bg-white dark:bg-slate-700 text-primary dark:text-blue-400 shadow-2xs font-bold'
                                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
                                   }`}
                               >
-                                Capsules
+                                {t('dashboard.capsules', 'Capsules')}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setChartDisplayMode('bars')}
-                                className={`px-2 py-0.5 rounded-md text-[9.5px] whitespace-nowrap transition-all cursor-pointer ${chartDisplayMode === 'bars'
-                                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-2xs font-black'
+                                className={`px-2 py-0.5 rounded-md text-[11px] whitespace-nowrap transition-all cursor-pointer ${chartDisplayMode === 'bars'
+                                    ? 'bg-white dark:bg-slate-700 text-primary dark:text-blue-400 shadow-2xs font-bold'
                                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
                                   }`}
                               >
-                                Bars
+                                {t('dashboard.bars', 'Bars')}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setChartDisplayMode('line')}
-                                className={`px-2 py-0.5 rounded-md text-[9.5px] whitespace-nowrap transition-all cursor-pointer ${chartDisplayMode === 'line'
-                                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-2xs font-black'
+                                className={`px-2 py-0.5 rounded-md text-[11px] whitespace-nowrap transition-all cursor-pointer ${chartDisplayMode === 'line'
+                                    ? 'bg-white dark:bg-slate-700 text-primary dark:text-blue-400 shadow-2xs font-bold'
                                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
                                   }`}
                               >
-                                Line
+                                {t('dashboard.line', 'Line')}
                               </button>
                             </div>
 
@@ -2680,11 +2708,11 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => setShowChartFullViewModal(true)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9.5px] font-black text-indigo-600 dark:text-indigo-400 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-800/80 active:scale-95 transition-all cursor-pointer shrink-0 whitespace-nowrap shadow-2xs"
-                              title="Open Full View Chart Modal"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-primary dark:text-blue-300 bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 active:scale-95 transition-all cursor-pointer shrink-0 whitespace-nowrap "
+                              title={t('dashboard.openFullViewChart', 'Open full view chart')}
                             >
                               <Maximize2 className="w-3 h-3 shrink-0" />
-                              <span className="whitespace-nowrap">Full View</span>
+                              <span className="whitespace-nowrap">{t('dashboard.fullView', 'Full View')}</span>
                             </button>
                           </div>
                         </div>
@@ -2722,17 +2750,17 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                         type="button"
                                         onClick={() => setSelectedChartDayIndex(idx)}
                                         className={`group relative min-w-[95px] sm:min-w-[125px] max-w-[160px] flex-1 flex flex-col items-center justify-between rounded-2xl p-2.5 sm:p-3 transition-all cursor-pointer select-none ${isSelected
-                                            ? 'bg-indigo-50/90 dark:bg-indigo-950/50 ring-2 ring-indigo-500 shadow-md -translate-y-1'
+                                            ? 'bg-blue-50/90 dark:bg-blue-500/10 ring-2 ring-primary shadow-md -translate-y-1'
                                             : 'bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-800/80'
                                           }`}
                                       >
                                         {/* Top: Check-in badge and time */}
                                         <div className="flex flex-col items-center">
-                                          <span className={`text-[10px] sm:text-[11px] font-black uppercase tracking-wider ${isSelected ? 'text-indigo-600 dark:text-indigo-400 font-black' : 'text-slate-500 dark:text-slate-400'
+                                          <span className={`text-[11px] font-bold ${isSelected ? 'text-primary dark:text-blue-400 font-bold' : 'text-slate-500 dark:text-slate-400'
                                             }`}>
                                             Check-in #{idx + 1}
                                           </span>
-                                          <span className={`text-xs sm:text-sm font-black mt-0.5 ${isSelected ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-200'
+                                          <span className={`text-xs sm:text-sm font-bold mt-0.5 ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-slate-800 dark:text-slate-200'
                                             }`}>
                                             {checkin.label}
                                           </span>
@@ -2744,9 +2772,9 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                             {repairVal > 0 && (forcesView === 'all' || forcesView === 'repair') && (
                                               <div
                                                 style={{ height: `${repairHeightPct}%` }}
-                                                className={`${damageVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-gradient-to-t from-emerald-600 to-emerald-400 shadow-[0_2px_8px_rgba(16,185,129,0.4)] flex flex-col items-center justify-start pt-1 transition-all duration-300`}
+                                                className={`${damageVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-emerald-500 flex flex-col items-center justify-start pt-1 transition-all duration-300`}
                                               >
-                                                <span className="text-[9px] font-black text-white leading-none">
+                                                <span className="text-[11px] font-bold text-white leading-none">
                                                   {repairVal}
                                                 </span>
                                               </div>
@@ -2754,9 +2782,9 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                             {damageVal > 0 && (forcesView === 'all' || forcesView === 'damage') && (
                                               <div
                                                 style={{ height: `${damageHeightPct}%` }}
-                                                className={`${repairVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-gradient-to-t from-rose-600 to-rose-400 shadow-[0_2px_8px_rgba(244,63,94,0.4)] flex flex-col items-center justify-start pt-1 transition-all duration-300`}
+                                                className={`${repairVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-rose-500 flex flex-col items-center justify-start pt-1 transition-all duration-300`}
                                               >
-                                                <span className="text-[9px] font-black text-white leading-none">
+                                                <span className="text-[11px] font-bold text-white leading-none">
                                                   {damageVal}
                                                 </span>
                                               </div>
@@ -2769,13 +2797,13 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
                                         {/* Bottom: Net Balance Pill */}
                                         <div className="w-full flex justify-center">
-                                          <span className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black tracking-tight leading-none ${netVal > 0
+                                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold tracking-tight leading-none ${netVal > 0
                                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
                                               : netVal < 0
                                                 ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25'
                                                 : 'bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-600'
                                             }`}>
-                                            {netVal > 0 ? `+${netVal} Net Repair` : netVal < 0 ? `${netVal} Net Stress` : '0 Balanced'}
+                                            {netVal > 0 ? `+${netVal} ${t('dashboard.netRepairLabel', 'Net Repair')}` : netVal < 0 ? `${netVal} ${t('dashboard.netStressLabel', 'Net Stress')}` : t('dashboard.zeroBalanced', '0 Balanced')}
                                           </span>
                                         </div>
                                       </button>
@@ -2786,10 +2814,10 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setShowChatbotModal(true)}
-                                    className="group min-w-[95px] sm:min-w-[125px] max-w-[160px] flex-1 flex flex-col items-center justify-between rounded-2xl p-2.5 sm:p-3 border-2 border-dashed border-slate-200 dark:border-slate-700/80 hover:border-indigo-400 dark:hover:border-indigo-600 transition-all cursor-pointer bg-slate-50/30 dark:bg-slate-900/20"
+                                    className="group min-w-[95px] sm:min-w-[125px] max-w-[160px] flex-1 flex flex-col items-center justify-between rounded-2xl p-2.5 sm:p-3 border-2 border-dashed border-slate-200 dark:border-slate-700/80 hover:border-blue-400 dark:hover:border-blue-600 transition-all cursor-pointer bg-slate-50/30 dark:bg-slate-900/20"
                                   >
                                     <div className="flex flex-col items-center">
-                                      <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                                      <span className="text-[11px] font-semibold text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400">
                                         Next
                                       </span>
                                       <span className="text-xs sm:text-sm font-bold text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 mt-0.5">
@@ -2798,12 +2826,12 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                     </div>
 
                                     <div className="w-full h-28 sm:h-32 my-2 flex items-center justify-center">
-                                      <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center text-indigo-500 group-hover:scale-110 transition-transform">
-                                        <Sparkles className="w-5 h-5" />
+                                      <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-500 group-hover:scale-110 transition-transform">
+                                        <Plus className="w-5 h-5" />
                                       </div>
                                     </div>
 
-                                    <span className="text-[9px] sm:text-[10px] font-black text-indigo-600 dark:text-indigo-400 group-hover:underline">
+                                    <span className="text-[11px] font-bold text-primary dark:text-blue-400 group-hover:underline">
                                       + Log Habits
                                     </span>
                                   </button>
@@ -2839,21 +2867,21 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                       type="button"
                                       onClick={() => setSelectedChartDayIndex(idx)}
                                       className={`group relative flex flex-col items-center justify-between rounded-2xl p-1 sm:p-2 transition-all cursor-pointer select-none ${isSelected
-                                          ? 'bg-indigo-50/90 dark:bg-indigo-950/50 ring-2 ring-indigo-500 shadow-md -translate-y-1'
+                                          ? 'bg-blue-50/90 dark:bg-blue-500/10 ring-2 ring-primary shadow-md -translate-y-1'
                                           : 'bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-800/80'
                                         }`}
                                     >
                                       <div className="flex flex-col items-center">
-                                        <span className={`text-[10px] sm:text-[11px] font-black uppercase tracking-wider ${isSelected
-                                            ? 'text-indigo-600 dark:text-indigo-400 font-black'
+                                        <span className={`text-[11px] font-bold ${isSelected
+                                            ? 'text-primary dark:text-blue-400 font-bold'
                                             : isLogged
                                               ? 'text-slate-700 dark:text-slate-300'
                                               : 'text-slate-400 dark:text-slate-500'
                                           }`}>
                                           {weekday}
                                         </span>
-                                        <span className={`text-xs sm:text-sm font-black mt-0.5 ${isSelected
-                                            ? 'text-indigo-700 dark:text-indigo-300'
+                                        <span className={`text-xs sm:text-sm font-bold mt-0.5 ${isSelected
+                                            ? 'text-blue-700 dark:text-blue-300'
                                             : isLogged
                                               ? 'text-slate-900 dark:text-white'
                                               : 'text-slate-400 dark:text-slate-500'
@@ -2861,7 +2889,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                           {dayNum}
                                         </span>
                                         {isToday ? (
-                                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-0.5 animate-pulse shadow-[0_0_4px_rgba(99,102,241,0.8)]" />
+                                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-0.5 animate-pulse" />
                                         ) : (
                                           <span className="w-1.5 h-1.5 mt-0.5" />
                                         )}
@@ -2873,9 +2901,9 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                             {repairVal > 0 && (forcesView === 'all' || forcesView === 'repair') && (
                                               <div
                                                 style={{ height: `${repairHeightPct}%` }}
-                                                className={`${damageVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-gradient-to-t from-emerald-600 to-emerald-400 shadow-[0_2px_8px_rgba(16,185,129,0.4)] flex flex-col items-center justify-start pt-1 transition-all duration-300`}
+                                                className={`${damageVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-emerald-500 flex flex-col items-center justify-start pt-1 transition-all duration-300`}
                                               >
-                                                <span className="text-[9px] font-black text-white leading-none">
+                                                <span className="text-[11px] font-bold text-white leading-none">
                                                   {repairVal}
                                                 </span>
                                               </div>
@@ -2883,9 +2911,9 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                             {damageVal > 0 && (forcesView === 'all' || forcesView === 'damage') && (
                                               <div
                                                 style={{ height: `${damageHeightPct}%` }}
-                                                className={`${repairVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-gradient-to-t from-rose-600 to-rose-400 shadow-[0_2px_8px_rgba(244,63,94,0.4)] flex flex-col items-center justify-start pt-1 transition-all duration-300`}
+                                                className={`${repairVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-rose-500 flex flex-col items-center justify-start pt-1 transition-all duration-300`}
                                               >
-                                                <span className="text-[9px] font-black text-white leading-none">
+                                                <span className="text-[11px] font-bold text-white leading-none">
                                                   {damageVal}
                                                 </span>
                                               </div>
@@ -2895,11 +2923,11 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                             )}
                                           </div>
                                         ) : (
-                                          <div className="w-full max-w-[32px] sm:max-w-[38px] h-full rounded-2xl border border-dashed border-slate-200 dark:border-slate-700/70 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col items-center justify-center gap-1 group-hover:border-indigo-300 dark:group-hover:border-indigo-600 transition-colors">
-                                            <span className="text-slate-300 dark:text-slate-600 font-black text-xs select-none leading-none">
+                                          <div className="w-full max-w-[32px] sm:max-w-[38px] h-full rounded-2xl border border-dashed border-slate-200 dark:border-slate-700/70 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col items-center justify-center gap-1 group-hover:border-blue-300 dark:group-hover:border-blue-600 transition-colors">
+                                            <span className="text-slate-300 dark:text-slate-600 font-bold text-xs select-none leading-none">
                                               —
                                             </span>
-                                            <span className="text-[7.5px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-tighter leading-none">
+                                            <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 tracking-tighter leading-none">
                                               Rest
                                             </span>
                                           </div>
@@ -2908,7 +2936,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
                                       <div className="w-full flex justify-center">
                                         {isLogged ? (
-                                          <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-black tracking-tight leading-none ${netVal > 0
+                                          <span className={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tracking-tight leading-none ${netVal > 0
                                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
                                               : netVal < 0
                                                 ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25'
@@ -2917,7 +2945,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                             {netVal > 0 ? `+${netVal}` : netVal}
                                           </span>
                                         ) : (
-                                          <span className="text-[10px] font-bold text-slate-300 dark:text-slate-600 leading-none">
+                                          <span className="text-[11px] font-bold text-slate-300 dark:text-slate-600 leading-none">
                                             •
                                           </span>
                                         )}
@@ -2958,31 +2986,31 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                       type="button"
                                       onClick={() => setSelectedChartDayIndex(idx)}
                                       className={`min-w-[46px] flex flex-col items-center justify-between rounded-2xl p-1.5 transition-all cursor-pointer shrink-0 ${isSelected
-                                          ? 'bg-indigo-50/90 dark:bg-indigo-950/50 ring-2 ring-indigo-500 shadow-md -translate-y-1'
+                                          ? 'bg-blue-50/90 dark:bg-blue-500/10 ring-2 ring-primary shadow-md -translate-y-1'
                                           : 'bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 hover:bg-white'
                                         }`}
                                     >
                                       <div className="flex flex-col items-center">
-                                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">
+                                        <span className="text-[11px] font-bold text-slate-400 tracking-tighter">
                                           {monthPrefix}
                                         </span>
-                                        <span className={`text-xs font-black ${isSelected ? 'text-indigo-600' : isLogged ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
+                                        <span className={`text-xs font-bold ${isSelected ? 'text-blue-600' : isLogged ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
                                           {dayNum}
                                         </span>
-                                        {isToday && <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-0.5 animate-pulse" />}
+                                        {isToday && <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-0.5 animate-pulse" />}
                                       </div>
 
                                       <div className="w-full h-24 my-1.5 flex items-end justify-center">
                                         {isLogged ? (
                                           <div className="w-6 h-full rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 flex items-end justify-center gap-0.5 overflow-hidden border border-slate-200/60 dark:border-slate-700/60">
                                             {repairVal > 0 && (
-                                              <div style={{ height: `${repairHeightPct}%` }} className="w-full rounded-md bg-gradient-to-t from-emerald-600 to-emerald-400 flex items-center justify-center pt-0.5">
-                                                <span className="text-[8px] font-black text-white">{repairVal}</span>
+                                              <div style={{ height: `${repairHeightPct}%` }} className="w-full rounded-md bg-emerald-500 flex items-center justify-center pt-0.5">
+                                                <span className="text-[11px] font-bold text-white">{repairVal}</span>
                                               </div>
                                             )}
                                             {damageVal > 0 && (
-                                              <div style={{ height: `${damageHeightPct}%` }} className="w-full rounded-md bg-gradient-to-t from-rose-600 to-rose-400 flex items-center justify-center pt-0.5">
-                                                <span className="text-[8px] font-black text-white">{damageVal}</span>
+                                              <div style={{ height: `${damageHeightPct}%` }} className="w-full rounded-md bg-rose-500 flex items-center justify-center pt-0.5">
+                                                <span className="text-[11px] font-bold text-white">{damageVal}</span>
                                               </div>
                                             )}
                                           </div>
@@ -2995,11 +3023,11 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
                                       <div className="w-full flex justify-center">
                                         {isLogged ? (
-                                          <span className={`px-1 py-0.5 rounded text-[8.5px] font-black leading-none ${netVal > 0 ? 'bg-emerald-500/15 text-emerald-700' : netVal < 0 ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-200 text-slate-700'}`}>
+                                          <span className={`px-1 py-0.5 rounded text-[11px] font-bold leading-none ${netVal > 0 ? 'bg-emerald-500/15 text-emerald-700' : netVal < 0 ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-200 text-slate-700'}`}>
                                             {netVal > 0 ? `+${netVal}` : netVal}
                                           </span>
                                         ) : (
-                                          <span className="text-[10px] text-slate-300">•</span>
+                                          <span className="text-[11px] text-slate-300">•</span>
                                         )}
                                       </div>
                                     </button>
@@ -3025,11 +3053,11 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                       type="button"
                                       onClick={() => setSelectedChartDayIndex(idx)}
                                       className={`group relative flex flex-col items-center justify-between rounded-2xl p-1.5 sm:p-2 transition-all cursor-pointer ${isSelected
-                                          ? 'bg-indigo-50/90 dark:bg-indigo-950/50 ring-2 ring-indigo-500 shadow-md -translate-y-1'
+                                          ? 'bg-blue-50/90 dark:bg-blue-500/10 ring-2 ring-primary shadow-md -translate-y-1'
                                           : 'bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 hover:bg-white'
                                         }`}
                                     >
-                                      <span className={`text-[10px] font-black uppercase tracking-wider ${isSelected ? 'text-indigo-600 font-black' : isLogged ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
+                                      <span className={`text-[11px] font-bold ${isSelected ? 'text-blue-600 font-bold' : isLogged ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
                                         {monthItem.label}
                                       </span>
 
@@ -3037,31 +3065,31 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                         {isLogged ? (
                                           <div className="w-full max-w-[32px] h-full rounded-2xl bg-slate-100 dark:bg-slate-800/80 p-1 flex items-end justify-center gap-1 overflow-hidden border border-slate-200/60 dark:border-slate-700/60 shadow-inner">
                                             {repairVal > 0 && (
-                                              <div style={{ height: `${repairHeightPct}%` }} className={`${damageVal > 0 ? 'w-1/2' : 'w-full'} rounded-xl bg-gradient-to-t from-emerald-600 to-emerald-400 flex flex-col items-center justify-start pt-1`}>
-                                                <span className="text-[9px] font-black text-white">{repairVal}</span>
+                                              <div style={{ height: `${repairHeightPct}%` }} className={`${damageVal > 0 ? 'w-1/2' : 'w-full'} rounded-xl bg-emerald-500 flex flex-col items-center justify-start pt-1`}>
+                                                <span className="text-[11px] font-bold text-white">{repairVal}</span>
                                               </div>
                                             )}
                                             {damageVal > 0 && (
-                                              <div style={{ height: `${damageHeightPct}%` }} className={`${repairVal > 0 ? 'w-1/2' : 'w-full'} rounded-xl bg-gradient-to-t from-rose-600 to-rose-400 flex flex-col items-center justify-start pt-1`}>
-                                                <span className="text-[9px] font-black text-white">{damageVal}</span>
+                                              <div style={{ height: `${damageHeightPct}%` }} className={`${repairVal > 0 ? 'w-1/2' : 'w-full'} rounded-xl bg-rose-500 flex flex-col items-center justify-start pt-1`}>
+                                                <span className="text-[11px] font-bold text-white">{damageVal}</span>
                                               </div>
                                             )}
                                           </div>
                                         ) : (
                                           <div className="w-full max-w-[32px] h-full rounded-2xl border border-dashed border-slate-200 dark:border-slate-700/70 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col items-center justify-center gap-1">
-                                            <span className="text-slate-300 font-black text-xs">—</span>
-                                            <span className="text-[7.5px] font-bold text-slate-400 uppercase">Rest</span>
+                                            <span className="text-slate-300 font-bold text-xs">—</span>
+                                            <span className="text-[11px] font-bold text-slate-400">Rest</span>
                                           </div>
                                         )}
                                       </div>
 
                                       <div className="w-full flex justify-center">
                                         {isLogged ? (
-                                          <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-black tracking-tight leading-none ${netVal > 0 ? 'bg-emerald-500/15 text-emerald-700' : netVal < 0 ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-200 text-slate-700'}`}>
+                                          <span className={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tracking-tight leading-none ${netVal > 0 ? 'bg-emerald-500/15 text-emerald-700' : netVal < 0 ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-200 text-slate-700'}`}>
                                             {netVal > 0 ? `+${netVal}` : netVal}
                                           </span>
                                         ) : (
-                                          <span className="text-[10px] font-bold text-slate-300">•</span>
+                                          <span className="text-[11px] font-bold text-slate-300">•</span>
                                         )}
                                       </div>
                                     </button>
@@ -3235,18 +3263,18 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                         const data = payload[0].payload;
                                         if (!data.isLogged) {
                                           return (
-                                            <div className="bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3.5 shadow-2xl text-xs text-white z-50 min-w-[200px]">
+                                            <div className="bg-slate-900/95 dark:bg-slate-800/95 border border-slate-700/80 rounded-2xl p-3.5 shadow-2xl text-xs text-white z-50 min-w-[200px]">
                                               <div className="font-bold text-slate-200 border-b border-slate-700/60 pb-2 mb-2 flex items-center justify-between gap-3">
                                                 <span>{data.fullDate || data.label}</span>
-                                                <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-slate-700/80 text-slate-300 border border-slate-600/60">
-                                                  Not Scored
+                                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700/80 text-slate-300 border border-slate-600/60">
+                                                  {t('dashboard.notScored', 'Not Scored')}
                                                 </span>
                                               </div>
                                               <p className="text-[11px] text-slate-300 py-0.5 flex items-center gap-2">
                                                 <span className="w-2 h-2 rounded-full bg-slate-400 shrink-0" />
                                                 <span>No habit check-in recorded</span>
                                               </p>
-                                              <div className="mt-2.5 pt-2 border-t border-slate-700/60 text-[10px] text-indigo-400 font-bold">
+                                              <div className="mt-2.5 pt-2 border-t border-slate-700/60 text-[11px] text-blue-400 font-bold">
                                                 Tap column to log check-in
                                               </div>
                                             </div>
@@ -3254,31 +3282,31 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                         }
                                         const netValue = Math.round(data.net || 0);
                                         return (
-                                          <div className="bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3.5 shadow-2xl text-xs text-white z-50 min-w-[200px]">
+                                          <div className="bg-slate-900/95 dark:bg-slate-800/95 border border-slate-700/80 rounded-2xl p-3.5 shadow-2xl text-xs text-white z-50 min-w-[200px]">
                                             <div className="font-bold text-slate-200 border-b border-slate-700/60 pb-2 mb-2 flex items-center justify-between gap-3">
                                               <span>{data.fullDate || data.label}</span>
-                                              <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${netValue > 0
+                                              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${netValue > 0
                                                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                                                   : netValue < 0
                                                     ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
                                                     : 'bg-slate-700/80 text-slate-300 border border-slate-600/60'
                                                 }`}>
-                                                {netValue > 0 ? `+${netValue} Net Repair` : netValue < 0 ? `${netValue} Net Stress` : '0 Balanced'}
+                                                {netValue > 0 ? `+${netValue} ${t('dashboard.netRepairLabel', 'Net Repair')}` : netValue < 0 ? `${netValue} ${t('dashboard.netStressLabel', 'Net Stress')}` : t('dashboard.zeroBalanced', '0 Balanced')}
                                               </span>
                                             </div>
                                             <div className="flex items-center justify-between gap-4 text-emerald-400 font-bold py-0.5">
                                               <span className="flex items-center gap-1.5">
-                                                <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.9)] shrink-0" />
+                                                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                                                 <span>{t('dashboard.repairHabits', 'Repair habits')}:</span>
                                               </span>
-                                              <span className="font-black text-white">{Math.round(data.repair || 0)} {timePeriod === 'today' ? 'logged' : 'habits'}</span>
+                                              <span className="font-bold text-white">{Math.round(data.repair || 0)} {timePeriod === 'today' ? 'logged' : 'habits'}</span>
                                             </div>
                                             <div className="flex items-center justify-between gap-4 text-rose-400 font-bold py-0.5 mt-0.5">
                                               <span className="flex items-center gap-1.5">
-                                                <span className="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.9)] shrink-0" />
+                                                <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                                                 <span>{t('dashboard.stressIndicators', 'Stress indicators')}:</span>
                                               </span>
-                                              <span className="font-black text-white">{Math.round(data.damage || 0)} {timePeriod === 'today' ? 'logged' : 'indicators'}</span>
+                                              <span className="font-bold text-white">{Math.round(data.damage || 0)} {timePeriod === 'today' ? 'logged' : 'indicators'}</span>
                                             </div>
                                           </div>
                                         );
@@ -3321,7 +3349,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                             stroke="#cbd5e1"
                                             strokeWidth={1.2}
                                             strokeDasharray={isMonthly ? "2 2" : "3 3"}
-                                            className="transition-all hover:stroke-indigo-400"
+                                            className="transition-all hover:stroke-blue-400"
                                           />
                                           {!isMonthly && pillarW >= 22 && pillarH >= 38 && (
                                             <g transform={`translate(${pillarX + pillarW / 2}, ${pillarY + pillarH / 2})`}>
@@ -3456,30 +3484,30 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
                     {/* Interactive Selected Day or Latest Recorded Scored Day Card */}
                     {activeSelectedDay && (
-                      <div className="rounded-2xl bg-gradient-to-r from-slate-50/90 via-white to-slate-50/90 dark:from-slate-800/80 dark:via-slate-800/50 dark:to-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 p-3 sm:p-3.5 shadow-xs transition-all">
+                      <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/90 dark:border-slate-700/80 p-3 sm:p-3.5 shadow-xs transition-all">
                         <div className="flex items-center justify-between gap-2 border-b border-slate-200/60 dark:border-slate-700/60 pb-2 mb-2.5 flex-wrap">
                           <div className="flex items-center gap-2">
-                            <span className={`w-2 h-2 rounded-full ${activeSelectedDay.isLogged ? 'bg-emerald-500 animate-pulse shadow-[0_0_6px_rgba(16,185,129,0.8)]' : 'bg-slate-400'}`} />
+                            <span className={`w-2 h-2 rounded-full ${activeSelectedDay.isLogged ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
                             <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                              {timePeriod === 'today' ? 'Check-in Details:' : activeSelectedDay.isLogged ? 'Daily Check-in:' : 'Day Status:'} <strong className="text-indigo-600 dark:text-indigo-400 font-extrabold">{activeSelectedDay.fullDate || activeSelectedDay.label}</strong>
+                              {timePeriod === 'today' ? 'Check-in Details:' : activeSelectedDay.isLogged ? 'Daily Check-in:' : 'Day Status:'} <strong className="text-primary dark:text-blue-400 font-semibold">{activeSelectedDay.fullDate || activeSelectedDay.label}</strong>
                             </span>
                           </div>
                           {activeSelectedDay.isLogged ? (
-                            <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${(activeSelectedDay.net || 0) > 0
+                            <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${(activeSelectedDay.net || 0) > 0
                                 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
                                 : (activeSelectedDay.net || 0) < 0
                                   ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25'
                                   : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-600'
                               }`}>
                               {(activeSelectedDay.net || 0) > 0
-                                ? `+${activeSelectedDay.net} Net Repair`
+                                ? `+${activeSelectedDay.net} ${t('dashboard.netRepairLabel', 'Net Repair')}`
                                 : (activeSelectedDay.net || 0) < 0
-                                  ? `${activeSelectedDay.net} Net Stress`
-                                  : '0 Balanced'}
+                                  ? `${activeSelectedDay.net} ${t('dashboard.netStressLabel', 'Net Stress')}`
+                                  : t('dashboard.zeroBalanced', '0 Balanced')}
                             </span>
                           ) : (
-                            <span className="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-300/60 dark:border-slate-600">
-                              Not Scored
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-300/60 dark:border-slate-600">
+                              {t('dashboard.notScored', 'Not Scored')}
                             </span>
                           )}
                         </div>
@@ -3490,11 +3518,11 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                               <div className="flex items-center gap-2 min-w-0">
                                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
                                 <div className="flex flex-col">
-                                  <span className="font-extrabold text-[11px] text-emerald-900 dark:text-emerald-200">Repair Habits</span>
-                                  <span className="text-[9px] text-emerald-700/80 dark:text-emerald-400/80">Restorative defense</span>
+                                  <span className="font-semibold text-[11px] text-emerald-900 dark:text-emerald-200">{t('dashboard.repairHabits', 'Repair Habits')}</span>
+                                  <span className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80">{t('dashboard.restorativeDefense', 'Restorative defense')}</span>
                                 </div>
                               </div>
-                              <span className="font-black text-base text-emerald-600 dark:text-emerald-300 pl-2">
+                              <span className="font-bold text-base text-emerald-600 dark:text-emerald-300 pl-2">
                                 {activeSelectedDay.repair || 0}
                               </span>
                             </div>
@@ -3502,11 +3530,11 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                               <div className="flex items-center gap-2 min-w-0">
                                 <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
                                 <div className="flex flex-col">
-                                  <span className="font-extrabold text-[11px] text-rose-900 dark:text-rose-200">Stress Triggers</span>
-                                  <span className="text-[9px] text-rose-700/80 dark:text-rose-400/80">Cellular damage</span>
+                                  <span className="font-semibold text-[11px] text-rose-900 dark:text-rose-200">{t('dashboard.stressTriggers', 'Stress Triggers')}</span>
+                                  <span className="text-[11px] text-rose-700/80 dark:text-rose-400/80">{t('dashboard.cellularDamage', 'Cellular damage')}</span>
                                 </div>
                               </div>
-                              <span className="font-black text-base text-rose-600 dark:text-rose-300 pl-2">
+                              <span className="font-bold text-base text-rose-600 dark:text-rose-300 pl-2">
                                 {activeSelectedDay.damage || 0}
                               </span>
                             </div>
@@ -3514,16 +3542,16 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         ) : (
                           <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3 text-xs">
                             <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                              No check-in was logged on this day.
+                              {t('dashboard.noCheckinThisDay', 'No check-in was logged on this day.')}
                             </p>
                             <button
                               onClick={() => {
                                 const firstHabit = isCancerPatient ? 'fasting' : 'stress';
                                 setActiveScreen(firstHabit);
                               }}
-                              className="px-3 py-1.5 rounded-xl bg-primary text-white text-[11px] font-bold hover:bg-primary-dark transition-all shrink-0 shadow-xs"
+                              className="px-3 py-1.5 rounded-xl bg-primary text-white text-[11px] font-semibold whitespace-nowrap hover:bg-primary-dark transition-all shrink-0 shadow-xs"
                             >
-                              Log Habits Now
+                              {t('dashboard.logHabitsNow', 'Log Habits Now')}
                             </button>
                           </div>
                         )}
@@ -3533,13 +3561,13 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                     {/* Clear Trend Explanation Footer (Clean, no redundant badges) */}
                     <div className="rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800/80 px-3 py-2.5 flex items-center justify-between gap-3 text-[11px]">
                       <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0 shadow-[0_0_8px_rgba(99,102,241,0.6)]" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-blue-500 shrink-0" />
                         <span className="font-semibold text-slate-800 dark:text-slate-200 leading-snug">
                           {cellularTrendData.trendVerdict}
                         </span>
                       </div>
                       {cellularTrendData.unloggedCount > 0 && timePeriod !== 'today' && (
-                        <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300/60 dark:border-slate-700 text-[10px] font-bold">
+                        <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300/60 dark:border-slate-700 text-[11px] font-bold">
                           <span className="w-1.5 h-1.5 rounded-full bg-slate-400 border border-dashed border-slate-500" />
                           {cellularTrendData.unloggedCount} {cellularTrendData.unloggedCount === 1 ? 'day' : 'days'} not scored
                         </span>
@@ -3548,9 +3576,9 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
                     {/* Gentle Callout for Unscored Days */}
                     {cellularTrendData.unloggedCount > 0 && timePeriod !== 'today' && (
-                      <div className="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 p-2.5 sm:p-3 flex items-center justify-between gap-3 text-xs">
+                      <div className="rounded-2xl bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 p-3 flex items-center justify-between gap-3 text-xs">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-sm shrink-0">🗓️</span>
+                          <Calendar className="h-4 w-4 text-primary dark:text-blue-300 shrink-0" />
                           <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate">
                             <strong className="text-slate-800 dark:text-slate-100 font-bold">{cellularTrendData.unloggedCount} {cellularTrendData.unloggedCount === 1 ? 'day was' : 'days were'}</strong> not scored in this period.
                           </p>
@@ -3558,7 +3586,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowChatbotModal(true)}
-                          className="shrink-0 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 hover:underline cursor-pointer"
+                          className="shrink-0 text-xs font-semibold text-primary dark:text-blue-300 hover:underline cursor-pointer"
                         >
                           Complete Check-in →
                         </button>
@@ -3571,28 +3599,28 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                     {/* TOP ROW: Dual Circular Gauges Side-by-Side */}
                     <div className="grid grid-cols-2 gap-2 sm:gap-3">
                       {/* 1. DAMAGE / STRESS CARD */}
-                      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-rose-50/90 via-white to-white dark:from-rose-950/30 dark:via-slate-900/60 dark:to-slate-900/90 border border-rose-200/70 dark:border-rose-900/40 p-2.5 sm:p-3.5 flex flex-col items-center text-center shadow-xs">
+                      <div className="relative overflow-hidden rounded-2xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 p-3 sm:p-3.5 flex flex-col items-center text-center shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none">
                         {/* Top Label & Pill */}
-                        <div className="w-full flex items-center justify-between gap-1 mb-1.5">
-                          <span className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-rose-700 dark:text-rose-400">
-                            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-rose-500 shrink-0" />
+                        <div className="w-full flex items-center justify-between gap-1 mb-2">
+                          <span className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-800 dark:text-slate-100 min-w-0">
+                            <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                             <span className="truncate">{t('dashboard.damage', 'Damage')}</span>
                           </span>
-                          <span className="text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full bg-rose-100/90 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 shrink-0">
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0">
                             {displayDamagePct}%
                           </span>
                         </div>
 
                         {/* SVG Gauge */}
-                        <div className="relative w-16 h-16 sm:w-20 sm:h-20 my-1 flex items-center justify-center">
-                          <svg className="w-full h-full transform -rotate-90 drop-shadow-xs" viewBox="0 0 72 72">
+                        <div className="relative w-20 h-20 my-1 flex items-center justify-center">
+                          <svg className="w-full h-full transform -rotate-90" viewBox="0 0 72 72">
                             <circle
                               cx="36"
                               cy="36"
                               r="28"
                               stroke="currentColor"
                               strokeWidth="5.5"
-                              className="text-rose-100 dark:text-rose-950/40"
+                              className="text-rose-100 dark:text-rose-500/15"
                               fill="none"
                             />
                             <circle
@@ -3609,44 +3637,44 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                             />
                           </svg>
                           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-                            <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-none tracking-tight">
+                            <span className="text-2xl font-semibold text-slate-900 dark:text-white leading-none tabular-nums">
                               {displayDamage}
                             </span>
-                            <span className="text-[7.5px] sm:text-[8.5px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400 mt-0.5">
+                            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">
                               {t('dashboard.damage', 'Damage')}
                             </span>
                           </div>
                         </div>
 
                         {/* Sub-caption */}
-                        <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
                           {timePeriod === 'today' ? `${displayDamage} ${t('dashboard.active', 'active')}` : `${displayDamage} ${t('dashboard.indicatorsDayAvg', 'avg / day')}`}
                         </span>
                       </div>
 
                       {/* 2. REPAIR / RESTORATIVE DEFENSE CARD */}
-                      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-emerald-50/90 via-white to-white dark:from-emerald-950/30 dark:via-slate-900/60 dark:to-slate-900/90 border border-emerald-200/70 dark:border-emerald-900/40 p-2.5 sm:p-3.5 flex flex-col items-center text-center shadow-xs">
+                      <div className="relative overflow-hidden rounded-2xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 p-3 sm:p-3.5 flex flex-col items-center text-center shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none">
                         {/* Top Label & Pill */}
-                        <div className="w-full flex items-center justify-between gap-1 mb-1.5">
-                          <span className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 shrink-0" />
+                        <div className="w-full flex items-center justify-between gap-1 mb-2">
+                          <span className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-800 dark:text-slate-100 min-w-0">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                             <span className="truncate">{t('dashboard.repairLabel', 'Repair')}</span>
                           </span>
-                          <span className="text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-100/90 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shrink-0">
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
                             {displayRepairPct}%
                           </span>
                         </div>
 
                         {/* SVG Gauge */}
-                        <div className="relative w-16 h-16 sm:w-20 sm:h-20 my-1 flex items-center justify-center">
-                          <svg className="w-full h-full transform -rotate-90 drop-shadow-xs" viewBox="0 0 72 72">
+                        <div className="relative w-20 h-20 my-1 flex items-center justify-center">
+                          <svg className="w-full h-full transform -rotate-90" viewBox="0 0 72 72">
                             <circle
                               cx="36"
                               cy="36"
                               r="28"
                               stroke="currentColor"
                               strokeWidth="5.5"
-                              className="text-emerald-100 dark:text-emerald-950/40"
+                              className="text-emerald-100 dark:text-emerald-500/15"
                               fill="none"
                             />
                             <circle
@@ -3663,29 +3691,29 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                             />
                           </svg>
                           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-                            <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-none tracking-tight">
+                            <span className="text-2xl font-semibold text-slate-900 dark:text-white leading-none tabular-nums">
                               {displayRepair}
                             </span>
-                            <span className="text-[7.5px] sm:text-[8.5px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mt-0.5">
+                            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">
                               {t('dashboard.repairLabel', 'Repair')}
                             </span>
                           </div>
                         </div>
 
                         {/* Sub-caption */}
-                        <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
                           {timePeriod === 'today' ? `${displayRepair} ${t('dashboard.active', 'active')}` : `${displayRepair} ${t('dashboard.habitsDayAvg', 'avg / day')}`}
                         </span>
                       </div>
                     </div>
 
                     {/* BOTTOM PANEL: Cellular Balance & Ratio Bar */}
-                    <div className="rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800/80 p-3 sm:p-3.5 space-y-2">
+                    <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-3.5 space-y-2.5">
                       {/* Header: Period & Dynamic Status Verdict Pill */}
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <Scale className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                          <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                          <span className="h-7 w-7 rounded-lg bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center shrink-0"><Scale className="w-3.5 h-3.5" /></span>
+                          <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                             {timePeriod === 'today'
                               ? t('dashboard.dailyState', 'Daily State')
                               : timePeriod === 'weekly'
@@ -3697,28 +3725,28 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         </div>
 
                         {displayNet > 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 shadow-2xs shrink-0">
-                            <Sparkles className="w-3 h-3 text-emerald-500" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
+                            <TrendingUp className="w-3 h-3 text-emerald-500" />
                             {timePeriod === 'today'
                               ? t('dashboard.netRepair', { count: displayNet }, `+${displayNet} Net Repair`)
-                              : `+${displayNet} Net Repair/day`}
+                              : `+${displayNet} ${t('dashboard.netRepairPerDay', 'Net Repair/day')}`}
                           </span>
                         ) : displayNet < 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25 shadow-2xs shrink-0">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0">
                             <Skull className="w-3 h-3 text-rose-500" />
                             {timePeriod === 'today'
                               ? t('dashboard.netStress', { count: Math.abs(displayNet) }, `+${Math.abs(displayNet)} Net Stress`)
-                              : `${Math.abs(displayNet)} Net Stress/day`}
+                              : `${Math.abs(displayNet)} ${t('dashboard.netStressPerDay', 'Net Stress/day')}`}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-300 shrink-0">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-300 shrink-0">
                             {t('dashboard.equilibrium', 'Equilibrium')}
                           </span>
                         )}
                       </div>
 
                       {/* Force Numbers Line */}
-                      <div className="flex justify-between items-center text-[10px] sm:text-[11px] font-bold">
+                      <div className="flex justify-between items-center text-xs font-medium">
                         <span className="text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
                           <span>
@@ -3734,27 +3762,27 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                       </div>
 
                       {/* Dual Progress Track with Interactive Puck */}
-                      <div className="relative w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full flex shadow-inner border border-slate-200/70 dark:border-slate-700/70">
+                      <div className="relative w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full flex">
                         <div
-                          className="h-full bg-gradient-to-r from-rose-500 to-rose-400 transition-all duration-700 rounded-l-full"
+                          className="h-full bg-rose-500 transition-all duration-700 rounded-l-full"
                           style={{ width: `${displayDamagePct}%` }}
                         />
                         <div
-                          className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-700 rounded-r-full"
+                          className="h-full bg-emerald-500 transition-all duration-700 rounded-r-full"
                           style={{ width: `${displayRepairPct}%` }}
                         />
 
                         {/* Puck Indicator */}
                         <div
-                          className="absolute top-1/2 -translate-y-1/2 w-4.5 h-4.5 rounded-full bg-white dark:bg-slate-900 border-2 border-indigo-500 shadow-md flex items-center justify-center -ml-2.25 transition-all duration-700 z-10"
+                          className="absolute top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white dark:bg-slate-900 border-2 border-primary dark:border-blue-400 shadow-sm flex items-center justify-center -ml-2.5 transition-all duration-700 z-10"
                           style={{ left: `${displayDamagePct}%` }}
                         >
-                          <Activity className="h-2.5 w-2.5 text-indigo-600 dark:text-indigo-400 animate-pulse" />
+                          <Activity className="h-2.5 w-2.5 text-primary dark:text-blue-400" />
                         </div>
                       </div>
 
                       {/* Actionable Subtext */}
-                      <p className="text-[10px] sm:text-[10.5px] text-slate-500 dark:text-slate-400 leading-tight">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
                         {displayNet > 0
                           ? (timePeriod === 'today'
                             ? t('dashboard.restorativeOutpaces', 'Restorative defense habits outpace daily stress.')
@@ -3768,9 +3796,9 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
                       {/* Trend Verdict Info — same verdict shown in Trend view footer */}
                       {cellularTrendData.trendVerdict && (
-                        <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                          <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0 shadow-[0_0_6px_rgba(99,102,241,0.5)]" />
-                          <span className="text-[10px] sm:text-[11px] font-semibold text-slate-700 dark:text-slate-300 leading-tight">
+                        <div className="flex items-center gap-2 mt-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                          <span className="w-2 h-2 rounded-full bg-primary dark:bg-blue-400 shrink-0" />
+                          <span className="text-xs font-medium text-slate-700 dark:text-slate-300 leading-tight">
                             {cellularTrendData.trendVerdict}
                           </span>
                         </div>
@@ -3779,9 +3807,9 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
                     {/* Unscored Days Status Callout for Gauge Mode */}
                     {cellularTrendData.unloggedCount > 0 && timePeriod !== 'today' && (
-                      <div className="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 p-2.5 sm:p-3 flex items-center justify-between gap-3 text-xs">
+                      <div className="rounded-2xl bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 p-3 flex items-center justify-between gap-3 text-xs">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-sm shrink-0">🗓️</span>
+                          <Calendar className="h-4 w-4 text-primary dark:text-blue-300 shrink-0" />
                           <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate">
                             <strong className="text-slate-800 dark:text-slate-100 font-bold">
                               {cellularTrendData.unloggedCount} {cellularTrendData.unloggedCount === 1 ? 'day was' : 'days were'}
@@ -3792,7 +3820,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowChatbotModal(true)}
-                          className="shrink-0 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 hover:underline cursor-pointer"
+                          className="shrink-0 text-xs font-semibold text-primary dark:text-blue-300 hover:underline cursor-pointer"
                         >
                           Complete Check-in →
                         </button>
@@ -3804,21 +3832,23 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
             )}
 
             {!isCancerPatient && (
-              <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-400 font-mono font-bold">01</span>
-                  <span className="text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">
+              <div className="mb-3 space-y-3">
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                     {t('dashboard.trackTwoForces', { period: timePeriod === 'today' ? t('dashboard.today', 'Today') : timePeriod === 'weekly' ? t('dashboard.thisWeek', 'This Week') : timePeriod === 'monthly' ? t('dashboard.thisMonth', 'This Month') : t('dashboard.thisYear', 'This Year') }, `Track the two forces (${timePeriod === 'today' ? 'Today' : timePeriod === 'weekly' ? 'This Week' : timePeriod === 'monthly' ? 'This Month' : 'This Year'})`)}
-                  </span>
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    {t('dashboard.trackTwoForcesCaption', 'Log what harms your cells and what helps them repair')}
+                  </p>
                 </div>
 
                 {/* Force Filter Segmented Tabs */}
-                <div className="flex items-center bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+                <div className="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
                   <button
                     type="button"
                     onClick={() => setForcesView('all')}
-                    className={`px-2 sm:px-2.5 py-1 rounded-lg font-extrabold text-[9.5px] sm:text-[10px] uppercase tracking-wider transition-all cursor-pointer ${forcesView === 'all'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                    className={`h-8 px-2 rounded-lg font-semibold text-xs transition-colors cursor-pointer ${forcesView === 'all'
+                      ? 'bg-white dark:bg-slate-900 text-primary dark:text-blue-300 shadow-sm'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                       }`}
                   >
@@ -3827,9 +3857,9 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setForcesView('damage')}
-                    className={`px-2 sm:px-2.5 py-1 rounded-lg font-extrabold text-[9.5px] sm:text-[10px] uppercase tracking-wider transition-all cursor-pointer ${forcesView === 'damage'
-                      ? 'bg-rose-500 text-white shadow-xs'
-                      : 'text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40'
+                    className={`h-8 px-2 rounded-lg font-semibold text-xs transition-colors cursor-pointer ${forcesView === 'damage'
+                      ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-300 shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300'
                       }`}
                   >
                     {t('dashboard.damage', 'Damage')} ({damageCount})
@@ -3837,9 +3867,9 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setForcesView('repair')}
-                    className={`px-2 sm:px-2.5 py-1 rounded-lg font-extrabold text-[9.5px] sm:text-[10px] uppercase tracking-wider transition-all cursor-pointer ${forcesView === 'repair'
-                      ? 'bg-emerald-500 text-white shadow-xs'
-                      : 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                    className={`h-8 px-2 rounded-lg font-semibold text-xs transition-colors cursor-pointer ${forcesView === 'repair'
+                      ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-300 shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-300'
                       }`}
                   >
                     {t('dashboard.repairLabel', 'Repair')} ({repairCount})
@@ -3851,22 +3881,25 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
             <div className={`${isCancerPatient ? 'w-full mb-4' : 'grid grid-cols-2 gap-2 sm:gap-3 mb-6 items-start'}`}>
               {/* Damage Column (Left) */}
               {!isCancerPatient && (forcesView === 'all' || forcesView === 'damage') && (
-                <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-rose-100 dark:border-rose-900/30 shadow-[0_8px_30px_rgba(225,29,72,0.03)] rounded-2xl sm:rounded-3xl p-1.5 sm:p-3 flex flex-col h-fit self-start transition-colors duration-300">
-                  <div className="px-1 pt-1 pb-2 flex items-center justify-between">
-                    <div>
-                      <h3 className="text-rose-500 font-sans text-xs sm:text-base font-bold flex items-center gap-1 mb-0.5">
-                        <Skull className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> {t('dashboard.damage', 'Damage')}
-                      </h3>
-                      <p className="text-[7px] sm:text-[8px] text-slate-400 font-bold uppercase tracking-widest">{t('dashboard.reduceLoad', 'Reduce the load')}</p>
+                <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none rounded-2xl overflow-hidden flex flex-col h-fit self-start transition-colors duration-300">
+                  <div className="px-3 pt-3 pb-2.5 flex items-start gap-2.5 border-b border-slate-100 dark:border-slate-800">
+                    <div className="h-10 w-10 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0">
+                      <Skull className="h-5 w-5" />
                     </div>
-                    <span className="text-[8px] sm:text-[9px] font-extrabold text-rose-500 bg-rose-50 dark:bg-rose-950/40 px-1.5 sm:px-2 py-0.5 rounded-full border border-rose-200/50 dark:border-rose-900/40 shrink-0">
-                      {damageCount} {t('dashboard.active', 'active')}
-                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-tight truncate">
+                        {t('dashboard.damage', 'Damage')}
+                      </h3>
+                      <span className="inline-flex mt-1 text-[11px] font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 px-2 py-0.5 rounded-full">
+                        {damageCount} {t('dashboard.active', 'active')}
+                      </span>
+                    </div>
                   </div>
+                  <p className="px-3 pt-2 text-[11px] text-slate-500 dark:text-slate-400">{t('dashboard.reduceLoad', 'Reduce the load')}</p>
 
-                  <div className="flex flex-col gap-1 sm:gap-1.5">
+                  <div className="flex flex-col divide-y divide-slate-100 dark:divide-slate-800 px-1">
                     <HabitItem icon={<Frown className="h-3.5 w-3.5 text-amber-500" />} label={t('habits.stress', 'Stress')} onClick={() => handleOpenHabit('Stress')} score={getStressScore()} />
-                    <HabitItem icon={<Moon className="h-3.5 w-3.5 text-indigo-400" />} label={t('habits.sleepDebt', 'Sleep debt')} onClick={() => handleOpenHabit('Sleep')} score={getSleepScore()} />
+                    <HabitItem icon={<Moon className="h-3.5 w-3.5 text-blue-400" />} label={t('habits.sleepDebt', 'Sleep debt')} onClick={() => handleOpenHabit('Sleep')} score={getSleepScore()} />
                     <HabitItem icon={<Cigarette className="h-3.5 w-3.5 text-slate-400" />} label={t('habits.smokingChewing', 'Smoking & Chewing')} onClick={() => handleOpenHabit('Smoking')} score={getSmokingScore()} />
                     <HabitItem icon={<Wine className="h-3.5 w-3.5 text-rose-600" />} label={t('habits.alcohol', 'Alcohol')} onClick={() => handleOpenHabit('Alcohol')} score={getAlcoholScore()} />
                     <HabitItem icon={<Pill className="h-3.5 w-3.5 text-amber-500" />} label={t('habits.substances', 'Substances')} onClick={() => handleOpenHabit('Substances')} score={getSubstancesScore()} />
@@ -3875,36 +3908,41 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                     <HabitItem icon={<Scale className="h-3.5 w-3.5 text-rose-500" />} label={t('habits.obesity', 'Obesity')} onClick={() => handleOpenHabit('Obesity')} score={getObesityScore()} />
                     <HabitItem icon={<Stethoscope className="h-3.5 w-3.5 text-slate-500" />} label={t('habits.dentalHealth', 'Dental health')} onClick={() => handleOpenHabit('Dental')} score={getDentalScore()} />
                     <HabitItem icon={<Flame className="h-3.5 w-3.5 text-orange-500" />} label={t('habits.gastritis', 'Gastritis')} onClick={() => handleOpenHabit('Gastritis')} score={getGastritisScore()} />
-                    <HabitItem icon={<Dna className="h-3.5 w-3.5 text-purple-500" />} label={t('habits.geneticRisk', 'Genetic risk')} onClick={() => handleOpenHabit('Genetic')} score={getGeneticScore()} />
+                    <HabitItem icon={<Dna className="h-3.5 w-3.5 text-blue-500" />} label={t('habits.geneticRisk', 'Genetic risk')} onClick={() => handleOpenHabit('Genetic')} score={getGeneticScore()} />
                   </div>
                 </div>
               )}
 
               {/* Repair Column (Right) */}
               {(forcesView === 'all' || forcesView === 'repair') && (
-                <div className={`bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs rounded-2xl sm:rounded-3xl p-1.5 sm:p-3 flex flex-col h-fit self-start transition-colors duration-300 ${isCancerPatient ? 'w-full' : ''}`}>
+                <div className={`bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none rounded-2xl overflow-hidden flex flex-col h-fit self-start transition-colors duration-300 ${isCancerPatient ? 'w-full' : ''}`}>
                   {!isCancerPatient && (
-                    <div className="px-1 pt-1 pb-2 flex items-center justify-between">
-                      <div>
-                        <h3 className="text-emerald-500 font-sans text-xs sm:text-base font-bold flex items-center gap-1 mb-0.5">
-                          <Leaf className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> {t('dashboard.repairLabel', 'Repair')}
-                        </h3>
-                        <p className="text-[7px] sm:text-[8px] text-slate-400 font-bold uppercase tracking-widest">{t('dashboard.buildDefence', 'Build the defence')}</p>
+                    <>
+                      <div className="px-3 pt-3 pb-2.5 flex items-start gap-2.5 border-b border-slate-100 dark:border-slate-800">
+                        <div className="h-10 w-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                          <Leaf className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-tight truncate">
+                            {t('dashboard.repairLabel', 'Repair')}
+                          </h3>
+                          <span className="inline-flex mt-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full">
+                            {repairCount} {t('dashboard.active', 'active')}
+                          </span>
+                        </div>
                       </div>
-                      <span className="text-[8px] sm:text-[9px] font-extrabold text-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 sm:px-2 py-0.5 rounded-full border border-emerald-200/50 dark:border-emerald-900/40 shrink-0">
-                        {repairCount} {t('dashboard.active', 'active')}
-                      </span>
-                    </div>
+                      <p className="px-3 pt-2 text-[11px] text-slate-500 dark:text-slate-400">{t('dashboard.buildDefence', 'Build the defence')}</p>
+                    </>
                   )}
 
-                  <div className="flex flex-col gap-1 sm:gap-1.5">
+                  <div className="flex flex-col divide-y divide-slate-100 dark:divide-slate-800 px-1">
                     {isCancerPatient ? (
                       <>
                         <HabitItem icon={<Timer className="h-3.5 w-3.5 text-sky-500" />} label={t('habits.intermittentFasting', 'INTERMITTENT FASTING')} onClick={() => handleOpenHabit('Fasting')} score={getFastingScore()} />
                         <HabitItem icon={<User className="h-3.5 w-3.5 text-amber-500" />} label={t('habits.movement', 'MOVEMENT')} onClick={() => handleOpenHabit('Movement')} score={getMovementScore()} />
                         <HabitItem icon={<User className="h-3.5 w-3.5 text-amber-600" />} label={t('habits.stillness', 'Stillness')} onClick={() => handleOpenHabit('Stillness')} score={getStillnessScore()} />
                         <HabitItem icon={<Wind className="h-3.5 w-3.5 text-cyan-500" />} label={t('habits.powerOfBreath', 'POWER OF BREATH')} onClick={() => handleOpenHabit('Breath')} score={getBreathScore()} />
-                        <HabitItem icon={<Palette className="h-3.5 w-3.5 text-indigo-400" />} label={t('habits.thingsYouLove', 'THINGS YOU LOVE')} onClick={() => handleOpenHabit('Joy')} score={getJoyScore()} />
+                        <HabitItem icon={<Palette className="h-3.5 w-3.5 text-blue-400" />} label={t('habits.thingsYouLove', 'THINGS YOU LOVE')} onClick={() => handleOpenHabit('Joy')} score={getJoyScore()} />
                         <HabitItem icon={<BrainCircuit className="h-3.5 w-3.5 text-rose-500" />} label={t('habits.areYouStressed', 'ARE YOU STRESSED/WORRIED?')} onClick={() => setShowStressedModal(true)} />
                         <HabitItem icon={<User className="h-3.5 w-3.5 text-teal-500" />} label={t('habits.caregiverStress', 'CAREGIVER STRESS')} onClick={() => setShowCaregiverModal(true)} />
                         <HabitItem icon={<ShoppingBag className="h-3.5 w-3.5 text-pink-500" />} label={t('habits.wigsHairloss', 'Explore wigs for hairloss')} onClick={() => setActiveScreen('WigShop')} />
@@ -3917,7 +3955,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         <HabitItem icon={<User className="h-3.5 w-3.5 text-amber-500" />} label={t('habits.exercise', 'Exercise')} onClick={() => handleOpenHabit('Movement')} score={getMovementScore()} />
                         <HabitItem icon={<User className="h-3.5 w-3.5 text-amber-600" />} label={t('habits.stillness', 'Stillness')} onClick={() => handleOpenHabit('Stillness')} score={getStillnessScore()} />
                         <HabitItem icon={<Wind className="h-3.5 w-3.5 text-cyan-500" />} label={t('habits.powerOfBreath', 'Power of breath')} onClick={() => handleOpenHabit('Breath')} score={getBreathScore()} />
-                        <HabitItem icon={<Palette className="h-3.5 w-3.5 text-indigo-400" />} label={t('habits.thingsYouLove', 'Things you love')} onClick={() => handleOpenHabit('Joy')} score={getJoyScore()} />
+                        <HabitItem icon={<Palette className="h-3.5 w-3.5 text-blue-400" />} label={t('habits.thingsYouLove', 'Things you love')} onClick={() => handleOpenHabit('Joy')} score={getJoyScore()} />
                         <HabitItem icon={<ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />} label={t('habits.saferProducts', 'Safer products')} onClick={() => handleOpenHabit('SaferProducts')} score={getSaferProductsScore()} />
                       </>
                     )}
@@ -3928,87 +3966,86 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
             {!isCancerPatient && (
               <>
-                <div className="flex items-center gap-3 mb-4">
-                  <span className="text-xs text-slate-400 font-mono font-bold">02</span>
-                  <span className="text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">{t('dashboard.catchItEarly', 'Catch it early')}</span>
-                  <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800"></div>
+                <div className="mb-3">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t('dashboard.catchItEarly', 'Catch it early')}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('dashboard.catchItEarlyCaption', 'Regular checks that spot changes sooner')}</p>
                 </div>
 
                 {/* 3-Weekly Symptom Check Card (Above Cancer Screening) */}
                 <button
                   onClick={() => handleOpenHabit('SymptomCheckin')}
-                  className="w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-teal-100 dark:border-teal-950/20 shadow-[0_8px_30px_rgba(20,184,166,0.04)] rounded-2xl p-4 flex items-center gap-4 text-left transition-all active:scale-95 hover:shadow-md cursor-pointer mb-4"
+                  className="w-full bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none rounded-2xl p-4 flex items-center gap-3.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 active:scale-[0.99] cursor-pointer mb-3"
                 >
-                  <div className="h-10 w-10 rounded-xl bg-teal-50 dark:bg-teal-500/10 flex items-center justify-center shrink-0">
-                    <Stethoscope className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+                  <div className="h-10 w-10 rounded-xl bg-teal-50 dark:bg-teal-500/15 flex items-center justify-center shrink-0">
+                    <Stethoscope className="h-5 w-5 text-teal-600 dark:text-teal-300" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-teal-700 dark:text-teal-300 font-sans font-bold text-lg leading-tight truncate">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-tight">
                         {t('dashboard.symptomCheckTitle', '3-Weekly Symptom Check-in')}
                       </h4>
                       {(() => {
                         const checkStatus = getNextCheckinDueDate();
                         if (checkStatus.isDue) {
                           return (
-                            <span className="text-[9px] font-extrabold uppercase tracking-wider bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded shrink-0">
+                            <span className="text-[11px] font-medium bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-full shrink-0">
                               {t('dashboard.dueNow', 'Due Now')}
                             </span>
                           );
                         }
                         return (
-                          <span className="text-[9px] font-extrabold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded shrink-0">
+                          <span className="text-[11px] font-medium bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full shrink-0">
                             {t('dashboard.activeCheck', 'Active')}
                           </span>
                         );
                       })()}
                     </div>
-                    <p className="text-[9px] text-slate-500 dark:text-slate-400 leading-snug mt-1">
+                    <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-snug mt-1">
                       {t('dashboard.symptomCheckDesc', 'Early warning check across 12 key symptoms · If Yes to any, consult specialist')}
                     </p>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-slate-300 shrink-0" />
+                  <ChevronRight className="h-5 w-5 text-slate-300 dark:text-slate-600 shrink-0" />
                 </button>
 
                 {/* Cancer Screening Card */}
                 <button
                   onClick={() => handleOpenHabit('CancerScreening')}
-                  className="w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-emerald-100 dark:border-emerald-950/20 shadow-[0_8px_30px_rgba(16,185,129,0.04)] rounded-2xl p-4 flex items-center gap-4 text-left transition-all active:scale-95 hover:shadow-md cursor-pointer"
+                  className="w-full bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none rounded-2xl p-4 flex items-center gap-3.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 active:scale-[0.99] cursor-pointer"
                 >
-                  <div className="h-10 w-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center shrink-0">
-                    <Microscope className="h-5 w-5 text-emerald-500" />
+                  <div className="h-10 w-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center shrink-0">
+                    <Microscope className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
                   </div>
-                  <div className="flex-1">
-                    <h4 className="text-emerald-600 dark:text-emerald-400 font-sans font-bold text-lg leading-tight">{t('dashboard.cancerScreening', 'Cancer Screening')}</h4>
-                    <p className="text-[9px] text-slate-500 dark:text-slate-400 leading-snug mt-1">
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-tight">{t('dashboard.cancerScreening', 'Cancer Screening')}</h4>
+                    <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-snug mt-1">
                       {t('dashboard.cancerScreeningDesc', 'PSA · CEA · CA-125 · Pap · Mammogram · Whole-Body MRI · Genetic & liquid biopsy')}
                     </p>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-slate-300" />
+                  <ChevronRight className="h-5 w-5 text-slate-300 dark:text-slate-600 shrink-0" />
                 </button>
 
                 {/* Indian Cancers & Risks Card */}
                 <button
                   onClick={() => handleOpenHabit('IndianCancers')}
-                  className="w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-purple-100 dark:border-purple-900/30 shadow-[0_8px_30px_rgba(168,85,247,0.04)] rounded-2xl p-4 flex items-center gap-4 text-left transition-all active:scale-95 hover:shadow-md mt-4 cursor-pointer"
+                  className="w-full bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none rounded-2xl p-4 flex items-center gap-3.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 active:scale-[0.99] cursor-pointer mt-3 mb-6"
                 >
-                  <div className="h-10 w-10 rounded-xl bg-purple-50 dark:bg-purple-500/10 flex items-center justify-center shrink-0">
-                    <Activity className="h-5 w-5 text-purple-500" />
+                  <div className="h-10 w-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 flex items-center justify-center shrink-0">
+                    <Activity className="h-5 w-5 text-amber-600 dark:text-amber-300" />
                   </div>
-                  <div className="flex-1">
-                    <h4 className="text-purple-600 dark:text-purple-400 font-sans font-bold text-lg leading-tight">{t('dashboard.indianCancers', 'Indian Cancers & Risks')}</h4>
-                    <p className="text-[9px] text-slate-500 dark:text-slate-400 leading-snug mt-1">
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-tight">{t('dashboard.indianCancers', 'Indian Cancers & Risks')}</h4>
+                    <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-snug mt-1">
                       {t('dashboard.indianCancersDesc', 'Regional cancer risk factors, tobacco exposures & targeted guidelines')}
                     </p>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-slate-300" />
+                  <ChevronRight className="h-5 w-5 text-slate-300 dark:text-slate-600 shrink-0" />
                 </button>
               </>
             )}
             {isCancerPatient && (
-              <div className="w-full flex flex-col gap-4 mb-4">
+              <div className="w-full flex flex-col gap-3 mb-6">
                 {/* Cellular Defense Card */}
-                <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs rounded-3xl p-5 md:p-6 flex items-center gap-5 transition-all duration-300">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none rounded-2xl p-4 flex items-center gap-4 transition-colors duration-300">
                   <div className="relative w-20 h-20 shrink-0 flex items-center justify-center">
                     {/* Background circular track */}
                     <div className="absolute inset-0 rounded-full border-4 border-slate-100 dark:border-slate-800"></div>
@@ -4018,7 +4055,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         cx="40"
                         cy="40"
                         r="34"
-                        className="stroke-emerald-500 dark:stroke-emerald-450 fill-none transition-all duration-500 ease-out"
+                        className="stroke-emerald-500 dark:stroke-emerald-400 fill-none transition-all duration-500 ease-out"
                         strokeWidth="5"
                         strokeDasharray="213.6"
                         strokeDashoffset={213.6 - (213.6 * cancerGuidelines.count) / 4}
@@ -4028,15 +4065,15 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                     {/* Interactive pulsing light behind percent */}
                     <div className={`absolute w-14 h-14 rounded-full bg-emerald-500/5 dark:bg-emerald-400/5 animate-pulse ${cancerGuidelines.count > 0 ? 'opacity-100' : 'opacity-0'}`}></div>
                     <div className="flex flex-col items-center justify-center z-10">
-                      <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 leading-none">
+                      <span className="text-xl font-semibold text-emerald-600 dark:text-emerald-400 leading-none tabular-nums">
                         {cancerGuidelines.count * 25}%
                       </span>
-                      <span className="text-[7px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1">Shield</span>
+                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">Shield</span>
                     </div>
                   </div>
-                  <div className="flex-1">
-                    <h4 className="font-sans font-bold text-slate-800 dark:text-slate-100 text-sm leading-snug">{t('dash.cellularDefenseStrength', 'Cellular Defense Strength')}</h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-snug">{t('dash.cellularDefenseStrength', 'Cellular Defense Strength')}</h4>
+                    <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
                       {cancerGuidelines.count === 0 && "Shield is currently offline. Log a guideline above to activate cellular repair pathways."}
                       {cancerGuidelines.count === 1 && "Activating. Your cell repair signalling is starting to warm up."}
                       {cancerGuidelines.count === 2 && "Defending. Core mitochondrial defense networks are actively online."}
@@ -4053,16 +4090,19 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                     if (onGoToCGMDashboard) onGoToCGMDashboard();
                     else setShowTugOfWar(false);
                   }}
-                  className="w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 md:p-6 text-left transition-all duration-200 shadow-xs hover:border-blue-300 dark:hover:border-blue-700 active:scale-[0.99] group flex items-center justify-between gap-4 cursor-pointer"
+                  className="w-full bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none rounded-2xl p-4 text-left transition-colors duration-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 active:scale-[0.99] group flex items-center justify-between gap-3.5 cursor-pointer"
                 >
-                  <div className="flex-1">
-                    <span className="text-[9px] font-black bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 uppercase tracking-widest px-2.5 py-0.5 rounded-full inline-block mb-2 border border-blue-200/60 dark:border-blue-800/60">
+                  <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center shrink-0 self-start">
+                    <Activity className="h-5 w-5" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-[11px] font-medium bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 px-2 py-0.5 rounded-full inline-block mb-1.5">
                       {t('dashboard.glucoseAndFoodBadge', 'Glucose & Food')}
                     </span>
-                    <h4 className="font-sans font-black text-slate-900 dark:text-slate-100 text-base leading-tight">
+                    <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-tight">
                       {t('dashboard.continuousGlucoseInsights', 'Continuous Glucose & Insights 📊')}
                     </h4>
-                    <p className="text-[11.5px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                    <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
                       {t('dashboard.continuousGlucoseDesc', 'Upload your CGM report, view metabolic stability graphs, log meals, and coordinate doctor consults.')}
                     </p>
                     <div className="mt-2.5 flex items-center gap-3">
@@ -4073,16 +4113,14 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                           setShopQuery('');
                           setActiveScreen('Shop');
                         }}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary dark:text-blue-300 hover:underline cursor-pointer"
                       >
                         <ShoppingBag className="h-3 w-3" />
                         <span>{t('dashboard.orderCGMDevices', 'Order CGM Sensors & Ketone Meters')}</span>
                       </span>
                     </div>
                   </div>
-                  <div className="h-10 w-10 bg-slate-100 group-hover:bg-slate-200 dark:bg-slate-800 dark:group-hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-2xl flex items-center justify-center shrink-0 transition-transform">
-                    <ArrowRight className="h-4 w-4" />
-                  </div>
+                  <ChevronRight className="h-5 w-5 text-slate-300 dark:text-slate-600 shrink-0" />
                 </button>
               </div>
             )}
@@ -4105,35 +4143,35 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
         )}
 
         {/* ── Floating AI Check-in FAB Trigger Button & Callout ── */}
-        <div className="fixed bottom-24 sm:bottom-22 right-3.5 sm:right-6 z-40 flex items-center gap-2 select-none pointer-events-auto">
+        <div className="fixed bottom-24 sm:bottom-[88px] right-3.5 sm:right-6 z-40 flex items-center gap-2 select-none pointer-events-auto">
           {/* Floating Speech Callout beside Robo */}
           <div
             onClick={() => setShowChatbotModal(true)}
-            className="group relative flex items-center gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl shadow-[0_8px_30px_rgb(37,99,235,0.18)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.5)] border border-blue-200/90 dark:border-blue-800/80 hover:border-blue-400 dark:hover:border-blue-600 transition-all cursor-pointer active:scale-95 animate-in fade-in slide-in-from-right-4 duration-300"
-            title="Too tired to log ? Let the robo do"
+            className="group relative flex items-center gap-2 bg-white dark:bg-slate-900 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl shadow-[0_6px_20px_-6px_rgba(15,23,42,0.18)] border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600 transition-all cursor-pointer active:scale-95 animate-in fade-in slide-in-from-right-4 duration-300"
+            title={t('dashboard.robotNudgeTitle', 'Too tired to log? Let the robo do it')}
           >
-            <div className="h-6 w-6 rounded-lg bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center text-white shrink-0 shadow-xs">
-              <Sparkles className="h-3.5 w-3.5 fill-current animate-pulse" />
+            <div className="h-7 w-7 rounded-lg bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center text-primary dark:text-blue-300 shrink-0">
+              <MessageCircle className="h-4 w-4" />
             </div>
             <div className="flex flex-col text-left leading-tight">
-              <span className="text-[9.5px] sm:text-[10px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                Too tired to log ?
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                {t('dashboard.tooTiredToLog', 'Too tired to log?')}
               </span>
-              <span className="text-[11px] sm:text-xs font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 dark:from-blue-400 dark:to-indigo-300 whitespace-nowrap">
-                Let the robo do
+              <span className="text-[11px] sm:text-xs font-semibold text-primary dark:text-blue-300 whitespace-nowrap">
+                {t('dashboard.letRoboDo', 'Let the robo do it')}
               </span>
             </div>
 
             {/* Right-pointing bubble tail */}
-            <div className="absolute -right-1 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-white dark:bg-slate-900 rotate-45 border-t border-r border-blue-200/90 dark:border-blue-800/80 pointer-events-none" />
+            <div className="absolute -right-1 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-white dark:bg-slate-900 rotate-45 border-t border-r border-slate-200 dark:border-slate-700 pointer-events-none" />
           </div>
 
           {/* Robo FAB Button */}
           <button
             onClick={() => setShowChatbotModal(true)}
-            className="relative bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:to-indigo-700 text-white p-3 sm:p-3.5 rounded-full shadow-[0_10px_25px_-5px_rgba(37,99,235,0.45)] flex items-center justify-center border-2 border-white dark:border-slate-800 active:scale-95 transition-all cursor-pointer group shrink-0"
-            title="Too tired to log ? Let the robo do"
-            aria-label="Open AI Daily Check-in Assistant"
+            className="relative bg-primary hover:bg-primary-dark text-white p-3 sm:p-3.5 rounded-full shadow-[0_10px_25px_-5px_rgba(37,99,235,0.45)] flex items-center justify-center border-2 border-white dark:border-slate-800 active:scale-95 transition-all cursor-pointer group shrink-0"
+            title={t('dashboard.robotNudgeTitle', 'Too tired to log? Let the robo do it')}
+            aria-label={t('dashboard.openAiCheckin', 'Open AI daily check-in assistant')}
           >
             <Bot className="h-5 w-5 sm:h-6 sm:w-6 text-white group-hover:rotate-12 transition-transform duration-300" />
             <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
@@ -4175,12 +4213,12 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
         />
 
         {showStressedModal && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-xl">
-              <div className="h-12 w-12 rounded-full bg-rose-50 dark:bg-rose-950/30 flex items-center justify-center mx-auto text-2xl">
-                🧠
+              <div className="h-12 w-12 rounded-full bg-teal-50 dark:bg-teal-500/15 flex items-center justify-center mx-auto text-teal-600 dark:text-teal-400">
+                <BrainCircuit className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-black text-slate-800 dark:text-slate-100">{t('dash.talkMentalHealthExpert', 'Talk to our mental health expert')}</h3>
+              <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100">{t('dash.talkMentalHealthExpert', 'Talk to our mental health expert')}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {t('dashboard.facingCancerOverwhelming', 'Facing cancer can be overwhelming. We recommend speaking to our supportive mental health professionals to help you navigate your emotions.')}
               </p>
@@ -4190,13 +4228,13 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                     setShowStressedModal(false);
                     handleBookAppt('Mental Health Specialist Consultation');
                   }}
-                  className="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs uppercase shadow-sm transition-all"
+                  className="w-full h-11 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl text-sm shadow-sm transition-all"
                 >{t('dashboard.talkToExpert', 'Talk to expert')}</button>
                 <button
                   onClick={() => setShowStressedModal(false)}
-                  className="w-full py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-350 font-bold rounded-xl text-xs transition-all"
+                  className="w-full h-11 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-xl text-sm transition-all"
                 >
-                  Close
+                  {t('common.close', 'Close')}
                 </button>
               </div>
             </div>
@@ -4204,12 +4242,12 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
         )}
 
         {showCaregiverModal && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
+          <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 animate-fadeIn">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-xl">
-              <div className="h-12 w-12 rounded-full bg-teal-50 dark:bg-teal-950/30 flex items-center justify-center mx-auto text-2xl">
-                🤝
+              <div className="h-12 w-12 rounded-full bg-teal-50 dark:bg-teal-500/15 flex items-center justify-center mx-auto text-teal-600 dark:text-teal-400">
+                <HeartHandshake className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-black text-slate-800 dark:text-slate-100">{t('dash.caregiverStress', 'Caregiver Stress')}</h3>
+              <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100">{t('dash.caregiverStress', 'Caregiver Stress')}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {t('dashboard.caregiverStressDescNonCancer', 'Caring for a loved one with cancer can be challenging. Connect with a psycho-oncologist to support your mental well-being.')}
               </p>
@@ -4219,55 +4257,55 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                     setShowCaregiverModal(false);
                     handleBookAppt('Psycho-Oncologist Consultation');
                   }}
-                  className="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs uppercase shadow-sm transition-all"
+                  className="w-full h-11 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl text-sm shadow-sm transition-all"
                 >{t('dashboard.consultAndConnect', 'Consult & Connect')}</button>
                 <button
                   onClick={() => setShowCaregiverModal(false)}
-                  className="w-full py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-350 font-bold rounded-xl text-xs transition-all"
+                  className="w-full h-11 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-xl text-sm transition-all"
                 >
-                  Close
+                  {t('common.close', 'Close')}
                 </button>
               </div>
             </div>
           </div>
         )}
         {showFastingDisclaimer && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-xl animate-in fade-in zoom-in-95 duration-200">
               {fastingStep === 1 ? (
                 <>
-                  <div className="h-12 w-12 rounded-full bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center mx-auto text-2xl text-amber-500">
-                    ⚠️
+                  <div className="h-12 w-12 rounded-full bg-amber-50 dark:bg-amber-500/15 flex items-center justify-center mx-auto text-amber-600 dark:text-amber-400">
+                    <AlertTriangle className="h-6 w-6" />
                   </div>
-                  <h3 className="text-lg font-black text-slate-800 dark:text-slate-100">{t('fasting.medicalDisclaimerTitle', 'Medical Disclaimer')}</h3>
+                  <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100">{t('fasting.medicalDisclaimerTitle', 'Medical Disclaimer')}</h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                     {t('fasting.medicalDisclaimerDesc', 'Intermittent fasting during cancer treatment is experimental. Please consult an expert and intimate your treating medical team.')}
                   </p>
                   <button
                     onClick={() => setFastingStep(2)}
-                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs uppercase shadow-sm transition-all"
+                    className="w-full h-11 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl text-sm shadow-sm transition-all"
                   >
                     {t('common.next', 'Next')}
                   </button>
                 </>
               ) : (
                 <>
-                  <div className="h-12 w-12 rounded-full bg-indigo-50 dark:bg-indigo-950/30 flex items-center justify-center mx-auto text-2xl text-indigo-500">
-                    🩺
+                  <div className="h-12 w-12 rounded-full bg-cyan-50 dark:bg-cyan-500/15 flex items-center justify-center mx-auto text-cyan-600 dark:text-cyan-400">
+                    <Stethoscope className="h-6 w-6" />
                   </div>
-                  <h3 className="text-lg font-black text-slate-800 dark:text-slate-100">{t('fasting.consultExpertTitle', 'Consult Our Expert')}</h3>
+                  <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100">{t('fasting.consultExpertTitle', 'Consult Our Expert')}</h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                     {t('fasting.cancerWarningDesc', 'We highly recommend consulting our medical expert before initiating any fasting regimen during active cancer treatment.')}
                   </p>
 
                   {/* Expert Profile Card */}
-                  <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-150 dark:border-slate-800 rounded-2xl p-3 text-left flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center font-bold text-indigo-700 dark:text-indigo-300">
+                  <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 text-left flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center font-semibold text-blue-700 dark:text-blue-300">
                       MR
                     </div>
                     <div>
                       <h5 className="text-xs font-bold text-slate-800 dark:text-slate-200">{t('fasting.medicalTeam', 'MitoReboot Medical Team')}</h5>
-                      <p className="text-[10px] text-slate-400">{t('fasting.medicalTeamDesc', 'Oncology & Metabolic Nutrition Experts')}</p>
+                      <p className="text-[11px] text-slate-500">{t('fasting.medicalTeamDesc', 'Oncology & Metabolic Nutrition Experts')}</p>
                     </div>
                   </div>
 
@@ -4277,7 +4315,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         setShowFastingDisclaimer(false);
                         handleBookAppt('Fasting Consultation with Medical Team');
                       }}
-                      className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs uppercase shadow-sm transition-all"
+                      className="w-full h-11 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl text-sm shadow-sm transition-all"
                     >
                       {t('fasting.btnConsultExpert', 'CONSULT EXPERT')}
                     </button>
@@ -4286,13 +4324,13 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         setShowFastingDisclaimer(false);
                         setShowTugOfWar(false);
                       }}
-                      className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs uppercase shadow-sm transition-all"
+                      className="w-full h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm shadow-sm transition-all"
                     >
                       {t('fasting.btnStartFasting', 'START FASTING')}
                     </button>
                     <button
                       onClick={() => setShowFastingDisclaimer(false)}
-                      className="w-full py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-350 font-bold rounded-xl text-xs transition-all"
+                      className="w-full h-11 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-xl text-sm transition-all"
                     >
                       {t('common.cancel', 'Cancel')}
                     </button>
@@ -4306,25 +4344,22 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
         {/* Full View Chart Modal */}
         {/* Full View Chart Modal - Clean, Neat & Modern Layout */}
         {showChartFullViewModal && (
-          <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
-            <div className="relative w-full max-w-4xl my-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
+            <div className="relative w-full max-w-4xl my-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] p-4 sm:p-6 overflow-hidden flex flex-col max-h-[92vh]">
               {/* Modal Header */}
               <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3 mb-3 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
                     <Scale className="w-5 h-5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight">
-                        Cellular Rhythm & Force Trajectory
+                      <h3 className="text-base font-semibold text-slate-900 dark:text-white leading-tight">
+                        {t('dashboard.cellularRhythmTitle', 'Cellular rhythm & force trajectory')}
                       </h3>
-                      {/* <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60 shrink-0 whitespace-nowrap">
-                      Full View
-                    </span> */}
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                      Lifestyle Stress load vs Restorative Defense breakdown
+                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      {t('dashboard.cellularRhythmSubtitle', 'Lifestyle stress load vs restorative defense')}
                     </p>
                   </div>
                 </div>
@@ -4332,7 +4367,8 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowChartFullViewModal(false)}
-                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  aria-label={t('common.close', 'Close')}
+                  className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -4349,12 +4385,12 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         key={period}
                         type="button"
                         onClick={() => { setTimePeriod(period); setSelectedChartDayIndex(null); }}
-                        className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${timePeriod === period
-                            ? 'bg-indigo-600 text-white shadow-xs'
+                        className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${timePeriod === period
+                            ? 'bg-primary text-white shadow-xs'
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                           }`}
                       >
-                        {period === 'today' ? 'Today' : period === 'weekly' ? '7 Days' : period === 'monthly' ? '30 Days' : '1 Year'}
+                        {period === 'today' ? t('dashboard.periodToday', 'Today') : period === 'weekly' ? t('dashboard.period7Days', '7 Days') : period === 'monthly' ? t('dashboard.period30Days', '30 Days') : t('dashboard.period1Year', '1 Year')}
                       </button>
                     ))}
                   </div>
@@ -4366,8 +4402,8 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         key={mode}
                         type="button"
                         onClick={() => setChartDisplayMode(mode)}
-                        className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer whitespace-nowrap ${chartDisplayMode === mode
-                            ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                        className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer whitespace-nowrap ${chartDisplayMode === mode
+                            ? 'bg-white text-primary border border-blue-200 dark:bg-slate-700 dark:text-blue-300 dark:border-slate-600 shadow-xs'
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                           }`}
                       >
@@ -4383,39 +4419,39 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setForcesView('all')}
-                      className={`px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap ${forcesView === 'all'
-                          ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-300 shadow-2xs'
+                      className={`px-2.5 py-0.5 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${forcesView === 'all'
+                          ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-500/30 shadow-2xs'
                           : 'border-transparent text-slate-500 hover:text-slate-700'
                         }`}
                     >
-                      All Forces
+                      {t('dashboard.allForces', 'All Forces')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setForcesView('repair')}
-                      className={`px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${forcesView === 'repair'
+                      className={`px-2.5 py-0.5 rounded-lg border text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${forcesView === 'repair'
                           ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 shadow-2xs'
                           : 'border-transparent text-slate-500 hover:text-slate-700'
                         }`}
                     >
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_4px_rgba(16,185,129,0.7)]" />
-                      <span>Repair Habits</span>
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      <span>{t('dashboard.repairHabits', 'Repair Habits')}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setForcesView('damage')}
-                      className={`px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${forcesView === 'damage'
+                      className={`px-2.5 py-0.5 rounded-lg border text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${forcesView === 'damage'
                           ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-300 shadow-2xs'
                           : 'border-transparent text-slate-500 hover:text-slate-700'
                         }`}
                     >
-                      <span className="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_4px_rgba(244,63,94,0.7)]" />
-                      <span>Stress Indicators</span>
+                      <span className="w-2 h-2 rounded-full bg-rose-500" />
+                      <span>{t('dashboard.stressIndicators', 'Stress Indicators')}</span>
                     </button>
                   </div>
 
-                  <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                    {cellularTrendData.chartData.filter(c => c.isLogged).length} of {cellularTrendData.chartData.length} scored
+                  <div className="text-[11px] font-medium whitespace-nowrap text-slate-500 dark:text-slate-400">
+                    {cellularTrendData.chartData.filter(c => c.isLogged).length} {t('dashboard.of', 'of')} {cellularTrendData.chartData.length} {t('dashboard.scored', 'scored')}
                   </div>
                 </div>
               </div>
@@ -4424,40 +4460,40 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
               <div className="flex-1 overflow-y-auto pr-0.5 space-y-3.5">
                 {/* 4 Compact KPI Summary Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/40">
-                    <span className="text-[9.5px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">Total Repair</span>
-                    <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
+                  <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25">
+                    <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">{t('dashboard.totalRepair', 'Total Repair')}</span>
+                    <div className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
                       {timePeriod === 'today' ? repairCount : Math.round(cellularTrendData.chartData.reduce((acc, c) => acc + (c.repair || 0), 0))}
                     </div>
-                    <span className="text-[9.5px] text-emerald-700/80 font-medium">Restorative habits</span>
+                    <span className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80">{t('dashboard.restorativeHabits', 'Restorative habits')}</span>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-800/40">
-                    <span className="text-[9.5px] font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider">Total Stress</span>
-                    <div className="text-xl font-black text-rose-600 dark:text-rose-400 mt-0.5">
+                  <div className="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25">
+                    <span className="text-xs font-semibold text-rose-800 dark:text-rose-300">{t('dashboard.totalStress', 'Total Stress')}</span>
+                    <div className="text-2xl font-semibold text-rose-600 dark:text-rose-400 mt-0.5">
                       {timePeriod === 'today' ? damageCount : Math.round(cellularTrendData.chartData.reduce((acc, c) => acc + (c.damage || 0), 0))}
                     </div>
-                    <span className="text-[9.5px] text-rose-700/80 font-medium">Stress triggers</span>
+                    <span className="text-[11px] text-rose-700/80 dark:text-rose-400/80">{t('dashboard.stressTriggersLower', 'Stress triggers')}</span>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-200/80 dark:border-indigo-800/40">
-                    <span className="text-[9.5px] font-bold text-indigo-800 dark:text-indigo-300 uppercase tracking-wider">Net Margin</span>
-                    <div className="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5">
+                  <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-500/25">
+                    <span className="text-xs font-semibold text-blue-800 dark:text-blue-300">{t('dashboard.netMargin', 'Net Margin')}</span>
+                    <div className="text-2xl font-semibold text-blue-600 dark:text-blue-400 mt-0.5">
                       {timePeriod === 'today'
                         ? (repairCount - damageCount >= 0 ? `+${repairCount - damageCount}` : `${repairCount - damageCount}`)
                         : (Number(cellularTrendData.avgRepair) - Number(cellularTrendData.avgDamage) >= 0
                           ? `+${Math.round((Number(cellularTrendData.avgRepair) - Number(cellularTrendData.avgDamage)) * 10) / 10}`
                           : `${Math.round((Number(cellularTrendData.avgRepair) - Number(cellularTrendData.avgDamage)) * 10) / 10}`)}
                     </div>
-                    <span className="text-[9.5px] text-indigo-700/80 font-medium">Cellular trajectory</span>
+                    <span className="text-[11px] text-blue-700/80 dark:text-blue-400/80">{t('dashboard.cellularTrajectory', 'Cellular trajectory')}</span>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                    <span className="text-[9.5px] font-bold text-slate-500 uppercase tracking-wider">Consistency</span>
-                    <div className="text-xl font-black text-slate-800 dark:text-white mt-0.5">
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t('dashboard.consistency', 'Consistency')}</span>
+                    <div className="text-2xl font-semibold text-slate-800 dark:text-white mt-0.5">
                       {cellularTrendData.chartData.filter(c => c.isLogged).length} / {cellularTrendData.chartData.length}
                     </div>
-                    <span className="text-[9.5px] text-slate-400 font-medium">Days check-ins logged</span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">{t('dashboard.daysCheckinsLogged', 'Days check-ins logged')}</span>
                   </div>
                 </div>
 
@@ -4471,7 +4507,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                       {timePeriod === 'today' ? (
                         cellularTrendData.chartData.length === 0 ? (
                           <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                            No check-ins recorded yet today. Complete daily check-in to track cellular balance.
+                            {t('dashboard.noCheckinsTodayFull', 'No check-ins recorded yet today. Complete daily check-in to track cellular balance.')}
                           </div>
                         ) : (
                           <div className="w-full flex items-center justify-center gap-3 sm:gap-6 py-2 flex-wrap">
@@ -4490,15 +4526,15 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                   type="button"
                                   onClick={() => setSelectedChartDayIndex(idx)}
                                   className={`group relative min-w-[110px] sm:min-w-[140px] max-w-[180px] flex-1 flex flex-col items-center justify-between rounded-2xl p-3 transition-all cursor-pointer select-none ${isSelected
-                                      ? 'bg-indigo-50/90 dark:bg-indigo-950/50 ring-2 ring-indigo-500 shadow-md -translate-y-1'
+                                      ? 'bg-blue-50 dark:bg-blue-500/15 ring-2 ring-primary shadow-sm -translate-y-1'
                                       : 'bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300'
                                     }`}
                                 >
                                   <div className="flex flex-col items-center">
-                                    <span className={`text-[10px] font-black uppercase tracking-wider ${isSelected ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}`}>
-                                      Check-in #{idx + 1}
+                                    <span className={`text-[11px] font-bold ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'}`}>
+                                      {t('dashboard.checkinNumber', 'Check-in')} #{idx + 1}
                                     </span>
-                                    <span className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 mt-0.5">
+                                    <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
                                       {checkin.label}
                                     </span>
                                   </div>
@@ -4508,17 +4544,17 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                       {repairVal > 0 && (forcesView === 'all' || forcesView === 'repair') && (
                                         <div
                                           style={{ height: `${repairHeightPct}%` }}
-                                          className={`${damageVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-gradient-to-t from-emerald-600 to-emerald-400 shadow-[0_2px_8px_rgba(16,185,129,0.4)] flex flex-col items-center justify-start pt-1`}
+                                          className={`${damageVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-emerald-500 flex flex-col items-center justify-start pt-1`}
                                         >
-                                          <span className="text-[9px] font-black text-white">{repairVal}</span>
+                                          <span className="text-[11px] font-bold text-white">{repairVal}</span>
                                         </div>
                                       )}
                                       {damageVal > 0 && (forcesView === 'all' || forcesView === 'damage') && (
                                         <div
                                           style={{ height: `${damageHeightPct}%` }}
-                                          className={`${repairVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-gradient-to-t from-rose-600 to-rose-400 shadow-[0_2px_8px_rgba(244,63,94,0.4)] flex flex-col items-center justify-start pt-1`}
+                                          className={`${repairVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-rose-500 flex flex-col items-center justify-start pt-1`}
                                         >
-                                          <span className="text-[9px] font-black text-white">{damageVal}</span>
+                                          <span className="text-[11px] font-bold text-white">{damageVal}</span>
                                         </div>
                                       )}
                                       {repairVal === 0 && damageVal === 0 && (
@@ -4528,13 +4564,13 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                   </div>
 
                                   <div className="w-full flex justify-center">
-                                    <span className={`px-2 py-0.5 rounded-full text-[9.5px] font-black tracking-tight leading-none ${netVal > 0
+                                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold tracking-tight leading-none ${netVal > 0
                                         ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
                                         : netVal < 0
                                           ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25'
                                           : 'bg-slate-200/80 text-slate-700 dark:text-slate-300'
                                       }`}>
-                                      {netVal > 0 ? `+${netVal} Net Repair` : netVal < 0 ? `${netVal} Net Stress` : '0 Balanced'}
+                                      {netVal > 0 ? `+${netVal} ${t('dashboard.netRepairLabel', 'Net Repair')}` : netVal < 0 ? `${netVal} ${t('dashboard.netStressLabel', 'Net Stress')}` : t('dashboard.zeroBalanced', '0 Balanced')}
                                     </span>
                                   </div>
                                 </button>
@@ -4561,15 +4597,15 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                 type="button"
                                 onClick={() => setSelectedChartDayIndex(idx)}
                                 className={`group relative flex flex-col items-center justify-between rounded-2xl p-2 transition-all cursor-pointer select-none ${isSelected
-                                    ? 'bg-indigo-50/90 dark:bg-indigo-950/50 ring-2 ring-indigo-500 shadow-md -translate-y-1'
+                                    ? 'bg-blue-50 dark:bg-blue-500/15 ring-2 ring-primary shadow-sm -translate-y-1'
                                     : 'bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300'
                                   }`}
                               >
                                 <div className="flex flex-col items-center">
-                                  <span className={`text-[10px] font-black uppercase tracking-wider ${isSelected ? 'text-indigo-600' : isLogged ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400'}`}>
+                                  <span className={`text-[11px] font-bold ${isSelected ? 'text-blue-600' : isLogged ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400'}`}>
                                     {weekday}
                                   </span>
-                                  <span className={`text-xs font-black mt-0.5 ${isSelected ? 'text-indigo-700' : isLogged ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
+                                  <span className={`text-xs font-bold mt-0.5 ${isSelected ? 'text-blue-700' : isLogged ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
                                     {dayNum}
                                   </span>
                                 </div>
@@ -4578,31 +4614,31 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                   {isLogged ? (
                                     <div className="w-full max-w-[40px] sm:max-w-[48px] h-full rounded-2xl bg-slate-100 dark:bg-slate-800/80 p-1 flex items-end justify-center gap-1 overflow-hidden shadow-inner border border-slate-200/60 dark:border-slate-700/60">
                                       {repairVal > 0 && (forcesView === 'all' || forcesView === 'repair') && (
-                                        <div style={{ height: `${repairHeightPct}%` }} className={`${damageVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-gradient-to-t from-emerald-600 to-emerald-400 flex flex-col items-center justify-start pt-1`}>
-                                          <span className="text-[9px] font-black text-white">{repairVal}</span>
+                                        <div style={{ height: `${repairHeightPct}%` }} className={`${damageVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-emerald-500 flex flex-col items-center justify-start pt-1`}>
+                                          <span className="text-[11px] font-bold text-white">{repairVal}</span>
                                         </div>
                                       )}
                                       {damageVal > 0 && (forcesView === 'all' || forcesView === 'damage') && (
-                                        <div style={{ height: `${damageHeightPct}%` }} className={`${repairVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-gradient-to-t from-rose-600 to-rose-400 flex flex-col items-center justify-start pt-1`}>
-                                          <span className="text-[9px] font-black text-white">{damageVal}</span>
+                                        <div style={{ height: `${damageHeightPct}%` }} className={`${repairVal > 0 && forcesView === 'all' ? 'w-1/2' : 'w-full'} rounded-xl bg-rose-500 flex flex-col items-center justify-start pt-1`}>
+                                          <span className="text-[11px] font-bold text-white">{damageVal}</span>
                                         </div>
                                       )}
                                     </div>
                                   ) : (
                                     <div className="w-full max-w-[40px] sm:max-w-[48px] h-full rounded-2xl border border-dashed border-slate-200 dark:border-slate-700/70 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col items-center justify-center gap-1">
-                                      <span className="text-slate-300 font-black text-xs">—</span>
-                                      <span className="text-[8px] font-bold text-slate-400 uppercase">Rest</span>
+                                      <span className="text-slate-300 font-bold text-xs">—</span>
+                                      <span className="text-[11px] font-bold text-slate-400">{t('dashboard.rest', 'Rest')}</span>
                                     </div>
                                   )}
                                 </div>
 
                                 <div className="w-full flex justify-center">
                                   {isLogged ? (
-                                    <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-black leading-none ${netVal > 0 ? 'bg-emerald-500/15 text-emerald-700' : netVal < 0 ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-200 text-slate-700'}`}>
+                                    <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold leading-none ${netVal > 0 ? 'bg-emerald-500/15 text-emerald-700' : netVal < 0 ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-200 text-slate-700'}`}>
                                       {netVal > 0 ? `+${netVal}` : netVal}
                                     </span>
                                   ) : (
-                                    <span className="text-[10px] font-bold text-slate-300">•</span>
+                                    <span className="text-[11px] font-bold text-slate-300">•</span>
                                   )}
                                 </div>
                               </button>
@@ -4627,11 +4663,11 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                 type="button"
                                 onClick={() => setSelectedChartDayIndex(idx)}
                                 className={`group relative flex-1 min-w-[26px] max-w-[34px] flex flex-col items-center justify-between rounded-xl p-1 transition-all cursor-pointer select-none ${isSelected
-                                    ? 'bg-indigo-50/90 dark:bg-indigo-950/50 ring-2 ring-indigo-500 shadow-md -translate-y-1'
+                                    ? 'bg-blue-50 dark:bg-blue-500/15 ring-2 ring-primary shadow-sm -translate-y-1'
                                     : 'bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300'
                                   }`}
                               >
-                                <span className={`text-[8px] font-extrabold truncate ${isSelected ? 'text-indigo-600 font-black' : isLogged ? 'text-slate-800' : 'text-slate-400'}`}>
+                                <span className={`text-[11px] font-semibold truncate ${isSelected ? 'text-blue-600 font-bold' : isLogged ? 'text-slate-800' : 'text-slate-400'}`}>
                                   {dayItem.label.split(' ')[0]}
                                 </span>
 
@@ -4639,13 +4675,13 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                   {isLogged ? (
                                     <div className="w-6 h-full rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 flex items-end justify-center gap-0.5 overflow-hidden border border-slate-200/60 dark:border-slate-700/60">
                                       {repairVal > 0 && (
-                                        <div style={{ height: `${repairHeightPct}%` }} className="w-full rounded-md bg-gradient-to-t from-emerald-600 to-emerald-400 flex items-center justify-center pt-0.5">
-                                          <span className="text-[7.5px] font-black text-white">{repairVal}</span>
+                                        <div style={{ height: `${repairHeightPct}%` }} className="w-full rounded-md bg-emerald-500 flex items-center justify-center pt-0.5">
+                                          <span className="text-[11px] font-bold text-white">{repairVal}</span>
                                         </div>
                                       )}
                                       {damageVal > 0 && (
-                                        <div style={{ height: `${damageHeightPct}%` }} className="w-full rounded-md bg-gradient-to-t from-rose-600 to-rose-400 flex items-center justify-center pt-0.5">
-                                          <span className="text-[7.5px] font-black text-white">{damageVal}</span>
+                                        <div style={{ height: `${damageHeightPct}%` }} className="w-full rounded-md bg-rose-500 flex items-center justify-center pt-0.5">
+                                          <span className="text-[11px] font-bold text-white">{damageVal}</span>
                                         </div>
                                       )}
                                     </div>
@@ -4658,11 +4694,11 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
                                 <div className="w-full flex justify-center">
                                   {isLogged ? (
-                                    <span className={`px-1 py-0.5 rounded text-[8px] font-black leading-none ${netVal > 0 ? 'bg-emerald-500/15 text-emerald-700' : netVal < 0 ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-200 text-slate-700'}`}>
+                                    <span className={`px-1 py-0.5 rounded text-[11px] font-bold leading-none ${netVal > 0 ? 'bg-emerald-500/15 text-emerald-700' : netVal < 0 ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-200 text-slate-700'}`}>
                                       {netVal > 0 ? `+${netVal}` : netVal}
                                     </span>
                                   ) : (
-                                    <span className="text-[9px] text-slate-300">•</span>
+                                    <span className="text-[11px] text-slate-300">•</span>
                                   )}
                                 </div>
                               </button>
@@ -4687,11 +4723,11 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                 type="button"
                                 onClick={() => setSelectedChartDayIndex(idx)}
                                 className={`group relative flex flex-col items-center justify-between rounded-2xl p-2 transition-all cursor-pointer ${isSelected
-                                    ? 'bg-indigo-50/90 dark:bg-indigo-950/50 ring-2 ring-indigo-500 shadow-md -translate-y-1'
+                                    ? 'bg-blue-50 dark:bg-blue-500/15 ring-2 ring-primary shadow-sm -translate-y-1'
                                     : 'bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300'
                                   }`}
                               >
-                                <span className={`text-[10px] font-black uppercase tracking-wider ${isSelected ? 'text-indigo-600 font-black' : isLogged ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
+                                <span className={`text-[11px] font-bold ${isSelected ? 'text-blue-600 font-bold' : isLogged ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
                                   {monthItem.label}
                                 </span>
 
@@ -4699,31 +4735,31 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                   {isLogged ? (
                                     <div className="w-full max-w-[34px] h-full rounded-2xl bg-slate-100 dark:bg-slate-800/80 p-1 flex items-end justify-center gap-1 overflow-hidden border border-slate-200/60 dark:border-slate-700/60 shadow-inner">
                                       {repairVal > 0 && (
-                                        <div style={{ height: `${repairHeightPct}%` }} className={`${damageVal > 0 ? 'w-1/2' : 'w-full'} rounded-xl bg-gradient-to-t from-emerald-600 to-emerald-400 flex flex-col items-center justify-start pt-1`}>
-                                          <span className="text-[9px] font-black text-white">{repairVal}</span>
+                                        <div style={{ height: `${repairHeightPct}%` }} className={`${damageVal > 0 ? 'w-1/2' : 'w-full'} rounded-xl bg-emerald-500 flex flex-col items-center justify-start pt-1`}>
+                                          <span className="text-[11px] font-bold text-white">{repairVal}</span>
                                         </div>
                                       )}
                                       {damageVal > 0 && (
-                                        <div style={{ height: `${damageHeightPct}%` }} className={`${repairVal > 0 ? 'w-1/2' : 'w-full'} rounded-xl bg-gradient-to-t from-rose-600 to-rose-400 flex flex-col items-center justify-start pt-1`}>
-                                          <span className="text-[9px] font-black text-white">{damageVal}</span>
+                                        <div style={{ height: `${damageHeightPct}%` }} className={`${repairVal > 0 ? 'w-1/2' : 'w-full'} rounded-xl bg-rose-500 flex flex-col items-center justify-start pt-1`}>
+                                          <span className="text-[11px] font-bold text-white">{damageVal}</span>
                                         </div>
                                       )}
                                     </div>
                                   ) : (
                                     <div className="w-full max-w-[34px] h-full rounded-2xl border border-dashed border-slate-200 dark:border-slate-700/70 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col items-center justify-center gap-1">
-                                      <span className="text-slate-300 font-black text-xs">—</span>
-                                      <span className="text-[7.5px] font-bold text-slate-400 uppercase">Rest</span>
+                                      <span className="text-slate-300 font-bold text-xs">—</span>
+                                      <span className="text-[11px] font-bold text-slate-400">{t('dashboard.rest', 'Rest')}</span>
                                     </div>
                                   )}
                                 </div>
 
                                 <div className="w-full flex justify-center">
                                   {isLogged ? (
-                                    <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-black tracking-tight leading-none ${netVal > 0 ? 'bg-emerald-500/15 text-emerald-700' : netVal < 0 ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-200 text-slate-700'}`}>
+                                    <span className={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tracking-tight leading-none ${netVal > 0 ? 'bg-emerald-500/15 text-emerald-700' : netVal < 0 ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-200 text-slate-700'}`}>
                                       {netVal > 0 ? `+${netVal}` : netVal}
                                     </span>
                                   ) : (
-                                    <span className="text-[10px] font-bold text-slate-300">•</span>
+                                    <span className="text-[11px] font-bold text-slate-300">•</span>
                                   )}
                                 </div>
                               </button>
@@ -4882,7 +4918,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                               domain={[0, (dataMax: number) => Math.max(2, Math.ceil(dataMax + 0.5))]}
                             />
                             <RechartsTooltip
-                              cursor={{ fill: 'rgba(99, 102, 241, 0.06)', radius: 8 }}
+                              cursor={{ fill: 'rgba(37, 99, 235, 0.06)', radius: 8 }}
                               wrapperStyle={{ pointerEvents: 'none', zIndex: 1000 }}
                               isAnimationActive={false}
                               content={({ active, payload }) => {
@@ -4890,47 +4926,47 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                                   const data = payload[0].payload;
                                   if (!data.isLogged) {
                                     return (
-                                      <div className="bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3.5 shadow-2xl text-xs text-white z-50 min-w-[200px]">
+                                      <div className="bg-slate-900 dark:bg-slate-800 border border-slate-700/80 rounded-2xl p-3.5 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.35)] text-xs text-white z-50 min-w-[200px]">
                                         <div className="font-bold text-slate-200 border-b border-slate-700/60 pb-2 mb-2 flex items-center justify-between gap-3">
                                           <span>{data.fullDate || data.label}</span>
-                                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-slate-700/80 text-slate-300 border border-slate-600/60">
-                                            Not Scored
+                                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700/80 text-slate-300 border border-slate-600/60">
+                                            {t('dashboard.notScored', 'Not Scored')}
                                           </span>
                                         </div>
                                         <p className="text-[11px] text-slate-300 py-0.5 flex items-center gap-2">
                                           <span className="w-2 h-2 rounded-full bg-slate-400 shrink-0" />
-                                          <span>No habit check-in recorded</span>
+                                          <span>{t('dashboard.noHabitCheckinRecorded', 'No habit check-in recorded')}</span>
                                         </p>
                                       </div>
                                     );
                                   }
                                   const netValue = Math.round(data.net || 0);
                                   return (
-                                    <div className="bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3.5 shadow-2xl text-xs text-white z-50 min-w-[200px]">
+                                    <div className="bg-slate-900 dark:bg-slate-800 border border-slate-700/80 rounded-2xl p-3.5 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.35)] text-xs text-white z-50 min-w-[200px]">
                                       <div className="font-bold text-slate-200 border-b border-slate-700/60 pb-2 mb-2 flex items-center justify-between gap-3">
                                         <span>{data.fullDate || data.label}</span>
-                                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${netValue > 0
+                                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${netValue > 0
                                             ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                                             : netValue < 0
                                               ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
                                               : 'bg-slate-700/80 text-slate-300 border border-slate-600/60'
                                           }`}>
-                                          {netValue > 0 ? `+${netValue} Net Repair` : netValue < 0 ? `${netValue} Net Stress` : '0 Balanced'}
+                                          {netValue > 0 ? `+${netValue} ${t('dashboard.netRepairLabel', 'Net Repair')}` : netValue < 0 ? `${netValue} ${t('dashboard.netStressLabel', 'Net Stress')}` : t('dashboard.zeroBalanced', '0 Balanced')}
                                         </span>
                                       </div>
                                       <div className="flex items-center justify-between gap-4 text-emerald-400 font-bold py-0.5">
                                         <span className="flex items-center gap-1.5">
-                                          <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.9)] shrink-0" />
-                                          <span>Repair habits:</span>
+                                          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                                          <span>{t('dashboard.repairHabitsColon', 'Repair habits:')}</span>
                                         </span>
-                                        <span className="font-black text-white">{Math.round(data.repair || 0)} {timePeriod === 'today' ? 'logged' : 'habits'}</span>
+                                        <span className="font-bold text-white">{Math.round(data.repair || 0)} {timePeriod === 'today' ? t('dashboard.logged', 'logged') : t('dashboard.habitsLower', 'habits')}</span>
                                       </div>
                                       <div className="flex items-center justify-between gap-4 text-rose-400 font-bold py-0.5 mt-0.5">
                                         <span className="flex items-center gap-1.5">
-                                          <span className="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.9)] shrink-0" />
-                                          <span>Stress indicators:</span>
+                                          <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+                                          <span>{t('dashboard.stressIndicatorsColon', 'Stress indicators:')}</span>
                                         </span>
-                                        <span className="font-black text-white">{Math.round(data.damage || 0)} {timePeriod === 'today' ? 'logged' : 'indicators'}</span>
+                                        <span className="font-bold text-white">{Math.round(data.damage || 0)} {timePeriod === 'today' ? t('dashboard.logged', 'logged') : t('dashboard.indicatorsLower', 'indicators')}</span>
                                       </div>
                                     </div>
                                   );
@@ -5092,9 +5128,9 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
                 {/* Day-by-Day Historical Inspection List - Clean, Neat Single-Line Rows */}
                 <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-2xs">
-                  <div className="bg-slate-100/90 dark:bg-slate-800/90 px-4 py-2.5 flex items-center justify-between text-xs font-black text-slate-700 dark:text-slate-200">
-                    <span>Day-by-Day Historical Breakdown</span>
-                    <span className="text-[10px] font-bold text-slate-500">{cellularTrendData.chartData.length} records</span>
+                  <div className="bg-slate-50 dark:bg-slate-800 px-4 py-2.5 flex items-center justify-between text-sm font-semibold text-slate-800 dark:text-slate-100 gap-2">
+                    <span className="truncate">{t('dashboard.dayByDayBreakdown', 'Day-by-day breakdown')}</span>
+                    <span className="text-xs font-medium text-slate-500 whitespace-nowrap shrink-0">{cellularTrendData.chartData.length} {t('dashboard.records', 'records')}</span>
                   </div>
                   <div className="divide-y divide-slate-100 dark:divide-slate-800/60 max-h-56 overflow-y-auto">
                     {cellularTrendData.chartData.slice().reverse().map((dayItem, dIdx) => (
@@ -5104,30 +5140,30 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                         className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors"
                       >
                         <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <span className={`w-2 h-2 rounded-full shrink-0 ${dayItem.isLogged ? 'bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.8)]' : 'bg-slate-300 dark:bg-slate-600'}`} />
-                          <span className="font-extrabold text-slate-800 dark:text-slate-100 truncate">{dayItem.fullDate || dayItem.label}</span>
+                          <span className={`w-2 h-2 rounded-full shrink-0 ${dayItem.isLogged ? 'bg-emerald-500 ' : 'bg-slate-300 dark:bg-slate-600'}`} />
+                          <span className="font-semibold text-slate-800 dark:text-slate-100 truncate">{dayItem.fullDate || dayItem.label}</span>
                           {!dayItem.isLogged && (
-                            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 px-1.5 py-0.5 rounded shrink-0">
-                              Not Scored
+                            <span className="text-[11px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 px-1.5 py-0.5 rounded shrink-0">
+                              {t('dashboard.notScored', 'Not Scored')}
                             </span>
                           )}
                         </div>
 
                         {dayItem.isLogged ? (
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 whitespace-nowrap">
-                              +{dayItem.repair || 0} Repair
+                            <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 whitespace-nowrap">
+                              +{dayItem.repair || 0} {t('dashboard.repairShort', 'Repair')}
                             </span>
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60 whitespace-nowrap">
-                              +{dayItem.damage || 0} Stress
+                            <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60 whitespace-nowrap">
+                              +{dayItem.damage || 0} {t('dashboard.stressShort', 'Stress')}
                             </span>
-                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap ${(dayItem.net || 0) > 0
+                            <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${(dayItem.net || 0) > 0
                                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200'
                                 : (dayItem.net || 0) < 0
                                   ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200'
                                   : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                               }`}>
-                              {(dayItem.net || 0) > 0 ? `+${dayItem.net}` : dayItem.net} Net
+                              {(dayItem.net || 0) > 0 ? `+${dayItem.net}` : dayItem.net} {t('dashboard.netShort', 'Net')}
                             </span>
                           </div>
                         ) : (
@@ -5138,9 +5174,9 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                               setShowChartFullViewModal(false);
                               setActiveScreen('stress');
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-[10px] font-black shrink-0 whitespace-nowrap cursor-pointer transition-colors"
+                            className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px] font-semibold shrink-0 whitespace-nowrap cursor-pointer transition-colors"
                           >
-                            + Log Habits
+                            + {t('dashboard.logHabits', 'Log Habits')}
                           </button>
                         )}
                       </div>
@@ -5163,27 +5199,27 @@ const HabitItem = ({ icon, label, onClick, score }: { icon: React.ReactNode, lab
   return (
     <button
       onClick={onClick}
-      className="group flex items-center justify-between w-full px-2 sm:px-3 py-2 sm:py-2.5 bg-white/80 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800/90 border border-slate-200/60 dark:border-slate-700/50 hover:border-slate-300 dark:hover:border-slate-600 rounded-2xl transition-all duration-200 shadow-2xs hover:shadow-xs active:scale-[0.99] text-left gap-1"
+      className="group flex items-center justify-between w-full min-h-12 px-2 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 rounded-xl transition-colors duration-200 active:scale-[0.99] text-left gap-1.5 cursor-pointer"
     >
-      <div className="flex items-center gap-1.5 sm:gap-2 text-left flex-1 min-w-0">
-        <div className="p-1 sm:p-1.5 rounded-lg bg-slate-100/90 dark:bg-slate-900/80 group-hover:scale-105 transition-transform shrink-0">
+      <div className="flex items-center gap-2 text-left flex-1 min-w-0">
+        <div className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
           {icon}
         </div>
-        <span className="text-[10.5px] xs:text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white transition-colors leading-[1.15] break-words line-clamp-2">
+        <span className="text-[13px] sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-tight break-words line-clamp-2">
           {label}
         </span>
       </div>
       {score !== undefined && score !== null ? (
-        <span className={`text-[9px] sm:text-[10.5px] font-black px-1.5 sm:px-2 py-0.5 rounded-lg transition-all shadow-2xs shrink-0 ml-1 ${isNegative
-          ? 'bg-rose-50 text-rose-600 border border-rose-200/60 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-800/50'
+        <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums shrink-0 ${isNegative
+          ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
           : isPositive
-            ? 'bg-emerald-50 text-emerald-600 border border-emerald-200/60 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/50'
-            : 'bg-slate-100 text-slate-700 border border-slate-200/60 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700/60'
+            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
           }`}>
           {score > 0 ? `+${score}` : score}
         </span>
       ) : (
-        <div className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 group-hover:bg-slate-400 dark:group-hover:bg-slate-500 transition-colors shrink-0 ml-1"></div>
+        <ChevronRight className="h-4 w-4 text-slate-300 dark:text-slate-600 group-hover:text-slate-400 transition-colors shrink-0" />
       )}
     </button>
   );

@@ -418,3 +418,8 @@ iframe[name="razorpay-checkout"],
 .otp-check-path { stroke-dasharray: 48; stroke-dashoffset: 48; animation: otp-check-draw 0.4s ease-out 0.3s forwards; }
 .otp-fade-up { animation: otp-fade-up 0.35s ease-out 0.35s both; }
 .otp-box-verified { transition-delay: calc(var(--i) * 45ms); }
+
+@keyframes splashbar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}

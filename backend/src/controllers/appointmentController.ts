@@ -407,40 +407,69 @@ export class AppointmentController {
     }
   }
 
-  public static async addFeedback(req: Request, res: Response) {
+  public static async addFeedback(req: AuthRequest, res: Response) {
     try {
       const { appointmentId, rating, feedbackText } = req.body;
       if (!appointmentId || !rating || !feedbackText) {
         return res.status(400).json({ message: 'Missing rating details.' });
       }
+      if (!mongoose.isValidObjectId(appointmentId)) {
+        return res.status(400).json({ message: 'Invalid appointment id.' });
+      }
+      const ratingNum = Number(rating);
+      if (!Number.isInteger(ratingNum) || ratingNum < 1 || ratingNum > 5) {
+        return res.status(400).json({ message: 'Rating must be between 1 and 5.' });
+      }
 
-      const appt = await Appointment.findById(appointmentId);
+      // Only the patient who attended may rate, and only once the consultation is completed.
+      const appt = await Appointment.findOne({ _id: appointmentId, userId: req.user?.id }).select('_id status').lean();
       if (!appt) return res.status(404).json({ message: 'Appointment not found.' });
+      if (appt.status !== 'completed') {
+        return res.status(400).json({ message: 'Feedback can be left only after the consultation is completed.' });
+      }
+
+      if (await Feedback.exists({ appointmentId })) {
+        return res.status(409).json({ message: 'Feedback has already been submitted for this appointment.' });
+      }
 
       const feedback = new Feedback({
         appointmentId,
-        rating,
-        feedbackText
+        rating: ratingNum,
+        feedbackText: String(feedbackText).slice(0, 2000)
       });
-      await feedback.save();
+      try {
+        await feedback.save();
+      } catch (e: any) {
+        if (e?.code === 11000) {
+          return res.status(409).json({ message: 'Feedback has already been submitted for this appointment.' });
+        }
+        throw e;
+      }
 
       res.status(201).json(feedback);
     } catch (err: any) {
-      res.status(500).json({ message: err.message || 'Error saving feedback.' });
+      res.status(500).json({ message: 'Error saving feedback.' });
     }
   }
 
   public static async getDoctorFeedback(req: Request, res: Response) {
     try {
       const { doctorId } = req.params;
-      const appointments = await Appointment.find({ doctorId });
+      // Public to patients: return only the rating, comment and date. The appointment itself
+      // (diagnosis, medicines, prescription, patient name) belongs to another patient.
+      const appointments = await Appointment.find({ doctorId }).select('_id').lean();
       const appointmentIds = appointments.map(a => a._id);
       const feedbacks = await Feedback.find({ appointmentId: { $in: appointmentIds } })
-        .populate({
-          path: 'appointmentId',
-          populate: { path: 'userId', select: 'name' }
-        });
-      res.json(feedbacks);
+        .select('rating feedbackText createdAt')
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .lean();
+      res.json(feedbacks.map((f: any) => ({
+        _id: f._id,
+        rating: f.rating,
+        feedbackText: f.feedbackText,
+        createdAt: f.createdAt
+      })));
     } catch (err) {
       res.status(500).json({ message: 'Error fetching doctor feedback.' });
     }

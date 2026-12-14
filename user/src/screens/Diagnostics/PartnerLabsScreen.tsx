@@ -44,12 +44,12 @@ export const PartnerLabsScreen: React.FC<PartnerLabsScreenProps> = ({ testId, te
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div>
-          <span className="text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">{t('diagnosticCenterSelect', 'Select Center')}</span>
+          <span className="text-[11px] font-bold text-slate-400">{t('diagnosticCenterSelect', 'Select Center')}</span>
           <h2 className="text-2xl font-bold text-slate-800 leading-none mt-1">{testName}</h2>
         </div>
       </div>
 
-      <div className="mb-6 bg-gradient-to-r from-rose-50 to-orange-50 border border-rose-200/80 rounded-2xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div className="mb-6 bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 rounded-2xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
             <Building2 className="w-4 h-4" />
@@ -93,7 +93,7 @@ export const PartnerLabsScreen: React.FC<PartnerLabsScreenProps> = ({ testId, te
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex items-center gap-4">
                     <div className="h-12 w-12 rounded-xl bg-slate-100 overflow-hidden border border-slate-200 flex shrink-0 items-center justify-center">
-                      {lab.logo ? <img src={lab.logo} alt={lab.name} className="h-full w-full object-cover" /> : <Building2 className="h-6 w-6 text-slate-400" />}
+                      {lab.logo ? <img src={lab.logo} alt={lab.name} loading="lazy" className="h-full w-full object-cover" /> : <Building2 className="h-6 w-6 text-slate-400" />}
                     </div>
                     <div>
                       <h4 className="font-bold text-slate-800 text-lg flex items-center gap-2">
@@ -106,17 +106,17 @@ export const PartnerLabsScreen: React.FC<PartnerLabsScreenProps> = ({ testId, te
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">{t('common.price', 'Price')}</span>
-                    <span className="text-xl font-black text-slate-800">₹{labTest.price}</span>
+                    <span className="text-xs font-bold text-slate-400 block mb-1">{t('common.price', 'Price')}</span>
+                    <span className="text-xl font-semibold text-slate-800">₹{labTest.price}</span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-1 rounded-lg">
+                  <div className="flex items-center gap-1 text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-1 rounded-lg">
                     <Clock className="h-3 w-3" /> {t('reportsIn', 'Reports in')} {labTest.turnaroundTimeHours} hrs
                   </div>
                   {lab.isHomeCollectionAvailable && (
-                    <div className="text-[10px] font-bold text-green-700 bg-green-50 border border-green-200 px-2 py-1 rounded-lg">
+                    <div className="text-[11px] font-bold text-green-700 bg-green-50 border border-green-200 px-2 py-1 rounded-lg">
                       {t('homeCollectionAvailable', 'Home Collection Available')}
                     </div>
                   )}
@@ -124,14 +124,14 @@ export const PartnerLabsScreen: React.FC<PartnerLabsScreenProps> = ({ testId, te
 
                 {labTest.preparationInstructions && (
                   <div className="bg-orange-50 border border-orange-100 p-3 rounded-xl mb-4">
-                    <span className="text-[10px] font-bold text-orange-600 uppercase block mb-1">{t('prepNote', 'Preparation Note')}</span>
+                    <span className="text-[11px] font-bold text-orange-600 uppercase block mb-1">{t('prepNote', 'Preparation Note')}</span>
                     <p className="text-xs text-orange-800">{labTest.preparationInstructions}</p>
                   </div>
                 )}
 
                 <button 
                   onClick={() => onSelectLab(lab, labTest.price, labTest._id)}
-                  className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm transition-all text-sm"
+                  className="w-full py-3.5 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl shadow-sm transition-all text-sm"
                 >
                   {t('selectCenter', 'Select this Center')}
                 </button>

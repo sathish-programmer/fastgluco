@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ExternalLink, BookOpen, ChevronRight, Sparkles } from 'lucide-react';
+import { ExternalLink, BookOpen, ChevronRight, Library, Brain, HeartPulse, Salad } from 'lucide-react';
 
 export interface BookItem {
   id: string;
@@ -226,23 +226,23 @@ export const BooksShowcaseSection: React.FC<BooksShowcaseSectionProps> = ({
   const [selectedSub, setSelectedSub] = useState<string>(defaultSubcategory);
 
   const subcategories = [
-    ...(showAllOption ? [{ id: 'All', label: 'All Books', icon: '📚', count: CURATED_BOOKS.length }] : []),
+    ...(showAllOption ? [{ id: 'All', label: 'All Books', icon: Library, count: CURATED_BOOKS.length }] : []),
     {
       id: 'Books for elderly memory',
       label: '1. Books for elderly memory',
-      icon: '🧠',
+      icon: Brain,
       count: CURATED_BOOKS.filter(b => b.subcategory === 'Books for elderly memory').length
     },
     {
       id: 'Books for women health',
       label: '2. Books for women health',
-      icon: '🌸',
+      icon: HeartPulse,
       count: CURATED_BOOKS.filter(b => b.subcategory === 'Books for women health').length
     },
     {
       id: 'Books on natural antioxidant food',
       label: '3. Books on natural antioxidant food',
-      icon: '🥗',
+      icon: Salad,
       count: CURATED_BOOKS.filter(b => b.subcategory === 'Books on natural antioxidant food').length
     }
   ];
@@ -256,23 +256,18 @@ export const BooksShowcaseSection: React.FC<BooksShowcaseSectionProps> = ({
   };
 
   return (
-    <div className={`bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 shadow-xs transition-all ${className}`}>
+    <div className={`bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] transition-all ${className}`}>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3.5 border-b border-slate-100 dark:border-slate-800">
-        <div className="flex items-start gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
             <BookOpen className="h-5 w-5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight tracking-tight">
-                {title}
-              </h4>
-              <span className="bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border border-indigo-200/60 dark:border-indigo-800/60">
-                Books Column
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+          <div className="min-w-0">
+            <h4 className="text-base font-semibold text-slate-900 dark:text-white leading-snug">
+              {title}
+            </h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
               {subtitle}
             </p>
           </div>
@@ -282,32 +277,33 @@ export const BooksShowcaseSection: React.FC<BooksShowcaseSectionProps> = ({
           <button
             type="button"
             onClick={() => onNavigateToShop('Books', selectedSub !== 'All' ? selectedSub : undefined)}
-            className="text-xs font-black text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 flex items-center gap-1 shrink-0 self-start sm:self-auto cursor-pointer hover:underline"
+            className="text-xs font-semibold whitespace-nowrap text-primary dark:text-blue-400 hover:text-primary-dark flex items-center gap-0.5 shrink-0 mt-1 cursor-pointer"
           >
             <span>View All in Shop</span>
-            <ChevronRight className="h-3.5 w-3.5" />
+            <ChevronRight className="h-4 w-4" />
           </button>
         )}
       </div>
 
       {/* 3 Sub-Columns / Collections Filter Pills */}
-      <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-none">
+      <div className="flex gap-2 overflow-x-auto pb-1 mb-2 -mx-1 px-1 scrollbar-none">
         {subcategories.map(tab => {
           const isActive = selectedSub === tab.id;
+          const TabIcon = tab.icon;
           return (
             <button
               key={tab.id}
               onClick={() => setSelectedSub(tab.id)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black border transition-all duration-200 whitespace-nowrap cursor-pointer ${
+              className={`flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 border-indigo-600 text-white shadow-sm shadow-indigo-600/25 scale-[1.02]'
-                  : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-300 hover:bg-white dark:hover:bg-slate-900'
+                  ? 'bg-primary border-primary text-white'
+                  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
               }`}
             >
-              <span>{tab.icon}</span>
+              <TabIcon className="h-3.5 w-3.5 shrink-0" />
               <span>{tab.label}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                isActive ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+              <span className={`text-[11px] px-1.5 rounded-full font-semibold ${
+                isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
               }`}>
                 {tab.count}
               </span>
@@ -316,84 +312,83 @@ export const BooksShowcaseSection: React.FC<BooksShowcaseSectionProps> = ({
         })}
       </div>
 
-      {/* Books Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      {/* Books List */}
+      <div className="divide-y divide-slate-100 dark:divide-slate-800">
         {displayedBooks.map((book) => {
-          const subIcon = book.subcategory.includes('elderly') ? '🧠' : book.subcategory.includes('women') ? '🌸' : '🥗';
+          const SubIcon = book.subcategory.includes('elderly') ? Brain : book.subcategory.includes('women') ? HeartPulse : Salad;
+          const subTone = book.subcategory.includes('elderly')
+            ? 'bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300'
+            : book.subcategory.includes('women')
+              ? 'bg-pink-50 text-pink-700 dark:bg-pink-500/15 dark:text-pink-300'
+              : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300';
           const subLabel = book.subcategory.replace('Books for ', '').replace('Books on ', '');
 
           return (
             <div
               key={book.id}
-              className="group bg-slate-50/70 dark:bg-slate-950/60 hover:bg-white dark:hover:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-300 dark:hover:border-indigo-500/40 rounded-2xl p-3.5 transition-all flex flex-col justify-between shadow-2xs hover:shadow-md"
+              className="group py-3 flex gap-3"
             >
-              <div className="space-y-2.5">
-                {/* Book Cover Image */}
-                <div className="relative aspect-[3/4] w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-center p-3 overflow-hidden shadow-2xs">
-                  <img
-                    src={book.image}
-                    alt={book.name}
-                    className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-sm"
-                    loading="lazy"
-                  />
-                  <span className="absolute top-2 left-2 bg-slate-950/90 text-amber-400 text-[8.5px] font-black px-2 py-0.5 rounded-full backdrop-blur-xs flex items-center gap-1 border border-amber-400/20 shadow-xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                    Amazon Verified
-                  </span>
-                  {book.discountPercent > 0 && (
-                    <span className="absolute top-2 right-2 bg-gradient-to-r from-rose-500 to-amber-500 text-white text-[8px] font-black px-2 py-0.5 rounded-full shadow-2xs">
-                      {book.discountPercent}% OFF
-                    </span>
-                  )}
-                </div>
-
-                {/* Subcategory & Author */}
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[9px] font-black tracking-widest uppercase text-slate-400 dark:text-slate-500">
-                      {book.brand}
-                    </span>
-                    <span className="text-[8.5px] font-black px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/50 truncate max-w-[150px]">
-                      {subIcon} {subLabel}
-                    </span>
-                  </div>
-
-                  {/* Book Title */}
-                  <h5 className="text-xs font-extrabold text-slate-900 dark:text-white line-clamp-2 leading-snug min-h-[2.2rem] group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                    {book.name}
-                  </h5>
-
-                  {/* Highlight */}
-                  {book.highlight && (
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1 italic flex items-center gap-1">
-                      <Sparkles className="h-2.5 w-2.5 text-amber-500 shrink-0" />
-                      <span>{book.highlight}</span>
-                    </p>
-                  )}
-                </div>
+              {/* Book Cover Image */}
+              <div className="relative h-[88px] w-16 shrink-0 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 flex items-center justify-center p-1 overflow-hidden">
+                <img
+                  src={book.image}
+                  alt={book.name}
+                  className="max-h-full max-w-full object-contain"
+                  loading="lazy"
+                />
               </div>
 
-              {/* Price & Buy Action */}
-              <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 mt-2.5 flex items-center justify-between gap-2">
-                <div className="flex items-baseline gap-1">
-                  <span className="text-sm font-black text-slate-900 dark:text-white">
-                    ₹{book.price}
+              <div className="flex-1 min-w-0 flex flex-col">
+                {/* Subcategory & Author */}
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full truncate max-w-[60%] ${subTone}`}>
+                    <SubIcon className="h-3 w-3 shrink-0" />
+                    <span className="truncate">{subLabel}</span>
                   </span>
-                  {book.regularPrice > book.price && (
-                    <span className="text-[10px] text-slate-400 line-through font-medium">
-                      ₹{book.regularPrice}
-                    </span>
-                  )}
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    {book.brand}
+                  </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleOpenAmazon(book.buyUrl)}
-                  className="px-3 py-1.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-[11px] rounded-xl shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95"
-                >
-                  <span>Amazon</span>
-                  <ExternalLink className="h-3 w-3 stroke-[2.5]" />
-                </button>
+                {/* Book Title */}
+                <h5 className="text-sm font-medium text-slate-900 dark:text-white line-clamp-2 leading-snug mt-1">
+                  {book.name}
+                </h5>
+
+                {/* Highlight */}
+                {book.highlight && (
+                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+                    {book.highlight}
+                  </p>
+                )}
+
+                {/* Price & Buy Action */}
+                <div className="mt-auto pt-1.5 flex items-center justify-between gap-2">
+                  <div className="flex items-baseline gap-1.5 min-w-0 flex-wrap">
+                    <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                      ₹{book.price}
+                    </span>
+                    {book.regularPrice > book.price && (
+                      <span className="text-[11px] text-slate-400 line-through">
+                        ₹{book.regularPrice}
+                      </span>
+                    )}
+                    {book.discountPercent > 0 && (
+                      <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                        {book.discountPercent}% OFF
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenAmazon(book.buyUrl)}
+                    className="h-8 px-3 bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-amber-200/80 dark:border-amber-500/25 text-amber-800 dark:text-amber-300 font-semibold text-xs whitespace-nowrap rounded-full transition-colors flex items-center gap-1 shrink-0 cursor-pointer active:scale-95"
+                  >
+                    <span>Amazon</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </button>
+                </div>
               </div>
             </div>
           );
@@ -402,14 +397,14 @@ export const BooksShowcaseSection: React.FC<BooksShowcaseSectionProps> = ({
 
       {/* Footer Banner */}
       {onNavigateToShop && (
-        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-          <span className="font-medium text-[11px]">
+        <div className="mt-2 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs leading-relaxed">
             Affiliate verified literature with authentic ISBN & publisher references.
           </span>
           <button
             type="button"
             onClick={() => onNavigateToShop('Books', selectedSub !== 'All' ? selectedSub : undefined)}
-            className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+            className="w-full h-10 rounded-xl text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
           >
             Explore in MitoReboot Shop →
           </button>

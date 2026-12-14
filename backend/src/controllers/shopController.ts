@@ -21,6 +21,7 @@ import { InvoiceService } from '../services/invoiceService';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { resolveAmazonProductMetadata, extractAsin } from '../services/amazonScraperService';
 import { safeCompareHex } from '../utils/safeCompare';
+import { claimCouponRedemption } from '../utils/couponClaim';
 
 
 // Predefined categories
@@ -902,9 +903,10 @@ export const createOrder = async (req: Request, res: Response) => {
         } else {
           couponDiscountAmount = coupon.discountValue;
         }
-        // Increment coupon redemption
-        coupon.redemptionsCount = (coupon.redemptionsCount || 0) + 1;
-        await coupon.save();
+        // Use one redemption atomically, so parallel orders can't go past maxRedemptions
+        if (!(await claimCouponRedemption(coupon.code))) {
+          return res.status(400).json({ message: 'This coupon has reached its redemption limit.' });
+        }
       } else {
         return res.status(400).json({ message: 'Invalid or expired coupon code.' });
       }
@@ -1078,6 +1080,86 @@ export const createOrder = async (req: Request, res: Response) => {
   }
 };
 
+
+/**
+ * Confirm a paid shop order exactly once: mark it completed, assign/submit it to the vendor, then
+ * email and push the customer. Called by verify-payment and by the Razorpay webhook (payment.captured),
+ * whichever arrives first; the other gets alreadyFulfilled.
+ */
+export const fulfillPaidShopOrder = async (
+  orderObjectId: any,
+  razorpay_payment_id: string,
+  razorpay_signature?: string
+): Promise<{ order: any; alreadyFulfilled: boolean }> => {
+    // Idempotency: already-paid orders return success without re-processing.
+    let order: any = await ShopOrder.findById(orderObjectId);
+    if (!order) throw new Error('Order not found');
+    if (order.status === 'completed') return { order, alreadyFulfilled: true };
+
+    // Atomically claim the pending -> completed transition so concurrent verify calls
+    // cannot both run the fulfilment side effects below.
+    // The payment id is saved in the same atomic step, so a completed order always has it.
+    const previousStatus = order.status;
+    const claimed = await ShopOrder.findOneAndUpdate(
+      { _id: order._id, status: { $ne: 'completed' } },
+      { $set: { status: 'completed', razorpayPaymentId: razorpay_payment_id, ...(razorpay_signature ? { razorpaySignature: razorpay_signature } : {}) } },
+      { new: true }
+    );
+    if (!claimed) {
+      return { order: await ShopOrder.findById(order._id), alreadyFulfilled: true };
+    }
+    order = claimed;
+
+    order.status = 'completed';
+    order.razorpayPaymentId = razorpay_payment_id;
+    if (razorpay_signature) order.razorpaySignature = razorpay_signature;
+
+    // Ensure vendorOrderId exists
+    if (!order.vendorOrderId) {
+      const orderHex = order._id.toString().slice(-8).toUpperCase();
+      order.vendorOrderId = `MR-${orderHex}-${Math.floor(1000 + Math.random() * 9000)}`;
+    }
+    
+    // Add to timeline
+    order.orderTimeline = order.orderTimeline || [];
+    order.orderTimeline.push({
+      status: 'placed',
+      timestamp: new Date(),
+      comment: 'Payment verified, order confirmed'
+    });
+
+    try {
+      await order.save();
+    } catch (saveErr) {
+      // Undo the claim so the client's retry runs the full confirmation flow again
+      await ShopOrder.updateOne({ _id: order._id }, { $set: { status: previousStatus } }).catch(() => {});
+      throw saveErr;
+    }
+
+    // Auto-assign and submit to Vendor if order contains vendor items (e.g. Arivu Foods)
+    // Run this BEFORE sending the email so vendorOrderId is fully populated & synced
+    await autoAssignAndSubmitVendorOrder(order);
+
+    // Trigger confirmation email
+    const { EmailService } = require('../services/emailService');
+    EmailService.sendOrderEmail('placed', order._id.toString()).catch(console.error);
+
+    // Trigger FCM Push Notification
+    const displayId = order.vendorOrderId || order._id.toString().slice(-6).toUpperCase();
+    FCMService.sendNotificationToUser(order.userId.toString(), {
+      title: 'Order Payment Confirmed',
+      body: `Payment verified for order #${displayId}. Your order is confirmed!`,
+      type: 'OrderPaid',
+      data: {
+        route: 'Shop Orders',
+        orderId: order._id.toString(),
+        vendorOrderId: order.vendorOrderId || ''
+      }
+    }).catch(console.error);
+
+    return { order, alreadyFulfilled: false };
+};
+
 export const verifyPayment = async (req: Request, res: Response) => {
   try {
     const razorpay_order_id = req.body.razorpay_order_id || req.body.razorpayOrderId;
@@ -1129,82 +1211,8 @@ export const verifyPayment = async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'Payment does not match this order' });
     }
 
-    // Idempotency: already-paid orders return success without re-processing.
-    if (order.status === 'completed') {
-      return res.json({
-        message: 'Payment verified successfully',
-        order,
-        vendorOrderId: order.vendorOrderId,
-        displayOrderId: order.vendorOrderId || order._id
-      });
-    }
-
-    // Atomically claim the pending -> completed transition so concurrent verify calls
-    // cannot both run the fulfilment side effects below.
-    // The payment id is saved in the same atomic step, so a completed order always has it.
-    const previousStatus = order.status;
-    const claimed = await ShopOrder.findOneAndUpdate(
-      { _id: order._id, status: { $ne: 'completed' } },
-      { $set: { status: 'completed', razorpayPaymentId: razorpay_payment_id, razorpaySignature: razorpay_signature } },
-      { new: true }
-    );
-    if (!claimed) {
-      const current = await ShopOrder.findById(order._id);
-      return res.json({
-        message: 'Payment verified successfully',
-        order: current,
-        vendorOrderId: current?.vendorOrderId,
-        displayOrderId: current?.vendorOrderId || current?._id
-      });
-    }
-    order = claimed;
-
-    order.status = 'completed';
-    order.razorpayPaymentId = razorpay_payment_id;
-    order.razorpaySignature = razorpay_signature;
-
-    // Ensure vendorOrderId exists
-    if (!order.vendorOrderId) {
-      const orderHex = order._id.toString().slice(-8).toUpperCase();
-      order.vendorOrderId = `MR-${orderHex}-${Math.floor(1000 + Math.random() * 9000)}`;
-    }
-    
-    // Add to timeline
-    order.orderTimeline = order.orderTimeline || [];
-    order.orderTimeline.push({
-      status: 'placed',
-      timestamp: new Date(),
-      comment: 'Payment verified, order confirmed'
-    });
-
-    try {
-      await order.save();
-    } catch (saveErr) {
-      // Undo the claim so the client's retry runs the full confirmation flow again
-      await ShopOrder.updateOne({ _id: order._id }, { $set: { status: previousStatus } }).catch(() => {});
-      throw saveErr;
-    }
-
-    // Auto-assign and submit to Vendor if order contains vendor items (e.g. Arivu Foods)
-    // Run this BEFORE sending the email so vendorOrderId is fully populated & synced
-    await autoAssignAndSubmitVendorOrder(order);
-
-    // Trigger confirmation email
-    const { EmailService } = require('../services/emailService');
-    EmailService.sendOrderEmail('placed', order._id.toString()).catch(console.error);
-
-    // Trigger FCM Push Notification
-    const displayId = order.vendorOrderId || order._id.toString().slice(-6).toUpperCase();
-    FCMService.sendNotificationToUser(order.userId.toString(), {
-      title: 'Order Payment Confirmed',
-      body: `Payment verified for order #${displayId}. Your order is confirmed!`,
-      type: 'OrderPaid',
-      data: {
-        route: 'Shop Orders',
-        orderId: order._id.toString(),
-        vendorOrderId: order.vendorOrderId || ''
-      }
-    }).catch(console.error);
+    const fulfilled = await fulfillPaidShopOrder(order._id, razorpay_payment_id, razorpay_signature);
+    order = fulfilled.order;
 
     res.json({
       message: 'Payment verified successfully',

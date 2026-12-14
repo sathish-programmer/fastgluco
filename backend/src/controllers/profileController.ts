@@ -4,6 +4,8 @@ import { User } from '../models/User';
 import { AuthController } from './authController';
 import { LibreSyncService } from '../services/libreSyncService';
 import { EmailService } from '../services/emailService';
+import { encryptSecret, decryptSecret } from '../utils/secretBox';
+import { pickProfileEdits } from '../utils/profileEditFields';
 
 export class ProfileController {
   /**
@@ -12,7 +14,7 @@ export class ProfileController {
   public static async getProfile(req: AuthRequest, res: Response) {
     try {
       const userId = req.user?.id;
-      const user = await User.findById(userId).select('-passwordHash');
+      const user = await User.findById(userId).select('-passwordHash -librePassword');
 
       if (!user) {
         return res.status(404).json({ message: 'User profile not found.' });
@@ -47,6 +49,10 @@ export class ProfileController {
 
       // Update fields if provided
       if (name !== undefined) user.name = name;
+      // Email and mobile number are login identities and are not verified here, so a change is not
+      // applied directly: it is queued in pendingProfileEdits for the admin approval workflow
+      // (GET/POST /admin/profile-edits). Re-sending the current value is a no-op.
+      const identityEdits: Record<string, string> = {};
       if (email !== undefined) {
         const cleanEmail = String(email || '').toLowerCase().trim();
         if (cleanEmail && cleanEmail !== (user.email || '').toLowerCase().trim()) {
@@ -57,21 +63,28 @@ export class ProfileController {
           if (emailOwner) {
             return res.status(409).json({ message: 'This email address is already registered to another account.' });
           }
+          identityEdits.email = cleanEmail;
         }
-        user.email = cleanEmail;
       }
       if (mobile !== undefined) user.mobile = mobile;
-      if (mobileNumber !== undefined) {
-        const cleanPhone = mobileNumber.replace(/[\s\-\(\)]/g, '');
-        if (!/^\+[1-9]\d{1,14}$/.test(cleanPhone)) {
-          return res.status(400).json({ message: 'Invalid mobile number format. Must be E.164 (e.g., +919876543210).' });
+      if (mobileNumber !== undefined && mobileNumber !== null && String(mobileNumber).trim() !== '') {
+        const cleanPhone = String(mobileNumber).replace(/[\s\-\(\)]/g, '');
+        if (cleanPhone !== (user.mobileNumber || '')) {
+          if (!/^\+[1-9]\d{1,14}$/.test(cleanPhone)) {
+            return res.status(400).json({ message: 'Invalid mobile number format. Must be E.164 (e.g., +919876543210).' });
+          }
+          const existing = await User.findOne({ mobileNumber: cleanPhone, _id: { $ne: userId } });
+          if (existing) {
+            return res.status(409).json({ message: 'This mobile number is already registered to another account.' });
+          }
+          identityEdits.mobileNumber = cleanPhone;
         }
-        
-        const existing = await User.findOne({ mobileNumber: cleanPhone, _id: { $ne: userId } });
-        if (existing) {
-          return res.status(409).json({ message: 'This mobile number is already registered to another account.' });
-        }
-        user.mobileNumber = cleanPhone;
+      }
+      if (Object.keys(identityEdits).length > 0) {
+        const existingPending =
+          user.pendingProfileEdits && typeof user.pendingProfileEdits === 'object' ? pickProfileEdits(user.pendingProfileEdits) : {};
+        user.pendingProfileEdits = { ...existingPending, ...identityEdits };
+        user.markModified('pendingProfileEdits');
       }
       if (gender !== undefined) user.gender = gender;
       if (age !== undefined) user.age = age;
@@ -117,7 +130,9 @@ export class ProfileController {
       }
 
       if (libreEmail !== undefined) user.libreEmail = libreEmail;
-      if (librePassword !== undefined) user.librePassword = librePassword;
+      // Empty means "keep the saved password" (the app never receives the saved one back)
+      const newLibrePassword = typeof librePassword === 'string' && librePassword.trim() ? librePassword : undefined;
+      if (newLibrePassword) user.librePassword = encryptSecret(newLibrePassword);
       if (libreRegion !== undefined) user.libreRegion = libreRegion;
       if (libreActive !== undefined) user.libreActive = libreActive;
 
@@ -125,7 +140,7 @@ export class ProfileController {
       if (user.libreActive && user.libreEmail && user.librePassword) {
         const isValid = await LibreSyncService.verifyCredentials(
           user.libreEmail,
-          user.librePassword,
+          decryptSecret(user.librePassword),
           user.libreRegion || 'ap'
         );
         if (!isValid) {
@@ -154,10 +169,14 @@ export class ProfileController {
         });
       }
 
-      const updatedUser = await User.findById(userId).select('-passwordHash');
+      const updatedUser = await User.findById(userId).select('-passwordHash -librePassword');
 
+      const identityPending = Object.keys(identityEdits).length > 0;
       return res.status(200).json({
-        message: 'Profile updated successfully.',
+        message: identityPending
+          ? 'Profile updated. Your email / mobile number change was submitted for review.'
+          : 'Profile updated successfully.',
+        identityChangePending: identityPending,
         user: updatedUser
       });
     } catch (error: any) {
@@ -174,7 +193,10 @@ export class ProfileController {
   public static async requestProfileEdit(req: AuthRequest, res: Response) {
     try {
       const userId = req.user?.id;
-      const edits = req.body;
+      const edits = pickProfileEdits(req.body);
+      if (Object.keys(edits).length === 0) {
+        return res.status(400).json({ message: 'No editable profile fields were provided.' });
+      }
 
       const user = await User.findById(userId);
       if (!user) {
@@ -183,7 +205,7 @@ export class ProfileController {
 
       // Check for mobile uniqueness if mobile is changing
       if (edits.mobileNumber !== undefined && edits.mobileNumber !== user.mobileNumber) {
-        const cleanPhone = edits.mobileNumber.replace(/[\s\-\(\)]/g, '');
+        const cleanPhone = String(edits.mobileNumber).replace(/[\s\-\(\)]/g, '');
         if (!/^\+[1-9]\d{1,14}$/.test(cleanPhone)) {
           return res.status(400).json({ message: 'Invalid mobile number format.' });
         }
@@ -198,7 +220,7 @@ export class ProfileController {
       user.pendingProfileEdits = edits;
       await user.save();
 
-      const updatedUser = await User.findById(userId).select('-passwordHash');
+      const updatedUser = await User.findById(userId).select('-passwordHash -librePassword');
 
       return res.status(200).json({
         message: 'Profile edits submitted for review.',

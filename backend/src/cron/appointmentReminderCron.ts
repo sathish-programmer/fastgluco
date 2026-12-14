@@ -1,6 +1,7 @@
 import { Appointment } from '../models/Appointment';
 import { EmailService } from '../services/emailService';
 import { FCMService } from '../services/fcmService';
+import { toIst } from './cronUtils';
 
 export class AppointmentReminderCron {
   /**
@@ -21,17 +22,21 @@ export class AppointmentReminderCron {
       ];
 
       for (const config of reminderConfigs) {
-        const targetTime = new Date(now.getTime() + config.minutes * 60 * 1000);
-
-        // Format target date as YYYY-MM-DD for the appointment date field
+        // Appointment date/time are stored as IST wall-clock strings, but the server runs in UTC.
+        // Build the IST strings explicitly, and also look one minute back so a cron tick that ran
+        // late (node-cron "missed execution") doesn't skip a reminder; the reminders flag prevents repeats.
         const pad = (n: number) => String(n).padStart(2, '0');
-        const targetDateStr = `${targetTime.getFullYear()}-${pad(targetTime.getMonth() + 1)}-${pad(targetTime.getDate())}`;
-        const targetTimeStr = `${pad(targetTime.getHours())}:${pad(targetTime.getMinutes())}`;
+        const slots = [0, 1].map((minutesBack) => {
+          const ist = toIst(new Date(now.getTime() + (config.minutes - minutesBack) * 60 * 1000));
+          return {
+            date: `${ist.getUTCFullYear()}-${pad(ist.getUTCMonth() + 1)}-${pad(ist.getUTCDate())}`,
+            time: `${pad(ist.getUTCHours())}:${pad(ist.getUTCMinutes())}`
+          };
+        });
 
         const appointments = await Appointment.find({
           status: 'confirmed',
-          date: targetDateStr,
-          time: targetTimeStr,
+          $or: slots.map((slot) => ({ date: slot.date, time: slot.time })),
           [`reminders.${config.key}`]: { $ne: true } // skip if already sent
         })
           .populate('userId', 'name email')

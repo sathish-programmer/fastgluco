@@ -10,9 +10,11 @@ import {
 export interface NotificationsViewProps {
   apiUrl: string;
   token: string | null;
+  /** Broadcasting to all users is Admin/SuperAdmin only; Editors must name a recipient. */
+  canBroadcast?: boolean;
 }
 
-export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, token }) => {
+export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, token, canBroadcast = true }) => {
   // Push notifications form state
   const [pushForm, setPushForm] = useState({
     userId: '',
@@ -46,6 +48,14 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, to
   const handleSendPush = async (e: React.FormEvent) => {
     e.preventDefault();
     if (sendingPush) return;
+    if (!pushForm.userId.trim() && !canBroadcast) {
+      setPushStatus({ text: 'Only an Admin can send to all users. Enter a recipient.', ok: false });
+      return;
+    }
+    if (!pushForm.userId.trim()) {
+      const when = pushForm.scheduledFor ? `scheduled for ${new Date(pushForm.scheduledFor).toLocaleString()}` : 'sent immediately';
+      if (!window.confirm(`Send this to ALL users?\n\nNo recipient is set, so this push notification will be ${when} to every user with the app installed.\n\nTitle: ${pushForm.title}`)) return;
+    }
     setPushStatus(null);
     setSendingPush(true);
     try {
@@ -88,6 +98,13 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, to
   const handleSendManualEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     if (sendingEmail) return;
+    if (!emailForm.userId.trim() && !canBroadcast) {
+      setEmailStatus({ text: 'Only an Admin can send to all users. Enter a recipient.', ok: false });
+      return;
+    }
+    if (!emailForm.userId.trim()) {
+      if (!window.confirm(`Send this to ALL users?\n\nNo recipient is set, so this email will be sent to every registered user.\n\nSubject: ${emailForm.title}`)) return;
+    }
     setEmailStatus(null);
     setSendingEmail(true);
     try {

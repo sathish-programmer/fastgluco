@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { Eye, Smile, Bone, Heart, Brain, Activity, Sparkles, Check } from 'lucide-react';
-import { Card, SectionTitle, ScoreBadge, TalkToDoctorCard, ConditionSaveButton, ConditionHistoryModal } from './shared/ConditionUI';
+import { Eye, Smile, Bone, Heart, Brain, Activity, Hourglass, ListChecks, Check, AlertTriangle } from 'lucide-react';
+import { Card, SectionTitle, ScoreBadge, TalkToDoctorCard, ConditionSaveButton, ConditionHistoryModal, pctColor } from './shared/ConditionUI';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { HabitsService, type HabitLog } from '../services/habitsService';
@@ -17,9 +17,9 @@ interface CategoryMeta {
 const CATEGORY_META: Record<string, CategoryMeta> = {
   eyes: { labelKey: 'protocols.eyes', defaultLabel: 'Eyes', icon: Eye, color: '#3B82F6' },
   dental: { labelKey: 'protocols.dental', defaultLabel: 'Dental', icon: Smile, color: '#F59E0B' },
-  bone: { labelKey: 'protocols.bone', defaultLabel: 'Bone', icon: Bone, color: '#94A3B8' },
-  cardiac: { labelKey: 'protocols.cardiac', defaultLabel: 'Cardiac', icon: Heart, color: '#EC4899' },
-  brain: { labelKey: 'protocols.brain', defaultLabel: 'Brain', icon: Brain, color: '#8B5CF6' },
+  bone: { labelKey: 'protocols.bone', defaultLabel: 'Bone', icon: Bone, color: '#64748B' },
+  cardiac: { labelKey: 'protocols.cardiac', defaultLabel: 'Cardiac', icon: Heart, color: '#F43F5E' },
+  brain: { labelKey: 'protocols.brain', defaultLabel: 'Brain', icon: Brain, color: '#14B8A6' },
   metabolic: { labelKey: 'protocols.metabolic', defaultLabel: 'Metabolic', icon: Activity, color: '#10B981' }
 };
 
@@ -382,30 +382,41 @@ export const AgeingModule: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-3xl p-6 text-white shadow-xl">
-        <div className="flex items-center gap-2 mb-1.5">
-          <Sparkles className="h-5 w-5 text-amber-300" />
-          <span className="text-xs font-black uppercase tracking-widest text-blue-100">{t('protocols.longevityProtocol', 'Longevity Protocol')}</span>
+    <div className="space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none">
+        <div className="flex items-start gap-3">
+          <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300 flex items-center justify-center shrink-0">
+            <Hourglass className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="inline-flex items-center rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[11px] font-medium px-2 py-0.5 mb-1">
+              {t('protocols.longevityProtocol', 'Longevity Protocol')}
+            </span>
+            <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100 leading-tight">{t('protocols.healthyAgeingTitle', 'Healthy Ageing & Longevity')}</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed max-w-xl">
+              {t('protocols.healthyAgeingSubtitle', 'Decade-specific organ defense and foundational cellular longevity habits.')}
+            </p>
+          </div>
         </div>
-        <h1 className="text-xl font-black tracking-tight text-white">{t('protocols.healthyAgeingTitle', 'Healthy Ageing & Longevity')}</h1>
-        <p className="text-xs text-blue-100/90 mt-1 leading-relaxed max-w-xl">
-          {t('protocols.healthyAgeingSubtitle', 'Decade-specific organ defense and foundational cellular longevity habits.')}
-        </p>
 
-        <div className="mt-4 pt-4 border-t border-white/20 flex items-center justify-between">
-          <span className="text-xs font-bold text-blue-100">{t('protocols.overallLongevityScore', 'Overall Longevity Score:')}</span>
-          <span className="text-lg font-black bg-white/20 px-3.5 py-1 rounded-xl backdrop-blur-md">
-            {overallScore}%
-          </span>
+        <div className="mt-4 rounded-2xl border p-3.5 bg-emerald-50/70 border-emerald-200/80 dark:bg-emerald-500/10 dark:border-emerald-500/25">
+          <div className="flex items-end justify-between gap-3">
+            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">{t('protocols.overallLongevityScore', 'Overall Longevity Score:')}</span>
+            <span className="text-[28px] leading-none font-semibold text-slate-900 dark:text-slate-100">
+              {overallScore}<span className="text-xs font-medium text-slate-500 dark:text-slate-400 ml-0.5">%</span>
+            </span>
+          </div>
+          <div className="mt-3 h-2 rounded-full bg-white/80 dark:bg-slate-800 overflow-hidden">
+            <div className="h-full rounded-full transition-all" style={{ width: `${overallScore}%`, backgroundColor: pctColor(overallScore) }} />
+          </div>
         </div>
       </div>
 
       <div>
-        <span className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
+        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-2">
           {t('protocols.selectDecade', 'Select Your Decade:')}
         </span>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
           {AGE_GROUPS.map(age => (
             <button
               key={age}
@@ -414,10 +425,10 @@ export const AgeingModule: React.FC = () => {
                 setSelectedAge(age);
                 localStorage.setItem('mito_ageing_selected_decade', age);
               }}
-              className={`py-2.5 px-3 rounded-2xl text-xs font-black border transition-all cursor-pointer text-center ${
+              className={`h-9 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-center ${
                 selectedAge === age
-                  ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-600/25 scale-[1.02]'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-blue-300'
+                  ? 'bg-white dark:bg-slate-900 text-primary dark:text-blue-300 shadow-sm'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
               }`}
             >
               {age}
@@ -437,11 +448,14 @@ export const AgeingModule: React.FC = () => {
       />
 
       <Card>
-        <div className="flex items-center justify-between mb-3">
-          <SectionTitle icon={Sparkles}>{t('protocols.foundationalHabits', 'Foundational Longevity Habits')}</SectionTitle>
-          <ScoreBadge pct={foundationalScore} />
+        <div className="flex items-center justify-between gap-3 mb-1">
+          <SectionTitle icon={ListChecks}>{t('protocols.foundationalHabits', 'Foundational Longevity Habits')}</SectionTitle>
+          <div className="mb-3 shrink-0"><ScoreBadge pct={foundationalScore} /></div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-2">
+          <div className="h-full rounded-full transition-all" style={{ width: `${foundationalScore}%`, backgroundColor: pctColor(foundationalScore) }} />
+        </div>
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
           {FOUNDATIONAL_FACTORS.map(factor => {
             const isDone = !!checkedFactors[factor.id];
             return (
@@ -449,17 +463,13 @@ export const AgeingModule: React.FC = () => {
                 key={factor.id}
                 type="button"
                 onClick={() => toggleFactor(factor.id)}
-                className={`p-3 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                  isDone
-                    ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-400 text-emerald-900 dark:text-emerald-200'
-                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300'
-                }`}
+                className="w-full min-h-12 py-2.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer"
               >
-                <span className="text-xs font-bold">{t(factor.labelKey, factor.defaultLabel)}</span>
-                <div className={`h-5 w-5 rounded-lg border flex items-center justify-center shrink-0 ${
-                  isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-700'
+                <span className={`text-sm font-medium leading-snug ${isDone ? 'text-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'}`}>{t(factor.labelKey, factor.defaultLabel)}</span>
+                <div className={`h-6 w-6 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                  isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600'
                 }`}>
-                  {isDone && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                  {isDone && <Check className="h-4 w-4 stroke-[3]" />}
                 </div>
               </button>
             );
@@ -468,11 +478,16 @@ export const AgeingModule: React.FC = () => {
       </Card>
 
       <div className="space-y-3">
-        <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          {t('protocols.decadeOrganDefense', { decade: selectedAge }, `${selectedAge} Decade Organ Defense Factors:`)}
-        </h2>
+        <div>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            {t('protocols.decadeOrganDefense', { decade: selectedAge }, `${selectedAge} Decade Organ Defense Factors:`)}
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {t('protocols.decadeOrganDefenseCaption', 'Tap a habit to mark it done for today')}
+          </p>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {CATEGORY_ORDER.map(catKey => {
             const meta = CATEGORY_META[catKey];
             const data = currentAgeData[catKey];
@@ -482,41 +497,44 @@ export const AgeingModule: React.FC = () => {
 
             return (
               <Card key={catKey} className="relative overflow-hidden">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-3 mb-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="h-8 w-8 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: `${meta.color}20`, color: meta.color }}
+                      className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: `${meta.color}1A`, color: meta.color }}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-5 w-5" />
                     </div>
-                    <span className="text-xs font-black text-slate-900 dark:text-slate-100">{t(meta.labelKey, meta.defaultLabel)}</span>
+                    <span className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{t(meta.labelKey, meta.defaultLabel)}</span>
                   </div>
                   <ScoreBadge pct={score} />
                 </div>
 
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-3 leading-relaxed italic">
-                  ⚠️ {t(data.riskKey, data.defaultRisk)}
-                </p>
+                <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-3">
+                  <div className="h-full rounded-full transition-all" style={{ width: `${score}%`, backgroundColor: pctColor(score) }} />
+                </div>
 
-                <div className="space-y-2">
+                <div className="flex items-start gap-2 rounded-xl border px-3 py-2.5 mb-1 bg-amber-50/70 border-amber-200/80 dark:bg-amber-500/10 dark:border-amber-500/25">
+                  <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300 shrink-0 mt-0.5" />
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {t(data.riskKey, data.defaultRisk)}
+                  </p>
+                </div>
+
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
                   {data.factors.map(f => {
                     const done = !!checkedFactors[f.id];
                     return (
                       <div
                         key={f.id}
                         onClick={() => toggleFactor(f.id)}
-                        className={`p-2.5 rounded-xl border flex items-center justify-between text-xs font-bold cursor-pointer transition-all ${
-                          done
-                            ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
-                            : 'bg-slate-50 dark:bg-slate-950 border-slate-150 dark:border-slate-800/80 text-slate-600 dark:text-slate-400 hover:border-slate-300'
-                        }`}
+                        className="min-h-12 py-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors"
                       >
-                        <span className="pr-2">{t(f.labelKey, f.defaultLabel)}</span>
-                        <div className={`h-4 w-4 rounded-md border flex items-center justify-center shrink-0 ${
-                          done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-700'
+                        <span className={`text-sm leading-snug ${done ? 'font-medium text-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'}`}>{t(f.labelKey, f.defaultLabel)}</span>
+                        <div className={`h-6 w-6 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                          done ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600'
                         }`}>
-                          {done && <Check className="h-3 w-3 stroke-[3]" />}
+                          {done && <Check className="h-4 w-4 stroke-[3]" />}
                         </div>
                       </div>
                     );
@@ -533,7 +551,7 @@ export const AgeingModule: React.FC = () => {
         note={t('doctor.geriatricianDesc', 'Schedule annual health span assessments, bone density DEXA scans, and metabolic blood panels with your physician.')}
       />
 
-      <p className="text-xs text-slate-500 dark:text-slate-400 mt-4 text-center leading-relaxed font-medium">
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 px-2 text-center leading-relaxed">
         {t('disclaimer.educationalTrackingNote', "Educational tracking, not a diagnosis. Screening intervals and thresholds should follow your clinician's guidance.")}
       </p>
 
@@ -547,27 +565,27 @@ export const AgeingModule: React.FC = () => {
         renderLogDetails={(val) => {
           if (!val) return null;
           return (
-            <div className="space-y-1.5 mt-1 text-[11px] text-slate-600 dark:text-slate-300">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="space-y-1.5 mt-1 text-xs text-slate-600 dark:text-slate-300">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {val.selectedAge && (
-                  <span className="font-extrabold px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300">
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300">
                     Decade: {val.selectedAge}
                   </span>
                 )}
                 {val.overallScore !== undefined && (
-                  <span className="font-black px-2 py-0.5 rounded-md text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40">
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                     Longevity Score: {val.overallScore}%
                   </span>
                 )}
                 {val.foundationalScore !== undefined && (
-                  <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
                     Foundational: {val.foundationalScore}%
                   </span>
                 )}
               </div>
               {val.checkedFactors && (
-                <div className="text-[10.5px] text-slate-500 dark:text-slate-400 pt-1">
-                  Completed Habits: <b>{Object.values(val.checkedFactors).filter(Boolean).length} factors completed</b>
+                <div className="text-xs text-slate-500 dark:text-slate-400 pt-1">
+                  Completed Habits: <b className="font-semibold text-slate-700 dark:text-slate-200">{Object.values(val.checkedFactors).filter(Boolean).length} factors completed</b>
                 </div>
               )}
             </div>

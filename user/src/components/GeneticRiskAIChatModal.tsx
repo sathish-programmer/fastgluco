@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, ShoppingBag, Calendar, RefreshCw, FileText, CheckCircle2, Zap, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { X, Send, ShoppingBag, Calendar, RefreshCw, FileText, CheckCircle2, Zap, Volume2, VolumeX, Dna } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { HabitsService } from '../services/habitsService';
@@ -9,7 +9,7 @@ import {
   getGuidedQuickRepliesFallback,
   getGuidedOncogeneticReplyFallback
 } from '../data/giaData';
-import { speakText, stopSpeaking, useTtsSpeed, getStoredTtsSpeed } from '../utils/ttsHelper';
+import { speakText, stopSpeaking, useTtsSpeed, getStoredTtsSpeed, resumeSpeakingAtRate } from '../utils/ttsHelper';
 import { escapeHtml } from '../utils/sanitizeHtml';
 import { apiFetch } from '../utils/apiFetch';
 
@@ -79,6 +79,8 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
   const handleCycleSpeed = (_msgId?: string, msgText?: string) => {
     const nextSpeed = cycleTtsSpeed();
     if (speakingMsgId) {
+      // Continue from the word being spoken instead of restarting the message
+      if (resumeSpeakingAtRate(nextSpeed)) return;
       const activeMsgId = speakingMsgId;
       const activeMsg = messages.find(m => m.id === activeMsgId);
       const textToSpeak = activeMsg?.text || msgText || '';
@@ -292,46 +294,41 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
   const latestAiMsgId = aiMessages.length > 0 ? aiMessages[aiMessages.length - 1].id : null;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-white dark:bg-slate-900 flex flex-col h-full w-full overflow-hidden font-sans transition-all duration-300 animate-in fade-in slide-in-from-bottom-6">
-      
-      {/* Top Header - Full Width Clean Notch-Capable Alignment */}
-      <div 
-        className="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 px-4 py-3 sm:px-6 flex items-center justify-between shrink-0 shadow-2xs"
+    <div className="fixed inset-0 z-[100] bg-slate-50 dark:bg-slate-950 flex flex-col h-full w-full overflow-hidden font-sans animate-in fade-in slide-in-from-bottom-6 duration-300 text-slate-800 dark:text-slate-100">
+
+      {/* Header — solid Gia teal band */}
+      <div
+        className="bg-teal-600 dark:bg-teal-700 text-white px-4 pb-3 flex items-center justify-between gap-3 shrink-0"
         style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
       >
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+          <div className="h-10 w-10 rounded-2xl bg-white flex items-center justify-center text-lg shrink-0">
             🧬
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-extrabold text-base text-slate-900 dark:text-white leading-tight">
-                Gia
-              </h3>
-              <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-900/60 uppercase tracking-wider">
-                {t('gia.geneticAiCounselor', 'Genetic AI Counselor')}
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold flex items-center gap-1.5 mt-0.5 truncate">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-              <span>{t('gia.guidelinesAdherence', 'NCCN v2.2025 & ASCO 2024 Guidelines')}</span>
+            <h3 className="text-[16px] font-semibold leading-tight truncate">
+              Gia · {t('gia.geneticAiCounselor', 'Genetic AI Counselor')}
+            </h3>
+            <p className="text-xs text-white/80 flex items-center gap-1.5 mt-0.5 truncate">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <span className="truncate">{t('gia.guidelinesAdherence', 'NCCN v2.2025 & ASCO 2024 Guidelines')}</span>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 ml-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={restartChatSession}
-            className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+            className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors cursor-pointer"
             title={t('gia.restartAssessment', 'Restart')}
           >
-            <RefreshCw className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
-            <span className="hidden sm:inline">{t('gia.restartAssessment', 'Restart')}</span>
+            <RefreshCw className="h-4 w-4" />
+            <span className="sr-only">{t('gia.restartAssessment', 'Restart')}</span>
           </button>
 
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+            className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors cursor-pointer"
             aria-label={t('common.close', 'Close')}
           >
             <X className="h-5 w-5" />
@@ -339,31 +336,32 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
         </div>
       </div>
 
-      {/* Guidelines Strip */}
-      <div className="bg-purple-50/60 dark:bg-purple-950/30 border-b border-purple-100/60 dark:border-purple-900/40 px-4 py-2 sm:px-6 flex items-center gap-2 text-xs font-bold text-purple-900 dark:text-purple-200 shrink-0">
-        <FileText className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+      {/* Guidelines info row */}
+      <div className="bg-teal-50 dark:bg-teal-950/30 border-b border-teal-100 dark:border-teal-900/50 px-4 py-2 flex items-center gap-2 text-xs text-teal-800 dark:text-teal-200 shrink-0">
+        <FileText className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
         <span className="truncate">{t('gia.guidelines', 'Guidelines: NCCN v2.2025 · ASCO 2024 · SEOM Oncogenetics')}</span>
       </div>
 
-      {/* Message Container - Full Screen */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50/40 dark:bg-slate-950/50 scrollbar-thin">
+      {/* Message Container */}
+      <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4 bg-slate-50 dark:bg-slate-950 scrollbar-thin">
         {messages.map(msg => (
           <div key={msg.id} className={`flex gap-2.5 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             {msg.role === 'ai' && (
-              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-900 to-purple-600 flex items-center justify-center text-xs text-white shrink-0 mt-1 shadow-xs border border-purple-400/30">
+              <div className="h-8 w-8 rounded-xl bg-teal-50 dark:bg-teal-950/50 flex items-center justify-center text-sm shrink-0 mt-0.5">
                 🧬
               </div>
             )}
 
-            <div className={`max-w-[88%] rounded-2xl p-3.5 text-xs sm:text-sm leading-relaxed ${
+            <div className={`max-w-[85%] min-w-0 ${msg.role === 'user' ? '' : 'flex-1'}`}>
+            <div className={`${
               msg.role === 'user'
-                ? 'bg-purple-600 text-white font-medium rounded-tr-xs shadow-xs'
-                : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-xs shadow-xs'
+                ? 'bg-teal-600 text-white rounded-2xl rounded-tr-md px-4 py-3 text-[15px] leading-relaxed'
+                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl rounded-tl-md px-4 py-3 text-[15px] leading-relaxed'
             }`}>
               <div className="flex items-start justify-between gap-2">
                 {msg.text && (
-                  <div 
-                    className="space-y-1.5 flex-1 [&_h3]:text-sm [&_h3]:font-black [&_h3]:text-purple-700 dark:[&_h3]:text-purple-300 [&_strong]:font-black [&_ul]:list-disc [&_ul]:pl-4"
+                  <div
+                    className="space-y-1.5 flex-1 [&_h3]:text-[15px] [&_h3]:font-semibold [&_h3]:text-teal-700 dark:[&_h3]:text-teal-300 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-4"
                     dangerouslySetInnerHTML={{
                       __html: escapeHtml(msg.text)
                         .replace(/### (.*)/g, '<h3>$1</h3>')
@@ -371,32 +369,6 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
                         .replace(/\n/g, '<br />')
                     }}
                   />
-                )}
-                {msg.role === 'ai' && msg.text && (
-                  <div className="flex items-center gap-1 shrink-0 mt-0.5">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleCycleSpeed(msg.id, msg.text);
-                      }}
-                      className="px-1.5 py-0.5 rounded-md bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-[10px] font-extrabold text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/60 transition-all cursor-pointer active:scale-95 shadow-2xs"
-                      title={t('common.playbackSpeed', 'Hearing Speed (Tap to cycle)')}
-                    >
-                      {ttsSpeed}x
-                    </button>
-                    <button
-                      onClick={() => handleSpeak(msg.id, msg.text)}
-                      className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-purple-600 transition-colors cursor-pointer"
-                      title={speakingMsgId === msg.id ? t('common.stopAudio', 'Stop Audio') : t('common.listenAudio', 'Listen')}
-                    >
-                      {speakingMsgId === msg.id ? (
-                        <VolumeX className="h-3.5 w-3.5 text-rose-500 animate-pulse" />
-                      ) : (
-                        <Volume2 className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  </div>
                 )}
               </div>
 
@@ -410,9 +382,9 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
                 if (!optionsToDisplay || optionsToDisplay.length === 0) return null;
 
                 return (
-                  <div className="mt-3.5 pt-3 border-t border-purple-100 dark:border-purple-900/40 space-y-2 animate-in fade-in duration-200">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
-                      ⚡ {t('gia.selectOptionToReply', 'SELECT AN OPTION TO REPLY:')}
+                  <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 animate-in fade-in duration-200">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 lowercase first-letter:uppercase">
+                      {t('gia.selectOptionToReply', 'SELECT AN OPTION TO REPLY:')}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {optionsToDisplay.map((opt, oIdx) => (
@@ -420,10 +392,10 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
                           key={oIdx}
                           disabled={!isLatestAi || isTyping}
                           onClick={() => handleSendMessage(opt)}
-                          className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border text-center active:scale-95 ${
+                          className={`min-h-10 px-4 py-2 rounded-full text-[13px] font-medium transition-colors border text-center active:scale-95 ${
                             isLatestAi && !isTyping
-                              ? 'bg-purple-50 dark:bg-purple-950/70 hover:bg-purple-600 hover:text-white text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/80 shadow-2xs cursor-pointer'
-                              : 'bg-slate-50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border-slate-200/50 dark:border-slate-800 cursor-not-allowed opacity-50'
+                              ? 'bg-white dark:bg-slate-900 border-teal-200 dark:border-teal-800/70 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/50 cursor-pointer'
+                              : 'bg-slate-50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-800 cursor-not-allowed opacity-60'
                           }`}
                         >
                           <span>{opt}</span>
@@ -436,13 +408,15 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
 
               {/* Structured Next Steps Actions Card */}
               {msg.isAssessment && (
-                <div className="mt-3.5 pt-3 border-t border-purple-100 dark:border-purple-900/40 space-y-3">
-                  <div className="bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 rounded-2xl p-3.5 space-y-2.5">
-                    <h4 className="font-extrabold text-xs text-purple-900 dark:text-purple-200 flex items-center gap-1.5">
-                      <CheckCircle2 className="h-4 w-4 text-purple-600 shrink-0" />
+                <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+                    <h4 className="font-semibold text-sm text-slate-900 dark:text-white flex items-center gap-2.5">
+                      <span className="h-8 w-8 rounded-xl bg-teal-50 dark:bg-teal-950/50 flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                      </span>
                       <span>{t('recommendedNextSteps')}</span>
                     </h4>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-semibold">
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                       {t('gia.assessmentNextStepsDesc', "A genetic counselor will review your full pedigree, order the precise multi-gene panel, and interpret findings for your family's prevention plan.")}
                     </p>
 
@@ -452,9 +426,9 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
                           onClose();
                           onBookAppointment?.('Genetic Counselor Consultation');
                         }}
-                        className="py-2.5 px-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-black shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                        className="h-11 px-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
-                        <Calendar className="h-3.5 w-3.5" /> {t('bookGeneticCounselor')}
+                        <Calendar className="h-4 w-4" /> {t('bookGeneticCounselor')}
                       </button>
 
                       <button
@@ -462,19 +436,19 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
                           onClose();
                           onNavigateToShop?.('Genetic');
                         }}
-                        className="py-2.5 px-3 bg-white dark:bg-slate-800 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/50 rounded-xl text-xs font-black shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                        className="h-11 px-3 bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-800/70 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/50 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
-                        <ShoppingBag className="h-3.5 w-3.5" /> {t('browseGeneTestingKits')}
+                        <ShoppingBag className="h-4 w-4" /> {t('browseGeneTestingKits')}
                       </button>
                     </div>
                   </div>
 
                   {/* Preparation Checklist */}
-                  <div className="bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-2xl p-3 text-[11px] space-y-1.5 text-amber-900 dark:text-amber-200">
-                    <span className="font-extrabold block text-amber-800 dark:text-amber-300">
+                  <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-2xl p-3.5 text-[13px] space-y-1.5 text-amber-900 dark:text-amber-200">
+                    <span className="font-semibold block text-amber-800 dark:text-amber-300">
                       {t('gia.whatToPrepare', '💡 What to prepare for your consultation:')}
                     </span>
-                    <ul className="list-disc pl-4 space-y-1 font-semibold opacity-90">
+                    <ul className="list-disc pl-4 space-y-1">
                       <li>{t('nextStepsItem1')}</li>
                       <li>{t('nextStepsItem2')}</li>
                       <li>{t('nextStepsItem3')}</li>
@@ -483,19 +457,48 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
                 </div>
               )}
             </div>
+
+            {/* Per-message speak / speed controls */}
+            {msg.role === 'ai' && msg.text && (
+              <div className="flex items-center gap-1 mt-1 ml-1">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleCycleSpeed(msg.id, msg.text);
+                  }}
+                  className="h-7 px-2 rounded-full text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer active:scale-95"
+                  title={t('common.playbackSpeed', 'Hearing Speed (Tap to cycle)')}
+                >
+                  {ttsSpeed}x
+                </button>
+                <button
+                  onClick={() => handleSpeak(msg.id, msg.text)}
+                  className="h-7 w-7 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer"
+                  title={speakingMsgId === msg.id ? t('common.stopAudio', 'Stop Audio') : t('common.listenAudio', 'Listen')}
+                >
+                  {speakingMsgId === msg.id ? (
+                    <VolumeX className="h-4 w-4 text-rose-500" />
+                  ) : (
+                    <Volume2 className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            )}
+            </div>
           </div>
         ))}
 
         {/* Typing Indicator */}
         {isTyping && (
           <div className="flex gap-2.5 items-center">
-            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-900 to-purple-600 flex items-center justify-center text-xs text-white shrink-0 shadow-xs border border-purple-400/30">
+            <div className="h-8 w-8 rounded-xl bg-teal-50 dark:bg-teal-950/50 flex items-center justify-center text-sm shrink-0">
               🧬
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5 flex items-center gap-1.5 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-purple-500 animate-bounce"></span>
-              <span className="w-2 h-2 rounded-full bg-purple-500 animate-bounce [animation-delay:0.2s]"></span>
-              <span className="w-2 h-2 rounded-full bg-purple-500 animate-bounce [animation-delay:0.4s]"></span>
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-md px-4 py-3 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-teal-400 animate-bounce"></span>
+              <span className="w-2 h-2 rounded-full bg-teal-400 animate-bounce [animation-delay:0.2s]"></span>
+              <span className="w-2 h-2 rounded-full bg-teal-400 animate-bounce [animation-delay:0.4s]"></span>
             </div>
           </div>
         )}
@@ -503,41 +506,41 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
         <div ref={chatBottomRef} />
       </div>
 
-      {/* Quick Shortcuts Overlay Drawer */}
+      {/* Quick Shortcuts Drawer */}
       {showQuickShortcuts && (
-        <div className="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 animate-in slide-in-from-bottom-2 duration-200 shrink-0 shadow-xl max-h-80 overflow-y-auto">
+        <div className="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 animate-in slide-in-from-bottom-2 duration-200 shrink-0 max-h-80 overflow-y-auto">
           <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-1.5">
-              <Zap className="h-4 w-4 text-purple-600 dark:text-purple-400 fill-current" />
-              <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
+            <div className="flex items-center gap-2">
+              <Zap className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">
                 {t('gia.quickToolsTitle', "Gia's Genetic Counseling Quick Tools")}
               </span>
             </div>
             <button
               type="button"
               onClick={() => setShowQuickShortcuts(false)}
-              className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800"
+              className="h-8 px-3 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
             >
               {t('common.close')}
             </button>
           </div>
 
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             {/* Section 1: Hereditary Risk Checkers */}
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400 block mb-1.5">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-2">
                 {t('gia.highRiskSyndromeGuides', '🧬 High-Risk Syndrome Guides')}
               </span>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => triggerShortcutGuide('brca')}
-                  className="p-2.5 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/60 border border-purple-200 dark:border-purple-800/60 rounded-xl text-left transition-all cursor-pointer group"
+                  className="w-full px-3.5 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
                 >
-                  <div className="font-extrabold text-xs text-purple-900 dark:text-purple-200 flex items-center gap-1">
+                  <div className="font-medium text-sm text-slate-900 dark:text-white">
                     <span>{t('promptBrcaRisk')}</span>
                   </div>
-                  <div className="text-[10px] text-purple-700 dark:text-purple-400 font-medium mt-0.5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     {t('gia.brcaDesc', 'Hereditary breast & ovarian cancer red flags')}
                   </div>
                 </button>
@@ -545,12 +548,12 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
                 <button
                   type="button"
                   onClick={() => triggerShortcutGuide('lynch')}
-                  className="p-2.5 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800/60 rounded-xl text-left transition-all cursor-pointer group"
+                  className="w-full px-3.5 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
                 >
-                  <div className="font-extrabold text-xs text-indigo-900 dark:text-indigo-200 flex items-center gap-1">
+                  <div className="font-medium text-sm text-slate-900 dark:text-white">
                     <span>{t('promptLynchCheck')}</span>
                   </div>
-                  <div className="text-[10px] text-indigo-700 dark:text-indigo-400 font-medium mt-0.5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     {t('gia.lynchDesc', 'Colorectal & uterine hereditary risk factors')}
                   </div>
                 </button>
@@ -558,12 +561,12 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
                 <button
                   type="button"
                   onClick={() => triggerShortcutGuide('family_tree')}
-                  className="p-2.5 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/60 rounded-xl text-left transition-all cursor-pointer group"
+                  className="w-full px-3.5 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
                 >
-                  <div className="font-extrabold text-xs text-amber-900 dark:text-amber-200 flex items-center gap-1">
+                  <div className="font-medium text-sm text-slate-900 dark:text-white">
                     <span>{t('prompt3GenPedigree')}</span>
                   </div>
-                  <div className="text-[10px] text-amber-700 dark:text-amber-400 font-medium mt-0.5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     {t('gia.pedigreeDesc', 'How to prepare family medical history tree')}
                   </div>
                 </button>
@@ -572,10 +575,10 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
 
             {/* Section 2: Fast Topic Jumps */}
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-1.5">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-2">
                 {t('gia.jumpToQuestion', '⚡ Jump to Specific Genetic Question')}
               </span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {[
                   { label: `🧬 ${t('gia.jumpPanelTest', 'What panel test do I need?')}`, text: t('gia.jumpPanelTestPrompt', 'Which multi-gene panel testing should I consider based on my family tree?') },
                   { label: `🛡️ ${t('gia.jumpGinaProtection', 'Genetic Discrimination Protection (GINA)')}`, text: t('gia.jumpGinaProtectionPrompt', 'Explain genetic discrimination protection laws and health insurance implications.') },
@@ -589,7 +592,7 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
                       setShowQuickShortcuts(false);
                       handleSendMessage(item.text);
                     }}
-                    className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-purple-950 hover:text-purple-700 dark:hover:text-purple-300 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 transition-all cursor-pointer"
+                    className="min-h-10 px-4 py-2 rounded-full border border-teal-200 dark:border-teal-800/70 bg-white dark:bg-slate-900 text-[13px] font-medium text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors cursor-pointer"
                   >
                     {item.label}
                   </button>
@@ -598,7 +601,7 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
             </div>
 
             {/* Section 3: Direct Specialist & Shop Actions */}
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => {
@@ -606,9 +609,9 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
                   onClose();
                   onBookAppointment?.('Genetic Counselor Consultation');
                 }}
-                className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="h-10 px-4 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
               >
-                <Calendar className="h-3.5 w-3.5" />
+                <Calendar className="h-4 w-4" />
                 <span>{t('bookGeneticCounselor')}</span>
               </button>
 
@@ -619,9 +622,9 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
                   onClose();
                   onNavigateToShop?.('Genetic');
                 }}
-                className="px-3 py-1.5 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-black flex items-center gap-1.5 hover:bg-indigo-100 transition-all cursor-pointer"
+                className="h-10 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-[13px] font-medium flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
-                <ShoppingBag className="h-3.5 w-3.5" />
+                <ShoppingBag className="h-4 w-4 text-teal-600 dark:text-teal-400" />
                 <span>{t('browseGeneTestingKits')}</span>
               </button>
             </div>
@@ -630,7 +633,10 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
       )}
 
       {/* Input Bar */}
-      <div className="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
+      <div
+        className="px-3 pt-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0"
+        style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+      >
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -638,43 +644,43 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
           }}
           className="flex items-center gap-2"
         >
-          {/* Bottom Left Shortcuts Button */}
+          {/* Shortcuts Button */}
           <button
             type="button"
             onClick={() => setShowQuickShortcuts(prev => !prev)}
-            className={`h-11 px-3.5 rounded-2xl flex items-center gap-1.5 shrink-0 transition-all duration-200 cursor-pointer border ${
+            className={`h-11 px-3 rounded-xl flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer border text-xs font-medium ${
               showQuickShortcuts
-                ? 'bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-500/25 font-black'
-                : 'bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-800/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 font-bold'
+                ? 'bg-teal-50 dark:bg-teal-950/50 border-teal-300 dark:border-teal-800 text-teal-700 dark:text-teal-300'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
             title={t('gia.shortcuts', 'Shortcuts')}
           >
-            <Zap className={`h-4 w-4 ${showQuickShortcuts ? 'fill-current text-amber-300 animate-pulse' : 'text-purple-600 dark:text-purple-400'}`} />
-            <span className="text-[11px]">{t('gia.shortcuts', 'Shortcuts')}</span>
+            <Zap className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+            <span>{t('gia.shortcuts', 'Shortcuts')}</span>
           </button>
 
-          {/* Text Input with Left Sparkles Icon */}
-          <div className="relative flex-1 flex items-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus-within:border-purple-500 dark:focus-within:border-purple-500 rounded-2xl transition-colors min-w-0">
-            <Sparkles className="h-4 w-4 text-purple-500 ml-3 shrink-0" />
+          {/* Text Input */}
+          <div className="relative flex-1 flex items-center h-11 bg-slate-100 dark:bg-slate-800 border border-transparent focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:border-teal-300 dark:focus-within:border-teal-700 rounded-xl transition-colors min-w-0">
+            <Dna className="h-4 w-4 text-teal-500 ml-3 shrink-0" />
             <input
               type="text"
               placeholder={t('gia.inputPlaceholder', "Ask Gia about cancer genes, guidelines, or risk...")}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              className="flex-1 min-w-0 bg-transparent border-none px-2.5 py-3 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none"
+              className="flex-1 min-w-0 h-full bg-transparent border-none px-2.5 text-[15px] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={isTyping || !inputText.trim()}
-            className="w-11 h-11 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center shadow-xs transition-all cursor-pointer disabled:opacity-40 shrink-0"
+            className="h-11 w-11 rounded-xl bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
           >
             <Send className="h-4 w-4" />
           </button>
         </form>
 
-        <p className="text-[9px] text-slate-400 dark:text-slate-500 text-center mt-2 font-semibold">
+        <p className="text-[11px] text-slate-400 dark:text-slate-500 text-center mt-2 leading-snug">
           {t('gia.disclaimer', 'Gia is an AI educational counselor — not a substitute for clinical genetics consultation.')}
         </p>
       </div>

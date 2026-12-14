@@ -1294,15 +1294,33 @@ export class RevenueAnalyticsService {
       const orderId = payment.order_id;
       const paymentId = payment.id;
 
-      await PaymentTransaction.findOneAndUpdate(
-        { gatewayOrderId: orderId },
-        { status: 'success', gatewayPaymentId: paymentId }
-      );
+      // Fulfil here too, so a payment still counts when the app closes before its own verify call.
+      // Both fulfilment paths claim the order atomically, so verify + webhook never double-grant.
+      const transaction: any = orderId ? await PaymentTransaction.findOne({ gatewayOrderId: orderId }) : null;
+      if (transaction) {
+        if (transaction.planId && !transaction.isRecurring && !transaction.gatewaySubscriptionId) {
+          try {
+            const { SubscriptionController } = await import('../controllers/subscriptionController');
+            const result = await SubscriptionController.fulfillOneTimePayment(transaction._id, { paymentId });
+            console.log(`[Razorpay Webhook] Subscription payment ${orderId}: ${result.status}`);
+          } catch (subErr: any) {
+            console.error('[Razorpay Webhook] Subscription fulfilment failed:', subErr?.message || subErr);
+          }
+        } else if (transaction.status !== 'success') {
+          await PaymentTransaction.updateOne({ _id: transaction._id }, { $set: { status: 'success', gatewayPaymentId: paymentId } });
+        }
+      }
 
-      await ShopOrder.findOneAndUpdate(
-        { razorpayOrderId: orderId },
-        { status: 'completed', razorpayPaymentId: paymentId }
-      );
+      const shopOrder: any = orderId ? await ShopOrder.findOne({ razorpayOrderId: orderId }).select('_id status') : null;
+      if (shopOrder && shopOrder.status !== 'completed') {
+        try {
+          const { fulfillPaidShopOrder } = await import('../controllers/shopController');
+          const result = await fulfillPaidShopOrder(shopOrder._id, paymentId);
+          console.log(`[Razorpay Webhook] Shop order ${orderId}: ${result.alreadyFulfilled ? 'already confirmed' : 'confirmed'}`);
+        } catch (shopErr: any) {
+          console.error('[Razorpay Webhook] Shop order fulfilment failed:', shopErr?.message || shopErr);
+        }
+      }
     } else if (event === 'payment.failed') {
       const payment = eventPayload.payload.payment.entity;
       const orderId = payment.order_id;

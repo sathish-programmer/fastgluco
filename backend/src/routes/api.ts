@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { otpLimiter, otpVerifyLimiter, otpIpLimiter, staffLoginLimiter, supportLimiter } from '../middlewares/rateLimiters';
+import { otpLimiter, otpVerifyLimiter, otpIpLimiter, staffLoginLimiter, supportLimiter, aiUserLimiter } from '../middlewares/rateLimiters';
 import multer from 'multer';
 import path from 'path';
 import { randomBytes } from 'crypto';
@@ -48,15 +48,16 @@ import { MotivationController } from '../controllers/motivationController';
 import * as EducationalVideoController from '../controllers/educationalVideoController';
 import { RevenueAnalyticsController } from '../controllers/revenueAnalyticsController';
 import { cacheService } from '../services/cacheService';
+import { requireDoctorOwnsAppointment, requireDoctorOwnsPatient } from '../middlewares/doctorOwnership';
 
 const router = Router();
 
 // ─── AI Conversational Chatbots (Mia & Gia) ──────────────────────────────────
-router.post('/ai/de-stress-chat', authenticateToken, AiChatController.deStressChat);
-router.post('/ai/genetic-risk-chat', authenticateToken, AiChatController.geneticRiskChat);
+router.post('/ai/de-stress-chat', authenticateToken, aiUserLimiter, AiChatController.deStressChat);
+router.post('/ai/genetic-risk-chat', authenticateToken, aiUserLimiter, AiChatController.geneticRiskChat);
 
 // ─── Ask Mito – Conversational AI & Knowledge Workflows ──────────────────────
-router.post('/ai/ask', authenticateToken, AskMitoController.askMito);
+router.post('/ai/ask', authenticateToken, aiUserLimiter, AskMitoController.askMito);
 router.get('/ask-mito/topics', authenticateToken, AskMitoController.getAskMitoTopics);
 router.get('/ask-mito/quota-status', authenticateToken, AskMitoController.getQuotaStatus);
 router.post('/ask-mito/create-order', authenticateToken, AskMitoController.createQuestionOrder);
@@ -369,7 +370,7 @@ router.get('/food-library/external', FoodController.searchFoodExternal);
 router.use('/food-logs', authenticateToken, requireRole(['User']));
 router.get('/food-logs', FoodController.getLogs);
 router.post('/food-logs', FoodController.createLog);
-router.post('/food-logs/scan', uploadImage.single('image'), requireSubscriptionFeature('foodScanner'), storeUpload, FoodController.scanFoodImage);
+router.post('/food-logs/scan', aiUserLimiter, uploadImage.single('image'), requireSubscriptionFeature('foodScanner'), storeUpload, FoodController.scanFoodImage);
 router.put('/food-logs/:id', FoodController.updateLog);
 router.post('/food-logs/:id/feedback', FoodController.recordFeedback);
 router.delete('/food-logs/:id', FoodController.deleteLog);
@@ -484,7 +485,7 @@ router.get('/admin/patients', authenticateToken, requireRole(['SuperAdmin', 'Adm
 // Streaming CSV exports (admins/editors only; doctors must not download the full directory)
 router.get('/admin/patients/export.csv', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), AdminController.exportPatientsCsv);
 router.get('/admin/appointments/export.csv', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), AdminController.exportAppointmentsCsv);
-router.get('/admin/patients/:patientId/activity', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor', 'Doctor']), AdminReviewController.getPatientTimeline);
+router.get('/admin/patients/:patientId/activity', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor', 'Doctor']), requireDoctorOwnsPatient, AdminReviewController.getPatientTimeline);
 router.get('/admin/stain-image/:filename', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor', 'Doctor']), AdminReviewController.getStainImage);
 
 // Admin Authorized Area
@@ -504,14 +505,14 @@ router.post('/admin/profile-edits/:id/approve', AdminController.approveProfileEd
 router.post('/admin/profile-edits/:id/reject', AdminController.rejectProfileEdit);
 router.get('/admin/users/:userId/coaching', CoachingController.getSessionsForUser);
 router.put('/admin/users/:id/block', AdminController.toggleUserBlock);
-router.post('/admin/users/:id/restore', AdminController.restoreUser);
-router.post('/admin/users/:id/subscription/cancel', AdminController.cancelUserSubscription);
-router.post('/admin/users/:id/subscription/add', AdminController.addUserSubscription);
-router.post('/admin/users/:id/subscription/send-coupon', AdminController.sendCouponToUser);
+router.post('/admin/users/:id/restore', requireRole(['SuperAdmin', 'Admin']), AdminController.restoreUser);
+router.post('/admin/users/:id/subscription/cancel', requireRole(['SuperAdmin', 'Admin']), AdminController.cancelUserSubscription);
+router.post('/admin/users/:id/subscription/add', requireRole(['SuperAdmin', 'Admin']), AdminController.addUserSubscription);
+router.post('/admin/users/:id/subscription/send-coupon', requireRole(['SuperAdmin', 'Admin']), AdminController.sendCouponToUser);
 
 router.get('/admin/support/tickets', SupportController.getAllTickets);
 router.post('/admin/support/tickets/:id/reply', SupportController.replyToTicket);
-router.delete('/admin/users/:id', AdminController.deleteUser);
+router.delete('/admin/users/:id', requireRole(['SuperAdmin', 'Admin']), AdminController.deleteUser);
 router.delete('/admin/reports/:id', ReportController.deleteReportAsAdmin);
 
 // Recommended Foods Management (Admin)
@@ -549,18 +550,18 @@ router.get('/admin/payments/dashboard', PaymentAdminController.getDashboardStats
 // Payment Transactions Directory (Admin)
 router.get('/admin/payments/transactions', PaymentAdminController.getTransactions);
 router.get('/admin/payments/transactions/:id', PaymentAdminController.getTransactionById);
-router.post('/admin/payments/transactions/:id/refund', PaymentAdminController.refundTransaction);
+router.post('/admin/payments/transactions/:id/refund', requireRole(['SuperAdmin', 'Admin']), PaymentAdminController.refundTransaction);
 
 // Coupon Management (Admin)
 router.get('/admin/payments/coupons', CouponAdminController.listCoupons);
-router.post('/admin/payments/coupons', CouponAdminController.createCoupon);
-router.put('/admin/payments/coupons/:id', CouponAdminController.updateCoupon);
-router.delete('/admin/payments/coupons/:id', CouponAdminController.deleteCoupon);
+router.post('/admin/payments/coupons', requireRole(['SuperAdmin', 'Admin']), CouponAdminController.createCoupon);
+router.put('/admin/payments/coupons/:id', requireRole(['SuperAdmin', 'Admin']), CouponAdminController.updateCoupon);
+router.delete('/admin/payments/coupons/:id', requireRole(['SuperAdmin', 'Admin']), CouponAdminController.deleteCoupon);
 
 // Subscription Override Management (Admin)
-router.post('/admin/payments/subscriptions/:id/cancel', PaymentAdminController.forceCancelSubscription);
-router.post('/admin/payments/subscriptions/:id/extend', PaymentAdminController.extendSubscription);
-router.post('/admin/payments/subscriptions/:id/change-plan', PaymentAdminController.changeUserPlan);
+router.post('/admin/payments/subscriptions/:id/cancel', requireRole(['SuperAdmin', 'Admin']), PaymentAdminController.forceCancelSubscription);
+router.post('/admin/payments/subscriptions/:id/extend', requireRole(['SuperAdmin', 'Admin']), PaymentAdminController.extendSubscription);
+router.post('/admin/payments/subscriptions/:id/change-plan', requireRole(['SuperAdmin', 'Admin']), PaymentAdminController.changeUserPlan);
 
 // ─── REVENUE & BUSINESS ANALYTICS MODULE ROUTES ─────────────────────────────
 router.get('/admin/revenue-analytics/overview', authenticateToken, requireRole(['SuperAdmin', 'Admin']), RevenueAnalyticsController.getOverview);
@@ -600,9 +601,18 @@ router.put('/admin/guides/:id', AdminController.updateGuide);
 router.delete('/admin/guides/:id', AdminController.deleteGuide);
 
 // Push notifications and emails management
-router.post('/admin/notifications/send', AdminController.sendPush);
-router.post('/admin/notifications/schedule', AdminController.scheduleNotification);
-router.post('/admin/notifications/email', AdminController.sendManualEmail);
+// Broadcasting to every user (no userId) is limited to SuperAdmin/Admin; Editors may still message one user.
+const requireAdminForBroadcast = (req: any, res: any, next: any) => {
+  const target = req.body?.userId;
+  const isBroadcast = !(typeof target === 'string' ? target.trim() : target);
+  if (isBroadcast && !['SuperAdmin', 'Admin'].includes(req.user?.role)) {
+    return res.status(403).json({ message: 'Only an Admin can send to all users.' });
+  }
+  return next();
+};
+router.post('/admin/notifications/send', requireAdminForBroadcast, AdminController.sendPush);
+router.post('/admin/notifications/schedule', requireAdminForBroadcast, AdminController.scheduleNotification);
+router.post('/admin/notifications/email', requireAdminForBroadcast, AdminController.sendManualEmail);
 
 // FAQ Management
 router.get('/admin/faqs', AdminController.getFAQs);
@@ -706,11 +716,11 @@ router.delete('/admin/daily-logging-workflows/:id', authenticateToken, requireRo
 
 // --- DOCTOR MANAGEMENT FOR ADMIN ---
 router.get('/admin/doctors', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), DoctorController.adminGetDoctors);
-router.post('/admin/doctors', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), DoctorController.adminAddDoctor);
-router.put('/admin/doctors/:id', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), DoctorController.adminEditDoctor);
-router.delete('/admin/doctors/:id', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), DoctorController.adminDeleteDoctor);
+router.post('/admin/doctors', authenticateToken, requireRole(['SuperAdmin', 'Admin']), DoctorController.adminAddDoctor);
+router.put('/admin/doctors/:id', authenticateToken, requireRole(['SuperAdmin', 'Admin']), DoctorController.adminEditDoctor);
+router.delete('/admin/doctors/:id', authenticateToken, requireRole(['SuperAdmin', 'Admin']), DoctorController.adminDeleteDoctor);
 router.get('/admin/doctors/:id/availability', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), DoctorController.adminGetDoctorAvailability);
-router.post('/admin/doctors/:id/token', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), DoctorController.adminGetDoctorToken);
+router.post('/admin/doctors/:id/token', authenticateToken, requireRole(['SuperAdmin', 'Admin']), DoctorController.adminGetDoctorToken);
 
 // --- VENDOR MANAGEMENT FOR ADMIN ---
 router.get('/admin/vendors', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), VendorController.adminGetVendors);
@@ -772,22 +782,22 @@ router.get('/admin/orders/all', authenticateToken, requireRole(['SuperAdmin', 'A
 // --- DOCTOR SIGN IN & PORTAL ROUTES ---
 router.post('/doctor/auth/login', staffLoginLimiter, DoctorController.doctorLogin);
 // Public doctor self-registration issued a Doctor token with access to patient data. Doctors are now created by admins only.
-router.post('/doctor/auth/register', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), DoctorController.adminAddDoctor);
+router.post('/doctor/auth/register', authenticateToken, requireRole(['SuperAdmin', 'Admin']), DoctorController.adminAddDoctor);
 router.get('/doctor/availability', authenticateToken, requireRole(['Doctor']), DoctorController.getDoctorAvailability);
 router.put('/doctor/availability', authenticateToken, requireRole(['Doctor']), DoctorController.updateDoctorAvailability);
 router.get('/doctor/appointments', authenticateToken, requireRole(['Doctor']), DoctorController.getDoctorAppointments);
-router.post('/doctor/appointments/:appointmentId/accept', authenticateToken, requireRole(['Doctor']), AppointmentController.adminConfirmAppointment);
-router.post('/doctor/appointments/:appointmentId/reject', authenticateToken, requireRole(['Doctor']), AppointmentController.doctorRejectAppointment);
-router.put('/doctor/appointments/:appointmentId/consultation', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), AppointmentController.updateConsultation);
-router.post('/doctor/appointments/:appointmentId/prescription', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), DoctorController.generatePrescription);
-router.post('/doctor/appointments/:appointmentId/prescription-file', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), prescriptionUpload.single('file'), storeUpload, DoctorController.uploadPrescriptionFile);
-router.post('/doctor/appointments/:appointmentId/message', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), DoctorController.sendMessageToPatient);
-router.post('/doctor/patients/:patientId/message', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), DoctorController.sendMessageToPatient);
+router.post('/doctor/appointments/:appointmentId/accept', authenticateToken, requireRole(['Doctor']), requireDoctorOwnsAppointment, AppointmentController.adminConfirmAppointment);
+router.post('/doctor/appointments/:appointmentId/reject', authenticateToken, requireRole(['Doctor']), requireDoctorOwnsAppointment, AppointmentController.doctorRejectAppointment);
+router.put('/doctor/appointments/:appointmentId/consultation', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), requireDoctorOwnsAppointment, AppointmentController.updateConsultation);
+router.post('/doctor/appointments/:appointmentId/prescription', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), requireDoctorOwnsAppointment, DoctorController.generatePrescription);
+router.post('/doctor/appointments/:appointmentId/prescription-file', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), requireDoctorOwnsAppointment, prescriptionUpload.single('file'), storeUpload, DoctorController.uploadPrescriptionFile);
+router.post('/doctor/appointments/:appointmentId/message', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), requireDoctorOwnsAppointment, DoctorController.sendMessageToPatient);
+router.post('/doctor/patients/:patientId/message', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), requireDoctorOwnsPatient, DoctorController.sendMessageToPatient);
 router.get('/doctor/profile', authenticateToken, requireRole(['Doctor']), DoctorController.getDoctorProfile);
 router.put('/doctor/profile', authenticateToken, requireRole(['Doctor']), DoctorController.updateDoctorProfile);
 router.put('/doctor/settings', authenticateToken, requireRole(['Doctor']), DoctorController.updateDoctorSettings);
 router.get('/doctor/feedback', authenticateToken, requireRole(['Doctor']), DoctorController.getDoctorFeedback);
-router.put('/doctor/appointments/:appointmentId/notes', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), DoctorController.updateAppointmentNotes);
+router.put('/doctor/appointments/:appointmentId/notes', authenticateToken, requireRole(['Doctor', 'SuperAdmin', 'Admin']), requireDoctorOwnsAppointment, DoctorController.updateAppointmentNotes);
 router.get('/doctor/stats', authenticateToken, requireRole(['Doctor']), DoctorController.getDoctorDashboardStats);
 router.get('/doctor/assigned-stain-reviews', authenticateToken, requireRole(['Doctor']), DoctorController.getAssignedStainReviews);
 router.post('/doctor/assigned-stain-reviews/:logId/notes', authenticateToken, requireRole(['Doctor']), DoctorController.submitStainReviewNotes);

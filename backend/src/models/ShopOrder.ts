@@ -135,7 +135,7 @@ const ShopOrderSchema: Schema = new Schema({
   discountAmount: { type: Number, default: 0 },
   couponCode: { type: String },
   currency: { type: String, enum: ['INR', 'USD'], default: 'INR' },
-  razorpayOrderId: { type: String },
+  razorpayOrderId: { type: String, index: true },
   razorpayPaymentId: { type: String },
   razorpaySignature: { type: String },
   deliveryStatus: { type: String, enum: ['pending', 'assigned', 'accepted', 'processing', 'packed', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'], default: 'pending' },

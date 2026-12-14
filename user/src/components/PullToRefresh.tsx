@@ -112,7 +112,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
           opacity: pullDistance > 8 || isRefreshing || showSuccess ? 1 : 0
         }}
       >
-        <div className="w-10 h-10 rounded-full bg-white/95 dark:bg-[#262626]/95 backdrop-blur-md border border-slate-200/90 dark:border-white/10 shadow-xl shadow-black/15 flex items-center justify-center transition-all">
+        <div className="w-10 h-10 rounded-full bg-white/95 dark:bg-[#262626]/95 border border-slate-200/90 dark:border-white/10 shadow-xl shadow-black/15 flex items-center justify-center transition-all">
           {showSuccess ? (
             <CheckCircle2 className="w-5 h-5 text-emerald-500 animate-in zoom-in duration-150" />
           ) : isRefreshing ? (

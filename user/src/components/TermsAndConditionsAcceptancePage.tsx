@@ -545,9 +545,7 @@ export const TermsAndConditionsAcceptancePage: React.FC<TermsAndConditionsAccept
     .replace(/Registered Mobile\/Email:\s*([^\n<]*)/g, `Registered Mobile/Email: <strong style="color: #0f172a; font-weight: 800;">${escapeHtml(userContactInfo)}</strong>`)
     .replace(/User Name:\s*([^\n<]*)/g, `User Name: <strong style="color: #0f172a; font-weight: 800;">${escapeHtml(userDisplayName)}</strong>`)
     .replace(/Date:\s*([^\n<]*)/g, `Date: <strong style="color: #0f172a; font-weight: 800;">${escapeHtml(formattedDate)}</strong>`)
-    .replace(/Signature \/ Digital Acceptance:\s*([^\n<]*)/g, `Signature / Digital Acceptance: <strong style="color: #0f172a; font-weight: 800;">Confirmed via Authenticated User Session (v${CURRENT_TERMS_VERSION})</strong>`)
-    .replace(/(?<!Mobile\/)Email:\s*([^\n<]+)/g, `Email: support@gmail.com / mitoreboot@gmail.com`)
-    .replace(/Contact:\s*([^\n<]+)/g, `Contact: support@gmail.com / mitoreboot@gmail.com`);
+    .replace(/Signature \/ Digital Acceptance:\s*([^\n<]*)/g, `Signature / Digital Acceptance: <strong style="color: #0f172a; font-weight: 800;">Confirmed via Authenticated User Session (v${CURRENT_TERMS_VERSION})</strong>`);
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-950 flex flex-col h-full w-full overflow-hidden select-none transition-colors duration-300">
@@ -562,7 +560,7 @@ export const TermsAndConditionsAcceptancePage: React.FC<TermsAndConditionsAccept
             )}
           </div>
           <div>
-            <h1 className="text-base font-extrabold text-slate-900 dark:text-white leading-tight tracking-tight">
+            <h1 className="text-base font-semibold text-slate-900 dark:text-white leading-tight tracking-tight">
               {branding.appName}
             </h1>
             <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
@@ -585,11 +583,11 @@ export const TermsAndConditionsAcceptancePage: React.FC<TermsAndConditionsAccept
         <div className="mb-4 shrink-0">
           <div className="flex items-center space-x-2 text-primary mb-1">
             <ShieldCheck className="h-6 w-6" />
-            <span className="text-xs font-bold uppercase tracking-wider bg-primary-light text-primary px-2.5 py-0.5 rounded-full">
+            <span className="text-xs font-bold bg-primary-light text-primary px-2.5 py-0.5 rounded-full">
               Mandatory Agreement
             </span>
           </div>
-          <h2 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h2 className="text-xl md:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
             Master Disclaimer, Privacy Notice & Terms of Use
           </h2>
           <p className="text-xs md:text-sm text-slate-600 dark:text-slate-400 mt-1">
@@ -606,7 +604,7 @@ export const TermsAndConditionsAcceptancePage: React.FC<TermsAndConditionsAccept
             </div>
             <button
               onClick={scrollToBottom}
-              className="text-[11px] font-extrabold bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-lg shadow-sm transition-all"
+              className="text-[11px] font-semibold bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-lg shadow-sm transition-all"
             >
               Scroll to Bottom
             </button>
@@ -667,7 +665,7 @@ export const TermsAndConditionsAcceptancePage: React.FC<TermsAndConditionsAccept
             type="button"
             disabled={!hasScrolledToBottom || !isCheckboxChecked || isSubmitting}
             onClick={handleAccept}
-            className={`w-full py-3.5 px-6 rounded-xl font-black text-sm tracking-wide transition-all shadow-md flex items-center justify-center space-x-2 ${
+            className={`w-full py-3.5 px-6 rounded-xl font-semibold text-sm transition-all shadow-md flex items-center justify-center space-x-2 ${
               hasScrolledToBottom && isCheckboxChecked && !isSubmitting
                 ? 'bg-primary hover:bg-primary-dark text-white shadow-primary/25 cursor-pointer active:scale-[0.99]'
                 : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed shadow-none'

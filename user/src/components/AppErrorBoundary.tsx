@@ -85,12 +85,12 @@ export class AppErrorBoundary extends React.Component<{ children: React.ReactNod
     const chunkError = isChunkLoadError(error);
 
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-6">
         <div className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800 p-6 text-center">
           <div className="mx-auto mb-4 h-14 w-14 rounded-2xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center">
             <AlertTriangle className="h-7 w-7 text-amber-500" />
           </div>
-          <h1 className="text-lg font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+          <h1 className="text-lg font-semibold text-slate-800 dark:text-slate-100 tracking-tight">
             {chunkError ? 'A new version is available' : 'Something went wrong'}
           </h1>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">

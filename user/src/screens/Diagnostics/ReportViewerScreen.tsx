@@ -63,7 +63,7 @@ export const ReportViewerScreen: React.FC<ReportViewerScreenProps> = ({ bookingI
     <div className="p-10 text-center flex flex-col items-center">
       <AlertCircle className="h-10 w-10 text-slate-300 mb-3" />
       <span className="text-slate-500 font-bold">{t('reportNotFound', 'Report not found.')}</span>
-      <button onClick={onBack} className="mt-4 text-indigo-600 font-bold">{t('nav.back', 'Go Back')}</button>
+      <button onClick={onBack} className="mt-4 text-blue-600 font-bold">{t('nav.back', 'Go Back')}</button>
     </div>
   );
 
@@ -77,7 +77,7 @@ export const ReportViewerScreen: React.FC<ReportViewerScreenProps> = ({ bookingI
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="flex-1">
-          <span className="text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">{t('reportTitle', 'Diagnostic Results')}</span>
+          <span className="text-[11px] font-bold text-slate-400">{t('reportTitle', 'Diagnostic Results')}</span>
           <h2 className="text-xl font-bold text-slate-800 leading-none mt-1 truncate">Report #{report._id.slice(-6).toUpperCase()}</h2>
         </div>
         
@@ -85,7 +85,7 @@ export const ReportViewerScreen: React.FC<ReportViewerScreenProps> = ({ bookingI
           <button 
             onClick={handleDownload}
             disabled={downloading}
-            className="h-10 w-10 bg-indigo-50 border border-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 hover:bg-indigo-100 disabled:opacity-50 transition-all shrink-0"
+            className="h-10 w-10 bg-blue-50 border border-blue-100 rounded-xl flex items-center justify-center text-blue-600 hover:bg-blue-100 disabled:opacity-50 transition-all shrink-0"
             title={t('downloadPdfReport', 'Download PDF Report')}
           >
             {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
@@ -102,7 +102,7 @@ export const ReportViewerScreen: React.FC<ReportViewerScreenProps> = ({ bookingI
             <button 
               onClick={handleDownload}
               disabled={downloading}
-              className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-sm flex items-center gap-2 transition-all"
+              className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-sm flex items-center gap-2 transition-all"
             >
               {downloading ? (
                 <>

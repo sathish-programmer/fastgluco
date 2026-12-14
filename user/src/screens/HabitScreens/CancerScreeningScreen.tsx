@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Calendar, Save, Beaker, Building2, Trash2, Play, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Calendar, Save, Beaker, Building2, Trash2, Play, ExternalLink, Info, Stethoscope, ClipboardList, Dna, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { HabitsService, type HabitLog } from '../../services/habitsService';
@@ -371,59 +371,62 @@ export const CancerScreeningScreen: React.FC<CancerScreeningScreenProps> = ({ on
 
   return (
     <div
-      className="pb-24 pt-6 px-4 max-w-3xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 space-y-6 transition-colors duration-300"
-      style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))' }}
+      className="pb-24 px-4 max-w-3xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 space-y-4 transition-colors duration-300"
     >
-      <div className="flex items-center gap-4 sub-page-internal-header">
+      <div
+        className="sticky top-0 z-20 -mx-4 px-4 pb-3 bg-white dark:bg-slate-900 border-b border-slate-200/70 dark:border-slate-800 flex items-center gap-3 sub-page-internal-header"
+        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+      >
         <button
           onClick={onBack}
-          className="h-10 w-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition-all"
+          aria-label={t('common.back', 'Back')}
+          className="h-10 w-10 shrink-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <div>
-          <span className="text-[10px] font-bold text-slate-400 tracking-[0.14em] uppercase">{t('cancerScreen.tagline', 'Mito Reboot · Cancer Screening')}</span>
-          <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 leading-none mt-1">{t('cancerScreen.title', 'Screening Guide by Age & Risk Group')}</h2>
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-tight truncate">{t('cancerScreen.title', 'Screening Guide by Age & Risk Group')}</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{t('cancerScreen.tagline', 'Mito Reboot · Cancer Screening')}</p>
         </div>
       </div>
 
-      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed bg-white/65 dark:bg-slate-900/65 p-3.5 rounded-2xl border border-slate-200/50 dark:border-slate-800">
-        {t('cancerScreen.bannerNotice', "General guidance for adults in India. This isn't personalised medical advice — actual intervals should be set with a treating doctor based on individual and family history.")}
-      </p>
+      <div className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed bg-blue-50/70 dark:bg-blue-500/10 p-3.5 rounded-2xl border border-blue-200/80 dark:border-blue-500/25">
+        <Info className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+        <p>{t('cancerScreen.bannerNotice', "General guidance for adults in India. This isn't personalised medical advice — actual intervals should be set with a treating doctor based on individual and family history.")}</p>
+      </div>
 
-      <div className="bg-gradient-to-r from-rose-50 via-pink-50 to-amber-50 dark:from-rose-950/40 dark:via-pink-950/30 dark:to-amber-950/20 border border-rose-200/80 dark:border-rose-900/50 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div className="bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 rounded-2xl p-4 flex flex-col gap-3">
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+          <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
             <Building2 className="w-5 h-5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                {t('cancerScreen.hcgBannerTitle', 'Cancer Consultation & Screening')}
-              </h4>
-            </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+          <div className="min-w-0">
+            <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
+              {t('cancerScreen.hcgBannerTitle', 'Cancer Consultation & Screening')}
+            </h4>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
               {t('cancerScreen.hcgBannerDesc', 'Consult a cancer specialist in your town for clinical evaluations, test recommendations, and expert medical opinions.')}
             </p>
           </div>
         </div>
-        <div className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-600 text-white text-xs font-bold rounded-xl shadow-xs">
+        <div className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/25 text-xs font-medium rounded-full">
+          <Stethoscope className="w-3.5 h-3.5 shrink-0" />
           <span>{t('cancerScreen.hcgBannerBtn', 'Consult a cancer specialist in your town')}</span>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm flex sticky top-0 z-10">
+      <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1 scrollbar-none">
         {GROUPS.map((g) => {
           const isActive = g.id === activeTab;
           return (
             <button
               key={g.id}
               onClick={() => setActiveTab(g.id)}
-              className="flex-1 text-center py-3.5 px-2 text-xs font-bold transition-all border-b-3"
-              style={{
-                borderBottom: `3px solid ${isActive ? g.accent : "transparent"}`,
-                color: isActive ? g.accent : "#8A7B5E",
-              }}
+              className={`shrink-0 h-9 px-4 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors ${
+                isActive
+                  ? 'bg-primary border-primary text-white'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+              }`}
             >
               {t(g.tabKey, TAB_LABELS[g.id])}
             </button>
@@ -432,13 +435,17 @@ export const CancerScreeningScreen: React.FC<CancerScreeningScreenProps> = ({ on
       </div>
 
       <section
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm"
-        style={{ borderLeftWidth: 4, borderLeftColor: activeGroup.accent }}
+        className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]"
       >
-        <h3 className="text-base font-bold mb-4" style={{ color: activeGroup.accent }}>{t(activeGroup.titleKey, activeGroup.title)}</h3>
+        <div className="flex items-center gap-3 mb-1">
+          <div className="h-10 w-10 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+            <ClipboardList className="h-5 w-5" />
+          </div>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t(activeGroup.titleKey, activeGroup.title)}</h3>
+        </div>
 
         {testsLoading ? (
-          <div className="text-center py-6 text-xs font-bold text-slate-405 animate-pulse">{t('cancerScreen.loading', 'Loading tests information...')}</div>
+          <div className="text-center py-6 text-xs font-medium text-slate-400 animate-pulse">{t('cancerScreen.loading', 'Loading tests information...')}</div>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {activeGroup.tests.map((test, idx) => {
@@ -463,54 +470,73 @@ export const CancerScreeningScreen: React.FC<CancerScreeningScreenProps> = ({ on
         )}
       </section>
 
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
-        <h3 className="text-sm font-extrabold text-[#5B4A8A] dark:text-indigo-400 uppercase tracking-wider mb-2">{t('cancerScreen.highRiskFamily', 'High genetic risk / strong family history')}</h3>
-        <p className="text-xs text-[#4A3E63] dark:text-indigo-350 bg-[#EFE9F5] dark:bg-indigo-950/20 border border-[#DCD0EA] dark:border-indigo-900/30 rounded-2xl p-3.5 leading-relaxed">
-          <strong>{t('wholeBodyMri', 'Whole-Body MRI')}</strong> {t('cancerScreen.highRiskNoteDesc', '— yearly, from age 60 — is suggested in addition to the standard screening above for individuals with a known genetic predisposition (e.g. BRCA1/2, Lynch syndrome) or a strong family history of cancer, or anyone otherwise assessed as high-risk. This should be discussed with a genetic counsellor or oncologist rather than done as a routine test for the general population.')}
+      <section className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="h-10 w-10 rounded-xl bg-pink-50 dark:bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0">
+            <Dna className="h-5 w-5" />
+          </div>
+          <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-snug">{t('cancerScreen.highRiskFamily', 'High genetic risk / strong family history')}</h3>
+        </div>
+        <p className="text-xs text-slate-700 dark:text-slate-300 bg-pink-50/70 dark:bg-pink-500/10 border border-pink-200/80 dark:border-pink-500/25 rounded-xl p-3.5 leading-relaxed">
+          <strong className="font-semibold">{t('wholeBodyMri', 'Whole-Body MRI')}</strong> {t('cancerScreen.highRiskNoteDesc', '— yearly, from age 60 — is suggested in addition to the standard screening above for individuals with a known genetic predisposition (e.g. BRCA1/2, Lynch syndrome) or a strong family history of cancer, or anyone otherwise assessed as high-risk. This should be discussed with a genetic counsellor or oncologist rather than done as a routine test for the general population.')}
         </p>
         <div className="mt-3">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#5B4A8A] text-white text-xs font-bold rounded-xl shadow-xs">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-medium rounded-full">
+            <Stethoscope className="w-3.5 h-3.5 shrink-0" />
             <span>{t('cancerScreen.hcgConsultRisk', 'Consult a cancer specialist in your town')}</span>
           </div>
         </div>
       </section>
 
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
-        <h3 className="text-sm font-extrabold text-[#A13E2B] dark:text-rose-400 uppercase tracking-wider mb-2">{t('cancerScreen.watchSymptoms', 'Watch for these symptoms')}</h3>
-        <div className="text-xs text-[#6B5B3E] dark:text-amber-400 bg-[#F3EAD8] dark:bg-amber-950/20 border border-[#E0D3B8] dark:border-amber-900/30 rounded-2xl p-3.5 font-bold mb-3">
+      <section className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="h-10 w-10 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <AlertTriangle className="h-5 w-5" />
+          </div>
+          <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-snug">{t('cancerScreen.watchSymptoms', 'Watch for these symptoms')}</h3>
+        </div>
+        <div className="text-xs text-amber-800 dark:text-amber-200 bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 rounded-xl p-3.5 font-medium leading-relaxed mb-2">
           {t('cancerScreen.ruleOfThumb', "Rule of thumb: if any symptom below lasts more than 3 weeks, consult a doctor — don't wait it out.")}
         </div>
-        <ul className="list-disc pl-5 text-xs text-slate-700 dark:text-slate-300 space-y-2">
+        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
           {SYMPTOMS.map((s, i) => (
-            <li key={i} className="leading-relaxed">{t(s.key, s.text)}</li>
+            <li key={i} className="py-2.5 flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              <span className="mt-2 h-1.5 w-1.5 rounded-full bg-rose-400 shrink-0" />
+              <span>{t(s.key, s.text)}</span>
+            </li>
           ))}
         </ul>
       </section>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-3xl p-5">
-        <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-4">{t('cancerScreen.alreadyCompleted', 'Already completed this test elsewhere?')}</span>
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] rounded-2xl p-4">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <Beaker className="h-5 w-5" />
+          </div>
+          <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-snug">{t('cancerScreen.alreadyCompleted', 'Already completed this test elsewhere?')}</h3>
+        </div>
 
-        <div className="flex flex-col gap-3 mb-4">
+        <div className="flex flex-col gap-2.5 mb-3">
           <input
             type="text"
             placeholder={t('testNamePlaceholder', 'Test Name (e.g. PSA, Mammogram)')}
             value={testName}
             onChange={(e) => setTestName(e.target.value)}
-            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-950/30"
+            className="w-full h-11 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-500/20"
           />
-          <div className="flex gap-3">
+          <div className="flex gap-2.5">
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-950/30"
+              className="flex-1 min-w-0 h-11 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-500/20"
             />
             <input
               type="text"
               placeholder={t('resultValuePlaceholder', 'Result / Value')}
               value={result}
               onChange={(e) => setResult(e.target.value)}
-              className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-950/30"
+              className="flex-1 min-w-0 h-11 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-500/20"
             />
           </div>
           <input
@@ -518,45 +544,51 @@ export const CancerScreeningScreen: React.FC<CancerScreeningScreenProps> = ({ on
             placeholder={t('noteFollowUpPlaceholder', 'Note / Follow up')}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-950/30"
+            className="w-full h-11 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-500/20"
           />
         </div>
 
         <button
           onClick={handleSave}
           disabled={loading || !testName || !result}
-          className="w-full py-3.5 rounded-xl font-bold text-white bg-indigo-500 hover:bg-indigo-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm"
+          className="w-full h-11 rounded-xl font-semibold text-sm whitespace-nowrap text-white bg-primary hover:bg-primary-dark transition-all disabled:opacity-50 flex items-center justify-center gap-2"
         >
           {loading ? t('cancerScreen.saving', 'Saving...') : <><Save className="h-4 w-4" /> {t('cancerScreen.saveResult', 'Save result')}</>}
         </button>
       </div>
 
       {history.length > 0 && (
-        <div>
-          <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase block mb-3">{t('cancerScreen.previousResults', 'Previous Results')}</span>
-          <div className="flex flex-col gap-2">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] rounded-2xl p-4">
+          <div className="flex items-center gap-3 mb-1">
+            <div className="h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+              <Calendar className="h-5 w-5" />
+            </div>
+            <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">{t('cancerScreen.previousResults', 'Previous Results')}</h3>
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {history.map((h) => (
-              <div key={h.id || (h as any)._id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 shadow-sm flex justify-between items-center">
-                <div>
-                  <span className="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                    <Beaker className="h-4 w-4 text-slate-450" /> {h.value.testName}
+              <div key={h.id || (h as any)._id} className="min-h-[56px] py-2.5 flex justify-between items-center gap-2">
+                <div className="min-w-0">
+                  <span className="text-sm font-medium text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                    <Beaker className="h-4 w-4 text-slate-400 shrink-0" /> <span className="truncate">{h.value.testName}</span>
                   </span>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-450 mt-1 flex items-center gap-1">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
                     <Calendar className="h-3 w-3" /> {h.value.date ? new Date(h.value.date).toLocaleDateString(activeLocale, { month: 'short', day: 'numeric', year: 'numeric' }) : ''} · {new Date(h.timestamp || (h as any).createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 shrink-0">
                   <div className="text-right">
-                    <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400 block">{h.value.result}</span>
-                    {h.value.note && <span className="text-[9px] text-slate-400 dark:text-slate-500 block max-w-[120px] truncate">{h.value.note}</span>}
+                    <span className="text-sm font-semibold text-primary dark:text-blue-400 block">{h.value.result}</span>
+                    {h.value.note && <span className="text-[11px] text-slate-500 dark:text-slate-400 block max-w-[120px] truncate">{h.value.note}</span>}
                   </div>
                   <button
                     type="button"
                     onClick={() => handleDelete(h.id || (h as any)._id)}
-                    className="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg transition-colors cursor-pointer"
+                    className="h-9 w-9 flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors cursor-pointer"
                     title={t('common.delete', 'Delete')}
+                    aria-label={t('common.delete', 'Delete')}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               </div>
@@ -595,20 +627,20 @@ const TestRowItem: React.FC<{
     : (test.video ? t(test.video.labelKey, test.video.label) : t('video.breastExamTitle', 'Animated Self Breast Examination Guide'));
 
   return (
-    <div className="py-4 border-b border-slate-100 dark:border-slate-800 last:border-0 animate-in fade-in duration-200">
-      <div className="flex justify-between items-baseline gap-2">
-        <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">{t(test.nameKey, test.name)}</h4>
-        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">{t(test.freqKey, test.freq)}</span>
+    <div className="py-4 animate-in fade-in duration-200">
+      <div className="flex justify-between items-start gap-2">
+        <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">{t(test.nameKey, test.name)}</h4>
+        <span className="text-[11px] font-medium whitespace-nowrap text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-500/15 px-2 py-0.5 rounded-full shrink-0">{t(test.freqKey, test.freq)}</span>
       </div>
-      <p className="text-xs text-slate-600 dark:text-slate-350 mt-1 leading-relaxed">{t(test.noteKey, test.note)}</p>
+      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">{t(test.noteKey, test.note)}</p>
 
       {/* Animated Video Guide Card */}
       {((test.video && test.video.url) || (isBreastSelfExam && breastVideoConfig?.isActive && breastVideoConfig?.youtubeUrl)) && activeVideoUrl && (
-        <div className="mt-2.5 p-2.5 sm:p-3 rounded-2xl bg-gradient-to-r from-rose-50/90 via-pink-50/60 to-rose-50/40 dark:from-rose-950/40 dark:via-pink-950/20 dark:to-slate-900 border border-rose-200/80 dark:border-rose-900/50 flex items-center justify-between gap-3 shadow-2xs">
+        <div className="mt-2.5 p-2.5 sm:p-3 rounded-2xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
               onClick={() => onOpenVideo?.(activeVideoUrl, activeVideoLabel)}
-              className="relative w-16 h-11 sm:w-20 sm:h-13 rounded-xl overflow-hidden bg-slate-900 border border-rose-200/60 dark:border-rose-900/40 shrink-0 shadow-sm cursor-pointer group"
+              className="relative w-16 h-11 sm:w-20 sm:h-[52px] rounded-xl overflow-hidden bg-slate-900 border border-rose-200/60 dark:border-rose-900/40 shrink-0 cursor-pointer group"
             >
               {getYouTubeThumbnailUrl(activeVideoUrl) ? (
                 <img
@@ -621,19 +653,19 @@ const TestRowItem: React.FC<{
                 />
               ) : null}
               <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 flex items-center justify-center transition-colors">
-                <div className="w-6 h-6 rounded-full bg-rose-600/90 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                <div className="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center">
                   <Play className="w-3 h-3 fill-white ml-0.5" />
                 </div>
               </div>
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[9px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 bg-rose-100/70 dark:bg-rose-900/50 px-1.5 py-0.5 rounded">
+                <span className="text-[11px] font-medium text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-500/20 px-2 py-0.5 rounded-full">
                   {t('video.animationBadge', 'Animated Video')}
                 </span>
-                <span className="text-[10px] text-slate-400 font-medium">· Awareness</span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">· Awareness</span>
               </div>
-              <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate mt-0.5">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate mt-0.5">
                 {activeVideoLabel}
               </p>
             </div>
@@ -642,7 +674,7 @@ const TestRowItem: React.FC<{
             <button
               type="button"
               onClick={() => onOpenVideo?.(activeVideoUrl, activeVideoLabel)}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-slate-750 transition-colors cursor-pointer shadow-2xs flex items-center gap-1"
+              className="h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-slate-700 transition-colors cursor-pointer flex items-center gap-1"
             >
               <Play className="w-3 h-3 fill-rose-600 dark:fill-rose-400" />
               <span>{t('watch', 'Watch')}</span>
@@ -653,8 +685,9 @@ const TestRowItem: React.FC<{
               rel="noopener noreferrer"
               className="p-1.5 text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
               title="Open in YouTube"
+              aria-label="Open in YouTube"
             >
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ExternalLink className="w-4 h-4" />
             </a>
           </div>
         </div>
@@ -664,12 +697,12 @@ const TestRowItem: React.FC<{
         <div className="mt-2.5">
           <button
             onClick={() => setShowEvidence((s) => !s)}
-            className="text-[11px] text-[#B08A3E] dark:text-[#d3a950] font-bold focus:outline-none"
+            className="text-xs text-amber-700 dark:text-amber-400 font-semibold focus:outline-none"
           >
             {showEvidence ? t('cancerScreen.clinicalNoteHide', "Hide clinical note ▲") : t('cancerScreen.clinicalNoteShow', "Clinical note ▼")}
           </button>
           {showEvidence && (
-            <p className="text-xs text-[#6B5F4A] dark:text-amber-350 bg-[#F3EAD8]/60 dark:bg-amber-950/20 border border-[#E7DECD] dark:border-amber-900/35 rounded-xl p-3 mt-2 leading-relaxed">
+            <p className="text-xs text-slate-700 dark:text-amber-200 bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 rounded-xl p-3 mt-2 leading-relaxed">
               {t(test.evidenceKey, test.evidence)}
             </p>
           )}
@@ -680,12 +713,13 @@ const TestRowItem: React.FC<{
         {matchedDbTest && (
           <button
             onClick={onBook}
-            className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold rounded-lg transition-all shadow-xs"
+            className="h-9 px-3.5 bg-primary hover:bg-primary-dark active:scale-95 text-white text-xs font-semibold whitespace-nowrap rounded-xl transition-all"
           >
             {t('cancerScreen.bookAppointmentTest', 'Book Appointment Test')}
           </button>
         )}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/50 text-xs font-bold rounded-lg shadow-2xs">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-medium rounded-full">
+          <Stethoscope className="w-3.5 h-3.5 shrink-0" />
           <span>{t('cancerScreen.hcgConsult', 'Consult a cancer specialist in your town')}</span>
         </div>
       </div>

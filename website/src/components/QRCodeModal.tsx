@@ -36,14 +36,16 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({ isOpen, onClose, appNa
           Get {appName} on Your Phone
         </h3>
         <p className="text-xs sm:text-sm text-slate-600 mt-1">
-          Scan the QR code below with your phone camera to download directly from the App Store.
+          Scan the QR code below with your phone camera to open the app, or install it from the App Store or Google Play.
         </p>
 
         {/* QR Code Container */}
         <div className="my-6 p-4 bg-slate-50 border border-slate-200 rounded-3xl inline-flex flex-col items-center justify-center shadow-inner">
           <img
-            src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent('https://apps.apple.com/in/app/mito-reboot/id6783705985')}`}
-            alt="Mito Reboot App Store QR Code"
+            src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent('https://www.mitoreboot.in/open')}`}
+            alt="QR code to open or install the Mito Reboot app"
+            width={176}
+            height={176}
             className="w-44 h-44 rounded-2xl bg-white p-2 shadow-sm"
           />
           <span className="text-[11px] font-bold text-slate-500 mt-2">
@@ -63,7 +65,7 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({ isOpen, onClose, appNa
             <span>App Store</span>
           </a>
           <a
-            href="https://play.google.com/store/apps/details?id=in.mitoreboot.app"
+            href="https://play.google.com/store/apps/details?id=com.mitoreboot.app"
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-sm"

@@ -3,6 +3,8 @@ import { Schema, model, Document, Types } from 'mongoose';
 export interface IPaymentTransaction extends Document {
   userId: Types.ObjectId;
   subscriptionId?: Types.ObjectId;
+  /** Set once when the payment has granted what it paid for (claimed atomically; prevents replays) */
+  fulfilledAt?: Date;
   planId?: Types.ObjectId;
   amount: number;
   originalAmount: number;
@@ -49,6 +51,7 @@ const paymentTransactionSchema = new Schema<IPaymentTransaction>(
       required: true,
       index: true
     },
+    fulfilledAt: { type: Date },
     failureReason: { type: String },
     refundedAmount: { type: Number, default: 0 },
     refundedAt: { type: Date },

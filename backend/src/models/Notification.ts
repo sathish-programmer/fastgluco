@@ -41,6 +41,9 @@ export interface INotification extends Document {
   sentAt?: Date;
   isSent: boolean;
   isDeleted: boolean;
+  /** Broadcasts only: users who have read / dismissed this broadcast */
+  readBy?: Schema.Types.ObjectId[];
+  dismissedBy?: Schema.Types.ObjectId[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -67,7 +70,9 @@ const notificationSchema = new Schema<INotification>(
     scheduledFor: { type: Date },
     sentAt: { type: Date },
     isSent: { type: Boolean, default: false },
-    isDeleted: { type: Boolean, default: false }
+    isDeleted: { type: Boolean, default: false },
+    readBy: { type: [Schema.Types.ObjectId], default: undefined, select: false },
+    dismissedBy: { type: [Schema.Types.ObjectId], default: undefined, select: false }
   },
   {
     timestamps: true

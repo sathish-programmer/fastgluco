@@ -4,12 +4,15 @@ import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { 
   ArrowLeft, Package, Truck, Download, Calendar, Star, Beaker, FileText, 
-  HelpCircle, ExternalLink, Copy, Check, ChevronRight, Clock
+  HelpCircle, ExternalLink, Copy, Check, ChevronRight, Clock, X, MapPin, ShoppingBag, Home, Building2
 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { orderCardCls, orderSecondaryBtnCls } from '../../components/shop/orders/OrderUi';
 import { ProductImage } from './ShopScreen';
 import { downloadFile } from '../../utils/fileDownloader';
 import { ShopOrderDetailView } from './ShopOrderDetailView';
 import { apiFetch } from '../../utils/apiFetch';
+import HealthBandPattern from '../../components/ui/HealthBandPattern';
 
 interface ShopOrdersHistoryScreenProps {
   onBack?: () => void;
@@ -227,28 +230,28 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
       case 'in_transit':
         return {
           label: t('shop.statusShipped', 'In Transit / Shipped'),
-          color: 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800/40',
+          color: 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-100 dark:border-blue-500/20',
           dot: 'bg-blue-500 animate-pulse'
         };
       case 'out_for_delivery':
       case 'out for delivery':
         return {
           label: 'Out for Delivery',
-          color: 'bg-cyan-50 dark:bg-cyan-950/20 text-cyan-600 dark:text-cyan-400 border-cyan-200 dark:border-cyan-800/40',
-          dot: 'bg-cyan-500 animate-ping'
+          color: 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-100 dark:border-blue-500/20',
+          dot: 'bg-blue-500 animate-pulse'
         };
       case 'packed':
         return {
           label: t('shop.stepPacked', 'Packed & Ready'),
-          color: 'bg-indigo-50 dark:bg-indigo-950/20 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800/40',
-          dot: 'bg-indigo-500'
+          color: 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-100 dark:border-blue-500/20',
+          dot: 'bg-blue-500'
         };
       case 'accepted':
       case 'processing':
         return {
           label: t('shop.stepAccepted', 'Order Confirmed'),
-          color: 'bg-purple-50 dark:bg-purple-950/20 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-800/40',
-          dot: 'bg-purple-500'
+          color: 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-100 dark:border-blue-500/20',
+          dot: 'bg-blue-500'
         };
       case 'assigned':
         return {
@@ -408,64 +411,76 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
 
   const renderSupportModal = () => {
     if (!showSupportModal) return null;
+    const fieldCls = 'w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
+    const labelCls = 'block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5';
     return (
-      <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-        <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col border border-slate-100 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-200">
-          <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-            <div>
-              <h3 className="font-black text-slate-900 dark:text-slate-100 text-base">Support & Helpdesk</h3>
-              <p className="text-[11px] text-slate-400 mt-0.5">We respond within 24 hours.</p>
+      <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 z-50 flex items-end sm:items-center justify-center sm:p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl w-full max-w-md shadow-xl overflow-hidden flex flex-col border border-slate-200 dark:border-slate-800 animate-in fade-in slide-in-from-bottom-4 duration-200 max-h-[92vh] overflow-y-auto pb-[env(safe-area-inset-bottom,0px)]">
+          <div className="sm:hidden flex justify-center pt-2.5">
+            <span className="h-1.5 w-10 rounded-full bg-slate-200 dark:bg-slate-700" />
+          </div>
+          <div className="px-5 pt-4 pb-3 flex justify-between items-start gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="h-9 w-9 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300 flex items-center justify-center shrink-0">
+                <HelpCircle className="h-[18px] w-[18px]" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-tight">Support & Helpdesk</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">We respond within 24 hours.</p>
+              </div>
             </div>
             <button 
               onClick={() => setShowSupportModal(false)}
-              className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer"
+              aria-label={t('shopUi.close', 'Close')}
+              className="h-9 w-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer shrink-0"
             >
-              ✕
+              <X className="h-4 w-4" />
             </button>
           </div>
           
-          <form onSubmit={handleSupportSubmit} className="p-5 space-y-4">
-            <div className="space-y-1">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Your Name</label>
+          <form onSubmit={handleSupportSubmit} className="px-5 pb-5 pt-1 space-y-4">
+            <div>
+              <label className={labelCls}>Your Name</label>
               <input 
                 type="text" 
                 required
                 placeholder="Enter full name"
                 value={supportForm.name}
                 onChange={(e) => setSupportForm(prev => ({ ...prev, name: e.target.value }))}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-indigo-500"
+                className={fieldCls}
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Your Email</label>
+            <div>
+              <label className={labelCls}>Your Email</label>
               <input 
                 type="email" 
                 required
                 placeholder="name@example.com"
                 value={supportForm.email}
                 onChange={(e) => setSupportForm(prev => ({ ...prev, email: e.target.value }))}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-indigo-500"
+                className={fieldCls}
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">How can we assist you?</label>
+            <div>
+              <label className={labelCls}>How can we assist you?</label>
               <textarea 
                 required
                 rows={3}
                 placeholder="Tell us what you need help with regarding this order..."
                 value={supportForm.question}
                 onChange={(e) => setSupportForm(prev => ({ ...prev, question: e.target.value }))}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-xs font-semibold focus:outline-none focus:border-indigo-500"
+                className="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors resize-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submittingSupport}
-              className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black transition-all shadow-md cursor-pointer disabled:opacity-50"
+              className="w-full h-12 rounded-2xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors active:scale-[0.99] cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
             >
+              {submittingSupport && <span className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />}
               {submittingSupport ? 'Submitting Ticket...' : 'Submit Support Request'}
             </button>
           </form>
@@ -519,77 +534,135 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
       
       {/* Sticky Header */}
       <div 
-        className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 px-4 py-2.5 sm:py-3 shadow-xs"
+        className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/70 dark:border-slate-800 text-slate-900 dark:text-white px-4 py-2.5"
       >
-        <div className="max-w-5xl mx-auto flex justify-between items-center gap-3">
-          <div>
-            <span className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 tracking-[0.2em] uppercase block">
-              {t('shop.storeTitle', 'MitoReboot Store')}
-            </span>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 leading-none mt-0.5">
-              {t('shop.myOrdersHistory', 'Order History')}
-            </h2>
-          </div>
+        <div className="max-w-2xl mx-auto flex items-center gap-3">
           {onBack && (
             <button 
               onClick={onBack} 
-              className="h-10 px-3.5 bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200/90 dark:hover:bg-slate-700/90 border border-slate-200/60 dark:border-slate-700/60 rounded-xl flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all cursor-pointer shadow-2xs"
+              aria-label={t('shopUi.back', 'Back')}
+              className="h-10 w-10 shrink-0 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer active:scale-95"
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">Back to Shop</span>
-              <span className="sm:hidden">Back</span>
+              <ArrowLeft className="h-[18px] w-[18px]" />
             </button>
           )}
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block leading-none">
+              {t('shop.storeTitle', 'MitoReboot Store')}
+            </span>
+            <h2 className="text-[17px] font-semibold text-slate-900 dark:text-white leading-tight mt-0.5 truncate">
+              {t('shop.myOrdersHistory', 'Order History')}
+            </h2>
+          </div>
+          <span className="h-9 w-9 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 flex items-center justify-center">
+            <ShoppingBag className="h-[18px] w-[18px]" />
+          </span>
         </div>
       </div>
 
-      <div className="px-4 max-w-5xl mx-auto pt-6 space-y-5">
+      <div className="pt-3 px-4 max-w-2xl mx-auto space-y-4">
+
+        {/* My Orders band (soft band under the white header) */}
+        <section className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-5 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
+          <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+          <div className="relative flex items-center gap-3">
+            <span className="h-11 w-11 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0">
+              <ShoppingBag className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-xl font-bold text-slate-900 dark:text-white leading-tight truncate">{t('shopUi.myOrders', 'My Orders')}</h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">{t('shop.storeTitle', 'MitoReboot Store')}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Order counts card overlapping the band */}
+        <section className="relative z-10 !-mt-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)] p-3 grid grid-cols-3 gap-2">
+            {[
+              { key: 'all', label: t('shopUi.filterAll', 'All'), value: orders.length },
+              { key: 'active', label: t('shopUi.filterActive', 'In progress'), value: orders.filter(o => o.deliveryStatus !== 'delivered' && o.deliveryStatus !== 'cancelled').length },
+              { key: 'delivered', label: t('shopUi.filterDelivered', 'Delivered'), value: orders.filter(o => o.deliveryStatus === 'delivered').length },
+            ].map(stat => (
+              <div
+                key={stat.key}
+                className={`rounded-2xl px-2 py-2.5 text-center min-w-0 ${
+                  stat.key === 'delivered'
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    : stat.key === 'active'
+                      ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                      : 'bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300'
+                }`}
+              >
+                <p className="text-lg font-semibold tabular-nums leading-tight">{stat.value}</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5">{stat.label}</p>
+              </div>
+            ))}
+        </section>
 
         {/* Tab Switcher: Products vs Lab Tests */}
-        <div className="flex bg-slate-100 dark:bg-slate-800/80 p-1.5 rounded-2xl max-w-md mx-auto border border-slate-200/60 dark:border-slate-700/60 shadow-xs">
-          <button
-            onClick={() => setActiveTab('products')}
-            className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${
-              activeTab === 'products'
-                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-            }`}
-          >
-            <Package className="h-4 w-4" />
-            <span>{t('shop.productsTab', 'Product Orders')} ({orders.length})</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('tests')}
-            className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${
-              activeTab === 'tests'
-                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-            }`}
-          >
-            <Beaker className="h-4 w-4" />
-            <span>{t('shop.testsTab', 'Lab Tests')} ({labBookings.length})</span>
-          </button>
+        <div className="grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+          {([
+            { id: 'products' as const, icon: Package, label: t('shop.productsTab', 'Product Orders'), count: orders.length },
+            { id: 'tests' as const, icon: Beaker, label: t('shop.testsTab', 'Lab Tests'), count: labBookings.length },
+          ]).map(tab => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative h-10 rounded-lg text-[13px] font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+                  isActive
+                    ? 'text-slate-900 dark:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="ordersTabPill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 rounded-lg bg-white dark:bg-slate-900 shadow-sm"
+                  />
+                )}
+                <span className="relative flex items-center gap-2 min-w-0">
+                  <tab.icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary dark:text-blue-300' : ''}`} />
+                  <span className="truncate">{tab.label}</span>
+                  <span className={`min-w-[22px] h-5 px-1.5 rounded-full text-[11px] font-semibold flex items-center justify-center tabular-nums ${
+                    isActive ? 'bg-blue-50 text-primary dark:bg-blue-500/10 dark:text-blue-300' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                  }`}>
+                    {tab.count}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Sub-filter chips for Products */}
         {activeTab === 'products' && orders.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-none">
+          <div className="-mx-4 px-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
             {[
-              { id: 'all', label: `All Orders (${orders.length})` },
-              { id: 'active', label: `Active / In Transit (${orders.filter(o => o.deliveryStatus !== 'delivered' && o.deliveryStatus !== 'cancelled').length})` },
-              { id: 'delivered', label: `Delivered (${orders.filter(o => o.deliveryStatus === 'delivered').length})` },
-              { id: 'cancelled', label: `Cancelled (${orders.filter(o => o.deliveryStatus === 'cancelled').length})` },
+              { id: 'all', label: t('shopUi.filterAll', 'All'), count: orders.length },
+              { id: 'active', label: t('shopUi.filterActive', 'In progress'), count: orders.filter(o => o.deliveryStatus !== 'delivered' && o.deliveryStatus !== 'cancelled').length },
+              { id: 'delivered', label: t('shopUi.filterDelivered', 'Delivered'), count: orders.filter(o => o.deliveryStatus === 'delivered').length },
+              { id: 'cancelled', label: t('shopUi.filterCancelled', 'Cancelled'), count: orders.filter(o => o.deliveryStatus === 'cancelled').length },
             ].map(f => (
               <button
                 key={f.id}
                 onClick={() => setStatusFilter(f.id as any)}
-                className={`px-4 py-2 rounded-2xl text-xs font-black transition-all duration-200 whitespace-nowrap cursor-pointer shadow-2xs ${
+                className={`h-9 pl-3.5 pr-2 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 border ${
                   statusFilter === f.id
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20 scale-[1.02]'
-                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-300 hover:bg-slate-50/50'
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
-                {f.label}
+                <span>{f.label}</span>
+                <span className={`min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-semibold flex items-center justify-center tabular-nums ${
+                  statusFilter === f.id
+                    ? 'bg-white/20'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                }`}>
+                  {f.count}
+                </span>
               </button>
             ))}
           </div>
@@ -597,38 +670,50 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
 
         {/* Loading State */}
         {loading ? (
-          <div className="text-center py-20 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm">
-            <div className="w-9 h-9 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-xs font-bold text-slate-400 tracking-wide uppercase">
-              {t('shop.loadingHistory', 'Loading order history...')}
-            </p>
+          <div className="space-y-3" aria-busy="true">
+            <p className="sr-only">{t('shop.loadingHistory', 'Loading order history...')}</p>
+            {[0, 1, 2].map(i => (
+              <div key={i} className={`${orderCardCls} p-4 animate-pulse`}>
+                <div className="flex items-center gap-3">
+                  <div className="h-14 w-14 rounded-xl bg-slate-100 dark:bg-slate-800" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3.5 w-2/5 rounded-full bg-slate-100 dark:bg-slate-800" />
+                    <div className="h-3 w-3/5 rounded-full bg-slate-100 dark:bg-slate-800" />
+                  </div>
+                  <div className="h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800" />
+                </div>
+                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between">
+                  <div className="h-5 w-20 rounded-full bg-slate-100 dark:bg-slate-800" />
+                  <div className="h-8 w-24 rounded-xl bg-slate-100 dark:bg-slate-800" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : activeTab === 'products' ? (
           filteredOrders.length === 0 ? (
-            <div className="text-center py-20 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm space-y-4">
-              <div className="w-16 h-16 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 rounded-3xl flex items-center justify-center mx-auto">
-                <Package className="h-8 w-8" />
+            <div className={`${orderCardCls} px-6 py-12 text-center`}>
+              <div className="mx-auto h-14 w-14 rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center">
+                <Package className="h-7 w-7" />
               </div>
-              <div>
-                <h3 className="text-lg font-black text-slate-900 dark:text-slate-100">
-                  {statusFilter === 'all' ? t('shop.noOrdersYet', 'No orders placed yet') : 'No orders in this status'}
-                </h3>
-                <p className="text-xs text-slate-450 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-                  {t('shop.firstOrderHelp', 'Browse our medical store for certified supplements, diagnostic tests, and health kits.')}
-                </p>
-              </div>
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white mt-4">
+                {statusFilter === 'all' ? t('shop.noOrdersYet', 'No orders placed yet') : 'No orders in this status'}
+              </h3>
+              <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-1.5 max-w-xs mx-auto leading-relaxed">
+                {t('shop.firstOrderHelp', 'Browse our medical store for certified supplements, diagnostic tests, and health kits.')}
+              </p>
               {onBack && statusFilter === 'all' && (
                 <button
                   onClick={onBack}
-                  className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-sm transition-all"
+                  className="mt-5 h-11 px-5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors active:scale-[0.98] inline-flex items-center gap-2 cursor-pointer"
                 >
+                  <ShoppingBag className="h-4 w-4" />
                   Explore Store
                 </button>
               )}
             </div>
           ) : (
-            <div className="space-y-4">
-              {filteredOrders.map(order => {
+            <div className="space-y-3">
+              {filteredOrders.map((order, orderIdx) => {
                 const currencySymbol = '₹';
                 const hasRated = userReviews.some(r => r.orderId === order._id);
                 const isDelivered = order.deliveryStatus === 'delivered';
@@ -645,140 +730,174 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                   day: 'numeric',
                   year: 'numeric'
                 });
+                // Display-only helpers
+                const itemCount = (order.products || []).reduce((sum: number, p: any) => sum + (Number(p.qty) || 0), 0);
+                const productNames = (order.products || []).map((p: any) => p.name).filter(Boolean).join(', ');
 
                 return (
-                  <div 
+                  <motion.div 
                     key={order._id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25, delay: Math.min(orderIdx, 6) * 0.04 }}
                     onClick={() => setSelectedOrder(order)}
-                    className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/90 shadow-[0_4px_20px_rgba(0,0,0,0.02)] hover:shadow-[0_16px_36px_rgba(0,0,0,0.06)] hover:border-indigo-200 dark:hover:border-indigo-800/60 rounded-[2rem] p-5 sm:p-6 space-y-4.5 transition-all duration-300 cursor-pointer group"
+                    className={`${orderCardCls} p-4 cursor-pointer group transition-all hover:border-slate-300 dark:hover:border-slate-700 active:scale-[0.995]`}
                   >
-                    {/* Top Row: Order ID, Date, Status Badges */}
-                    <div className="flex flex-wrap justify-between items-center gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800/80">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-mono font-black text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 transition-colors">
-                            #{order.vendorOrderId || order._id.slice(-8).toUpperCase()}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => handleCopyOrderId(e, order.vendorOrderId || order._id)}
-                            className="p-1 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                            title="Copy Order ID"
-                          >
-                            {copiedOrderId === (order.vendorOrderId || order._id) ? (
-                              <Check className="h-3.5 w-3.5 text-emerald-500" />
-                            ) : (
-                              <Copy className="h-3.5 w-3.5" />
-                            )}
-                          </button>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-slate-400 font-semibold block">
-                            Ordered on {formattedDate}
-                          </span>
-                          {order.vendorOrderId && (
-                            <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-lg border border-slate-200/60 dark:border-slate-700/60">
-                              Ref: #{order._id.slice(-6).toUpperCase()}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        {/* Status Badge */}
-                        <div className={`px-3 py-1 rounded-full border flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider shadow-2xs ${statusMeta.color}`}>
-                          <span className={`h-2 w-2 rounded-full ${statusMeta.dot}`} />
-                          <span>{statusMeta.label}</span>
-                        </div>
-
-                        {/* Payment Pill */}
-                        {isFullyRefunded ? (
-                          <span className="text-[11px] font-black px-3 py-1 rounded-full border uppercase tracking-wider shadow-2xs bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20">
-                            Refunded
-                          </span>
-                        ) : (order.totalRefundedAmount || 0) > 0 ? (
-                          <span className="text-[11px] font-black px-3 py-1 rounded-full border uppercase tracking-wider shadow-2xs bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20">
-                            Partial Refund
-                          </span>
-                        ) : (
-                          <span className={`text-[11px] font-black px-3 py-1 rounded-full border uppercase tracking-wider shadow-2xs ${
-                            order.status === 'completed'
-                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                              : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
-                          }`}>
-                            {order.status === 'completed' ? '✓ Paid Online' : 'Payment Pending'}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Middle Row: Items preview strip */}
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 overflow-x-auto pb-1 max-w-full scrollbar-none">
-                        {order.products?.slice(0, 4).map((p: any, pIdx: number) => (
-                          <div key={pIdx} className="flex items-center gap-2.5 bg-slate-50/80 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-2.5 shrink-0">
-                            <div className="h-12 w-12 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs p-1">
+                    {/* Top Row: thumbnails, order id, date, status */}
+                    <div className="flex items-start gap-3">
+                      {/* Product thumbnail collage (up to 4) */}
+                      <div className="relative h-16 w-16 shrink-0 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 overflow-hidden">
+                        <div className={`h-full w-full grid gap-0.5 p-1 ${(order.products?.length || 0) > 1 ? 'grid-cols-2 grid-rows-2' : 'grid-cols-1'}`}>
+                          {order.products?.slice(0, 4).map((p: any, pIdx: number) => (
+                            <div
+                              key={pIdx}
+                              className="rounded-md bg-white dark:bg-slate-900 flex items-center justify-center overflow-hidden min-h-0 min-w-0"
+                              title={`${p.name} · Qty: ${p.qty}${p.variantName ? ` • ${p.variantName}` : ''}`}
+                            >
                               <ProductImage 
                                 src={p.productId?.image || p.image} 
                                 apiUrl={apiUrl} 
                                 title={p.name} 
                                 className="h-full w-full object-contain" 
-                                textClassName="text-lg" 
+                                textClassName={(order.products?.length || 0) > 1 ? 'text-[11px]' : 'text-lg'} 
                               />
                             </div>
-                            <div className="max-w-[140px] pr-1">
-                              <span className="text-xs font-black text-slate-800 dark:text-slate-200 truncate block leading-snug">
-                                {p.name}
-                              </span>
-                              <span className="text-[11px] text-slate-400 font-semibold block mt-0.5">
-                                Qty: {p.qty} {p.variantName ? `• ${p.variantName}` : ''}
-                              </span>
-                            </div>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
 
                         {order.products && order.products.length > 4 && (
-                          <span className="text-xs font-black text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl shrink-0">
-                            +{order.products.length - 4} more
+                          <span className="absolute bottom-0.5 right-0.5 h-5 min-w-[20px] px-1 rounded-full bg-slate-900 dark:bg-white text-[11px] font-semibold text-white dark:text-slate-900 flex items-center justify-center">
+                            +{order.products.length - 4}
                           </span>
                         )}
                       </div>
 
-                      {/* Recipient Snippet */}
-                      {order.shippingAddress && (
-                        <div className="text-xs text-slate-400 dark:text-slate-500 shrink-0 hidden md:block text-right">
-                          <span className="block font-medium">Deliver to</span>
-                          <span className="font-extrabold text-slate-700 dark:text-slate-300">
-                            {order.patientName || 'Recipient'} ({order.shippingAddress.postalCode})
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-1 min-w-0">
+                            <span className="text-[15px] font-semibold text-slate-900 dark:text-white truncate tabular-nums">
+                              #{order.vendorOrderId || order._id.slice(-8).toUpperCase()}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => handleCopyOrderId(e, order.vendorOrderId || order._id)}
+                              className="h-7 w-7 shrink-0 flex items-center justify-center text-slate-400 hover:text-primary rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                              title="Copy Order ID"
+                              aria-label="Copy Order ID"
+                            >
+                              {copiedOrderId === (order.vendorOrderId || order._id) ? (
+                                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                              ) : (
+                                <Copy className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          </div>
+                          <ChevronRight className="h-5 w-5 text-slate-300 dark:text-slate-600 shrink-0 mt-0.5 group-hover:translate-x-0.5 transition-transform" />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-0.5">
+                          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                            Ordered on {formattedDate}
+                          </span>
+                          <span className="text-slate-300 dark:text-slate-600 text-xs">•</span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                            {t('shopUi.itemsCount', { count: itemCount }, '{{count}} items')}
                           </span>
                         </div>
-                      )}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                          {/* Status Badge */}
+                          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${statusMeta.color}`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dot}`} />
+                            <span>{statusMeta.label}</span>
+                          </span>
+
+                          {/* Payment Pill */}
+                          {isFullyRefunded ? (
+                            <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">
+                              Refunded
+                            </span>
+                          ) : (order.totalRefundedAmount || 0) > 0 ? (
+                            <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">
+                              Partial Refund
+                            </span>
+                          ) : (
+                            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+                              order.status === 'completed'
+                                ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
+                                : 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/20'
+                            }`}>
+                              {order.status === 'completed' ? '✓ Paid Online' : 'Payment Pending'}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
-                    {/* Bottom Row: Actions & Total Amount */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-slate-100 dark:border-slate-800/80">
-                      <div>
-                        <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest block mb-0.5">
-                          Total Amount Paid
+                    {/* Product names + recipient */}
+                    {(productNames || order.shippingAddress || order.vendorOrderId) && (
+                      <div className="mt-3 space-y-1">
+                        {productNames && (
+                          <p className="text-[13px] font-medium text-slate-700 dark:text-slate-200 leading-snug line-clamp-2">
+                            {productNames}
+                          </p>
+                        )}
+                        {/* Recipient Snippet */}
+                        {order.shippingAddress && (
+                          <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 min-w-0">
+                            <MapPin className="h-3 w-3 shrink-0" />
+                            <span className="truncate">
+                              Deliver to <span className="font-semibold text-slate-600 dark:text-slate-300">{order.patientName || 'Recipient'} ({order.shippingAddress.postalCode})</span>
+                            </span>
+                          </p>
+                        )}
+                        {order.vendorOrderId && (
+                          <p className="text-[11px] font-mono text-slate-400 dark:text-slate-500">
+                            Ref: #{order._id.slice(-6).toUpperCase()}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Bottom Row: Total Amount & Actions */}
+                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">
+                          {t('shopUi.orderTotal', 'Order total')}
                         </span>
-                        <span className="text-xl font-black text-slate-900 dark:text-white leading-none tracking-tight">
+                        <span className="text-base font-semibold text-slate-900 dark:text-white leading-tight tabular-nums">
                           {currencySymbol}{order.totalAmount.toFixed(2)}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        {/* Primary View Order Details Button */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedOrder(order);
-                          }}
-                          className="py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-xs font-black flex items-center gap-1.5 shadow-sm shadow-indigo-600/20 transition-all cursor-pointer active:scale-98"
-                        >
-                          <span>View Order Details</span>
-                          <ChevronRight className="h-3.5 w-3.5 stroke-[2.5]" />
-                        </button>
+                      {/* Primary View Order Details Button */}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedOrder(order);
+                        }}
+                        className="h-11 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer active:scale-[0.98] shrink-0"
+                      >
+                        <span>{t('shopUi.viewDetails', 'View details')}</span>
+                        <ChevronRight className="h-3.5 w-3.5 stroke-[2.5]" />
+                      </button>
+                    </div>
+
+                    {/* Secondary actions */}
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                        {/* Rate Products Button (Delivered Only) */}
+                        {isDelivered && !hasRated && onRateOrder && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onRateOrder(order._id);
+                            }}
+                            className={orderSecondaryBtnCls}
+                          >
+                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                            <span>Rate Products</span>
+                          </button>
+                        )}
 
                         {/* INVOICE PDF: STRICTLY ONLY SHOWN WHEN ORDER IS DELIVERED */}
                         {isDelivered && (
@@ -789,30 +908,15 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                               handleDownloadShopInvoice(order._id, order.invoiceUrl);
                             }}
                             disabled={downloadingShopInvoiceId === order._id}
-                            className="py-2.5 px-4 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-2xl text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer disabled:opacity-50"
+                            className={orderSecondaryBtnCls}
                             title="Download official tax invoice"
                           >
                             {downloadingShopInvoiceId === order._id ? (
-                              <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-indigo-500 border-t-transparent" />
+                              <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-primary border-t-transparent" />
                             ) : (
-                              <Download className="h-3.5 w-3.5 text-indigo-500" />
+                              <Download className="h-3.5 w-3.5 text-primary dark:text-blue-300" />
                             )}
                             <span>{downloadingShopInvoiceId === order._id ? 'Generating...' : 'Invoice PDF'}</span>
-                          </button>
-                        )}
-
-                        {/* Rate Products Button (Delivered Only) */}
-                        {isDelivered && !hasRated && onRateOrder && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onRateOrder(order._id);
-                            }}
-                            className="py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs"
-                          >
-                            <Star className="h-3.5 w-3.5 fill-white" />
-                            <span>Rate Products</span>
                           </button>
                         )}
 
@@ -823,7 +927,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="py-2.5 px-3.5 bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/30 rounded-2xl text-xs font-bold flex items-center gap-1.5 hover:bg-blue-100 transition-colors"
+                            className="h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-primary dark:text-blue-300 text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                           >
                             <Truck className="h-3.5 w-3.5" />
                             <span>Track Package</span>
@@ -838,14 +942,13 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
                             setSupportForm({ name: '', email: '', question: '', relatedId: order._id, type: 'PRODUCT' });
                             setShowSupportModal(true);
                           }}
-                          className="py-2.5 px-3.5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-2xl text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 transition-all shadow-2xs"
+                          className={`${orderSecondaryBtnCls} text-slate-500 dark:text-slate-400`}
                         >
                           <HelpCircle className="h-3.5 w-3.5" />
                           <span>Help</span>
                         </button>
-                      </div>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -853,98 +956,110 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
         ) : (
           /* Lab Test Bookings */
           labBookings.length === 0 ? (
-            <div className="text-center py-20 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm space-y-4">
-              <div className="w-16 h-16 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 rounded-3xl flex items-center justify-center mx-auto">
-                <Beaker className="h-8 w-8" />
+            <div className={`${orderCardCls} px-6 py-12 text-center`}>
+              <div className="mx-auto h-14 w-14 rounded-2xl bg-cyan-50 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-300 flex items-center justify-center">
+                <Beaker className="h-7 w-7" />
               </div>
-              <h3 className="font-bold text-slate-700 dark:text-slate-200">{t('shop.noTestHistory', 'No test history')}</h3>
-              <p className="text-xs text-slate-450 mt-1">{t('shop.bookTestHelp', 'Book a lab test to see your history here.')}</p>
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white mt-4">{t('shop.noTestHistory', 'No test history')}</h3>
+              <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-1.5">{t('shop.bookTestHelp', 'Book a lab test to see your history here.')}</p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {labBookings.map((booking: any) => {
                 const reportReady = booking.status === 'REPORT_READY' || booking.status === 'COMPLETED';
                 return (
-                  <div key={booking._id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-3xl p-5 space-y-4 hover:shadow-md transition-all">
-                    <div className="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                      <div className="space-y-0.5">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">{t('shop.bookingId', 'Booking ID')}</span>
-                        <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">#{booking._id.slice(-8).toUpperCase()}</span>
-                      </div>
-                      
-                      <div className="flex flex-wrap gap-2">
-                        <span className={`text-[10px] font-bold px-2.5 py-1 rounded-xl border uppercase tracking-wider ${
-                          reportReady ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-200' : 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-200'
+                  <div key={booking._id} className={`${orderCardCls} p-4`}>
+                    <div className="flex items-start gap-3">
+                      <span className="h-9 w-9 rounded-xl bg-cyan-50 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-300 flex items-center justify-center shrink-0">
+                        <Beaker className="h-[18px] w-[18px]" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="font-semibold text-slate-900 dark:text-white text-[15px] leading-snug line-clamp-2">
+                            {booking.labTestId?.cancerScreeningTestId?.name || booking.labTestId?.name || 'Diagnostic Health Test'}
+                          </h4>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-1">
+                          <span className="text-[11px] text-slate-400 dark:text-slate-500 font-semibold">{t('shop.bookingId', 'Booking ID')}</span>
+                          <span className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">#{booking._id.slice(-8).toUpperCase()}</span>
+                        </div>
+                        <span className={`inline-flex items-center gap-1.5 mt-2 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+                          reportReady ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20' : 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/20'
                         }`}>
+                          <span className={`h-1.5 w-1.5 rounded-full ${reportReady ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                           {t('common.status', 'Status')}: {booking.status === 'COMPLETED' ? 'Completed' : booking.status === 'CONFIRMED' ? 'Confirmed' : booking.status.replace('_', ' ')}
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-2xl p-4">
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-extrabold text-slate-800 dark:text-slate-100 text-sm truncate leading-snug">
-                          {booking.labTestId?.cancerScreeningTestId?.name || booking.labTestId?.name || 'Diagnostic Health Test'}
-                        </h4>
-                        <div className="flex items-center gap-2 mt-1">
-                          <span className="text-[10px] text-slate-500 font-semibold flex items-center gap-1">
-                            <Calendar className="h-3 w-3" /> {new Date(booking.preferredDate).toLocaleDateString(activeLocale, { year: 'numeric', month: 'short', day: 'numeric' })}
-                          </span>
-                          <span className="text-[10px] text-slate-500 font-semibold">• {booking.preferredTime}</span>
-                        </div>
-                        <div className="text-[10px] text-slate-500 mt-1">
-                          Collection: {booking.collectionType === 'HOME' ? 'Home Collection' : 'Lab Visit'}
-                        </div>
+                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2">
+                      <div className="min-w-0">
+                        <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                          <Calendar className="h-3 w-3" /> {booking.preferredTime}
+                        </span>
+                        <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 block mt-0.5 truncate">
+                          {new Date(booking.preferredDate).toLocaleDateString(activeLocale, { year: 'numeric', month: 'short', day: 'numeric' })}
+                        </span>
                       </div>
-                      <div className="text-right shrink-0">
-                        <span className="text-[9px] text-slate-400 block font-bold">Total Paid</span>
-                        <span className="font-black text-slate-900 dark:text-slate-100 text-base block">₹{booking.totalAmount.toFixed(2)}</span>
+                      <div className="min-w-0">
+                        <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                          {booking.collectionType === 'HOME' ? <Home className="h-3 w-3" /> : <Building2 className="h-3 w-3" />} Collection
+                        </span>
+                        <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 block mt-0.5 truncate">
+                          {booking.collectionType === 'HOME' ? 'Home Collection' : 'Lab Visit'}
+                        </span>
                       </div>
                     </div>
 
-                    <div className="flex justify-between items-center pt-3 border-t border-slate-100 dark:border-slate-800">
-                      <div className="flex items-center gap-2">
+                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                      <div>
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Total Paid</span>
+                        <span className="text-base font-semibold text-slate-900 dark:text-white leading-tight tabular-nums">₹{booking.totalAmount.toFixed(2)}</span>
+                      </div>
+                      {reportReady ? (
                         <button 
-                          onClick={() => {
-                            setSupportForm({ name: '', email: '', question: '', relatedId: booking._id, type: 'LAB_TEST' });
-                            setShowSupportModal(true);
-                          }}
-                          className="py-2 px-3 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                          onClick={() => handleDownloadReport(booking._id)}
+                          disabled={downloadingLabReportId === booking._id}
+                          className="h-11 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer active:scale-[0.98]"
                         >
-                          <HelpCircle className="h-3.5 w-3.5 text-slate-500" /> Need Help?
-                        </button>
-
-                        {/* Lab invoice */}
-                        <button
-                          onClick={() => handleDownloadLabInvoice(booking._id)}
-                          disabled={downloadingLabInvoiceId === booking._id}
-                          className="py-2 px-3.5 border border-indigo-200 dark:border-indigo-800/40 bg-indigo-50/60 dark:bg-indigo-950/30 hover:bg-indigo-100 rounded-xl text-xs font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5 transition-all shadow-sm cursor-pointer disabled:opacity-50"
-                        >
-                          {downloadingLabInvoiceId === booking._id ? (
-                            <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-indigo-500 border-t-transparent" />
+                          {downloadingLabReportId === booking._id ? (
+                            <span className="h-3.5 w-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
                           ) : (
-                            <FileText className="h-3.5 w-3.5 text-indigo-500" />
-                          )}
-                          <span>Invoice</span>
-                        </button>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {reportReady ? (
-                          <button 
-                            onClick={() => handleDownloadReport(booking._id)}
-                            disabled={downloadingLabReportId === booking._id}
-                            className="py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
-                          >
                             <FileText className="h-3.5 w-3.5" />
-                            <span>Download Report</span>
-                          </button>
+                          )}
+                          <span>Download Report</span>
+                        </button>
+                      ) : (
+                        <span className="h-8 px-3 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
+                          <Clock className="h-3.5 w-3.5" /> Awaiting Report
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <button 
+                        onClick={() => {
+                          setSupportForm({ name: '', email: '', question: '', relatedId: booking._id, type: 'LAB_TEST' });
+                          setShowSupportModal(true);
+                        }}
+                        className={orderSecondaryBtnCls}
+                      >
+                        <HelpCircle className="h-3.5 w-3.5 text-slate-500" /> Need Help?
+                      </button>
+
+                      {/* Lab invoice */}
+                      <button
+                        onClick={() => handleDownloadLabInvoice(booking._id)}
+                        disabled={downloadingLabInvoiceId === booking._id}
+                        className={orderSecondaryBtnCls}
+                      >
+                        {downloadingLabInvoiceId === booking._id ? (
+                          <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-primary border-t-transparent" />
                         ) : (
-                          <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5" /> Awaiting Report
-                          </span>
+                          <FileText className="h-3.5 w-3.5 text-primary dark:text-blue-300" />
                         )}
-                      </div>
+                        <span>Invoice</span>
+                      </button>
                     </div>
                   </div>
                 );

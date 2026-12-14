@@ -2,15 +2,26 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
-import { Star, X, CheckCircle, ArrowLeft } from 'lucide-react';
+import { Star, X, CheckCircle, ArrowLeft, Package, Send, Loader2 } from 'lucide-react';
 import { ProductImage } from '../../screens/Shop/ShopScreen';
 import { apiFetch } from '../../utils/apiFetch';
+import HealthBandPattern from '../../components/ui/HealthBandPattern';
 
 interface ProductRatingScreenProps {
   orderId: string;
   onBack: () => void;
   onComplete?: () => void;
 }
+
+// ── Presentational helpers (display only) ─────────────────────────────
+const cardCls = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm';
+const STAR_LABELS: Record<number, [string, string]> = {
+  1: ['shopUi.ratingPoor', 'Poor'],
+  2: ['shopUi.ratingFair', 'Fair'],
+  3: ['shopUi.ratingGood', 'Good'],
+  4: ['shopUi.ratingVeryGood', 'Very good'],
+  5: ['shopUi.ratingExcellent', 'Excellent'],
+};
 
 const LOCALE_MAP: Record<string, string> = {
   en: 'en-US',
@@ -118,81 +129,96 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-slate-50">
-        <div className="animate-spin h-8 w-8 border-4 border-indigo-650 border-t-transparent rounded-full" />
+      <div className="flex items-center justify-center min-h-screen bg-slate-50 dark:bg-slate-950">
+        <div className="animate-spin h-8 w-8 border-[3px] border-primary dark:border-blue-400 border-t-transparent dark:border-t-transparent rounded-full" />
       </div>
     );
   }
 
   if (!order) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 p-6 text-center">
-        <X className="h-12 w-12 text-rose-500 mb-4" />
-        <h3 className="font-bold text-slate-800 text-lg">{t('shop.invalidReviewSession', 'Invalid Review Session')}</h3>
-        <p className="text-xs text-slate-500 mt-1 max-w-sm">
-          {t('shop.orderNotFoundForReview', 'We could not locate this order or it is not eligible for product feedback.')}
-        </p>
-        <button
-          onClick={onBack}
-          className="mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-6 py-3 rounded-2xl shadow-sm transition-all"
-        >
-          {t('shop.returnToDashboard', 'Return to Dashboard')}
-        </button>
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 px-4 pt-16 pb-28">
+        <div className={`${cardCls} max-w-md mx-auto px-6 py-10 text-center`}>
+          <span className="mx-auto h-16 w-16 rounded-2xl bg-rose-50 text-rose-500 dark:bg-rose-500/10 dark:text-rose-300 flex items-center justify-center">
+            <X className="h-8 w-8" />
+          </span>
+          <h3 className="mt-4 font-semibold text-slate-900 dark:text-white text-base">{t('shop.invalidReviewSession', 'Invalid Review Session')}</h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            {t('shop.orderNotFoundForReview', 'We could not locate this order or it is not eligible for product feedback.')}
+          </p>
+          <button
+            onClick={onBack}
+            className="mt-6 w-full h-12 rounded-2xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold active:scale-[0.99] transition cursor-pointer"
+          >
+            {t('shop.returnToDashboard', 'Return to Dashboard')}
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="shop-screen-container pb-24 bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 animate-in fade-in duration-300">
+    <div className="shop-screen-container min-h-screen bg-slate-50 dark:bg-slate-950 font-sans antialiased text-slate-800 dark:text-slate-100 animate-in fade-in duration-300">
       
-      {/* Sticky Header Banner */}
-      <div 
-        className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 px-4 py-2.5 sm:py-3 shadow-xs"
-      >
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <button 
-              onClick={onBack}
-              className="h-10 px-4 bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200/90 dark:hover:bg-slate-700/90 border border-slate-200/60 dark:border-slate-700/60 rounded-2xl flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all cursor-pointer shadow-2xs shrink-0"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>{t('common.back', 'Back')}</span>
-            </button>
-            <div>
-              <span className="text-[10px] font-black tracking-widest text-indigo-600 dark:text-indigo-400 uppercase block">
-                {t('shop.storeTitle', 'MitoReboot Store')}
-              </span>
-              <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 leading-tight">
-                {t('shop.rateYourProducts', 'Rate Your Products')}
-              </h1>
-            </div>
+      {/* Sticky Header */}
+      <div className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/70 dark:border-slate-800 text-slate-900 dark:text-white">
+        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-3">
+          <button 
+            onClick={onBack}
+            aria-label={t('common.back', 'Back')}
+            className="h-10 w-10 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-none truncate">
+              {t('shop.storeTitle', 'MitoReboot Store')}
+            </p>
+            <h1 className="text-[17px] font-semibold text-slate-900 dark:text-white leading-tight mt-1 truncate">
+              {t('shop.rateYourProducts', 'Rate Your Products')}
+            </h1>
           </div>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800/50 shrink-0">
+          <span className="rounded-full px-2.5 py-1 text-[11px] font-semibold bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 shrink-0">
             {t('shop.feedbackBadge', 'Feedback')}
           </span>
         </div>
       </div>
 
-      <div className="px-4 max-w-2xl mx-auto pt-4">
+      <div className="pb-28 pt-3 px-4 max-w-2xl mx-auto space-y-4">
 
-      {/* Main Card */}
-      <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-200/90 dark:border-slate-800 shadow-sm p-6 mb-6">
-        <h2 className="text-xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          ⭐ {t('shop.rateYourProducts', 'Rate Your Products')}
-        </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-          {t('shop.deliveredOrderFeedback', 'Rate your delivered items to help us improve clinical product recommendations.')}
-        </p>
+      {/* Order header band (soft band under the white header) */}
+      <section className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-5 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
+        <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+        <div className="relative flex items-start gap-3">
+          <span className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 bg-primary text-white">
+            <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white leading-tight">
+              {t('shop.rateYourProducts', 'Rate Your Products')}
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+              {t('shop.deliveredOrderFeedback', 'Rate your delivered items to help us improve clinical product recommendations.')}
+            </p>
+          </div>
+        </div>
+      </section>
 
-        <div className="bg-slate-50 dark:bg-slate-950 p-4 border border-slate-100 dark:border-slate-800 rounded-2xl mt-4 flex justify-between items-center text-xs font-bold text-slate-700 dark:text-slate-300">
-          <span>{t('shop.orderId', 'Order ID:')} #{order.vendorOrderId || order._id.slice(-8).toUpperCase()}</span>
-          <span>
+      {/* Order id / delivered date card overlapping the band */}
+      <div className="relative z-10 !-mt-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.18)] px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <span className="h-7 w-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
+              <Package className="h-3.5 w-3.5" />
+            </span>
+            {t('shop.orderId', 'Order ID:')} <span className="font-mono">#{order.vendorOrderId || order._id.slice(-8).toUpperCase()}</span>
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+            <CheckCircle className="h-3 w-3" />
             {(() => {
               const dateStr = new Date(order.deliveryDate || order.updatedAt).toLocaleDateString(activeLocale);
               return t('shop.deliveredDate', { date: dateStr }, `Delivered on ${dateStr}`);
             })()}
           </span>
-        </div>
       </div>
 
       {/* Products list */}
@@ -203,45 +229,57 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
           const state = reviewsState[pId] || { rating: 5, comment: '', submitting: false, submitted: false };
 
           return (
-            <div key={pId} className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-[2rem] p-5 shadow-sm space-y-4">
+            <section key={pId} className={`${cardCls} p-4 space-y-4`}>
               <div className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 flex items-center justify-center overflow-hidden shrink-0">
-                  <ProductImage src={pImage || '💊'} apiUrl={apiUrl} className="h-9 w-9 object-contain" textClassName="text-2xl" />
+                <div className="h-16 w-16 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 flex items-center justify-center overflow-hidden shrink-0 p-1.5">
+                  <ProductImage src={pImage || '💊'} apiUrl={apiUrl} className="h-full w-full object-contain" textClassName="text-2xl" />
                 </div>
-                <div>
-                  <h4 className="font-extrabold text-slate-900 dark:text-slate-100 text-xs leading-snug">{p.name}</h4>
-                  {p.variantName && <span className="text-[10px] text-slate-400 block mt-0.5 font-bold">Pack: {p.variantName}</span>}
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2">{p.name}</h4>
+                  {p.variantName && (
+                    <span className="inline-block mt-1 rounded-full px-2 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      {t('shopUi.packLabel', { pack: p.variantName }, `Pack: ${p.variantName}`)}
+                    </span>
+                  )}
                 </div>
               </div>
 
               {state.submitted ? (
-                <div className="bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in duration-200">
-                  <CheckCircle className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="text-xs font-bold">{t('shop.reviewSubmitted', 'Review submitted successfully! Pending moderator approval.')}</span>
+                <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 p-3 flex items-center gap-3 animate-in fade-in duration-200">
+                  <span className="h-9 w-9 rounded-xl bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                    <CheckCircle className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="text-sm font-semibold leading-snug">{t('shop.reviewSubmitted', 'Review submitted successfully! Pending moderator approval.')}</span>
                 </div>
               ) : (
-                <div className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
                   {/* Stars input */}
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">{t('shop.productRating', 'Product Rating')}</label>
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('shop.productRating', 'Product Rating')}</label>
+                      <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
+                        {STAR_LABELS[state.rating] ? t(STAR_LABELS[state.rating][0], STAR_LABELS[state.rating][1]) : `${state.rating}/5`}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between px-1">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <button
                           key={star}
                           type="button"
+                          aria-label={t('shopUi.rateStars', { count: star }, `${star} stars`)}
                           onClick={() => {
                             setReviewsState(prev => ({
                               ...prev,
                               [pId]: { ...prev[pId], rating: star }
                             }));
                           }}
-                          className="focus:outline-none transition-transform hover:scale-110 cursor-pointer"
+                          className="h-12 w-12 rounded-xl flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 transition-transform hover:scale-110 active:scale-90 cursor-pointer"
                         >
                           <Star
-                            className={`h-6 w-6 ${
+                            className={`h-8 w-8 transition-colors ${
                               star <= state.rating
                                 ? 'fill-amber-400 text-amber-400'
-                                : 'text-slate-200 dark:text-slate-700'
+                                : 'text-slate-300 dark:text-slate-600'
                             }`}
                           />
                         </button>
@@ -250,8 +288,8 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
                   </div>
 
                   {/* Comment Textarea */}
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">{t('shop.reviewComments', 'Review Comments')}</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">{t('shop.reviewComments', 'Review Comments')}</label>
                     <textarea
                       value={state.comment}
                       onChange={(e) => {
@@ -261,8 +299,8 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
                         }));
                       }}
                       placeholder={t('explainReviewPlaceholder', 'Tell us about your experience with this formulation...')}
-                      rows={2}
-                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-400 font-medium"
+                      rows={3}
+                      className="w-full rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary dark:focus:border-blue-500 transition"
                     />
                   </div>
 
@@ -271,13 +309,14 @@ export const ProductRatingScreen: React.FC<ProductRatingScreenProps> = ({ orderI
                     type="button"
                     disabled={state.submitting}
                     onClick={() => handleSubmitRating(pId)}
-                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black rounded-2xl shadow-sm hover:shadow transition-all disabled:opacity-50 cursor-pointer"
+                    className="w-full h-12 rounded-2xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold active:scale-[0.99] transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
                   >
+                    {state.submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                     {state.submitting ? t('common.submitting', 'Submitting...') : t('submitReview', 'Submit Review')}
                   </button>
                 </div>
               )}
-            </div>
+            </section>
           );
         })}
       </div>

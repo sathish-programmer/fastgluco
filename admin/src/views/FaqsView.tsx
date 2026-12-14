@@ -7,6 +7,7 @@ import {
   Edit
 } from 'lucide-react';
 import type { AdminProfile } from '../context/AdminAuthContext';
+import { EmptyRow, LoadingRow } from '../components/ui/TableStates';
 
 
 export interface FaqsViewProps {
@@ -17,6 +18,7 @@ export interface FaqsViewProps {
 
 export const FaqsView: React.FC<FaqsViewProps> = ({ apiUrl, token, admin }) => {
   const [faqs, setFaqs] = useState<any[]>([]);
+  const [faqsLoading, setFaqsLoading] = useState(true);
   const [showFaqModal, setShowFaqModal] = useState(false);
   const [editingFaqId, setEditingFaqId] = useState<string | null>(null);
   const [faqForm, setFaqForm] = useState({
@@ -33,6 +35,7 @@ export const FaqsView: React.FC<FaqsViewProps> = ({ apiUrl, token, admin }) => {
       const res = await fetch(`${apiUrl}/admin/faqs`, { headers: { 'Authorization': `Bearer ${token}` } });
       if (res.ok) setFaqs(await res.json());
     } catch (e) { console.error(e); }
+    finally { setFaqsLoading(false); }
   };
   const handleFaqSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,6 +97,8 @@ export const FaqsView: React.FC<FaqsViewProps> = ({ apiUrl, token, admin }) => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-sm font-semibold text-slate-700">
+                    {faqsLoading && faqs.length === 0 && <LoadingRow colSpan={5} text="Loading FAQs..." />}
+                    {!faqsLoading && faqs.length === 0 && <EmptyRow colSpan={5} text="No FAQs yet. Add one." />}
                     {faqs.map(f => (
                       <tr key={f._id} className="hover:bg-slate-50/50">
                         <td className="px-6 py-4 text-slate-800"><div className="w-64 truncate">{f.question}</div></td>

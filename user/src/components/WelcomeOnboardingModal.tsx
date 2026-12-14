@@ -8,7 +8,7 @@ import {
   ChevronRight, 
   ChevronLeft, 
   X,
-  Sparkles,
+  HeartPulse,
   ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -26,7 +26,7 @@ interface OnboardingStep {
   description: string;
   highlights: string[];
   icon: React.ReactNode;
-  gradient: string;
+  tint: string;
   iconBg: string;
   accent: string;
 }
@@ -48,7 +48,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({ 
         'Switch focus modes anytime from your dashboard'
       ],
       icon: <ShieldCheck className="h-10 w-10 text-emerald-500" />,
-      gradient: 'from-emerald-500/10 via-teal-500/5 to-transparent',
+      tint: 'bg-emerald-50/70 dark:bg-emerald-500/10',
       iconBg: 'bg-emerald-500/15 border-emerald-500/20 text-emerald-600 dark:text-emerald-400',
       accent: 'bg-emerald-600 hover:bg-emerald-700 text-white'
     },
@@ -62,10 +62,10 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({ 
         'Symptom & habit logging with trend insights',
         'Fasting & circadian metabolic rhythm tools'
       ],
-      icon: <Activity className="h-10 w-10 text-indigo-500" />,
-      gradient: 'from-indigo-500/10 via-violet-500/5 to-transparent',
-      iconBg: 'bg-indigo-500/15 border-indigo-500/20 text-indigo-600 dark:text-indigo-400',
-      accent: 'bg-indigo-600 hover:bg-indigo-700 text-white'
+      icon: <Activity className="h-10 w-10 text-blue-600 dark:text-blue-400" />,
+      tint: 'bg-blue-50/70 dark:bg-blue-500/10',
+      iconBg: 'bg-blue-500/15 border-blue-500/20 text-blue-600 dark:text-blue-400',
+      accent: 'bg-primary hover:bg-primary-dark text-white'
     },
     {
       id: 3,
@@ -78,7 +78,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({ 
         'Genetic susceptibility & antioxidant guidance'
       ],
       icon: <Leaf className="h-10 w-10 text-amber-500" />,
-      gradient: 'from-amber-500/10 via-orange-500/5 to-transparent',
+      tint: 'bg-amber-50/70 dark:bg-amber-500/10',
       iconBg: 'bg-amber-500/15 border-amber-500/20 text-amber-600 dark:text-amber-400',
       accent: 'bg-amber-600 hover:bg-amber-700 text-white'
     },
@@ -93,7 +93,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({ 
         'Doctor consultation preparation lists'
       ],
       icon: <Stethoscope className="h-10 w-10 text-cyan-500" />,
-      gradient: 'from-cyan-500/10 via-blue-500/5 to-transparent',
+      tint: 'bg-cyan-50/70 dark:bg-cyan-500/10',
       iconBg: 'bg-cyan-500/15 border-cyan-500/20 text-cyan-600 dark:text-cyan-400',
       accent: 'bg-cyan-600 hover:bg-cyan-700 text-white'
     },
@@ -108,7 +108,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({ 
         'Caregiver stress support & recovery guidance'
       ],
       icon: <ShoppingBag className="h-10 w-10 text-rose-500" />,
-      gradient: 'from-rose-500/10 via-pink-500/5 to-transparent',
+      tint: 'bg-rose-50/70 dark:bg-rose-500/10',
       iconBg: 'bg-rose-500/15 border-rose-500/20 text-rose-600 dark:text-rose-400',
       accent: 'bg-rose-600 hover:bg-rose-700 text-white'
     }
@@ -137,27 +137,27 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({ 
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
         transition={{ duration: 0.25 }}
-        className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)] overflow-hidden flex flex-col max-h-[90vh]"
       >
         {/* Header bar */}
-        <div className="flex items-center justify-between px-6 pt-6 pb-2 z-10">
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-primary/10 rounded-2xl">
-              <Sparkles className="h-4 w-4 text-primary" />
+        <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3 z-10">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="h-9 w-9 flex items-center justify-center bg-blue-50 dark:bg-blue-500/10 rounded-xl shrink-0">
+              <HeartPulse className="h-[18px] w-[18px] text-primary" />
             </div>
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">
               {branding.appName} Companion
             </span>
           </div>
           <button
             onClick={handleComplete}
-            className="p-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 dark:text-slate-300 rounded-full transition-colors"
+            className="h-9 w-9 flex items-center justify-center shrink-0 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 rounded-full transition-colors"
             aria-label={t('closeOnboarding')}
           >
             <X className="h-4 w-4" />
@@ -165,39 +165,41 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({ 
         </div>
 
         {/* Dynamic Graphic Header */}
-        <div className={`relative px-6 py-6 bg-gradient-to-b ${activeStep.gradient} flex flex-col items-center text-center transition-colors duration-300`}>
-          <div className={`p-4 rounded-3xl border shadow-sm mb-3 ${activeStep.iconBg}`}>
+        <div className={`relative mx-5 rounded-2xl px-5 py-5 ${activeStep.tint} flex flex-col items-center text-center transition-colors duration-300`}>
+          <div className={`p-4 rounded-2xl border mb-3 ${activeStep.iconBg}`}>
             {activeStep.icon}
           </div>
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 bg-white/80 dark:bg-slate-900/80 px-3 py-1 rounded-full border border-slate-100 dark:border-slate-800 shadow-xs mb-2">
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 px-2.5 py-0.5 rounded-full border border-slate-200/70 dark:border-slate-800 mb-2 whitespace-nowrap">
             {activeStep.badge}
           </span>
-          <h2 className="text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight leading-tight">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100 leading-tight">
             {activeStep.title}
           </h2>
-          <p className="text-xs font-medium text-slate-600 dark:text-slate-300 max-w-sm leading-relaxed mt-2">
+          <p className="text-sm text-slate-600 dark:text-slate-300 max-w-sm leading-relaxed mt-2">
             {activeStep.description}
           </p>
         </div>
 
         {/* Highlights List */}
-        <div className="px-6 py-4 flex-1 overflow-y-auto space-y-2.5">
+        <div className="px-5 py-4 flex-1 overflow-y-auto">
+          <div className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800">
           {activeStep.highlights.map((h, i) => (
-            <div key={i} className="flex items-start space-x-3 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-2xl border border-slate-100 dark:border-slate-800/80">
-              <div className="p-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-full shrink-0 mt-0.5">
+            <div key={i} className="flex items-center gap-3 px-3.5 py-3 min-h-[48px]">
+              <div className="h-7 w-7 flex items-center justify-center bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-lg shrink-0">
                 <ShieldCheck className="h-3.5 w-3.5" />
               </div>
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug">
+              <span className="text-sm text-slate-700 dark:text-slate-200 leading-snug">
                 {h}
               </span>
             </div>
           ))}
+          </div>
         </div>
 
         {/* Progress Bar & Footer Controls */}
-        <div className="px-6 pb-6 pt-3 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
+        <div className="px-5 pb-5 pt-3 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
           {/* Progress Indicators */}
-          <div className="flex items-center justify-center space-x-2 mb-4">
+          <div className="flex items-center justify-center gap-2 mb-4">
             {steps.map((s, idx) => (
               <button
                 key={s.id}
@@ -215,26 +217,26 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({ 
           {/* Action Buttons */}
           {currentStep === steps.length - 1 ? (
             <div className="flex flex-col space-y-2 text-center">
-              <p className="text-xs font-black text-slate-800 dark:text-slate-100">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 Your {branding.appName} journey starts here
               </p>
               <button
                 onClick={handleComplete}
-                className="w-full py-3.5 bg-primary hover:bg-primary/95 text-white text-xs font-extrabold rounded-2xl shadow-lg shadow-primary/20 transition-all flex items-center justify-center space-x-2 transform active:scale-[0.99]"
+                className="w-full h-11 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-all flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.99]"
               >
                 <span>{t('exploreMitoReboot')}</span>
-                <ChevronRight className="h-4 w-4 stroke-[3px]" />
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           ) : (
-            <div className="flex items-center justify-between space-x-3">
+            <div className="flex items-center justify-between gap-3">
               <button
                 onClick={handleBack}
                 disabled={currentStep === 0}
-                className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-1 ${
+                className={`h-11 px-4 rounded-xl text-sm font-semibold transition-all flex items-center gap-1 whitespace-nowrap ${
                   currentStep === 0
                     ? 'opacity-0 pointer-events-none'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
+                    : 'bg-white border border-slate-200 dark:bg-slate-800 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                 }`}
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -243,7 +245,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({ 
 
               <button
                 onClick={handleNext}
-                className={`px-6 py-3 rounded-2xl text-xs font-extrabold transition-all flex items-center space-x-2 shadow-md ${activeStep.accent}`}
+                className={`h-11 px-6 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap ${activeStep.accent}`}
               >
                 <span>{t('common.next')}</span>
                 <ChevronRight className="h-4 w-4" />

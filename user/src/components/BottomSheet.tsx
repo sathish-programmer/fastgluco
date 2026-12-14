@@ -42,7 +42,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-slate-950/60 transition-opacity"
           />
 
           {/* Draggable Drawer */}
@@ -67,7 +67,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
               <div className="px-6 py-2 flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
                 <div>
                   {title && (
-                    <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
                       {title}
                     </h3>
                   )}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, Sparkles, HeartHandshake, Calendar, RefreshCw, Moon, PhoneCall, Zap, Volume2, VolumeX } from 'lucide-react';
+import { X, Send, HeartHandshake, Calendar, RefreshCw, Moon, PhoneCall, Zap, Volume2, VolumeX, HeartPulse } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { HabitsService } from '../services/habitsService';
@@ -12,7 +12,7 @@ import {
   getShortcutExerciseDataLocalized,
   detectIssueKeyMultilingual
 } from '../data/miaData';
-import { speakText, stopSpeaking, useTtsSpeed, getStoredTtsSpeed } from '../utils/ttsHelper';
+import { speakText, stopSpeaking, useTtsSpeed, getStoredTtsSpeed, resumeSpeakingAtRate } from '../utils/ttsHelper';
 import { escapeHtml } from '../utils/sanitizeHtml';
 import { apiFetch } from '../utils/apiFetch';
 
@@ -128,6 +128,8 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
   const handleCycleSpeed = (_msgId?: string, msgText?: string) => {
     const nextSpeed = cycleTtsSpeed();
     if (speakingMsgId) {
+      // Continue from the word being spoken instead of restarting the message
+      if (resumeSpeakingAtRate(nextSpeed)) return;
       const activeMsgId = speakingMsgId;
       const activeMsg = messages.find(m => m.id === activeMsgId);
       const textToSpeak = activeMsg ? (activeMsg.text || activeMsg.lifestyleData?.intro || '') : (msgText || '');
@@ -512,78 +514,42 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
   const latestAiMsgId = aiMessages.length > 0 ? aiMessages[aiMessages.length - 1].id : null;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-white dark:bg-slate-900 flex flex-col h-full w-full overflow-hidden font-sans transition-all duration-300 animate-in fade-in slide-in-from-bottom-6 text-slate-800 dark:text-slate-100">
-      
-      {/* Top Header - Theme Adaptive Light/Dark */}
-      <div 
-        className="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 px-4 py-3 sm:px-6 flex flex-col shrink-0 gap-2.5 shadow-2xs"
+    <div className="fixed inset-0 z-[100] bg-slate-50 dark:bg-slate-950 flex flex-col h-full w-full overflow-hidden font-sans animate-in fade-in slide-in-from-bottom-6 duration-300 text-slate-800 dark:text-slate-100">
+
+      {/* Header — solid Mia rose band */}
+      <div
+        className="bg-rose-600 dark:bg-rose-700 text-white px-4 pb-3 shrink-0"
         style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
       >
-        {/* Mode Switcher Tabs */}
-        <div className="flex gap-2 p-1 bg-slate-100/80 dark:bg-slate-950 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-          <button
-            onClick={() => switchMode('stress')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              mode === 'stress'
-                ? 'bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-700 dark:text-rose-300 shadow-2xs font-black'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold'
-            }`}
-          >
-            <span>{t('mia.stressSupport', 'Stress Support')}</span>
-          </button>
-
-          <button
-            onClick={() => switchMode('sleep')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              mode === 'sleep'
-                ? 'bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/80 text-blue-700 dark:text-blue-300 shadow-2xs font-black'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold'
-            }`}
-          >
-            <span>{t('mia.sleepAssessment', 'Sleep Assessment')}</span>
-          </button>
-        </div>
-
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0 shadow-sm ${
-              mode === 'stress' ? 'bg-rose-600 text-white' : 'bg-blue-600 text-white'
-            }`}>
+            <div className="h-10 w-10 rounded-2xl bg-white flex items-center justify-center text-lg shrink-0">
               {mode === 'stress' ? '🤍' : '🌙'}
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-extrabold text-base text-slate-900 dark:text-white leading-tight">
-                  Mia
-                </h3>
-                <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${
-                  mode === 'stress'
-                    ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-100 dark:border-rose-900/60'
-                    : 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-100 dark:border-blue-900/60'
-                }`}>
-                  {t('mia.mentalHealthAiExpert', 'Mental Health AI Expert')}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold flex items-center gap-1.5 mt-0.5 truncate">
-                <span className={`w-2 h-2 rounded-full animate-pulse shrink-0 ${mode === 'stress' ? 'bg-rose-500' : 'bg-blue-500'}`}></span>
-                <span>{t('mia.alwaysHere', 'Mito Reboot Care · Always Here')}</span>
+              <h3 className="text-[16px] font-semibold leading-tight truncate">
+                Mia · {t('mia.mentalHealthAiExpert', 'Mental Health AI Expert')}
+              </h3>
+              <p className="text-xs text-white/80 flex items-center gap-1.5 mt-0.5 truncate">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0"></span>
+                <span className="truncate">{t('mia.alwaysHere', 'Mito Reboot Care · Always Here')}</span>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 ml-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={restartChatSession}
-              className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+              className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors cursor-pointer"
               title={t('mia.restart', 'Restart')}
             >
-              <RefreshCw className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span className="hidden sm:inline">{t('mia.restart', 'Restart')}</span>
+              <RefreshCw className="h-4 w-4" />
+              <span className="sr-only">{t('mia.restart', 'Restart')}</span>
             </button>
 
             <button
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+              className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors cursor-pointer"
               aria-label={t('common.close', 'Close')}
             >
               <X className="h-5 w-5" />
@@ -592,59 +558,59 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
         </div>
       </div>
 
-      {/* Message Container - Light Theme Adaptive */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50/40 dark:bg-slate-950/50 scrollbar-thin">
+      {/* Mode Switcher — segmented control */}
+      <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-2.5 shrink-0">
+        <div className="flex gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+          <button
+            onClick={() => switchMode('stress')}
+            className={`flex-1 h-9 px-3 rounded-lg text-[13px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+              mode === 'stress'
+                ? 'bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white font-semibold'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium'
+            }`}
+          >
+            <span>{t('mia.stressSupport', 'Stress Support')}</span>
+          </button>
+
+          <button
+            onClick={() => switchMode('sleep')}
+            className={`flex-1 h-9 px-3 rounded-lg text-[13px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+              mode === 'sleep'
+                ? 'bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white font-semibold'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium'
+            }`}
+          >
+            <span>{t('mia.sleepAssessment', 'Sleep Assessment')}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Message Container */}
+      <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4 bg-slate-50 dark:bg-slate-950 scrollbar-thin">
         {messages.map(msg => (
           <div key={msg.id} className={`flex gap-2.5 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             {msg.role === 'ai' && (
-              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs text-white shrink-0 mt-1 shadow-xs ${
-                mode === 'stress' ? 'bg-rose-600' : 'bg-blue-600'
-              }`}>
+              <div className="h-8 w-8 rounded-xl bg-rose-50 dark:bg-rose-950/50 flex items-center justify-center text-sm shrink-0 mt-0.5">
                 {mode === 'stress' ? '🤍' : '🌙'}
               </div>
             )}
 
-            <div className={`max-w-[88%] rounded-2xl p-3.5 text-xs sm:text-sm leading-relaxed ${
+            <div className={`max-w-[85%] min-w-0 ${msg.role === 'user' ? '' : 'flex-1'}`}>
+            <div className={`${
               msg.role === 'user'
-                ? mode === 'stress' ? 'bg-rose-600 text-white font-medium rounded-tr-xs shadow-xs' : 'bg-blue-600 text-white font-medium rounded-tr-xs shadow-xs'
-                : 'bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-xs shadow-xs'
+                ? 'bg-rose-600 text-white rounded-2xl rounded-tr-md px-4 py-3 text-[15px] leading-relaxed'
+                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl rounded-tl-md px-4 py-3 text-[15px] leading-relaxed'
             }`}>
               <div className="flex items-start justify-between gap-2">
                 {msg.text && (
-                  <div 
-                    className="space-y-1.5 flex-1 [&_strong]:font-black [&_strong]:text-slate-900 dark:[&_strong]:text-slate-100 [&_ul]:list-disc [&_ul]:pl-4"
+                  <div
+                    className="space-y-1.5 flex-1 [&_strong]:font-semibold [&_strong]:text-slate-900 dark:[&_strong]:text-white [&_ul]:list-disc [&_ul]:pl-4"
                     dangerouslySetInnerHTML={{
                       __html: escapeHtml(msg.text)
                         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                         .replace(/\n/g, '<br />')
                     }}
                   />
-                )}
-                {msg.role === 'ai' && (msg.text || msg.lifestyleData?.intro) && (
-                  <div className="flex items-center gap-1 shrink-0 mt-0.5">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleCycleSpeed(msg.id, msg.text || msg.lifestyleData?.intro || '');
-                      }}
-                      className="px-1.5 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60 transition-all cursor-pointer active:scale-95 shadow-2xs"
-                      title={t('common.playbackSpeed', 'Hearing Speed (Tap to cycle)')}
-                    >
-                      {ttsSpeed}x
-                    </button>
-                    <button
-                      onClick={() => handleSpeak(msg.id, msg.text || msg.lifestyleData?.intro || '')}
-                      className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-indigo-600 transition-colors cursor-pointer"
-                      title={speakingMsgId === msg.id ? t('common.stopAudio', 'Stop Audio') : t('common.listenAudio', 'Listen')}
-                    >
-                      {speakingMsgId === msg.id ? (
-                        <VolumeX className="h-3.5 w-3.5 text-rose-500 animate-pulse" />
-                      ) : (
-                        <Volume2 className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  </div>
                 )}
               </div>
 
@@ -658,8 +624,8 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
                 if (!optionsToDisplay || optionsToDisplay.length === 0) return null;
 
                 return (
-                  <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 animate-in fade-in duration-200">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                  <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 animate-in fade-in duration-200">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 lowercase first-letter:uppercase">
                       {t('mia.selectOptionToReply', '⚡ SELECT AN OPTION TO REPLY:')}
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -668,12 +634,10 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
                           key={oIdx}
                           disabled={!isLatestAi || isTyping}
                           onClick={() => handleSendMessage(opt)}
-                          className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all border text-center active:scale-95 ${
+                          className={`min-h-10 px-4 py-2 rounded-full text-[13px] font-medium transition-colors border text-center active:scale-95 ${
                             isLatestAi && !isTyping
-                              ? mode === 'stress'
-                                ? 'bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-600 hover:text-white text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/80 shadow-2xs cursor-pointer'
-                                : 'bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-600 hover:text-white text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/80 shadow-2xs cursor-pointer'
-                              : 'bg-slate-50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border-slate-200/50 dark:border-slate-800 cursor-not-allowed opacity-50'
+                              ? 'bg-white dark:bg-slate-900 border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer'
+                              : 'bg-slate-50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-800 cursor-not-allowed opacity-60'
                           }`}
                         >
                           <span>{opt}</span>
@@ -686,30 +650,32 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
 
               {/* Structured 4-Step Personalised Lifestyle Card */}
               {msg.isLifestyleCard && msg.lifestyleData && (
-                <div className="bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-2xl p-4 space-y-3 text-emerald-900 dark:text-emerald-200 mt-2">
-                  <div className="flex items-center gap-2 font-black text-xs text-emerald-800 dark:text-emerald-300">
-                    <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 text-slate-800 dark:text-slate-200 mt-2">
+                  <div className="flex items-center gap-2.5 font-semibold text-sm text-slate-900 dark:text-white">
+                    <span className="h-8 w-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center shrink-0">
+                      <HeartPulse className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    </span>
                     <span>{msg.lifestyleData.title}</span>
                   </div>
-                  
+
                   {msg.lifestyleData.intro && (
-                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                       {msg.lifestyleData.intro}
                     </p>
                   )}
 
-                  <div className="space-y-2.5 pt-2 border-t border-emerald-200/60 dark:border-emerald-900/40">
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
                     {msg.lifestyleData.tips.map((tip, idx) => (
-                      <div key={idx} className="flex items-start gap-2.5 text-xs">
-                        <div className="w-5 h-5 rounded-full bg-emerald-600 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                      <div key={idx} className="flex items-start gap-2.5 text-sm py-2.5">
+                        <div className="h-6 w-6 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-semibold text-xs flex items-center justify-center shrink-0">
                           {idx + 1}
                         </div>
-                        <span className="leading-relaxed font-semibold text-slate-800 dark:text-slate-200">{tip}</span>
+                        <span className="leading-relaxed text-slate-700 dark:text-slate-200">{tip}</span>
                       </div>
                     ))}
                   </div>
 
-                  <div className="pt-2 border-t border-emerald-200/60 dark:border-emerald-900/40 text-[11px] text-emerald-700 dark:text-emerald-300 font-bold italic text-center">
+                  <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs text-emerald-700 dark:text-emerald-300 font-medium text-center">
                     {msg.lifestyleData.outro}
                   </div>
                 </div>
@@ -717,26 +683,28 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
 
               {/* Followup Check-in Card */}
               {msg.isFollowupCard && (
-                <div className="bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-2xl p-4 space-y-3 mt-3">
-                  <div className="flex items-center gap-2 font-black text-xs text-amber-800 dark:text-amber-300">
-                    <Calendar className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 mt-3">
+                  <div className="flex items-center gap-2.5 font-semibold text-sm text-slate-900 dark:text-white">
+                    <span className="h-8 w-8 rounded-xl bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center shrink-0">
+                      <Calendar className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    </span>
                     <span>{t('followUpCheckInTitle', '📅 Follow-Up Check-In')}</span>
                   </div>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                     {t('mia.followUpCardDesc', "I've saved your personalised 4-step plan. Please try these steps today and return tomorrow to check in with me. We'll decide your next steps together!")}
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                     <button
                       onClick={() => handleSendMessage(t('mia.feelBetterChoice', 'I feel noticeably better'))}
-                      className="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      className="h-11 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       {t('mia.feelBetter', 'I feel better!')}
                     </button>
 
                     <button
                       onClick={() => handleSendMessage(t('mia.stillStrugglingChoice', 'Still struggling / Feeling worse'))}
-                      className="py-2.5 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      className="h-11 px-3 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       {t('mia.stillStruggling', 'Still struggling')}
                     </button>
@@ -746,11 +714,11 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
 
               {/* Celebration / Progress Card */}
               {msg.isContinueCard && (
-                <div className="bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-4 text-center space-y-2 mt-2">
-                  <h4 className="font-extrabold text-xs text-emerald-800 dark:text-emerald-400">
+                <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 rounded-2xl p-4 text-center space-y-1.5 mt-2">
+                  <h4 className="font-semibold text-sm text-emerald-800 dark:text-emerald-300">
                     {t('mia.continueCardTitle', "That's wonderful — you're making real progress!")}
                   </h4>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                     {t('mia.continueCardDesc', "Keep going with your 4 lifestyle changes for the next 2 full weeks. Small consistent steps create lasting change at the cellular level. Come back anytime you need support. You are doing brilliantly! 💚")}
                   </p>
                 </div>
@@ -758,12 +726,14 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
 
               {/* Specialist Recommendation Card */}
               {msg.isSpecialistCard && msg.specialistData && (
-                <div className="bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 rounded-2xl p-4 space-y-3 mt-3">
-                  <div className="flex items-center gap-2">
-                    <HeartHandshake className="h-4 w-4 text-purple-600 dark:text-purple-400 shrink-0" />
-                    <h4 className="font-extrabold text-xs text-purple-900 dark:text-purple-300">{msg.specialistData.title}</h4>
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 mt-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-8 w-8 rounded-xl bg-rose-50 dark:bg-rose-950/50 flex items-center justify-center shrink-0">
+                      <HeartHandshake className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+                    </span>
+                    <h4 className="font-semibold text-sm text-slate-900 dark:text-white">{msg.specialistData.title}</h4>
                   </div>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                     {msg.specialistData.body}
                   </p>
 
@@ -773,9 +743,9 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
                         onClose();
                         onBookAppointment?.(msg.specialistData?.primaryReason || 'Mental Health Specialist Consultation');
                       }}
-                      className="w-full py-2.5 px-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-black shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      className="w-full h-11 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Calendar className="h-3.5 w-3.5" />
+                      <Calendar className="h-4 w-4" />
                       <span>{msg.specialistData.primaryBtnLabel}</span>
                     </button>
 
@@ -785,9 +755,9 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
                           onClose();
                           onBookAppointment?.(msg.specialistData?.secondaryReason || 'Sleep Specialist Consultation');
                         }}
-                        className="w-full py-2.5 px-3 bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 rounded-xl text-xs font-black shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer hover:bg-purple-50 dark:hover:bg-purple-950/50"
+                        className="w-full h-11 px-3 bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-950/50"
                       >
-                        <Moon className="h-3.5 w-3.5" />
+                        <Moon className="h-4 w-4" />
                         <span>{msg.specialistData.secondaryBtnLabel}</span>
                       </button>
                     )}
@@ -796,14 +766,43 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
                       href="tel:9152987821"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full py-2.5 px-3 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all block text-center"
+                      className="w-full h-11 px-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5 transition-colors text-center"
                     >
-                      <PhoneCall className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <PhoneCall className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                       <span>{t('mia.freeHelpline', 'iCall Free Helpline: 9152987821')}</span>
                     </a>
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Per-message speak / speed controls */}
+            {msg.role === 'ai' && (msg.text || msg.lifestyleData?.intro) && (
+              <div className="flex items-center gap-1 mt-1 ml-1">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleCycleSpeed(msg.id, msg.text || msg.lifestyleData?.intro || '');
+                  }}
+                  className="h-7 px-2 rounded-full text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer active:scale-95"
+                  title={t('common.playbackSpeed', 'Hearing Speed (Tap to cycle)')}
+                >
+                  {ttsSpeed}x
+                </button>
+                <button
+                  onClick={() => handleSpeak(msg.id, msg.text || msg.lifestyleData?.intro || '')}
+                  className="h-7 w-7 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                  title={speakingMsgId === msg.id ? t('common.stopAudio', 'Stop Audio') : t('common.listenAudio', 'Listen')}
+                >
+                  {speakingMsgId === msg.id ? (
+                    <VolumeX className="h-4 w-4 text-rose-500" />
+                  ) : (
+                    <Volume2 className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            )}
             </div>
           </div>
         ))}
@@ -811,15 +810,13 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
         {/* Typing Indicator */}
         {isTyping && (
           <div className="flex gap-2.5 items-center">
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs text-white shrink-0 shadow-xs ${
-              mode === 'stress' ? 'bg-rose-600' : 'bg-blue-600'
-            }`}>
+            <div className="h-8 w-8 rounded-xl bg-rose-50 dark:bg-rose-950/50 flex items-center justify-center text-sm shrink-0">
               {mode === 'stress' ? '🤍' : '🌙'}
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5 flex items-center gap-1.5 shadow-xs">
-              <span className={`w-2 h-2 rounded-full animate-bounce ${mode === 'stress' ? 'bg-rose-500' : 'bg-blue-500'}`}></span>
-              <span className={`w-2 h-2 rounded-full animate-bounce [animation-delay:0.2s] ${mode === 'stress' ? 'bg-rose-500' : 'bg-blue-500'}`}></span>
-              <span className={`w-2 h-2 rounded-full animate-bounce [animation-delay:0.4s] ${mode === 'stress' ? 'bg-rose-500' : 'bg-blue-500'}`}></span>
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-md px-4 py-3 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full animate-bounce bg-rose-400"></span>
+              <span className="w-2 h-2 rounded-full animate-bounce [animation-delay:0.2s] bg-rose-400"></span>
+              <span className="w-2 h-2 rounded-full animate-bounce [animation-delay:0.4s] bg-rose-400"></span>
             </div>
           </div>
         )}
@@ -827,41 +824,41 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
         <div ref={chatBottomRef} />
       </div>
 
-      {/* Quick Shortcuts Overlay Drawer */}
+      {/* Quick Shortcuts Drawer */}
       {showQuickShortcuts && (
-        <div className="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 animate-in slide-in-from-bottom-2 duration-200 shrink-0 shadow-xl max-h-80 overflow-y-auto">
+        <div className="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 animate-in slide-in-from-bottom-2 duration-200 shrink-0 max-h-80 overflow-y-auto">
           <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-1.5">
-              <Zap className="h-4 w-4 text-amber-500 fill-current" />
-              <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
+            <div className="flex items-center gap-2">
+              <Zap className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">
                 {t('mia.quickToolsTitle', "Mia's Quick Tools & Relief Shortcuts")}
               </span>
             </div>
             <button
               type="button"
               onClick={() => setShowQuickShortcuts(false)}
-              className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800"
+              className="h-8 px-3 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
             >
               {t('common.close', 'Close')}
             </button>
           </div>
 
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             {/* Section 1: Instant Micro-Relief Exercises */}
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block mb-1.5">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-2">
                 🧘 {t('mia.instantCalmTitle', 'Instant Calm & Mind Exercises')}
               </span>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => triggerShortcutExercise('breathing')}
-                  className="p-2.5 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-left transition-all cursor-pointer group"
+                  className="w-full px-3.5 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
                 >
-                  <div className="font-extrabold text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
+                  <div className="font-medium text-sm text-slate-900 dark:text-white">
                     <span>🫁 {t('mia.breathingGuide', '4-7-8 Breathing Guide')}</span>
                   </div>
-                  <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium mt-0.5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     {t('mia.breathingDesc', '2-min guided breathwork for instant calm')}
                   </div>
                 </button>
@@ -869,12 +866,12 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
                 <button
                   type="button"
                   onClick={() => triggerShortcutExercise('grounding')}
-                  className="p-2.5 bg-teal-50 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-900/60 border border-teal-200 dark:border-teal-800/60 rounded-xl text-left transition-all cursor-pointer group"
+                  className="w-full px-3.5 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
                 >
-                  <div className="font-extrabold text-xs text-teal-900 dark:text-teal-200 flex items-center gap-1.5">
+                  <div className="font-medium text-sm text-slate-900 dark:text-white">
                     <span>🌿 {t('mia.groundingGuide', '5-4-3-2-1 Grounding')}</span>
                   </div>
-                  <div className="text-[10px] text-teal-700 dark:text-teal-400 font-medium mt-0.5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     {t('mia.groundingDesc', 'Quick sensory reset for panic & racing mind')}
                   </div>
                 </button>
@@ -882,12 +879,12 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
                 <button
                   type="button"
                   onClick={() => triggerShortcutExercise('worry_dump')}
-                  className="p-2.5 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800/60 rounded-xl text-left transition-all cursor-pointer group"
+                  className="w-full px-3.5 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
                 >
-                  <div className="font-extrabold text-xs text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
+                  <div className="font-medium text-sm text-slate-900 dark:text-white">
                     <span>📓 {t('mia.worryDumpGuide', '10-Min Worry Dump')}</span>
                   </div>
-                  <div className="text-[10px] text-indigo-700 dark:text-indigo-400 font-medium mt-0.5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     {t('mia.worryDumpDesc', 'Structured journal exercise to quiet thoughts')}
                   </div>
                 </button>
@@ -896,10 +893,10 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
 
             {/* Section 2: Fast Topic Jumps */}
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400 block mb-1.5">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-2">
                 ⚡ {t('mia.jumpToTopic', 'Jump to Specific Wellness Topic')}
               </span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {[
                   { label: `💼 ${t('mia.worklifeBurnout', 'Work-life balance & burnout')}`, text: t('mia.worklifeBurnout', 'Work-life balance & burnout') },
                   { label: `❤️ ${t('mia.relationshipConflict', 'Relationship conflict')}`, text: t('mia.relationshipConflict', 'Relationship conflict') },
@@ -919,7 +916,7 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
                         handleSendMessage(item.text);
                       }
                     }}
-                    className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 transition-all cursor-pointer"
+                    className="min-h-10 px-4 py-2 rounded-full border border-rose-200 dark:border-rose-800/70 bg-white dark:bg-slate-900 text-[13px] font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
                   >
                     {item.label}
                   </button>
@@ -928,7 +925,7 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
             </div>
 
             {/* Section 3: Professional & Helpline */}
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => {
@@ -936,9 +933,9 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
                   onClose();
                   onBookAppointment?.('Mental Health Specialist Consultation');
                 }}
-                className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="h-10 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
               >
-                <Calendar className="h-3.5 w-3.5" />
+                <Calendar className="h-4 w-4" />
                 <span>{t('mia.bookSpecialistConsultation', 'Book Specialist Consultation')}</span>
               </button>
 
@@ -946,9 +943,9 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
                 href="tel:9152987821"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 rounded-xl text-xs font-black flex items-center gap-1.5 hover:bg-rose-100 transition-all"
+                className="h-10 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-[13px] font-medium flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
               >
-                <PhoneCall className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
+                <PhoneCall className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 <span>{t('mia.freeHelpline', 'iCall Free Helpline: 9152987821')}</span>
               </a>
             </div>
@@ -957,7 +954,10 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
       )}
 
       {/* Input Bar */}
-      <div className="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
+      <div
+        className="px-3 pt-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0"
+        style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+      >
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -965,49 +965,43 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
           }}
           className="flex items-center gap-2"
         >
-          {/* Bottom Left Shortcuts Button */}
+          {/* Shortcuts Button */}
           <button
             type="button"
             onClick={() => setShowQuickShortcuts(prev => !prev)}
-            className={`h-11 px-3.5 rounded-2xl flex items-center gap-1.5 shrink-0 transition-all duration-200 cursor-pointer border ${
+            className={`h-11 px-3 rounded-xl flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer border text-xs font-medium ${
               showQuickShortcuts
-                ? mode === 'stress'
-                  ? 'bg-rose-600 text-white border-rose-600 shadow-md shadow-rose-500/25 font-black'
-                  : 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/25 font-black'
-                : mode === 'stress'
-                  ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 font-bold'
-                  : 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 font-bold'
+                ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
             title={t('mia.shortcuts', 'Shortcuts')}
           >
-            <Zap className={`h-4 w-4 ${showQuickShortcuts ? 'fill-current text-amber-300 animate-pulse' : mode === 'stress' ? 'text-rose-600 dark:text-rose-400' : 'text-blue-600 dark:text-blue-400'}`} />
-            <span className="text-[11px]">{t('mia.shortcuts', 'Shortcuts')}</span>
+            <Zap className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+            <span>{t('mia.shortcuts', 'Shortcuts')}</span>
           </button>
 
-          {/* Text Input with Left Sparkles Icon */}
-          <div className="relative flex-1 flex items-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus-within:border-indigo-500 dark:focus-within:border-indigo-500 rounded-2xl transition-colors min-w-0">
-            <Sparkles className={`h-4 w-4 ml-3 shrink-0 ${mode === 'stress' ? 'text-rose-500' : 'text-blue-500'}`} />
+          {/* Text Input */}
+          <div className="relative flex-1 flex items-center h-11 bg-slate-100 dark:bg-slate-800 border border-transparent focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:border-rose-300 dark:focus-within:border-rose-700 rounded-xl transition-colors min-w-0">
+            <HeartPulse className="h-4 w-4 ml-3 shrink-0 text-rose-500" />
             <input
               type="text"
               placeholder={mode === 'stress' ? t('mia.shareWithMia', "Share what's on your mind with Mia...") : t('mia.describeSleepDifficulty', "Describe your sleep difficulty with Mia...")}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              className="flex-1 min-w-0 bg-transparent border-none px-2.5 py-3 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none"
+              className="flex-1 min-w-0 h-full bg-transparent border-none px-2.5 text-[15px] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={isTyping || !inputText.trim()}
-            className={`w-11 h-11 rounded-2xl text-white flex items-center justify-center shadow-xs transition-all cursor-pointer disabled:opacity-40 shrink-0 ${
-              mode === 'stress' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-600 hover:bg-blue-700'
-            }`}
+            className="h-11 w-11 rounded-xl bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
           >
             <Send className="h-4 w-4" />
           </button>
         </form>
 
-        <p className="text-[9px] text-slate-400 dark:text-slate-500 text-center mt-2 font-semibold">
+        <p className="text-[11px] text-slate-400 dark:text-slate-500 text-center mt-2 leading-snug">
           {t('mia.disclaimer', 'Mia is an AI companion — not a substitute for professional care · iCall Free Counselling: 9152987821')}
         </p>
       </div>

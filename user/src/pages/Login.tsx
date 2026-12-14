@@ -816,7 +816,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
   return (
     <div className="h-full w-full overflow-y-auto overflow-x-hidden bg-white flex flex-col justify-between px-6 py-8 relative">
       {/* Soft brand glow behind the logo */}
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 w-[520px] h-[360px] rounded-full bg-[radial-gradient(closest-side,rgba(59,130,246,0.10),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[312px] bg-blue-50 dark:bg-slate-900 border-b border-blue-100 dark:border-slate-800 rounded-b-[20px]" />
       {/* Top Header Language Selector */}
       <div className="absolute top-[max(1rem,calc(env(safe-area-inset-top,0px)+12px))] right-4 sm:right-6 z-30">
         <LanguageSelector variant="dropdown" />
@@ -826,7 +826,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
         {/* Brand Header */}
         <div className="flex flex-col items-center justify-center text-center mb-6">
           {/* Emblem Tile */}
-          <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl bg-white p-2 shadow-sm border border-blue-100/80 mb-3 flex items-center justify-center">
+          <div className="w-20 h-20 sm:w-[88px] sm:h-[88px] rounded-2xl bg-white p-2 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] border border-slate-200/70 mb-3 flex items-center justify-center">
             {branding.appLogoUrl ? (
               <img
                 src={branding.appLogoUrl.startsWith('http') ? branding.appLogoUrl : `${apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl}${branding.appLogoUrl.startsWith('/') ? '' : '/'}${branding.appLogoUrl}`}
@@ -835,33 +835,35 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
               />
             ) : (
               <img
-                src="/icon.png"
+                src="/icon-192.png"
+                width={192}
+                height={192}
                 alt={t('logoAlt')}
                 className="w-full h-full object-contain rounded-xl"
               />
             )}
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
             {branding.appName || 'Mito_Reboot'}
             <sup className="text-[0.4em] font-bold text-primary ml-0.5 select-none tracking-tight align-super">TM</sup>
           </h1>
-          <p className="text-slate-500 mt-1 font-medium text-xs sm:text-sm">
+          <p className="text-slate-500 mt-1 text-sm">
             {branding.appTagline || 'Preventive Lifestyle App'}
           </p>
         </div>
 
         {/* Global Auth Error */}
         {accountDeletedInfo && (
-          <div className="mb-5 p-4 bg-amber-50 text-amber-950 rounded-2xl flex items-start space-x-3 text-xs font-medium border border-amber-200 animate-shake shadow-xs">
+          <div className="mb-5 p-4 bg-amber-50 text-amber-950 rounded-2xl flex items-start gap-3 text-xs font-medium border border-amber-200/80 animate-shake">
             <AlertCircle className="h-5 w-5 shrink-0 mt-0.5 text-amber-600" />
             <div className="flex-1">
-              <p className="font-bold text-amber-950 mb-1 text-sm">Account In 30-Day Quarantine</p>
+              <p className="font-semibold text-amber-950 mb-1 text-sm">Account in 30-day quarantine</p>
               <p className="leading-relaxed text-amber-900">{accountDeletedInfo.message}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <a
                   href={`mailto:support@mitoreboot.in?subject=Revoke%20and%20Restore%20Deleted%20Account%20Request&body=Hi%20MitoReboot%20Support%20Team%2C%0A%0AI%20recently%20deleted%20my%20account%20associated%20with%20mobile%20${encodeURIComponent(mobileNumber)}%20and%20email%20${encodeURIComponent(email)}.%20Please%20revoke%20the%20deletion%20and%20restore%20my%20account.%0A%0AThank%20you.`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 text-white font-bold text-[11px] shadow-xs hover:bg-blue-700 transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-primary text-white font-semibold text-xs whitespace-nowrap hover:bg-primary-dark transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>Email Support to Restore</span>
@@ -869,7 +871,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                 <button
                   type="button"
                   onClick={() => setAccountDeletedInfo(null)}
-                  className="px-2.5 py-1.5 text-amber-800 hover:text-amber-950 text-xs font-semibold cursor-pointer"
+                  className="h-9 px-2.5 text-amber-800 hover:text-amber-950 text-xs font-semibold cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -879,20 +881,20 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
         )}
 
         {error && !accountDeletedInfo && (
-          <div className="mb-5 p-3.5 bg-red-50 text-danger rounded-2xl flex items-start space-x-3 text-xs font-medium border border-red-100 animate-shake">
+          <div className="mb-5 p-3.5 bg-rose-50 text-rose-700 rounded-2xl flex items-start gap-3 text-xs font-medium border border-rose-200/80 animate-shake">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-danger" />
             <div className="flex-1">
               <span className="leading-relaxed">{error}</span>
               {error.includes('support@mitoreboot.in') && (
                 <a
                   href="mailto:support@mitoreboot.in?subject=Restore%20Deleted%20Account%20Request"
-                  className="inline-flex items-center gap-1.5 mt-2.5 px-3 py-1.5 rounded-xl bg-red-600 text-white font-bold text-[11px] shadow-xs hover:bg-red-700 transition-colors"
+                  className="inline-flex items-center gap-1.5 mt-2.5 h-9 px-3 rounded-xl bg-rose-600 text-white font-semibold text-xs whitespace-nowrap hover:bg-rose-700 transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>Email Support to Restore Account</span>
                 </a>
               )}
-              <button onClick={clearError} className="block mt-1.5 underline hover:text-red-700 text-[11px] cursor-pointer">{t('auth.dismiss', 'Dismiss')}</button>
+              <button onClick={clearError} className="block mt-1.5 underline hover:text-rose-800 text-xs cursor-pointer">{t('auth.dismiss', 'Dismiss')}</button>
             </div>
           </div>
         )}
@@ -901,14 +903,14 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
           /* ── SCREEN 1: Phone Number & Email ───────────────────────────── */
           <form className="space-y-4" noValidate onSubmit={handleSendOtp}>
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">{t('auth.mobileNumber', 'Mobile Number')}</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('auth.mobileNumber', 'Mobile Number')}</label>
 
-              <div className="flex space-x-2 relative" ref={dropdownRef}>
+              <div className="flex gap-2 relative" ref={dropdownRef}>
                 {/* Country Code Button */}
                 <button
                   type="button"
                   onClick={() => setShowCountrySelector(!showCountrySelector)}
-                  className="flex items-center space-x-1.5 px-3 py-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-2xl transition-all font-bold text-slate-800 text-xs sm:text-sm shrink-0 cursor-pointer"
+                  className="flex items-center gap-1.5 h-11 px-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-all font-semibold text-slate-800 text-sm whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>{country.flag}</span>
                   <span>{country.code}</span>
@@ -917,15 +919,15 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
 
                 {/* Country Dropdown */}
                 {showCountrySelector && (
-                  <div className="absolute top-full left-0 mt-1.5 w-64 bg-white border border-slate-150 rounded-2xl shadow-xl z-20 overflow-hidden py-2 animate-scaleIn">
-                    <div className="px-2.5 pb-2 border-b border-slate-100 flex items-center space-x-1.5">
+                  <div className="absolute top-full left-0 mt-1.5 w-64 bg-white border border-slate-200 rounded-2xl shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)] z-20 overflow-hidden py-2 animate-scaleIn">
+                    <div className="px-2.5 pb-2 border-b border-slate-100 flex items-center gap-1.5">
                       <Search className="h-4 w-4 text-slate-400" />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder={t('searchCountryCodePlaceholder')}
-                        className="w-full text-xs py-1 focus:outline-none text-slate-700 font-medium"
+                        className="w-full h-9 text-sm focus:outline-none text-slate-700 font-medium"
                         autoFocus
                       />
                     </div>
@@ -935,13 +937,13 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                           key={i}
                           type="button"
                           onClick={() => { setCountry(c); setShowCountrySelector(false); setSearchQuery(''); }}
-                          className="w-full px-3 py-2 text-left hover:bg-blue-50 hover:text-primary text-xs font-semibold text-slate-700 flex items-center justify-between cursor-pointer"
+                          className="w-full px-3 h-10 text-left hover:bg-blue-50 hover:text-primary text-sm font-medium text-slate-700 flex items-center justify-between gap-2 cursor-pointer"
                         >
-                          <div className="flex items-center space-x-2">
+                          <div className="flex items-center gap-2 min-w-0">
                             <span>{c.flag}</span>
-                            <span>{c.name}</span>
+                            <span className="truncate">{c.name}</span>
                           </div>
-                          <span className="text-slate-400 font-bold">{c.code}</span>
+                          <span className="text-slate-500 font-medium shrink-0">{c.code}</span>
                         </button>
                       ))}
                       {filteredCountries.length === 0 && (
@@ -963,21 +965,21 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                     value={mobileNumber}
                     onChange={(e) => { setMobileNumber(e.target.value.replace(/[^0-9]/g, '')); setPhoneError(''); }}
                     placeholder={t('enterMobileNumberPlaceholder')}
-                    className={`w-full px-4 py-3 rounded-2xl border bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-slate-800 placeholder:text-slate-400 font-bold text-sm tracking-wide transition-all ${phoneError ? 'border-red-400 bg-red-50/50' : 'border-slate-200'}`}
+                    className={`w-full h-11 px-4 rounded-xl border bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-slate-800 placeholder:text-slate-400 font-medium text-sm transition-all ${phoneError ? 'border-rose-400 bg-rose-50/50' : 'border-slate-200'}`}
                   />
                 </div>
               </div>
 
               {phoneError && (
-                <div className="mt-2 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
-                  <div className="flex items-start gap-2 font-semibold">
+                <div className="mt-2 p-3 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-700 text-xs">
+                  <div className="flex items-start gap-2 font-medium">
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-600" />
                     <span className="leading-relaxed">{phoneError}</span>
                   </div>
                   {phoneError.includes('support@mitoreboot.in') && (
                     <a
                       href="mailto:support@mitoreboot.in?subject=Restore%20Deleted%20Account%20Request"
-                      className="inline-flex items-center gap-1.5 mt-2.5 px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-[11px] shadow-xs hover:bg-rose-700 transition-colors"
+                      className="inline-flex items-center gap-1.5 mt-2.5 h-9 px-3 rounded-xl bg-rose-600 text-white font-semibold text-xs whitespace-nowrap hover:bg-rose-700 transition-colors"
                     >
                       <Mail className="w-3.5 h-3.5" />
                       <span>Contact Support to Restore</span>
@@ -988,7 +990,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">{t('auth.emailAddress', 'Email Address')}</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('auth.emailAddress', 'Email Address')}</label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                   <Mail className="h-4 w-4" />
@@ -1004,16 +1006,16 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                   value={email}
                   onChange={(e) => { setEmail(e.target.value.trim()); setEmailError(''); }}
                   placeholder={t('enterYourEmailPlaceholder')}
-                  className={`w-full pl-10 pr-4 py-3 rounded-2xl border bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-slate-800 placeholder:text-slate-400 font-bold text-sm tracking-wide transition-all ${emailError ? 'border-red-400 bg-red-50/50' : 'border-slate-200'}`}
+                  className={`w-full h-11 pl-10 pr-4 rounded-xl border bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-slate-800 placeholder:text-slate-400 font-medium text-sm transition-all ${emailError ? 'border-rose-400 bg-rose-50/50' : 'border-slate-200'}`}
                 />
               </div>
               {emailError && (
-                <p className="mt-1.5 text-xs text-red-600 font-semibold flex items-center gap-1">
+                <p className="mt-1.5 text-xs text-rose-600 font-medium flex items-center gap-1">
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                   {emailError}
                 </p>
               )}
-              <p className="text-[11px] text-slate-400 mt-1 font-medium">
+              <p className="text-[11px] text-slate-500 mt-1.5">
                 Used to deliver health reports and secure appointment confirmations.
               </p>
             </div>
@@ -1022,7 +1024,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
               id="send-otp-btn"
               type="submit"
               disabled={loading || authLoading || !canSendOtp}
-              className="w-full mt-2 bg-primary hover:bg-primary-dark text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-primary/25 transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed text-sm cursor-pointer"
+              className="w-full mt-2 h-12 bg-primary hover:bg-primary-dark text-white font-semibold px-4 rounded-xl whitespace-nowrap transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed text-sm cursor-pointer"
             >
               {loading || authLoading ? (
                 <><RefreshCw className="h-4 w-4 animate-spin mr-2" />{t('common.loading')}</>
@@ -1032,11 +1034,11 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
             </button>
 
             {/* Health Security Trust Badges */}
-            <div className="pt-3 flex items-center justify-center space-x-1.5 text-[11px] text-slate-400 font-medium">
+            <div className="pt-3 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 font-medium">
               <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-              <span>Your Health Data is Safe & Never Shared</span>
+              <span>Your health data is safe and never shared</span>
             </div>
-            <p className="text-center text-[11px] text-slate-400 leading-relaxed">
+            <p className="text-center text-[11px] text-slate-500 leading-relaxed">
               {t('auth.byContinuingAgree', 'By continuing, you agree to our')}{' '}
               <button type="button" onClick={() => setLegalDoc('Terms of Service')} className="font-semibold text-slate-500 underline underline-offset-2 hover:text-primary cursor-pointer">{t('auth.termsShort', 'Terms')}</button>
               {' '}{t('common.and', 'and')}{' '}
@@ -1056,54 +1058,54 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                     setTimer(0);
                     setIsAutoVerifying(false);
                   }}
-                  className="inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 h-9 px-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
                 >
-                  <ArrowLeft className="h-3 w-3" />
+                  <ArrowLeft className="h-3.5 w-3.5" />
                   <span>{t('common.back', 'Edit Details')}</span>
                 </button>
 
-                <span className="text-[11px] font-bold text-primary bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                <span className="text-[11px] font-medium text-primary bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200/80 whitespace-nowrap">
                   Step 2 of 2
                 </span>
               </div>
 
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{t('auth.verificationCode', 'Verification Code')}</h2>
+              <h2 className="text-xl sm:text-2xl font-semibold text-slate-900">{t('auth.verificationCode', 'Verification Code')}</h2>
 
               {/* Destination Pill */}
-              <div className="mt-2.5 p-3 bg-slate-50 rounded-2xl border border-slate-150 transition-all">
+              <div className="mt-2.5 p-3 bg-slate-50 rounded-2xl border border-slate-200/70 transition-all">
                 {deliveryMethod === 'sms_and_email' ? (
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-slate-500 min-w-0">
                         {t('auth.codeSentToBothDestinations', 'Sent code to Mobile & Email')}
                       </p>
-                      <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                      <span className="text-[11px] font-medium text-primary bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                         Mobile & Email
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-100 shadow-2xs">
-                      <div className="flex items-center space-x-2.5 min-w-0">
-                        <div className="h-7 w-7 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+                    <div className="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="h-8 w-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
                           <Smartphone className="h-4 w-4 text-primary" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[9px] text-slate-400 font-bold uppercase leading-none mb-0.5">Mobile (SMS)</p>
-                          <p className="text-xs sm:text-sm font-extrabold text-slate-800 tracking-wide truncate">
+                          <p className="text-[11px] text-slate-500 font-medium leading-none mb-1">Mobile (SMS)</p>
+                          <p className="text-sm font-semibold text-slate-800 truncate">
                             {country.code} {mobileNumber}
                           </p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-100 shadow-2xs">
-                      <div className="flex items-center space-x-2.5 min-w-0">
-                        <div className="h-7 w-7 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
+                    <div className="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="h-8 w-8 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
                           <Mail className="h-4 w-4 text-emerald-600" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[9px] text-slate-400 font-bold uppercase leading-none mb-0.5">Email</p>
-                          <p className="text-xs sm:text-sm font-extrabold text-slate-800 tracking-wide truncate">
+                          <p className="text-[11px] text-slate-500 font-medium leading-none mb-1">Email</p>
+                          <p className="text-sm font-semibold text-slate-800 truncate">
                             {email}
                           </p>
                         </div>
@@ -1113,28 +1115,28 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                 ) : deliveryMethod === 'email' ? (
                   <div className="flex items-center justify-between">
                     <div className="min-w-0 flex-1 pr-3">
-                      <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
+                      <p className="text-xs font-medium text-slate-500">
                         {t('auth.sentViaEmail', 'Sent verification code via Email')}
                       </p>
-                      <p className="text-xs sm:text-sm font-extrabold text-slate-800 tracking-wide mt-0.5 truncate">
+                      <p className="text-sm font-semibold text-slate-800 mt-0.5 truncate">
                         {email}
                       </p>
                     </div>
-                    <div className="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+                    <div className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
                       <Mail className="h-4 w-4 text-emerald-600" />
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between">
                     <div className="min-w-0 flex-1 pr-3">
-                      <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
+                      <p className="text-xs font-medium text-slate-500">
                         {t('auth.sentViaSms', 'Sent verification code via SMS')}
                       </p>
-                      <p className="text-xs sm:text-sm font-extrabold text-slate-800 tracking-wide mt-0.5 truncate">
+                      <p className="text-sm font-semibold text-slate-800 mt-0.5 truncate">
                         {country.code} {mobileNumber}
                       </p>
                     </div>
-                    <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                    <div className="h-9 w-9 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
                       <Smartphone className="h-4 w-4 text-primary" />
                     </div>
                   </div>
@@ -1144,47 +1146,47 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
 
             {/* Live Auto-Reading SMS / Email Delivery Banner */}
             {isAutoVerifying ? (
-              <div className="p-3 bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 border border-emerald-200/80 rounded-2xl flex items-center space-x-3 text-slate-800 shadow-sm animate-pulse">
-                <div className="h-8 w-8 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0">
+              <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl flex items-center gap-3 text-slate-800 animate-pulse">
+                <div className="h-9 w-9 rounded-xl bg-white flex items-center justify-center shrink-0">
                   <CheckCircle2 className="h-5 w-5 text-emerald-600" />
                 </div>
                 <div className="text-left flex-1 min-w-0">
-                  <p className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                    SMS Detected Automatically!
+                  <p className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+                    SMS detected automatically
                     <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
                   </p>
-                  <p className="text-[11px] text-slate-600 font-medium">Verifying code and logging you in...</p>
+                  <p className="text-xs text-slate-600">Verifying code and logging you in...</p>
                 </div>
                 <RefreshCw className="h-4 w-4 text-emerald-600 animate-spin shrink-0" />
               </div>
             ) : deliveryMethod === 'email' ? (
-              <div className="p-3 bg-emerald-50/70 border border-emerald-150 rounded-2xl flex items-center space-x-3 text-slate-700">
-                <div className="flex items-center justify-center h-8 w-8 rounded-xl bg-emerald-100 shrink-0">
+              <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl flex items-center gap-3 text-slate-700">
+                <div className="flex items-center justify-center h-9 w-9 rounded-xl bg-white shrink-0">
                   <Mail className="h-4 w-4 text-emerald-600" />
                 </div>
                 <div className="text-left flex-1 min-w-0">
-                  <p className="text-xs font-bold text-slate-800">Email Verification Code</p>
-                  <p className="text-[11px] text-slate-500 font-medium truncate">
+                  <p className="text-sm font-semibold text-slate-800">Email verification code</p>
+                  <p className="text-xs text-slate-500 truncate">
                     Check your inbox or spam folder for the 6-digit code
                   </p>
                 </div>
               </div>
             ) : platform === 'android' && timer > 0 ? (
-              <div className="p-3 bg-blue-50/70 border border-blue-150 rounded-2xl flex items-center space-x-3 text-slate-700">
-                <div className="relative flex items-center justify-center h-8 w-8 rounded-xl bg-primary/10 shrink-0">
+              <div className="p-3 bg-blue-50/70 border border-blue-200/80 rounded-2xl flex items-center gap-3 text-slate-700">
+                <div className="relative flex items-center justify-center h-9 w-9 rounded-xl bg-white shrink-0">
                   <span className="animate-ping absolute inline-flex h-4 w-4 rounded-full bg-primary/30 opacity-75"></span>
                   <Smartphone className="h-4 w-4 text-primary relative z-10" />
                 </div>
                 <div className="text-left flex-1">
-                  <div className="flex items-center space-x-1.5">
-                    <p className="text-xs font-bold text-slate-800">Auto-reading SMS</p>
-                    <span className="flex space-x-1 items-center">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-sm font-semibold text-slate-800">Auto-reading SMS</p>
+                    <span className="flex gap-1 items-center">
                       <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]"></span>
                       <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce [animation-delay:-0.15s]"></span>
                       <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce"></span>
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 font-medium">{t('auth.autoReadingSmsDesc', "We'll fill the code when the SMS arrives, or type it below.")}</p>
+                  <p className="text-xs text-slate-500">{t('auth.autoReadingSmsDesc', "We'll fill the code when the SMS arrives, or type it below.")}</p>
                 </div>
               </div>
             ) : null}
@@ -1233,11 +1235,11 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                     if (isVerified) {
                       boxClass = 'otp-box-verified border-emerald-500 bg-emerald-50 text-emerald-600 ring-2 ring-emerald-500/25';
                     } else if (otpError) {
-                      boxClass = 'border-red-400 bg-red-50/50 text-red-600 ring-2 ring-red-400/20';
+                      boxClass = 'border-rose-400 bg-rose-50/50 text-rose-600 ring-2 ring-rose-400/20';
                     } else if (isAutoFilled) {
-                      boxClass = 'border-emerald-500 bg-emerald-50 text-emerald-600 ring-2 ring-emerald-500/25 shadow-md shadow-emerald-500/10 scale-105';
+                      boxClass = 'border-emerald-500 bg-emerald-50 text-emerald-600 ring-2 ring-emerald-500/25 scale-105';
                     } else if (isActive) {
-                      boxClass = 'border-primary bg-white text-slate-900 ring-4 ring-primary/20 shadow-md shadow-primary/15 scale-105';
+                      boxClass = 'border-primary bg-white text-slate-900 ring-4 ring-primary/20 scale-105';
                     } else if (isFilled) {
                       boxClass = 'border-slate-300 bg-white text-slate-900 shadow-sm';
                     }
@@ -1246,7 +1248,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
                       <div
                         key={index}
                         style={{ ['--i' as any]: index }}
-                        className={`h-14 flex-1 rounded-2xl border flex items-center justify-center font-black text-2xl transition-all duration-200 relative ${boxClass}`}
+                        className={`h-14 flex-1 rounded-xl border flex items-center justify-center font-semibold text-2xl transition-all duration-200 relative ${boxClass}`}
                       >
                         {isVerified && digit ? (
                           <span className="text-emerald-600">{digit}</span>
@@ -1270,13 +1272,13 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
               </div>
 
               {otpError && (
-                <p className="mt-2 text-xs text-red-600 font-semibold flex items-center justify-center gap-1">
+                <p className="mt-2 text-xs text-rose-600 font-medium flex items-center justify-center gap-1">
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                   {otpError}
                 </p>
               )}
 
-              <p className="text-[11px] text-slate-400 mt-2 font-medium text-center">
+              <p className="text-xs text-slate-500 mt-2 text-center">
                 {platform === 'ios' && deliveryMethod !== 'email'
                   ? t('auth.enterCodeIosHint', 'Tap the code shown above the keyboard, or type it in.')
                   : deliveryMethod === 'email'
@@ -1291,7 +1293,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
               id="verify-otp-btn"
               type="submit"
               disabled={loading || authLoading || otpCode.length < 6 || isAutoVerifying || isVerified}
-              className={`w-full font-bold py-3.5 px-4 rounded-2xl shadow-lg transition-all flex items-center justify-center disabled:cursor-not-allowed text-sm cursor-pointer text-white ${isVerified ? 'bg-emerald-500 shadow-emerald-500/25' : 'bg-primary hover:bg-primary-dark shadow-primary/25 disabled:opacity-50'}`}
+              className={`w-full h-12 font-semibold px-4 rounded-xl whitespace-nowrap transition-all flex items-center justify-center disabled:cursor-not-allowed text-sm cursor-pointer text-white ${isVerified ? 'bg-emerald-500' : 'bg-primary hover:bg-primary-dark disabled:opacity-50'}`}
             >
               {isVerified ? (
                 <><CheckCircle2 className="h-4 w-4 mr-2 text-white" /> {t('auth.verified', 'Verified')}</>
@@ -1306,14 +1308,14 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
 
             <div className="text-center pt-2">
               {timer > 0 ? (
-                <span className="text-xs text-slate-400 font-semibold bg-slate-50 px-3 py-1 rounded-full border border-slate-100">
+                <span className="text-xs text-slate-500 font-medium bg-slate-50 px-3 py-1 rounded-full border border-slate-200/70">
                   {t('auth.resendCodeIn', { timer }, `Resend code in ${timer}s`)}
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={handleResend}
-                  className="text-xs text-primary font-bold hover:underline cursor-pointer"
+                  className="h-10 px-3 text-sm text-primary font-semibold hover:underline cursor-pointer"
                 >
                   {t('auth.resendVerificationCode', 'Resend verification code')}
                 </button>
@@ -1326,7 +1328,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
       {legalDoc && (
         <div className="fixed inset-0 z-50 bg-white flex flex-col" role="dialog" aria-modal="true" aria-label={legalDoc}>
           <div className="flex items-center gap-3 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top,0px))] border-b border-slate-100">
-            <button type="button" onClick={() => setLegalDoc(null)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+            <button type="button" onClick={() => setLegalDoc(null)} className="inline-flex items-center gap-1.5 h-10 px-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer">
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>{t('common.back', 'Back')}</span>
             </button>
@@ -1338,17 +1340,17 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
       )}
 
       {isVerified && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/85 backdrop-blur-sm" role="status" aria-live="polite">
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/95" role="status" aria-live="polite">
           <div className="relative flex items-center justify-center">
             <span className="otp-verified-ring absolute h-24 w-24 rounded-full bg-emerald-400/40" />
-            <div className="otp-verified-pop relative h-24 w-24 rounded-full bg-emerald-500 shadow-xl shadow-emerald-500/30 flex items-center justify-center">
+            <div className="otp-verified-pop relative h-24 w-24 rounded-full bg-emerald-500 flex items-center justify-center">
               <svg viewBox="0 0 24 24" className="h-12 w-12" fill="none" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
                 <path className="otp-check-path" d="M5 12.5l4.5 4.5L19 7.5" />
               </svg>
             </div>
           </div>
-          <p className="otp-fade-up mt-6 text-lg font-extrabold text-slate-900">{t('auth.verified', 'Verified')}</p>
-          <p className="otp-fade-up mt-1 text-xs font-medium text-slate-500">{t('auth.signingYouIn', 'Signing you in…')}</p>
+          <p className="otp-fade-up mt-6 text-lg font-semibold text-slate-900">{t('auth.verified', 'Verified')}</p>
+          <p className="otp-fade-up mt-1 text-sm text-slate-500">{t('auth.signingYouIn', 'Signing you in…')}</p>
         </div>
       )}
 

@@ -96,8 +96,8 @@ export const Legal: React.FC<LegalProps> = ({ type, onBack }) => {
           <h3 style="font-size: 1.1rem; font-weight: 800; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.35rem; margin-top: 1.5rem; margin-bottom: 0.75rem;">PART Q – GOVERNING LAW AND GRIEVANCE</h3>
           <h4 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">32. PRIVACY AND GRIEVANCE CONTACT</h4>
           <p style="font-size: 0.875rem; margin-bottom: 0.35rem;"><strong>MitoReboot Private Limited</strong></p>
-          <p style="font-size: 0.875rem; margin-bottom: 0.35rem;">Email: support@gmail.com / mitoreboot@gmail.com</p>
-          <p style="font-size: 0.875rem; margin-bottom: 1.5rem;">Contact: support@gmail.com / mitoreboot@gmail.com</p>
+          <p style="font-size: 0.875rem; margin-bottom: 0.35rem;">Email: support@mitoreboot.in</p>
+          <p style="font-size: 0.875rem; margin-bottom: 1.5rem;">Contact: support@mitoreboot.in</p>
         </div>
 
         <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; padding: 1.25rem; border-radius: 0.875rem; margin-top: 1.5rem; margin-bottom: 1.5rem;">
@@ -117,9 +117,7 @@ export const Legal: React.FC<LegalProps> = ({ type, onBack }) => {
     .replace(/Registered Mobile\/Email:\s*([^\n<]*)/g, `Registered Mobile/Email: <strong style="color: #0f172a; font-weight: 800;">${escapeHtml(userContactInfo)}</strong>`)
     .replace(/User Name:\s*([^\n<]*)/g, `User Name: <strong style="color: #0f172a; font-weight: 800;">${escapeHtml(userDisplayName)}</strong>`)
     .replace(/Date:\s*([^\n<]*)/g, `Date: <strong style="color: #0f172a; font-weight: 800;">${escapeHtml(formattedDate)}</strong>`)
-    .replace(/Signature \/ Digital Acceptance:\s*([^\n<]*)/g, `Signature / Digital Acceptance: <strong style="color: #0f172a; font-weight: 800;">Confirmed via Authenticated User Session (v${user?.acceptedTermsVersion || CURRENT_TERMS_VERSION})</strong>`)
-    .replace(/(?<!Mobile\/)Email:\s*([^\n<]+)/g, `Email: support@gmail.com / mitoreboot@gmail.com`)
-    .replace(/Contact:\s*([^\n<]+)/g, `Contact: support@gmail.com / mitoreboot@gmail.com`);
+    .replace(/Signature \/ Digital Acceptance:\s*([^\n<]*)/g, `Signature / Digital Acceptance: <strong style="color: #0f172a; font-weight: 800;">Confirmed via Authenticated User Session (v${user?.acceptedTermsVersion || CURRENT_TERMS_VERSION})</strong>`);
 
   const headerTitle = isTerms ? 'Terms & Conditions' : (type || 'Privacy Policy');
 
@@ -139,7 +137,7 @@ export const Legal: React.FC<LegalProps> = ({ type, onBack }) => {
           <div className="p-1.5 bg-primary/10 text-primary rounded-xl shrink-0">
             <ShieldCheck className="h-5 w-5" />
           </div>
-          <h2 className="text-lg md:text-xl font-black text-slate-900 dark:text-white truncate">
+          <h2 className="text-lg md:text-xl font-semibold text-slate-900 dark:text-white truncate">
             {headerTitle}
           </h2>
         </div>

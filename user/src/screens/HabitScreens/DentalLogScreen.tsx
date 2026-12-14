@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, Stethoscope, Camera, Calendar, History, Info, Sparkles, AlertCircle, Eye, Trash2, Edit2, Check, ExternalLink, ShoppingBag, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Stethoscope, Camera, Calendar, History, Info, AlertCircle, Eye, Trash2, Edit2, Check, ExternalLink, ShoppingBag, ChevronRight, ClipboardCheck, ScanLine, X } from 'lucide-react';
 import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from 'recharts';
 import { ConsultationBanner } from '../../components/ConsultationBanner';
@@ -433,10 +433,10 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
   };
 
   const getCategory = (scoreVal: number) => {
-    if (scoreVal <= 14) return { rawKey: 'Minimal', label: t('dental.minimal', 'Minimal'), color: 'text-emerald-600 bg-emerald-50 border-emerald-200' };
-    if (scoreVal <= 34) return { rawKey: 'Mild', label: t('dental.mild', 'Mild'), color: 'text-yellow-600 bg-yellow-50 border-yellow-200' };
-    if (scoreVal <= 59) return { rawKey: 'Moderate', label: t('dental.moderate', 'Moderate'), color: 'text-amber-600 bg-amber-50 border-amber-200' };
-    return { rawKey: 'Heavy', label: t('dental.heavy', 'Heavy'), color: 'text-rose-600 bg-rose-50 border-rose-200' };
+    if (scoreVal <= 14) return { rawKey: 'Minimal', label: t('dental.minimal', 'Minimal'), color: 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-500/10' };
+    if (scoreVal <= 34) return { rawKey: 'Mild', label: t('dental.mild', 'Mild'), color: 'text-yellow-700 bg-yellow-50 dark:text-yellow-300 dark:bg-yellow-500/10' };
+    if (scoreVal <= 59) return { rawKey: 'Moderate', label: t('dental.moderate', 'Moderate'), color: 'text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-500/10' };
+    return { rawKey: 'Heavy', label: t('dental.heavy', 'Heavy'), color: 'text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-500/10' };
   };
 
   // Save tracker reading
@@ -554,52 +554,105 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
       score: log.value.score
     }));
 
+  // Presentation helpers (class names only)
+  const cardCls = 'rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]';
+  const pillCls = (active: boolean, tone: 'good' | 'bad') =>
+    `flex-1 min-w-0 h-11 px-3 rounded-full text-sm font-semibold border whitespace-nowrap truncate transition-colors disabled:opacity-50 ${
+      active
+        ? tone === 'good'
+          ? 'bg-emerald-500 border-emerald-500 text-white'
+          : 'bg-rose-500 border-rose-500 text-white'
+        : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
+    }`;
+  const products = [
+    {
+      brand: 'Cureveda',
+      name: 'Cureveda Sparkle Oil Pulling for Mouth, Healthy Teeth & Gums',
+      alt: 'Cureveda Sparkle Oil Pulling',
+      img: 'https://m.media-amazon.com/images/I/516okkFJFrL.jpg',
+      price: '₹755'
+    },
+    {
+      brand: 'Sensodyne',
+      name: 'Sensodyne Expert White Toothpaste 70gm X 02, 140GM',
+      alt: 'Sensodyne Expert White Toothpaste',
+      img: 'https://m.media-amazon.com/images/I/41Opw6qZhdL.jpg',
+      price: '₹500'
+    },
+    {
+      brand: 'Oral-B',
+      name: 'Oral B Cross Action AA Battery Electric Toothbrush for Adults',
+      alt: 'Oral B Cross Action Electric Toothbrush',
+      img: 'https://m.media-amazon.com/images/I/413HAuxlHPL.jpg',
+      price: '₹480'
+    }
+  ];
+  const productRowCls = 'flex items-center gap-3 px-4 py-3';
+  const productImgWrapCls = 'h-16 w-16 shrink-0 rounded-xl bg-white border border-slate-200/70 dark:border-slate-700 flex items-center justify-center p-1.5 overflow-hidden';
+  const amazonBtnCls = 'shrink-0 h-8 px-3 bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-xs rounded-lg flex items-center gap-1 whitespace-nowrap transition-colors';
+
   return (
     <div
-      className="pb-24 pt-6 px-4 max-w-5xl mx-auto bg-slate-50 min-h-screen font-sans antialiased text-slate-800"
+      className="pb-24 pt-6 px-4 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100"
       style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))' }}
     >
       {/* Header */}
-      <div className="flex items-center gap-4 mb-6 sub-page-internal-header">
+      <div className="sub-page-internal-header sticky top-0 z-20 -mx-4 px-4 py-3 mb-4 bg-white dark:bg-slate-900 border-b border-slate-200/70 dark:border-slate-800 flex items-center gap-3">
         <button
           onClick={onBack}
-          className="h-10 w-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-50 shadow-sm transition-all"
+          aria-label={t('common.back', 'Back')}
+          className="h-10 w-10 shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <div>
-          <span className="text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">{t('dental.damageBreadcrumb', 'Damage · Dental')}</span>
-          <h2 className="text-2xl font-sans font-bold text-slate-800 leading-none mt-1">{t('dental.dentalHealth', 'Dental Health')}</h2>
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">{t('dental.dentalHealth', 'Dental Health')}</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{t('dental.damageBreadcrumb', 'Damage · Dental')}</p>
         </div>
       </div>
 
+      <div className="space-y-4">
       {/* Info check */}
-      <div className="bg-white border border-slate-200 shadow-sm rounded-2xl p-4 mb-6">
-        <h3 className="font-bold text-slate-800 mb-1.5 flex items-center gap-2"><Stethoscope className="h-4 w-4" /> {t('dental.oralHealthCheck', 'Oral Health Check')}</h3>
-        <p className="text-xs text-slate-500 leading-relaxed">
-          {t('dental.oralHealthDesc', 'Poor dental health, sharp teeth, and tobacco staining are linked to chronic inflammation and increased risk of oral cancers.')}
-        </p>
+      <div className={`${cardCls} p-4 flex items-start gap-3`}>
+        <span className="h-10 w-10 shrink-0 rounded-xl bg-cyan-50 dark:bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 flex items-center justify-center">
+          <Stethoscope className="h-5 w-5" />
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t('dental.oralHealthCheck', 'Oral Health Check')}</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">
+            {t('dental.oralHealthDesc', 'Poor dental health, sharp teeth, and tobacco staining are linked to chronic inflammation and increased risk of oral cancers.')}
+          </p>
+        </div>
       </div>
 
       {/* Consultation Questions */}
-      <div className="bg-white border border-slate-200 shadow-sm rounded-3xl p-5 mb-8">
-        <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase block mb-6">{t('dental.selfAssessment', 'Self Assessment')}</span>
+      <div className={`${cardCls} overflow-hidden`}>
+        <div className="p-4 flex items-center gap-3 border-b border-slate-100 dark:border-slate-800">
+          <span className="h-10 w-10 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-primary dark:text-blue-300 flex items-center justify-center">
+            <ClipboardCheck className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">{t('dental.selfAssessment', 'Self Assessment')}</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t('dental.selfAssessmentCaption', 'Answer three quick questions about your teeth')}</p>
+          </div>
+        </div>
 
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
         {/* Q1: Sharp Tooth */}
-        <div className="mb-8">
-          <p className="font-semibold text-slate-800 text-sm mb-4">{t('dental.doYouHaveSharpTooth', 'Do you have any sharp tooth?')}</p>
-          <div className="flex gap-3">
+        <div className="p-4">
+          <p className="text-sm font-medium text-slate-800 dark:text-slate-100 mb-3">{t('dental.doYouHaveSharpTooth', 'Do you have any sharp tooth?')}</p>
+          <div className="flex gap-2">
             <button
               onClick={() => handleSelectDental('sharpTooth', true)}
               disabled={loading}
-              className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${sharpTooth === true ? 'bg-primary text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-800'} disabled:opacity-50`}
+              className={pillCls(sharpTooth === true, 'bad')}
             >
               {t('common.yes', 'Yes')}
             </button>
             <button
               onClick={() => handleSelectDental('sharpTooth', false)}
               disabled={loading}
-              className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${sharpTooth === false ? 'bg-primary text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-800'} disabled:opacity-50`}
+              className={pillCls(sharpTooth === false, 'good')}
             >
               {t('common.no', 'No')}
             </button>
@@ -620,27 +673,27 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
           )}
 
           {sharpTooth === false && (
-            <div className="mt-4 p-3 bg-emerald-50 rounded-xl border border-emerald-100">
-              <p className="text-emerald-700 text-xs font-semibold">{t('dental.goodMaintainHygiene', 'Good! Keep maintaining your oral hygiene.')}</p>
+            <div className="mt-3 p-3 bg-emerald-50/70 dark:bg-emerald-500/10 rounded-xl border border-emerald-200/80 dark:border-emerald-500/25">
+              <p className="text-emerald-700 dark:text-emerald-300 text-[13px] font-medium">{t('dental.goodMaintainHygiene', 'Good! Keep maintaining your oral hygiene.')}</p>
             </div>
           )}
         </div>
 
         {/* Q2: Tobacco Staining */}
-        <div className="pt-6 border-t border-slate-100 mb-8">
-          <p className="font-semibold text-slate-800 text-sm mb-4">{t('dental.tobaccoStaining', 'Do you have tobacco staining on your teeth?')}</p>
-          <div className="flex gap-3">
+        <div className="p-4">
+          <p className="text-sm font-medium text-slate-800 dark:text-slate-100 mb-3">{t('dental.tobaccoStaining', 'Do you have tobacco staining on your teeth?')}</p>
+          <div className="flex gap-2">
             <button
               onClick={() => handleSelectDental('tobacco', true)}
               disabled={loading}
-              className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${tobacco === true ? 'bg-primary text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-800'} disabled:opacity-50`}
+              className={pillCls(tobacco === true, 'bad')}
             >
               {t('common.yes', 'Yes')}
             </button>
             <button
               onClick={() => handleSelectDental('tobacco', false)}
               disabled={loading}
-              className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${tobacco === false ? 'bg-primary text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-800'} disabled:opacity-50`}
+              className={pillCls(tobacco === false, 'good')}
             >
               {t('common.no', 'No')}
             </button>
@@ -661,20 +714,25 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
               />
 
               {/* TOBACCO STAIN TRACKER (Rendered inline directly under Tobacco staining banner) */}
-              <div ref={trackerRef} className="mt-6 border-t border-slate-100 pt-6">
-                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-teal-600 animate-pulse" />
-                    <h3 className="text-base font-bold text-slate-800 animate-fade-in">{t('dental.tobaccoStainTracker', 'Tobacco Stain Tracker')}</h3>
+              <div ref={trackerRef} className="mt-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 p-4 space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="h-10 w-10 shrink-0 rounded-xl bg-teal-50 dark:bg-teal-500/10 text-teal-600 dark:text-teal-300 flex items-center justify-center">
+                      <ScanLine className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 truncate">{t('dental.tobaccoStainTracker', 'Tobacco Stain Tracker')}</h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{t('dental.trackerCaption', 'Photo check every 4 weeks')}</p>
+                    </div>
                   </div>
-                  <span className="text-[9px] font-bold text-teal-600 bg-teal-50 border border-teal-150 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-500/10 px-2 py-0.5 rounded-full">
                     Mito Reboot
                   </span>
                 </div>
 
                 {/* Tracker Guide */}
-                <div className="p-3 bg-slate-50 rounded-xl text-slate-600 text-[11px] leading-relaxed mb-4 flex gap-2">
-                  <Info className="h-3.5 w-3.5 text-slate-455 shrink-0 mt-0.5" />
+                <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-xl text-slate-600 dark:text-slate-300 text-xs leading-relaxed flex gap-2">
+                  <Info className="h-4 w-4 text-primary dark:text-blue-300 shrink-0 mt-0.5" />
                   <div>
                     {t('dental.trackerGuide', 'Photograph the same front teeth using consistent light, angle, and distance every 4 weeks. Select the enamel and stained areas to track shade differences over time.')}
                   </div>
@@ -682,29 +740,29 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
 
                 {/* Locked / Due State Display */}
                 {!latestReading ? (
-                  <div className="bg-amber-50 border border-amber-100 rounded-xl p-3 text-center mb-6">
-                    <span className="text-[9px] font-bold text-amber-500 uppercase tracking-widest block mb-1">{t('dental.noReadingsYet', 'NO READINGS YET')}</span>
-                    <p className="text-xs font-bold text-amber-700">{t('dental.takeFirstPhoto', 'Take your first photo below')}</p>
+                  <div className="bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 rounded-xl p-3 text-center">
+                    <span className="text-xs font-medium text-amber-700 dark:text-amber-300 block mb-0.5">{t('dental.noReadingsYet', 'NO READINGS YET')}</span>
+                    <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">{t('dental.takeFirstPhoto', 'Take your first photo below')}</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-3 gap-2.5 mb-6 text-center">
-                    <div className="bg-slate-50 p-2 rounded-xl border border-slate-200/50">
-                      <span className="text-[8px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">{t('dental.lastReading', 'Last Reading')}</span>
-                      <p className="text-xs font-bold text-slate-700">
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="bg-blue-50/70 dark:bg-blue-500/10 border border-blue-200/80 dark:border-blue-500/25 p-2.5 rounded-xl">
+                      <span className="text-[11px] font-medium text-blue-700 dark:text-blue-300 block mb-0.5 truncate">{t('dental.lastReading', 'Last Reading')}</span>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                         {lastReadingDate ? lastReadingDate.toLocaleDateString(activeLocale, { month: 'short', day: 'numeric' }) : '-'}
                       </p>
                     </div>
-                    <div className="bg-slate-50 p-2 rounded-xl border border-slate-200/50">
-                      <span className="text-[8px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">{t('dental.currentScore', 'Current Score')}</span>
-                      <p className="text-xs font-bold text-slate-700">
-                        {latestReading.value.score} ({getCategoryLabel(latestReading.value.category)})
+                    <div className="bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 p-2.5 rounded-xl">
+                      <span className="text-[11px] font-medium text-amber-700 dark:text-amber-300 block mb-0.5 truncate">{t('dental.currentScore', 'Current Score')}</span>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        {latestReading.value.score} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">({getCategoryLabel(latestReading.value.category)})</span>
                       </p>
                     </div>
-                    <div className={`p-2 rounded-xl border ${isDue ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-teal-50 border-teal-200 text-teal-700'}`}>
-                      <span className={`text-[8px] font-bold uppercase tracking-wider block mb-0.5 ${isDue ? 'text-rose-400' : 'text-teal-400'}`}>
+                    <div className={`p-2.5 rounded-xl border ${isDue ? 'bg-rose-50/70 border-rose-200/80 dark:bg-rose-500/10 dark:border-rose-500/25' : 'bg-teal-50/70 border-teal-200/80 dark:bg-teal-500/10 dark:border-teal-500/25'}`}>
+                      <span className={`text-[11px] font-medium block mb-0.5 truncate ${isDue ? 'text-rose-700 dark:text-rose-300' : 'text-teal-700 dark:text-teal-300'}`}>
                         {t('dental.nextDue', 'Next Due')}
                       </span>
-                      <p className="text-xs font-bold">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                         {isDue ? t('dental.readingDueNow', 'Reading due now') : t('dental.daysRemainingCount', { days: daysRemaining }, `${daysRemaining} days`)}
                       </p>
                     </div>
@@ -713,12 +771,12 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
 
                 {/* Photo Capture / Analysis section */}
                 {(!latestReading || isDue || imageUrl || editingLog) ? (
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     {editingLog && (
-                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Edit2 className="h-4 w-4 text-amber-600 shrink-0" />
-                          <span className="text-[11px] font-bold text-amber-800">
+                      <div className="bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Edit2 className="h-4 w-4 text-amber-600 dark:text-amber-300 shrink-0" />
+                          <span className="text-xs font-medium text-amber-800 dark:text-amber-200">
                             {t('dental.editingReadingFrom', 'Editing reading from')} {new Date(editingLog.value.date).toLocaleDateString(activeLocale, { month: 'short', day: 'numeric', year: 'numeric' })}
                           </span>
                         </div>
@@ -733,13 +791,13 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                             setStainColor(null);
                             setCalculatedScore(null);
                           }}
-                          className="text-[9px] font-bold text-amber-700 bg-amber-100 hover:bg-amber-250 px-2 py-1 rounded-lg uppercase tracking-wider"
+                          className="shrink-0 h-8 px-3 text-xs font-semibold text-amber-800 dark:text-amber-200 bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 rounded-lg whitespace-nowrap transition-colors"
                         >
                           {t('common.cancel', 'Cancel')}
                         </button>
                       </div>
                     )}
-                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">{t('dental.stepAddPhoto', '1. Add a photo')}</span>
+                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 block">{t('dental.stepAddPhoto', '1. Add a photo')}</span>
 
                     {imageUrl ? (
                       <button
@@ -752,12 +810,12 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                           setStainColor(null);
                           setCalculatedScore(null);
                         }}
-                        className="w-full py-2.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/20 dark:hover:bg-rose-900/30 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-95 shadow-sm"
+                        className="w-full h-11 px-4 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/25 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
                       >
-                        <Trash2 className="h-4 w-4" /> {t('dental.removeRetakePhoto', 'Remove & Retake Photo')}
+                        <Trash2 className="h-4 w-4 shrink-0" /> <span className="truncate">{t('dental.removeRetakePhoto', 'Remove & Retake Photo')}</span>
                       </button>
                     ) : (
-                      <div className="flex gap-3">
+                      <div className="flex gap-2">
                         <input
                           type="file"
                           accept="image/*"
@@ -769,66 +827,65 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                           type="button"
                           onClick={handleCapturePhoto}
                           disabled={uploading || trackerLoading}
-                          className="flex-1 py-2.5 bg-teal-850 hover:bg-teal-900 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95 disabled:opacity-50"
-                          style={{ backgroundColor: '#1F4D4B' }}
+                          className="flex-1 min-w-0 h-11 px-3 bg-primary hover:bg-primary-dark text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 whitespace-nowrap transition-colors disabled:opacity-50"
                         >
-                          <Camera className="h-4 w-4" /> {t('dental.takePhoto', 'Take Photo')}
+                          <Camera className="h-4 w-4 shrink-0" /> <span className="truncate">{t('dental.takePhoto', 'Take Photo')}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
                           disabled={uploading || trackerLoading}
-                          className="flex-1 py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95 disabled:opacity-50"
+                          className="flex-1 min-w-0 h-11 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 whitespace-nowrap transition-colors disabled:opacity-50"
                         >
-                          {t('dental.uploadPhoto', 'Upload Photo')}
+                          <span className="truncate">{t('dental.uploadPhoto', 'Upload Photo')}</span>
                         </button>
                       </div>
                     )}
 
                     {uploading && (
                       <div className="text-center py-4">
-                        <div className="w-5 h-5 border-2 border-slate-200 border-t-teal-600 rounded-full animate-spin mx-auto mb-2"></div>
-                        <span className="text-xs text-slate-500">{t('dental.uploadingPhoto', 'Uploading dental photo...')}</span>
+                        <div className="w-5 h-5 border-2 border-slate-200 dark:border-slate-700 border-t-primary rounded-full animate-spin mx-auto mb-2"></div>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">{t('dental.uploadingPhoto', 'Uploading dental photo...')}</span>
                       </div>
                     )}
 
                     {/* Interactive Canvas */}
                     {imageUrl && (
-                      <div className="border border-slate-200 rounded-2xl p-4 bg-slate-50">
-                        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-3">{t('dental.stepSelectAreas', '2. Select tooth areas')}</span>
+                      <div className="border border-slate-200/70 dark:border-slate-800 rounded-2xl p-4 bg-white dark:bg-slate-900 space-y-3">
+                        <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 block">{t('dental.stepSelectAreas', '2. Select tooth areas')}</span>
 
                         {/* Selector Toggle */}
-                        <div className="flex gap-2 mb-4 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
+                        <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
                           <button
                             type="button"
                             onClick={() => setSelectionMode('enamel')}
-                            className={`flex-1 py-2.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${selectionMode === 'enamel' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}`}
+                            className={`flex-1 min-w-0 h-9 px-2 text-[13px] font-semibold rounded-lg whitespace-nowrap transition-colors flex items-center justify-center gap-1.5 ${selectionMode === 'enamel' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'}`}
                           >
-                            {t('dental.enamelArea', 'Enamel Area')}
-                            {enamelColor && <Check className="h-3.5 w-3.5 text-emerald-100" />}
+                            <span className="truncate">{t('dental.enamelArea', 'Enamel Area')}</span>
+                            {enamelColor && <Check className="h-3.5 w-3.5 shrink-0" />}
                           </button>
                           <button
                             type="button"
                             onClick={() => setSelectionMode('stain')}
-                            className={`flex-1 py-2.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${selectionMode === 'stain' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-550 hover:bg-slate-50'}`}
+                            className={`flex-1 min-w-0 h-9 px-2 text-[13px] font-semibold rounded-lg whitespace-nowrap transition-colors flex items-center justify-center gap-1.5 ${selectionMode === 'stain' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'}`}
                           >
-                            {t('dental.stainedArea', 'Stained Area')}
-                            {stainColor && <Check className="h-3.5 w-3.5 text-amber-100" />}
+                            <span className="truncate">{t('dental.stainedArea', 'Stained Area')}</span>
+                            {stainColor && <Check className="h-3.5 w-3.5 shrink-0" />}
                           </button>
                         </div>
 
-                        <p className="text-[11px] text-slate-500 mb-4 bg-white p-2.5 rounded-lg border border-slate-200/50">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-lg">
                           {selectionMode === 'enamel'
                             ? t('dental.tapEnamelInstruction', 'Tap on a clean, normal enamel part of your front teeth.')
                             : t('dental.tapStainInstruction', 'Tap on a stained part of your front teeth to measure discoloration.')}
                         </p>
 
-                        <div className="flex justify-center mb-4">
+                        <div className="flex justify-center">
                           <div className="relative inline-block max-w-full">
                             <canvas
                               ref={canvasRef}
                               onClick={handleCanvasClick}
-                              className="max-w-full h-auto rounded-xl border border-slate-200 cursor-crosshair bg-white"
+                              className="max-w-full h-auto rounded-xl border border-slate-200 dark:border-slate-700 cursor-crosshair bg-white"
                             />
                             {enamelPoint && (
                               <div
@@ -841,7 +898,7 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                                   e.stopPropagation();
                                   setDraggingMarker('enamel');
                                 }}
-                                className="absolute w-6 h-6 border-2 border-emerald-500 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 bg-emerald-500/20 text-[10px] font-extrabold text-emerald-800 shadow-md cursor-grab active:cursor-grabbing select-none"
+                                className="absolute w-6 h-6 border-2 border-emerald-500 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 bg-emerald-500/20 text-[11px] font-semibold text-emerald-800 shadow-md cursor-grab active:cursor-grabbing select-none"
                                 style={{
                                   left: `${(enamelPoint.x / canvasWidth) * 100}%`,
                                   top: `${(enamelPoint.y / canvasHeight) * 100}%`
@@ -861,7 +918,7 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                                   e.stopPropagation();
                                   setDraggingMarker('stain');
                                 }}
-                                className="absolute w-6 h-6 border-2 border-amber-600 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 bg-amber-600/20 text-[10px] font-extrabold text-amber-800 shadow-md cursor-grab active:cursor-grabbing select-none"
+                                className="absolute w-6 h-6 border-2 border-amber-600 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 bg-amber-600/20 text-[11px] font-semibold text-amber-800 shadow-md cursor-grab active:cursor-grabbing select-none"
                                 style={{
                                   left: `${(stainPoint.x / canvasWidth) * 100}%`,
                                   top: `${(stainPoint.y / canvasHeight) * 100}%`
@@ -875,16 +932,16 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
 
                         {/* Selected Shade Previews */}
                         {(enamelColor || stainColor) && (
-                          <div className="flex gap-3 justify-center mb-4">
+                          <div className="flex flex-wrap gap-2 justify-center">
                             {enamelColor && (
-                              <div className="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-sm text-[10px] font-bold text-slate-600">
-                                <span className="w-3 h-3 rounded-full border border-slate-200 shadow-inner" style={{ backgroundColor: `rgb(${enamelColor.r}, ${enamelColor.g}, ${enamelColor.b})` }} />
+                              <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                                <span className="w-3 h-3 rounded-full border border-slate-200 dark:border-slate-600" style={{ backgroundColor: `rgb(${enamelColor.r}, ${enamelColor.g}, ${enamelColor.b})` }} />
                                 {t('dental.enamelShade', 'Enamel Shade')}
                               </div>
                             )}
                             {stainColor && (
-                              <div className="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-sm text-[10px] font-bold text-slate-600">
-                                <span className="w-3 h-3 rounded-full border border-slate-200 shadow-inner" style={{ backgroundColor: `rgb(${stainColor.r}, ${stainColor.g}, ${stainColor.b})` }} />
+                              <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                                <span className="w-3 h-3 rounded-full border border-slate-200 dark:border-slate-600" style={{ backgroundColor: `rgb(${stainColor.r}, ${stainColor.g}, ${stainColor.b})` }} />
                                 {t('dental.stainShade', 'Stain Shade')}
                               </div>
                             )}
@@ -893,22 +950,22 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
 
                         {/* Calculated Results */}
                         {calculatedScore !== null && (
-                          <div className="bg-white border border-slate-200 rounded-2xl p-4 mt-4 shadow-sm text-center">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">
+                          <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 rounded-xl p-4 text-center">
+                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-1">
                               {t('dental.calculatedStainScore', 'Calculated Stain Score')}
                             </span>
                             <div className="flex items-center justify-center gap-2 mb-4">
-                              <span className="text-4xl font-sans font-bold text-slate-800">
+                              <span className="text-[28px] leading-none font-semibold text-slate-900 dark:text-slate-100">
                                 {calculatedScore}
                               </span>
-                              <span className={`text-[10px] font-bold uppercase tracking-wider border px-2 py-0.5 rounded-full ${getCategory(calculatedScore).color}`}>
+                              <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${getCategory(calculatedScore).color}`}>
                                 {getCategory(calculatedScore).label}
                               </span>
                             </div>
 
-                            {/* Premium Score Indicator Slider */}
-                            <div className="px-2 mb-6">
-                              <div className="relative w-full h-2.5 bg-slate-100 rounded-full flex overflow-hidden">
+                            {/* Score Indicator */}
+                            <div className="px-2 mb-4">
+                              <div className="relative w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full flex overflow-hidden">
                                 <div className="h-full bg-emerald-500" style={{ width: '15%' }} />
                                 <div className="h-full bg-yellow-400" style={{ width: '20%' }} />
                                 <div className="h-full bg-amber-500" style={{ width: '25%' }} />
@@ -916,11 +973,11 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                               </div>
                               <div className="relative w-full h-3">
                                 <div
-                                  className="absolute -top-3.5 w-4 h-4 bg-slate-850 border-2 border-white rounded-full shadow-md -translate-x-1/2 transition-all duration-500 ease-out"
-                                  style={{ left: `${calculatedScore}%`, backgroundColor: '#1F4D4B' }}
+                                  className="absolute -top-3 w-4 h-4 bg-slate-900 dark:bg-white border-2 border-white dark:border-slate-900 rounded-full shadow-md -translate-x-1/2 transition-all duration-500 ease-out"
+                                  style={{ left: `${calculatedScore}%` }}
                                 />
                               </div>
-                              <div className="flex justify-between text-[9px] font-bold text-slate-400 mt-2 px-1">
+                              <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-1 px-1">
                                 <span>{t('dental.minimal', 'Minimal')}</span>
                                 <span>{t('dental.mild', 'Mild')}</span>
                                 <span>{t('dental.moderate', 'Moderate')}</span>
@@ -931,7 +988,7 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                             <button
                               onClick={handleSaveReading}
                               disabled={trackerLoading}
-                              className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs transition-all disabled:opacity-50"
+                              className="w-full h-11 px-4 bg-primary hover:bg-primary-dark text-white rounded-xl font-semibold text-sm whitespace-nowrap truncate transition-colors disabled:opacity-50"
                             >
                               {trackerLoading ? t('dental.savingReading', 'Saving reading...') : t('dental.saveReading', 'Save Reading')}
                             </button>
@@ -941,32 +998,26 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                     )}
                   </div>
                 ) : (
-                  <div className="bg-teal-50 border border-teal-100 rounded-2xl p-4 text-center text-teal-800 font-bold text-xs mb-4">
+                  <div className="bg-teal-50/70 dark:bg-teal-500/10 border border-teal-200/80 dark:border-teal-500/25 rounded-xl p-3 text-center text-teal-800 dark:text-teal-200 font-medium text-[13px]">
                     {t('dental.nextReadingDueIn', { days: daysRemaining }, `Next reading due in ${daysRemaining} days.`)}
                   </div>
                 )}
 
                 {/* Trend Chart (At least 2 readings) */}
                 {chartData.length >= 2 && (
-                  <div className="mt-8">
-                    <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase block mb-3">{t('dental.stainingTrend', 'Staining Score Trend')}</span>
-                    <div className="bg-white border border-slate-200 shadow-sm rounded-3xl p-4 h-48">
+                  <div className="space-y-2">
+                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 block">{t('dental.stainingTrend', 'Staining Score Trend')}</span>
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-xl p-3 h-48">
                       <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={chartData}>
-                          <defs>
-                            <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#0D9488" stopOpacity={0.2} />
-                              <stop offset="95%" stopColor="#0D9488" stopOpacity={0} />
-                            </linearGradient>
-                          </defs>
                           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                          <XAxis dataKey="date" stroke="#64748B" fontSize={10} tickLine={false} />
-                          <YAxis domain={[0, 100]} stroke="#64748B" fontSize={10} tickLine={false} />
+                          <XAxis dataKey="date" stroke="#64748B" fontSize={11} tickLine={false} />
+                          <YAxis domain={[0, 100]} stroke="#64748B" fontSize={11} tickLine={false} />
                           <Tooltip
-                            contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                            labelStyle={{ color: '#64748B', fontSize: '10px', fontWeight: 'bold' }}
+                            contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 6px 20px -8px rgba(15,23,42,0.15)', fontSize: '12px' }}
+                            labelStyle={{ color: '#64748B', fontSize: '11px', fontWeight: 600 }}
                           />
-                          <Area type="monotone" dataKey="score" stroke="#0D9488" strokeWidth={3} fillOpacity={1} fill="url(#colorScore)" />
+                          <Area type="monotone" dataKey="score" stroke="#0D9488" strokeWidth={2} fillOpacity={0.12} fill="#0D9488" />
                         </AreaChart>
                       </ResponsiveContainer>
                     </div>
@@ -978,10 +1029,10 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                   const filteredHistory = history.filter((log) => !editingLog || log.id !== editingLog.id);
                   if (filteredHistory.length === 0) return null;
                   return (
-                    <div className="mt-8 pt-6 border-t border-slate-100">
-                      <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase block mb-4 flex items-center gap-1.5"><History className="h-3.5 w-3.5" /> {t('dental.previousReadings', 'Previous Readings (Tap to view details)')}</span>
+                    <div className="space-y-2">
+                      <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1.5"><History className="h-4 w-4 text-slate-500 dark:text-slate-400" /> {t('dental.previousReadings', 'Previous Readings (Tap to view details)')}</span>
 
-                      <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                      <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800">
                         {filteredHistory.map((log) => {
                           const logDate = new Date(log.value.date);
                           const logScore = log.value.score;
@@ -990,20 +1041,22 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                             <div
                               key={log.id}
                               onClick={() => setSelectedHistoryItem(log)}
-                              className="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200/50 cursor-pointer hover:bg-slate-100 transition-all hover:border-slate-350 active:scale-[0.99]"
+                              className="flex justify-between items-center gap-2 min-h-[56px] px-3 py-2.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
                             >
-                              <div className="flex items-center gap-2.5">
-                                <Calendar className="h-4 w-4 text-slate-400" />
-                                <div>
-                                  <p className="text-xs font-bold text-slate-700">{logDate.toLocaleDateString(activeLocale, { month: 'short', day: 'numeric', year: 'numeric' })} · {logDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
-                                  <p className="text-[10px] text-slate-400">{t('dental.scoreLabel', 'Score:')} {logScore}</p>
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="h-8 w-8 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center">
+                                  <Calendar className="h-4 w-4" />
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">{logDate.toLocaleDateString(activeLocale, { month: 'short', day: 'numeric', year: 'numeric' })} · {logDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('dental.scoreLabel', 'Score:')} {logScore}</p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-2">
-                                <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${cat.color}`}>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${cat.color}`}>
                                   {cat.label}
                                 </span>
-                                <Eye className="h-4 w-4 text-slate-400 hover:text-teal-650 transition-colors" />
+                                <Eye className="h-4 w-4 text-slate-400" />
                               </div>
                             </div>
                           );
@@ -1014,10 +1067,10 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                 })()}
 
                 {/* Disclaimer */}
-                <div className="mt-6 p-3 bg-amber-50/50 border border-amber-100 rounded-xl flex gap-2">
+                <div className="flex gap-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   <AlertCircle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-                  <p className="text-[10px] text-amber-700 leading-relaxed">
-                    <strong>{t('dental.disclaimer', 'Disclaimer:')}</strong> {t('dental.disclaimerText', 'This tool gives an informal, photo-based approximation for personal tracking only, is not a validated diagnostic device, and does not replace a professional dental examination.')}
+                  <p>
+                    <strong className="font-semibold text-slate-600 dark:text-slate-300">{t('dental.disclaimer', 'Disclaimer:')}</strong> {t('dental.disclaimerText', 'This tool gives an informal, photo-based approximation for personal tracking only, is not a validated diagnostic device, and does not replace a professional dental examination.')}
                   </p>
                 </div>
               </div>
@@ -1026,20 +1079,20 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
         </div>
 
         {/* Q3: Ill-fitting Dentures */}
-        <div className="pt-6 border-t border-slate-100">
-          <p className="font-semibold text-slate-800 text-sm mb-4">{t('dental.illFittingDentureQ', 'Do you have ill fitting denture?')}</p>
-          <div className="flex gap-3">
+        <div className="p-4">
+          <p className="text-sm font-medium text-slate-800 dark:text-slate-100 mb-3">{t('dental.illFittingDentureQ', 'Do you have ill fitting denture?')}</p>
+          <div className="flex gap-2">
             <button
               onClick={() => handleSelectDental('illFittingDenture', true)}
               disabled={loading}
-              className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${illFittingDenture === true ? 'bg-primary text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-650 dark:text-slate-300 border border-transparent dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-800'} disabled:opacity-50`}
+              className={pillCls(illFittingDenture === true, 'bad')}
             >
               {t('common.yes', 'Yes')}
             </button>
             <button
               onClick={() => handleSelectDental('illFittingDenture', false)}
               disabled={loading}
-              className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${illFittingDenture === false ? 'bg-primary text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-650 dark:text-slate-300 border border-transparent dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-800'} disabled:opacity-50`}
+              className={pillCls(illFittingDenture === false, 'good')}
             >
               {t('common.no', 'No')}
             </button>
@@ -1060,24 +1113,26 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
           )}
 
           {illFittingDenture === false && (
-            <div className="mt-4 p-3 bg-emerald-50 rounded-xl border border-emerald-100">
-              <p className="text-emerald-700 text-xs font-semibold">{t('dental.goodDentures', 'Good! Well-fitting dentures ensure chewing comfort and oral health.')}</p>
+            <div className="mt-3 p-3 bg-emerald-50/70 dark:bg-emerald-500/10 rounded-xl border border-emerald-200/80 dark:border-emerald-500/25">
+              <p className="text-emerald-700 dark:text-emerald-300 text-[13px] font-medium">{t('dental.goodDentures', 'Good! Well-fitting dentures ensure chewing comfort and oral health.')}</p>
             </div>
           )}
         </div>
+        </div>
+      </div>
 
         {/* Recommended Oral & Dental Care Essentials */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl mt-2 p-5 shadow-xs">
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100/60 text-indigo-600 flex items-center justify-center font-bold shadow-xs">
-                <ShoppingBag className="h-4.5 w-4.5" />
+        <div className={`${cardCls} overflow-hidden`}>
+          <div className="p-4 flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="h-10 w-10 shrink-0 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-300 flex items-center justify-center">
+                <ShoppingBag className="h-5 w-5" />
               </div>
-              <div>
-                <h4 className="text-sm font-black text-slate-800 leading-tight">
+              <div className="min-w-0">
+                <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-tight">
                   {t('dental.recommendedProductsTitle', 'Recommended Dental & Oral Care')}
                 </h4>
-                <p className="text-[11px] text-slate-400 font-medium">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {t('dental.recommendedProductsSubtitle', 'Clinically curated oral hygiene essentials for gum & enamel health')}
                 </p>
               </div>
@@ -1086,127 +1141,76 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
               <button
                 type="button"
                 onClick={() => onNavigateToShop('Dental health')}
-                className="text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:underline flex items-center gap-0.5 shrink-0 cursor-pointer"
+                className="text-[13px] font-semibold text-primary dark:text-blue-300 hover:underline flex items-center gap-0.5 shrink-0 whitespace-nowrap cursor-pointer"
               >
                 <span>{t('dental.viewAll', 'View in Shop')}</span>
-                <ChevronRight className="h-3.5 w-3.5" />
+                <ChevronRight className="h-4 w-4" />
               </button>
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {/* Item 1: Cureveda Sparkle Oil Pulling */}
-            <div className="group bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-indigo-200 rounded-2xl p-3.5 transition-all flex flex-col justify-between shadow-2xs hover:shadow-sm">
-              <div className="space-y-2">
-                <div className="relative aspect-square w-full rounded-xl bg-white border border-slate-100 flex items-center justify-center p-2 overflow-hidden">
-                  <img
-                    src="https://m.media-amazon.com/images/I/516okkFJFrL.jpg"
-                    alt="Cureveda Sparkle Oil Pulling"
-                    className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-                    loading="lazy"
-                  />
-                  <span className="absolute top-2 left-2 bg-slate-900/90 text-amber-400 text-[8.5px] font-black px-2 py-0.5 rounded-full backdrop-blur-xs flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                    Amazon
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-[9px] font-black tracking-widest uppercase text-slate-400">
-                    Cureveda
-                  </span>
-                  <h5 className="text-xs font-extrabold text-slate-800 line-clamp-2 leading-snug h-[2.2rem]">
-                    Cureveda Sparkle Oil Pulling for Mouth, Healthy Teeth & Gums
-                  </h5>
-                </div>
+            <div className={productRowCls}>
+              <div className={productImgWrapCls}>
+                <img src={products[0].img} alt={products[0].alt} className="max-h-full max-w-full object-contain" loading="lazy" />
               </div>
-              <div className="pt-3 mt-2 border-t border-slate-200/60 flex items-center justify-between gap-2">
-                <span className="text-xs font-black text-slate-900">₹755</span>
-                <a
-                  href="https://www.amazon.in/Cureveda-Sparkle-Immunity-essential-Whitening/dp/B08C5HKS1R?tag=mitoreboot-21&linkCode=ll2"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-[11px] rounded-xl flex items-center gap-1 shadow-2xs active:scale-95 transition-all"
-                >
-                  <span>Amazon</span>
-                  <ExternalLink className="h-3 w-3 stroke-[2.5]" />
-                </a>
+              <div className="flex-1 min-w-0">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">{products[0].brand}</span>
+                <h5 className="text-[13px] font-medium text-slate-800 dark:text-slate-100 line-clamp-2 leading-snug">{products[0].name}</h5>
+                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{products[0].price}</span>
               </div>
+              <a
+                href="https://www.amazon.in/Cureveda-Sparkle-Immunity-essential-Whitening/dp/B08C5HKS1R?tag=mitoreboot-21&linkCode=ll2"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={amazonBtnCls}
+              >
+                <span>Amazon</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
             </div>
 
             {/* Item 2: Sensodyne Expert White Toothpaste */}
-            <div className="group bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-indigo-200 rounded-2xl p-3.5 transition-all flex flex-col justify-between shadow-2xs hover:shadow-sm">
-              <div className="space-y-2">
-                <div className="relative aspect-square w-full rounded-xl bg-white border border-slate-100 flex items-center justify-center p-2 overflow-hidden">
-                  <img
-                    src="https://m.media-amazon.com/images/I/41Opw6qZhdL.jpg"
-                    alt="Sensodyne Expert White Toothpaste"
-                    className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-                    loading="lazy"
-                  />
-                  <span className="absolute top-2 left-2 bg-slate-900/90 text-amber-400 text-[8.5px] font-black px-2 py-0.5 rounded-full backdrop-blur-xs flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                    Amazon
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-[9px] font-black tracking-widest uppercase text-slate-400">
-                    Sensodyne
-                  </span>
-                  <h5 className="text-xs font-extrabold text-slate-800 line-clamp-2 leading-snug h-[2.2rem]">
-                    Sensodyne Expert White Toothpaste 70gm X 02, 140GM
-                  </h5>
-                </div>
+            <div className={productRowCls}>
+              <div className={productImgWrapCls}>
+                <img src={products[1].img} alt={products[1].alt} className="max-h-full max-w-full object-contain" loading="lazy" />
               </div>
-              <div className="pt-3 mt-2 border-t border-slate-200/60 flex items-center justify-between gap-2">
-                <span className="text-xs font-black text-slate-900">₹500</span>
-                <a
-                  href="https://www.amazon.in/Sensodyne-Expert-White-Toothpaste-140GM/dp/B0GYZ7WH1F?tag=mitoreboot-21&linkCode=ll2"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-[11px] rounded-xl flex items-center gap-1 shadow-2xs active:scale-95 transition-all"
-                >
-                  <span>Amazon</span>
-                  <ExternalLink className="h-3 w-3 stroke-[2.5]" />
-                </a>
+              <div className="flex-1 min-w-0">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">{products[1].brand}</span>
+                <h5 className="text-[13px] font-medium text-slate-800 dark:text-slate-100 line-clamp-2 leading-snug">{products[1].name}</h5>
+                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{products[1].price}</span>
               </div>
+              <a
+                href="https://www.amazon.in/Sensodyne-Expert-White-Toothpaste-140GM/dp/B0GYZ7WH1F?tag=mitoreboot-21&linkCode=ll2"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={amazonBtnCls}
+              >
+                <span>Amazon</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
             </div>
 
             {/* Item 3: Oral B Cross Action Battery Toothbrush */}
-            <div className="group bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-indigo-200 rounded-2xl p-3.5 transition-all flex flex-col justify-between shadow-2xs hover:shadow-sm">
-              <div className="space-y-2">
-                <div className="relative aspect-square w-full rounded-xl bg-white border border-slate-100 flex items-center justify-center p-2 overflow-hidden">
-                  <img
-                    src="https://m.media-amazon.com/images/I/413HAuxlHPL.jpg"
-                    alt="Oral B Cross Action Electric Toothbrush"
-                    className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-                    loading="lazy"
-                  />
-                  <span className="absolute top-2 left-2 bg-slate-900/90 text-amber-400 text-[8.5px] font-black px-2 py-0.5 rounded-full backdrop-blur-xs flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                    Amazon
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-[9px] font-black tracking-widest uppercase text-slate-400">
-                    Oral-B
-                  </span>
-                  <h5 className="text-xs font-extrabold text-slate-800 line-clamp-2 leading-snug h-[2.2rem]">
-                    Oral B Cross Action AA Battery Electric Toothbrush for Adults
-                  </h5>
-                </div>
+            <div className={productRowCls}>
+              <div className={productImgWrapCls}>
+                <img src={products[2].img} alt={products[2].alt} className="max-h-full max-w-full object-contain" loading="lazy" />
               </div>
-              <div className="pt-3 mt-2 border-t border-slate-200/60 flex items-center justify-between gap-2">
-                <span className="text-xs font-black text-slate-900">₹480</span>
-                <a
-                  href="https://www.amazon.in/Oral-Crossaction-Battery-Powered-Toothbrush/dp/B018IE1XSM?tag=mitoreboot-21&linkCode=ll2"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-[11px] rounded-xl flex items-center gap-1 shadow-2xs active:scale-95 transition-all"
-                >
-                  <span>Amazon</span>
-                  <ExternalLink className="h-3 w-3 stroke-[2.5]" />
-                </a>
+              <div className="flex-1 min-w-0">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">{products[2].brand}</span>
+                <h5 className="text-[13px] font-medium text-slate-800 dark:text-slate-100 line-clamp-2 leading-snug">{products[2].name}</h5>
+                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{products[2].price}</span>
               </div>
+              <a
+                href="https://www.amazon.in/Oral-Crossaction-Battery-Powered-Toothbrush/dp/B018IE1XSM?tag=mitoreboot-21&linkCode=ll2"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={amazonBtnCls}
+              >
+                <span>Amazon</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
             </div>
           </div>
         </div>
@@ -1214,18 +1218,19 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
 
       {/* Modal for viewing details of a previous reading */}
       {selectedHistoryItem && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in">
-          <div className="bg-white rounded-3xl p-5 max-w-md w-full border border-slate-100 shadow-xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-4 pb-2.5 border-b border-slate-100">
-              <h3 className="font-bold text-slate-800 text-sm">
-                {t('dental.readingDetails', 'Reading Details')} ({new Date(selectedHistoryItem.value.date).toLocaleDateString(activeLocale, { month: 'short', day: 'numeric', year: 'numeric' })})
+        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50 animate-fade-in">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 max-w-md w-full border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 min-w-0">
+                {t('dental.readingDetails', 'Reading Details')} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">({new Date(selectedHistoryItem.value.date).toLocaleDateString(activeLocale, { month: 'short', day: 'numeric', year: 'numeric' })})</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setSelectedHistoryItem(null)}
-                className="h-7 w-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 text-lg font-bold"
+                aria-label={t('common.close', 'Close')}
+                className="h-9 w-9 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
               >
-                &times;
+                <X className="h-4 w-4" />
               </button>
             </div>
 
@@ -1236,12 +1241,12 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                     ? selectedHistoryItem.value.imageUrl
                     : `${apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl}${selectedHistoryItem.value.imageUrl}`}
                   alt={t('savedDentalCheck')}
-                  className="max-w-full h-auto rounded-xl border border-slate-200"
+                  className="max-w-full h-auto rounded-xl border border-slate-200 dark:border-slate-700"
                   style={{ width: `${selectedHistoryItem.value.canvasWidth || 300}px` }}
                 />
                 {selectedHistoryItem.value.enamelPoint && (
                   <div
-                    className="absolute w-5 h-5 border-2 border-emerald-500 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 bg-emerald-500/20 text-[9px] font-extrabold text-emerald-800 shadow-md"
+                    className="absolute w-5 h-5 border-2 border-emerald-500 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 bg-emerald-500/20 text-[11px] font-semibold text-emerald-800 shadow-md"
                     style={{
                       left: `${(selectedHistoryItem.value.enamelPoint.x / (selectedHistoryItem.value.canvasWidth || 300)) * 100}%`,
                       top: `${(selectedHistoryItem.value.enamelPoint.y / (selectedHistoryItem.value.canvasHeight || 300)) * 100}%`
@@ -1252,7 +1257,7 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                 )}
                 {selectedHistoryItem.value.stainPoint && (
                   <div
-                    className="absolute w-5 h-5 border-2 border-amber-600 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 bg-amber-600/20 text-[9px] font-extrabold text-amber-800 shadow-md"
+                    className="absolute w-5 h-5 border-2 border-amber-600 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 bg-amber-600/20 text-[11px] font-semibold text-amber-800 shadow-md"
                     style={{
                       left: `${(selectedHistoryItem.value.stainPoint.x / (selectedHistoryItem.value.canvasWidth || 300)) * 100}%`,
                       top: `${(selectedHistoryItem.value.stainPoint.y / (selectedHistoryItem.value.canvasHeight || 300)) * 100}%`
@@ -1264,22 +1269,22 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
               </div>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200/50 rounded-2xl p-4 text-center">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">
+            <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 rounded-xl p-4 text-center">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-1">
                 {t('dental.stainScore', 'Stain Score')}
               </span>
               <div className="flex items-center justify-center gap-2 mb-4">
-                <span className="text-3xl font-sans font-bold text-slate-800">
+                <span className="text-[28px] leading-none font-semibold text-slate-900 dark:text-slate-100">
                   {selectedHistoryItem.value.score}
                 </span>
-                <span className={`text-[10px] font-bold uppercase tracking-wider border px-2 py-0.5 rounded-full ${getCategory(selectedHistoryItem.value.score).color}`}>
+                <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${getCategory(selectedHistoryItem.value.score).color}`}>
                   {getCategory(selectedHistoryItem.value.score).label}
                 </span>
               </div>
 
               {/* Progress/Indicator bar in modal */}
               <div className="px-2">
-                <div className="relative w-full h-2.5 bg-slate-200/70 rounded-full flex overflow-hidden">
+                <div className="relative w-full h-2 bg-slate-200/70 dark:bg-slate-700 rounded-full flex overflow-hidden">
                   <div className="h-full bg-emerald-500" style={{ width: '15%' }} />
                   <div className="h-full bg-yellow-400" style={{ width: '20%' }} />
                   <div className="h-full bg-amber-500" style={{ width: '25%' }} />
@@ -1287,33 +1292,32 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
                 </div>
                 <div className="relative w-full h-2">
                   <div
-                    className="absolute -top-3.5 w-3.5 h-3.5 border border-white rounded-full shadow-sm -translate-x-1/2"
-                    style={{ left: `${selectedHistoryItem.value.score}%`, backgroundColor: '#1F4D4B' }}
+                    className="absolute -top-3 w-3.5 h-3.5 bg-slate-900 dark:bg-white border border-white dark:border-slate-900 rounded-full shadow-sm -translate-x-1/2"
+                    style={{ left: `${selectedHistoryItem.value.score}%` }}
                   />
                 </div>
               </div>
             </div>
 
-            <div className="flex gap-2.5 mt-4">
+            <div className="flex gap-2 mt-4">
               <button
                 type="button"
                 onClick={() => setDentalReadingToDelete(selectedHistoryItem.id)}
-                className="flex-1 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl font-bold text-[10px] transition-all flex items-center justify-center gap-1"
+                className="flex-1 min-w-0 h-10 px-2 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/25 rounded-xl font-semibold text-sm whitespace-nowrap transition-colors flex items-center justify-center gap-1.5"
               >
-                <Trash2 className="h-3 w-3" /> {t('common.delete', 'Delete')}
+                <Trash2 className="h-4 w-4 shrink-0" /> <span className="truncate">{t('common.delete', 'Delete')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleStartEdit(selectedHistoryItem)}
-                className="flex-1 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl font-bold text-[10px] transition-all flex items-center justify-center gap-1"
+                className="flex-1 min-w-0 h-10 px-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl font-semibold text-sm whitespace-nowrap transition-colors flex items-center justify-center gap-1.5"
               >
-                <Edit2 className="h-3 w-3" /> {t('common.edit', 'Edit')}
+                <Edit2 className="h-4 w-4 shrink-0" /> <span className="truncate">{t('common.edit', 'Edit')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedHistoryItem(null)}
-                className="flex-1 py-2 bg-slate-850 hover:bg-slate-900 text-white rounded-xl font-bold text-[10px] transition-all"
-                style={{ backgroundColor: '#1F4D4B' }}
+                className="flex-1 min-w-0 h-10 px-2 bg-primary hover:bg-primary-dark text-white rounded-xl font-semibold text-sm whitespace-nowrap truncate transition-colors"
               >
                 {t('common.close', 'Close')}
               </button>
@@ -1322,29 +1326,29 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
         </div>
       )}
 
-      {/* Modern Delete Confirmation Modal */}
+      {/* Delete Confirmation Modal */}
       {dentalReadingToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-md animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-sm border border-slate-150 dark:border-slate-800 shadow-2xl animate-scaleIn text-slate-800 dark:text-slate-100 text-center">
-            <div className="mx-auto w-12 h-12 bg-rose-50 dark:bg-rose-950/30 text-rose-500 rounded-2xl flex items-center justify-center mb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 animate-fadeIn">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 w-full max-w-sm border border-slate-200/70 dark:border-slate-800 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] animate-scaleIn text-slate-800 dark:text-slate-100 text-center">
+            <div className="mx-auto w-12 h-12 bg-rose-50 dark:bg-rose-500/10 text-rose-500 rounded-xl flex items-center justify-center mb-3">
               <Trash2 className="h-6 w-6" />
             </div>
-            <h3 className="text-base font-black text-slate-900 dark:text-slate-100 mb-1">{t('dental.deleteReadingQ', 'Delete Reading?')}</h3>
-            <p className="text-xs text-slate-400 font-semibold leading-relaxed mb-5">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">{t('dental.deleteReadingQ', 'Delete Reading?')}</h3>
+            <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
               {t('dental.deleteReadingConfirm', 'Are you sure you want to delete this stain reading? This action cannot be undone.')}
             </p>
-            <div className="flex space-x-3">
+            <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setDentalReadingToDelete(null)}
-                className="flex-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-extrabold py-3 rounded-2xl transition-all"
+                className="flex-1 h-11 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl whitespace-nowrap transition-colors"
               >
                 {t('common.cancel', 'Cancel')}
               </button>
               <button
                 type="button"
                 onClick={confirmDeleteReading}
-                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold py-3 rounded-2xl transition-all shadow-md shadow-rose-600/20"
+                className="flex-1 h-11 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl whitespace-nowrap transition-colors"
               >
                 {t('dental.yesDelete', 'Yes, Delete')}
               </button>

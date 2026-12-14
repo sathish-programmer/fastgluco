@@ -18,7 +18,7 @@ import { PaymentGatewayConfig } from '../models/PaymentGatewayConfig';
 import Razorpay from 'razorpay';
 import { VendorOrderStatusCron } from '../cron/vendorOrderStatusCron';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret_key_12345!';
+import { getJwtSecret } from '../utils/jwtSecret';
 
 export class VendorController {
   // --- ADMIN VENDOR MANAGEMENT ---
@@ -1088,7 +1088,11 @@ export class VendorController {
   public static async vendorLogin(req: Request, res: Response) {
     try {
       const { email, password } = req.body;
-      const vendor = await Vendor.findOne({ email });
+      // Strings only: an object like {"$ne": ""} would otherwise match any vendor
+      if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+        return res.status(401).json({ message: 'Invalid credentials or inactive account.' });
+      }
+      const vendor = await Vendor.findOne({ email: email.trim() });
       if (!vendor || vendor.isDeleted || !vendor.isActive) {
         return res.status(401).json({ message: 'Invalid credentials or inactive account.' });
       }
@@ -1098,7 +1102,7 @@ export class VendorController {
 
       const token = jwt.sign(
         { id: vendor._id, email: vendor.email, role: 'Vendor' },
-        JWT_SECRET,
+        getJwtSecret(),
         { expiresIn: '30d' }
       );
 

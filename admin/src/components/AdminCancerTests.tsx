@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, Edit, Video, Play, CheckCircle2, AlertCircle, Eye, EyeOff, RefreshCw, Save } from 'lucide-react';
+import { EmptyRow, LoadingBlock } from './ui/TableStates';
 
 interface AdminCancerTestsProps {
   apiUrl: string;
@@ -190,7 +191,7 @@ export const AdminCancerTests: React.FC<AdminCancerTestsProps> = ({ apiUrl, toke
     setShowModal(true);
   };
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <LoadingBlock text="Loading screening tests..." />;
 
   return (
     <div className="space-y-6">
@@ -378,6 +379,7 @@ export const AdminCancerTests: React.FC<AdminCancerTestsProps> = ({ apiUrl, toke
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
+            {tests.length === 0 && <EmptyRow colSpan={4} text="No screening tests yet. Add one." />}
             {tests.map(t => (
               <tr key={t._id}>
                 <td className="px-4 py-3 font-semibold text-slate-800">{t.name}</td>

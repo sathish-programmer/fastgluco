@@ -36,24 +36,7 @@ const ScreenSuspenseFallback: React.FC = () => (
     <div className="h-40 bg-slate-100 dark:bg-slate-800 rounded-3xl w-full" />
   </div>
 );
-import {
-  Home,
-  FileText,
-  Utensils,
-  Activity,
-  UserCircle2,
-  Heart,
-  BookOpen,
-  Calendar,
-  Headphones,
-  Bot,
-  Sparkles,
-  Crown,
-  ShieldCheck,
-  WifiOff,
-  X,
-  ShoppingBag
-} from 'lucide-react';
+import { Home, FileText, Utensils, Activity, UserCircle2, Heart, BookOpen, Calendar, Headphones, Bot, Stethoscope, Crown, ShieldCheck, WifiOff, X, ShoppingBag, Gift } from 'lucide-react';
 import { AskMitoDrawer } from './components/AskMitoDrawer';
 import { GlobalAICoachPopup } from './components/GlobalAICoachPopup';
 import { NotificationBell } from './components/NotificationBell';
@@ -118,6 +101,13 @@ const MainAppContent: React.FC = () => {
 
   const initialRoute = getRouteInfoFromLocation();
   const [activeTab, _setActiveTab] = useState<string>(initialRoute.tab);
+  // True while Home is showing an embedded shop view (e.g. "Recommended products"), so the Shop tab is highlighted.
+  const [homeShopOpen, setHomeShopOpen] = useState(false);
+  useEffect(() => {
+    const onHomeShop = (e: Event) => setHomeShopOpen(!!(e as CustomEvent).detail);
+    window.addEventListener('homeShopView', onHomeShop);
+    return () => window.removeEventListener('homeShopView', onHomeShop);
+  }, []);
   const [targetOrderId, setTargetOrderId] = useState<string | null>(initialRoute.orderId);
   const [navigationHistory, setNavigationHistory] = useState<string[]>([initialRoute.tab]);
 
@@ -167,6 +157,18 @@ const MainAppContent: React.FC = () => {
       if (prev[prev.length - 1] === nextTab) return prev;
       return [...prev, nextTab];
     });
+  };
+
+  // On-screen back arrow: return to the screen the user came from (same rule as the hardware back button).
+  const goBackOrHome = () => {
+    triggerHaptic('selection');
+    const hist = navigationHistoryRef.current;
+    const prev = hist.length > 1 ? hist[hist.length - 2] : 'Home';
+    const next = prev && prev !== activeTabRef.current ? prev : 'Home';
+    setNavigationHistory(hist.length > 1 ? hist.slice(0, -1) : ['Home']);
+    _setActiveTab(next);
+    syncUrlWithTab(next);
+    if (next === 'Home') window.dispatchEvent(new CustomEvent('navigateToHomeDashboard'));
   };
 
   useEffect(() => {
@@ -916,18 +918,24 @@ const MainAppContent: React.FC = () => {
   if (isLoading || checkingSub) {
     const logoSrc = branding.appLogoUrl 
       ? (branding.appLogoUrl.startsWith('http') ? branding.appLogoUrl : `${apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl}${branding.appLogoUrl.startsWith('/') ? '' : '/'}${branding.appLogoUrl}`)
-      : '/icon.png';
+      : '/icon-192.png';
     return (
       <div className="min-h-screen flex items-center justify-center bg-white dark:bg-slate-950">
         <div className="flex flex-col items-center space-y-4">
-          <div className="p-4 bg-primary-light text-primary rounded-[2.5rem] shadow-soft animate-pulse">
-            <img 
-              src={logoSrc} 
-              alt={t('logoAlt')} 
-              className="h-24 w-24 object-contain rounded-3xl" 
-            />
+          <img
+            src={logoSrc}
+            alt={t('logoAlt')}
+            width={128}
+            height={128}
+            className="h-32 w-32 object-contain rounded-[28px] bg-white shadow-[0_10px_30px_-10px_rgba(15,23,42,0.25)] ring-1 ring-slate-200/70 dark:ring-slate-700"
+          />
+          <div className="flex flex-col items-center gap-1 pt-2">
+            <span className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">{branding.appName}</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">{branding.appTagline}</span>
           </div>
-          <span className="font-extrabold text-slate-700 dark:text-slate-200 text-sm tracking-wide animate-pulse">{branding.appName}</span>
+          <div className="mt-3 h-1 w-24 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="h-full w-1/3 rounded-full bg-primary animate-[splashbar_1.2s_ease-in-out_infinite]" />
+          </div>
         </div>
       </div>
     );
@@ -988,7 +996,7 @@ const MainAppContent: React.FC = () => {
     <div className="bg-slate-50 dark:bg-slate-950 h-full flex flex-col justify-between relative transition-colors duration-300">
       {/* Offline Status Sticky Banner */}
       {!isOnline && (
-        <div className="bg-amber-500/95 text-amber-950 dark:bg-amber-900/95 dark:text-amber-100 text-[11.5px] font-extrabold px-3 pt-[max(0.5rem,calc(env(safe-area-inset-top,0px)+6px))] pb-2 text-center flex items-center justify-center gap-1.5 sticky top-0 z-50 backdrop-blur-md transition-all shadow-xs">
+        <div className="bg-amber-500/95 text-amber-950 dark:bg-amber-900/95 dark:text-amber-100 text-[11.5px] font-semibold px-3 pt-[max(0.5rem,calc(env(safe-area-inset-top,0px)+6px))] pb-2 text-center flex items-center justify-center gap-1.5 sticky top-0 z-50 transition-all shadow-xs">
           <WifiOff className="h-3.5 w-3.5 shrink-0" />
           <span>{t('network.offlineBanner', 'You are currently offline. Changes will sync once reconnected.')}</span>
         </div>
@@ -996,9 +1004,9 @@ const MainAppContent: React.FC = () => {
 
       {/* Free Trial Ending Soon Top Banner Alert */}
       {trialEndingHours !== null && showTrialEndingAlert && (
-        <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white text-[11.5px] font-bold px-3.5 py-2.5 flex items-center justify-between sticky top-0 z-50 shadow-md">
+        <div className="bg-amber-500 text-white text-xs font-semibold px-3.5 py-2.5 flex items-center justify-between sticky top-0 z-50 shadow-md">
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="h-4 w-4 shrink-0 text-amber-200 animate-pulse" />
+            <Gift className="h-4 w-4 shrink-0 text-amber-200 animate-pulse" />
             <span className="truncate">
               Your 48-Hour Free Trial ends in {trialEndingHours} hours! Upgrade now to keep unlimited access.
             </span>
@@ -1006,7 +1014,7 @@ const MainAppContent: React.FC = () => {
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setActiveTab('Subscription')}
-              className="px-2.5 py-1 bg-white text-amber-900 rounded-lg text-[10.5px] font-black hover:bg-amber-50 transition shadow-2xs cursor-pointer"
+              className="px-2.5 py-1 bg-white text-amber-900 rounded-lg text-[11px] font-semibold hover:bg-amber-50 transition shadow-2xs cursor-pointer"
             >
               Upgrade Now
             </button>
@@ -1031,6 +1039,7 @@ const MainAppContent: React.FC = () => {
 
       <WhatsNewModal
         isOpen={showWhatsNew}
+        suppress={versionCheckData.isOpen}
         onClose={() => setShowWhatsNew(false)}
         onExploreFeature={(featureKey) => {
           if (featureKey === 'motivation') {
@@ -1086,88 +1095,103 @@ const MainAppContent: React.FC = () => {
       />
       {/* Dynamic Header with safe area padding for mobile notches */}
       {!isSubScreenActive && (
-        <header className={`sticky top-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-100 dark:border-slate-800/80 z-20 px-2 sm:px-4 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] ${
-          !isOnline ? 'pt-2.5' : 'pt-[calc(env(safe-area-inset-top,0px)+8px)]'
-        } pb-2 max-w-5xl w-full mx-auto flex items-center justify-between gap-1 sm:gap-3 transition-all duration-300`}>
-          {/* Brand Identity */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-            {branding.appLogoUrl ? (
-              <img
-                src={branding.appLogoUrl.startsWith('http') ? branding.appLogoUrl : `${apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl}${branding.appLogoUrl.startsWith('/') ? '' : '/'}${branding.appLogoUrl}`}
-                alt={branding.appName}
-                className="h-5 sm:h-6 w-auto object-contain max-w-[28px] sm:max-w-[36px] shrink-0"
-              />
-            ) : (
-              <Heart className="h-4.5 w-4.5 sm:h-5.5 sm:w-5.5 fill-primary text-primary shrink-0" />
-            )}
-            <div className="flex flex-col justify-center min-w-0">
-              <div className="flex items-center gap-1 sm:gap-2 leading-none">
-                <span className="text-xs min-[360px]:text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight leading-none whitespace-nowrap">
-                  {branding.appName || 'Mito_Reboot'}
-                </span>
-                {branding.enableSubscriptions !== false && (
-                  <button
-                    onClick={() => setActiveTab('Subscription')}
-                    className={`text-[8px] sm:text-[9px] font-bold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full inline-flex items-center gap-0.5 sm:gap-1 border shadow-2xs shrink-0 leading-none cursor-pointer hover:opacity-95 active:scale-95 transition-all ${
-                      /premium|pro/i.test(basicPlan)
-                        ? 'bg-gradient-to-r from-amber-500/15 via-amber-400/20 to-yellow-500/15 dark:from-amber-500/25 dark:via-amber-400/30 dark:to-yellow-500/25 text-amber-700 dark:text-amber-300 border-amber-300/80 dark:border-amber-600/70 shadow-amber-500/10'
-                        : 'bg-gradient-to-r from-emerald-500/15 via-teal-500/20 to-emerald-500/15 dark:from-emerald-500/25 dark:via-teal-500/30 dark:to-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-600/70 shadow-emerald-500/10'
-                    }`}
-                    title={t('viewUpgradePlanTitle')}
-                  >
-                    {/premium|pro/i.test(basicPlan) ? (
-                      <Crown className="h-2.5 w-2.5 text-amber-500 fill-amber-400 shrink-0" />
-                    ) : (
-                      <ShieldCheck className="h-2.5 w-2.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    )}
-                    <span className="whitespace-nowrap hidden min-[440px]:inline">
-                      {basicPlan.replace(/\s*plan\s*/i, '').trim()}
-                    </span>
-                  </button>
+        <header className={`sticky top-0 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/70 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] ${
+          !isOnline ? 'pt-3' : 'pt-[calc(env(safe-area-inset-top,0px)+10px)]'
+        } pb-2.5 w-full transition-all duration-300`}>
+          <div className="max-w-5xl mx-auto flex items-center justify-between gap-2">
+            {/* Brand Identity */}
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="relative shrink-0">
+                <div className="h-9 w-9 min-[400px]:h-10 min-[400px]:w-10 rounded-[14px] bg-primary shadow-[0_4px_12px_-4px_rgba(37,99,235,0.45)] flex items-center justify-center overflow-hidden">
+                {branding.appLogoUrl ? (
+                  <img
+                    src={branding.appLogoUrl.startsWith('http') ? branding.appLogoUrl : `${apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl}${branding.appLogoUrl.startsWith('/') ? '' : '/'}${branding.appLogoUrl}`}
+                    alt={branding.appName}
+                    className="h-6 w-6 object-contain"
+                  />
+                ) : (
+                  <Heart className="h-5 w-5 fill-white text-white" />
+                )}
+                </div>
+              </div>
+              <div className="flex flex-col justify-center min-w-0 gap-1">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-[16px] min-[400px]:text-[17px] font-semibold text-slate-900 dark:text-white tracking-tight leading-none whitespace-nowrap">
+                    {branding.appName || 'Mito_Reboot'}
+                  </span>
+                  {branding.enableSubscriptions !== false && (
+                    <button
+                      onClick={() => setActiveTab('Subscription')}
+                      className={`sm:hidden shrink-0 h-[18px] w-[18px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform ${
+                        /premium|pro/i.test(basicPlan)
+                          ? 'bg-amber-400'
+                          : 'bg-emerald-500'
+                      }`}
+                      title={t('viewUpgradePlanTitle')}
+                      aria-label={basicPlan}
+                    >
+                      {/premium|pro/i.test(basicPlan) ? (
+                        <Crown className="h-[11px] w-[11px] fill-white text-white" />
+                      ) : (
+                        <ShieldCheck className="h-[11px] w-[11px] text-white" />
+                      )}
+                    </button>
+                  )}
+                  {branding.enableSubscriptions !== false && (
+                    <button
+                      onClick={() => setActiveTab('Subscription')}
+                      className={`hidden sm:inline-flex shrink-0 text-[11px] font-semibold h-5 px-2 rounded-full items-center gap-1 leading-none cursor-pointer active:scale-95 transition-all ${
+                        /premium|pro/i.test(basicPlan)
+                          ? 'bg-amber-400 text-amber-950'
+                          : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                      }`}
+                      title={t('viewUpgradePlanTitle')}
+                    >
+                      {/premium|pro/i.test(basicPlan) ? (
+                        <Crown className="h-3 w-3 fill-amber-950/80 text-amber-950 shrink-0" />
+                      ) : (
+                        <ShieldCheck className="h-3 w-3 shrink-0" />
+                      )}
+                      <span className="whitespace-nowrap">{basicPlan.replace(/\s*plan\s*/i, '').trim()}</span>
+                    </button>
+                  )}
+                </div>
+                {branding.appTagline && (
+                  <span className="text-[11px] min-[380px]:text-[11px] min-[400px]:text-[11px] tracking-tight text-slate-500 dark:text-slate-400 font-medium leading-none truncate max-w-[200px] sm:max-w-[280px]">
+                    {branding.appTagline}
+                  </span>
                 )}
               </div>
-              {branding.appTagline && (
-                <span className="text-[8.5px] sm:text-[9.5px] text-slate-400 dark:text-slate-500 font-medium leading-none truncate max-w-[110px] min-[360px]:max-w-[140px] sm:max-w-[240px] mt-0.5">
-                  {branding.appTagline}
-                </span>
-              )}
             </div>
-          </div>
 
-          {/* Quick Action Cluster */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            {/* Ask Mito Button */}
-            <button
-              onClick={() => setShowAskMitoDrawer(true)}
-              className="px-2 py-1 sm:px-2.5 sm:py-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:opacity-95 active:scale-95 text-white rounded-xl transition-all flex items-center gap-1 sm:gap-1.5 shadow-sm border border-white/20 cursor-pointer shrink-0"
-              title="Ask expert your medical query at 100 rupees"
-            >
-              <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-300 fill-amber-300 shrink-0" />
-              <div className="flex flex-col items-start leading-tight text-left">
-                <div className="flex items-center gap-1">
-                  <span className="text-[10px] sm:text-xs font-black tracking-tight">{t('nav.askMito', 'Ask Expert')}</span>
-                  <span className="text-[9px] font-black px-1 py-px bg-amber-400 text-slate-950 rounded font-mono shadow-2xs leading-none">
-                    ₹100
-                  </span>
-                </div>
-                <span className="text-[7.5px] text-blue-100 font-semibold tracking-tight hidden min-[500px]:inline">
-                  Ask expert @ ₹100
+            {/* Quick Action Cluster */}
+            <div className="flex items-center gap-1 min-[400px]:gap-1.5 shrink-0">
+              {/* Ask Mito Button */}
+              <button
+                onClick={() => setShowAskMitoDrawer(true)}
+                className="h-9 min-[380px]:h-10 px-1.5 min-[380px]:px-2 min-[400px]:px-2.5 bg-primary hover:bg-primary-dark active:scale-95 text-white rounded-2xl transition-all flex items-center gap-1.5 shadow-[0_6px_16px_-4px_rgba(37,99,235,0.55)] cursor-pointer shrink-0"
+                title="Ask expert your medical query at 100 rupees"
+              >
+                <Stethoscope className="h-3.5 w-3.5 min-[400px]:h-4 min-[400px]:w-4 text-white shrink-0" />
+                <span className="flex flex-col items-start leading-none text-left">
+                  <span className="text-[11px] min-[380px]:text-[12px] font-bold tracking-tight whitespace-nowrap">{t('nav.askMito', 'Ask Expert')}</span>
+                  <span className="text-[11px] font-semibold text-blue-100 mt-0.5">₹100</span>
                 </span>
-              </div>
-            </button>
+              </button>
 
-            {/* Support / Help */}
-            <button
-              onClick={() => setShowHelpModal(true)}
-              className="h-8.5 w-8.5 sm:h-9 sm:w-9 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-full bg-slate-100/80 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-750 transition-all cursor-pointer shrink-0 flex items-center justify-center active:scale-95 shadow-2xs"
-              title={t('modals.helpSupport', 'Help & Support')}
-              aria-label={t('modals.helpSupport', 'Help & Support')}
-            >
-              <Headphones className="h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[2.2]" />
-            </button>
+              {/* Support / Help */}
+              <button
+                onClick={() => setShowHelpModal(true)}
+                className="h-[34px] w-[34px] min-[380px]:h-9 min-[380px]:w-9 min-[400px]:h-[38px] min-[400px]:w-[38px] text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-all cursor-pointer shrink-0 flex items-center justify-center active:scale-95"
+                title={t('modals.helpSupport', 'Help & Support')}
+                aria-label={t('modals.helpSupport', 'Help & Support')}
+              >
+                <Headphones className="h-5 w-5 stroke-[2]" />
+              </button>
 
-            {/* Notification Bell */}
-            <NotificationBell />
+              {/* Notification Bell */}
+              <NotificationBell />
+            </div>
           </div>
         </header>
       )}
@@ -1190,7 +1214,7 @@ const MainAppContent: React.FC = () => {
           {activeTab === 'Profile' && <Profile onNavigateToTab={setActiveTab} />}
           {activeTab === 'Subscription' && (
             <Subscription 
-              onBack={() => setActiveTab('Home')} 
+              onBack={goBackOrHome} 
               onSuccess={() => {
                 checkSubscription();
                 setActiveTab('Home');
@@ -1203,7 +1227,7 @@ const MainAppContent: React.FC = () => {
           {activeTab === 'Book Appointment' && <BookAppointmentScreen />}
           {activeTab === 'Shop' && (
             <ShopScreen 
-              onBack={() => setActiveTab('Home')} 
+              onBack={goBackOrHome} 
               onOpenOrders={() => setActiveTab('Shop Orders')} 
             />
           )}
@@ -1212,7 +1236,7 @@ const MainAppContent: React.FC = () => {
               initialOrderId={targetOrderId || undefined}
               onBack={() => {
                 setTargetOrderId(null);
-                setActiveTab('Shop');
+                goBackOrHome();
               }}
               onRateOrder={(orderId) => {
                 setRateOrderId(orderId);
@@ -1230,7 +1254,7 @@ const MainAppContent: React.FC = () => {
             }} />
           )}
           {['Terms of Service', 'Privacy Policy', 'Data Deletion', 'Disclaimer', 'Refund Policy', 'Contact Us'].includes(activeTab) && (
-            <Legal type={activeTab as any} onBack={() => setActiveTab('Profile')} />
+            <Legal type={activeTab as any} onBack={goBackOrHome} />
           )}
         </Suspense>
       </main>
@@ -1238,7 +1262,7 @@ const MainAppContent: React.FC = () => {
       <GlobalAICoachPopup />
 
       {/* Accessability-first Bottom Tab Navigation Menu with safe area padding */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 z-10 pt-2 pb-[calc(env(safe-area-inset-bottom)+8px)] shadow-[0_-10px_40px_-10px_rgba(0,0,0,0.05)] dark:shadow-[0_-10px_40px_-10px_rgba(0,0,0,0.5)] transition-colors duration-300">
+      <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800 z-10 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+6px)] shadow-[0_-4px_14px_-8px_rgba(15,23,42,0.08)] dark:shadow-none transition-colors duration-300">
         <div className="max-w-5xl mx-auto flex justify-around items-center">
 
           {/* Home Tab */}
@@ -1247,20 +1271,26 @@ const MainAppContent: React.FC = () => {
               setActiveTab('Home');
               window.dispatchEvent(new CustomEvent('navigateToHomeDashboard'));
             }}
-            className={`flex-1 flex flex-col items-center space-y-0.5 text-center ${activeTab === 'Home' ? 'text-primary' : 'text-slate-400'}`}
+            className={`flex-1 flex flex-col items-center gap-0.5 text-center transition-colors ${(activeTab === 'Home' && !homeShopOpen) ? 'text-primary dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
+          aria-current={(activeTab === 'Home' && !homeShopOpen) ? 'page' : undefined}
           >
-            <Home className="h-5.5 w-5.5" />
-            <span className="text-[9px] font-extrabold uppercase tracking-wide">{t('nav.home')}</span>
+            <span className="flex items-center justify-center h-8 w-14">
+              <Home className="h-[22px] w-[22px]" strokeWidth={(activeTab === 'Home' && !homeShopOpen) ? 2.2 : 1.8} />
+            </span>
+            <span className={`text-[11px] leading-tight ${(activeTab === 'Home' && !homeShopOpen) ? 'font-semibold' : 'font-medium'}`}>{t('nav.home')}</span>
           </button>
 
           {/* Reports Tab */}
           {(activeMode === 'TREATMENT') && (
             <button
               onClick={() => setActiveTab('Reports')}
-              className={`flex-1 flex flex-col items-center space-y-0.5 text-center ${activeTab === 'Reports' ? 'text-primary' : 'text-slate-400'}`}
+              className={`flex-1 flex flex-col items-center gap-0.5 text-center transition-colors ${activeTab === 'Reports' ? 'text-primary dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
+            aria-current={activeTab === 'Reports' ? 'page' : undefined}
             >
-              <FileText className="h-5.5 w-5.5" />
-              <span className="text-[9px] font-extrabold uppercase tracking-wide">{t('nav.reports')}</span>
+              <span className="flex items-center justify-center h-8 w-14">
+                <FileText className="h-[22px] w-[22px]" strokeWidth={activeTab === 'Reports' ? 2.2 : 1.8} />
+              </span>
+              <span className={`text-[11px] leading-tight ${activeTab === 'Reports' ? 'font-semibold' : 'font-medium'}`}>{t('nav.reports')}</span>
             </button>
           )}
 
@@ -1268,10 +1298,13 @@ const MainAppContent: React.FC = () => {
           {(activeMode === 'TREATMENT') && (
             <button
               onClick={() => setActiveTab('Food Log')}
-              className={`flex-1 flex flex-col items-center space-y-0.5 text-center ${activeTab === 'Food Log' ? 'text-primary' : 'text-slate-400'}`}
+              className={`flex-1 flex flex-col items-center gap-0.5 text-center transition-colors ${activeTab === 'Food Log' ? 'text-primary dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
+            aria-current={activeTab === 'Food Log' ? 'page' : undefined}
             >
-              <Utensils className="h-5.5 w-5.5" />
-              <span className="text-[9px] font-extrabold uppercase tracking-wide">{t('nav.foodLog')}</span>
+              <span className="flex items-center justify-center h-8 w-14">
+                <Utensils className="h-[22px] w-[22px]" strokeWidth={activeTab === 'Food Log' ? 2.2 : 1.8} />
+              </span>
+              <span className={`text-[11px] leading-tight ${activeTab === 'Food Log' ? 'font-semibold' : 'font-medium'}`}>{t('nav.foodLog')}</span>
             </button>
           )}
 
@@ -1279,10 +1312,13 @@ const MainAppContent: React.FC = () => {
           {(activeMode === 'TREATMENT') && (
             <button
               onClick={() => setActiveTab('Analysis')}
-              className={`flex-1 flex flex-col items-center space-y-0.5 text-center ${activeTab === 'Analysis' ? 'text-primary' : 'text-slate-400'}`}
+              className={`flex-1 flex flex-col items-center gap-0.5 text-center transition-colors ${activeTab === 'Analysis' ? 'text-primary dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
+            aria-current={activeTab === 'Analysis' ? 'page' : undefined}
             >
-              <Activity className="h-5.5 w-5.5" />
-              <span className="text-[9px] font-extrabold uppercase tracking-wide">{t('nav.analysis')}</span>
+              <span className="flex items-center justify-center h-8 w-14">
+                <Activity className="h-[22px] w-[22px]" strokeWidth={activeTab === 'Analysis' ? 2.2 : 1.8} />
+              </span>
+              <span className={`text-[11px] leading-tight ${activeTab === 'Analysis' ? 'font-semibold' : 'font-medium'}`}>{t('nav.analysis')}</span>
             </button>
           )}
 
@@ -1290,10 +1326,13 @@ const MainAppContent: React.FC = () => {
           {(activeMode !== 'TREATMENT') && (
             <button
               onClick={() => setActiveTab('Educational')}
-              className={`flex-1 flex flex-col items-center space-y-0.5 text-center ${activeTab === 'Educational' ? 'text-primary' : 'text-slate-400'}`}
+              className={`flex-1 flex flex-col items-center gap-0.5 text-center transition-colors ${activeTab === 'Educational' ? 'text-primary dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
+            aria-current={activeTab === 'Educational' ? 'page' : undefined}
             >
-              <BookOpen className="h-5.5 w-5.5" />
-              <span className="text-[9px] font-extrabold uppercase tracking-wide">{t('nav.learn')}</span>
+              <span className="flex items-center justify-center h-8 w-14">
+                <BookOpen className="h-[22px] w-[22px]" strokeWidth={activeTab === 'Educational' ? 2.2 : 1.8} />
+              </span>
+              <span className={`text-[11px] leading-tight ${activeTab === 'Educational' ? 'font-semibold' : 'font-medium'}`}>{t('nav.learn')}</span>
             </button>
           )}
 
@@ -1301,10 +1340,13 @@ const MainAppContent: React.FC = () => {
           {(activeMode !== 'TREATMENT') && (
             <button
               onClick={() => setActiveTab('Book Appointment')}
-              className={`flex-1 flex flex-col items-center space-y-0.5 text-center ${activeTab === 'Book Appointment' ? 'text-primary' : 'text-slate-400'}`}
+              className={`flex-1 flex flex-col items-center gap-0.5 text-center transition-colors ${activeTab === 'Book Appointment' ? 'text-primary dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
+            aria-current={activeTab === 'Book Appointment' ? 'page' : undefined}
             >
-              <Calendar className="h-5.5 w-5.5" />
-              <span className="text-[9px] font-extrabold uppercase tracking-wide">{t('nav.bookAppt')}</span>
+              <span className="flex items-center justify-center h-8 w-14">
+                <Calendar className="h-[22px] w-[22px]" strokeWidth={activeTab === 'Book Appointment' ? 2.2 : 1.8} />
+              </span>
+              <span className={`text-[11px] leading-tight ${activeTab === 'Book Appointment' ? 'font-semibold' : 'font-medium'}`}>{t('nav.bookAppt')}</span>
             </button>
           )}
 
@@ -1312,32 +1354,38 @@ const MainAppContent: React.FC = () => {
           {(activeMode !== 'TREATMENT') && (
             <button
               onClick={() => setActiveTab('Shop')}
-              className={`flex-1 flex flex-col items-center space-y-0.5 text-center ${activeTab === 'Shop' ? 'text-primary' : 'text-slate-400'}`}
+              className={`flex-1 flex flex-col items-center gap-0.5 text-center transition-colors ${(activeTab === 'Shop' || (activeTab === 'Home' && homeShopOpen)) ? 'text-primary dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
+            aria-current={(activeTab === 'Shop' || (activeTab === 'Home' && homeShopOpen)) ? 'page' : undefined}
             >
-              <ShoppingBag className="h-5.5 w-5.5" />
-              <span className="text-[9px] font-extrabold uppercase tracking-wide">{t('nav.shop', 'Shop')}</span>
+              <span className="flex items-center justify-center h-8 w-14">
+                <ShoppingBag className="h-[22px] w-[22px]" strokeWidth={(activeTab === 'Shop' || (activeTab === 'Home' && homeShopOpen)) ? 2.2 : 1.8} />
+              </span>
+              <span className={`text-[11px] leading-tight ${(activeTab === 'Shop' || (activeTab === 'Home' && homeShopOpen)) ? 'font-semibold' : 'font-medium'}`}>{t('nav.shop', 'Shop')}</span>
             </button>
           )}
 
           {/* Profile Tab */}
           <button
             onClick={() => setActiveTab('Profile')}
-            className={`flex-1 flex flex-col items-center space-y-0.5 text-center ${activeTab === 'Profile' ? 'text-primary' : 'text-slate-400'}`}
+            className={`flex-1 flex flex-col items-center gap-0.5 text-center transition-colors ${activeTab === 'Profile' ? 'text-primary dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
+          aria-current={activeTab === 'Profile' ? 'page' : undefined}
           >
-            <UserCircle2 className="h-5.5 w-5.5" />
-            <span className="text-[9px] font-extrabold uppercase tracking-wide">{t('nav.profile')}</span>
+            <span className="flex items-center justify-center h-8 w-14">
+              <UserCircle2 className="h-[22px] w-[22px]" strokeWidth={activeTab === 'Profile' ? 2.2 : 1.8} />
+            </span>
+            <span className={`text-[11px] leading-tight ${activeTab === 'Profile' ? 'font-semibold' : 'font-medium'}`}>{t('nav.profile')}</span>
           </button>
         </div>
       </nav>
 
       {/* Floating In-App Reminder Alert Card (Dynamic Light & Dark Theme) */}
       {inAppReminder && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[999] max-w-md w-[92%] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-900 dark:text-white p-3.5 rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.12)] dark:shadow-2xl border border-blue-200/80 dark:border-blue-500/40 flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-300">
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shrink-0 shadow-sm">
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[999] max-w-md w-[92%] bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white p-3.5 rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.12)] dark:shadow-2xl border border-blue-200/80 dark:border-blue-500/40 flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-300">
+          <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center shrink-0">
             <Bot className="h-5 w-5 text-white" />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="text-xs font-black text-slate-900 dark:text-white leading-tight">{inAppReminder.title}</h4>
+            <h4 className="text-xs font-semibold text-slate-900 dark:text-white leading-tight">{inAppReminder.title}</h4>
             <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5">{inAppReminder.body}</p>
           </div>
           <button
@@ -1355,7 +1403,7 @@ const MainAppContent: React.FC = () => {
                 window.dispatchEvent(new CustomEvent('openDailyCheckinChatbot'));
               }
             }}
-            className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black rounded-xl shrink-0 cursor-pointer shadow-xs hover:shadow-md transition-all"
+            className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shrink-0 cursor-pointer shadow-xs hover:shadow-md transition-all"
           >
             {inAppReminder.type === 'REPORT_UPLOAD'
               ? 'Upload'
@@ -1389,7 +1437,7 @@ const MainAppContent: React.FC = () => {
 
       {/* Instagram-Style "Tap again to exit" Bottom Snackbar */}
       {showExitToast && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[999999] px-6 py-3 rounded-2xl bg-[#1e2329]/95 dark:bg-[#1e2329]/95 border border-white/10 shadow-2xl backdrop-blur-md pointer-events-none select-none flex items-center justify-center animate-in fade-in slide-in-from-bottom-2 duration-150">
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[999999] px-6 py-3 rounded-2xl bg-[#1e2329]/95 dark:bg-[#1e2329]/95 border border-white/10 shadow-2xl pointer-events-none select-none flex items-center justify-center animate-in fade-in slide-in-from-bottom-2 duration-150">
           <span className="text-white text-xs font-semibold tracking-wide">
             Tap again to exit
           </span>

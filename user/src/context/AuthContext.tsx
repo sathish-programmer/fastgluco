@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import type { SupportedLanguage } from '../i18n/types';
 import { pushNotificationService } from '../services/pushNotificationService';
 import { telemetryService } from '../services/telemetryService';
 import { HabitsService } from '../services/habitsService';
+import { SyncService } from '../services/syncService';
 import { API_BASE_URL } from '../config/api';
 import { apiFetch, refreshAccessToken, AUTH_EXPIRED_EVENT, AUTH_TOKEN_REFRESHED_EVENT } from '../utils/apiFetch';
 
@@ -112,16 +113,82 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const USER_CACHE_KEY = 'fastgluco_user_cache';
+
+/**
+ * Removes credential fields (librePassword, passwordHash, any *password* key) from a
+ * profile object so they are never kept in React state or persisted to localStorage.
+ */
+const sanitizeProfile = <T extends Record<string, any> | null>(profile: T): T => {
+  if (!profile || typeof profile !== 'object') return profile;
+  const clean: Record<string, any> = {};
+  for (const key of Object.keys(profile)) {
+    if (/password/i.test(key)) continue;
+    clean[key] = (profile as Record<string, any>)[key];
+  }
+  return clean as T;
+};
+
+/**
+ * Device-level preferences that survive logout. Every other localStorage key starting
+ * with mito_ / fastgluco_ / mitoreboot_ is treated as per-user data and removed on logout.
+ */
+const LOGOUT_PRESERVED_KEYS = new Set<string>([
+  'mito_app_language',
+  'mito_app_default_language',
+  'fastgluco_ui_theme',
+  'mito_welcome_onboarding_completed',
+  'fastgluco_onboarding_completed',
+  'mito_last_seen_version',
+  'mito_chunk_reload_at',
+  'mito_telemetry_device_id',
+  'mito_api_url',
+  'mito_ai_voice_muted',
+  'mito_live_aqi',
+  'mitoreboot_cached_educational_videos',
+  // Offline meal queue: items are tagged with their owner's user id and only replayed for that user
+  'fastgluco_offline_meals'
+]);
+
+const clearPerUserStorage = () => {
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key) keys.push(key);
+    }
+    keys.forEach((key) => {
+      if (/^(mito_|fastgluco_|mitoreboot_)/.test(key) && !LOGOUT_PRESERVED_KEYS.has(key)) {
+        localStorage.removeItem(key);
+      }
+    });
+  } catch (err) {
+    console.warn('Failed to clear per-user storage on logout:', err);
+  }
+};
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<UserProfile | null>(() => {
+  const [user, setUserState] = useState<UserProfile | null>(() => {
     try {
-      const cached = localStorage.getItem('fastgluco_user_cache');
-      return cached ? JSON.parse(cached) : null;
+      const cached = localStorage.getItem(USER_CACHE_KEY);
+      if (!cached) return null;
+      const parsed = JSON.parse(cached);
+      const clean = sanitizeProfile(parsed);
+      // Scrub credentials that older app versions persisted in the cache
+      if (parsed && Object.keys(parsed).length !== Object.keys(clean || {}).length) {
+        localStorage.setItem(USER_CACHE_KEY, JSON.stringify(clean));
+      }
+      return clean;
     } catch {
       return null;
     }
   });
+  const setUser = (next: UserProfile | null) => setUserState(sanitizeProfile(next));
   const [token, setToken] = useState<string | null>(localStorage.getItem('fastgluco_token'));
+  // Latest token / logout for long-lived event handlers registered once on mount
+  const tokenRef = useRef<string | null>(token);
+  tokenRef.current = token;
+  const logoutRef = useRef<() => void>(() => {});
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
@@ -173,11 +240,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Listen to global session expired and account blocked events
   useEffect(() => {
     const handleSessionExpired = () => {
-      logout();
+      logoutRef.current();
       setError('Session expired. Please log in again.');
     };
     const handleAccountBlocked = (e: any) => {
-      logout();
+      logoutRef.current();
       const msg = e?.detail?.message || 'Your account has been suspended by an administrator. Please contact support.';
       setError(msg);
     };
@@ -333,9 +400,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (response.ok) {
         const profile = await response.json();
-        const normalized = { ...profile, id: profile._id || profile.id };
+        const normalized = sanitizeProfile({ ...profile, id: profile._id || profile.id });
         setUser(normalized);
-        localStorage.setItem('fastgluco_user_cache', JSON.stringify(normalized));
+        localStorage.setItem(USER_CACHE_KEY, JSON.stringify(normalized));
       }
     } catch (err) {
       console.error('Failed to load profile:', err);
@@ -581,16 +648,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     HabitsService.clearCache();
-    if (token) {
-      pushNotificationService.logout(apiUrl, token);
-    }
+    // Always reset the push service (even without a token) so the next user on this
+    // device re-registers their FCM token on login.
+    const activeToken = tokenRef.current || token || localStorage.getItem('fastgluco_token') || undefined;
+    pushNotificationService.logout(apiUrl, activeToken);
     localStorage.removeItem('fastgluco_token');
     localStorage.removeItem('fastgluco_refresh_token');
-    localStorage.removeItem('fastgluco_user_cache');
+    localStorage.removeItem(USER_CACHE_KEY);
+    // Remove per-user data (subscription flag, cart, logs, reminders...) but keep device preferences
+    clearPerUserStorage();
+    // Offline meals that cannot be attributed to an account must never be replayed for the next user
+    try { SyncService.dropUnownedItems(); } catch (_) {}
+    tokenRef.current = null;
+    _setActiveMode('PREVENTION');
     setToken(null);
     setUser(null);
     setError(null);
   };
+  logoutRef.current = logout;
 
   const refreshProfile = async () => {
     await loadProfile();

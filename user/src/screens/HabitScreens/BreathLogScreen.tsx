@@ -7,12 +7,16 @@ import {
   RotateCcw, 
   Clock, 
   Trash2, 
-  Sparkles, 
   HeartPulse, 
   Brain, 
   ShieldCheck, 
   Activity, 
-  Zap 
+  Zap,
+  ListChecks,
+  ClipboardCheck,
+  CalendarClock,
+  Bell,
+  History
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -294,534 +298,539 @@ export const BreathLogScreen: React.FC<BreathLogScreenProps> = ({ onBack, initia
     }
   }
 
+  const cardCls = 'rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]';
+  const filterBtn = (active: boolean) => `h-7 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+    active
+      ? 'bg-white dark:bg-slate-700 text-cyan-700 dark:text-cyan-300 shadow-sm'
+      : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+  }`;
+
   return (
     <div 
-      className="pb-28 pt-4 px-4 max-w-4xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors duration-300"
-      style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top))' }}
+      className="pb-28 px-4 max-w-4xl mx-auto bg-slate-50 dark:bg-slate-950 min-h-screen font-sans antialiased text-slate-800 dark:text-slate-100 transition-colors duration-300"
     >
       {/* Internal Subpage Header */}
-      <div className="flex items-center gap-3.5 mb-5 sub-page-internal-header">
+      <div
+        className="sub-page-internal-header sticky top-0 z-20 -mx-4 px-4 pb-3 mb-4 bg-white dark:bg-slate-900 border-b border-slate-200/70 dark:border-slate-800 flex items-center gap-3"
+        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+      >
         <button 
           onClick={onBack}
-          className="h-10 w-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition-all"
+          aria-label={t('common.back', 'Back')}
+          className="h-10 w-10 shrink-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 tracking-[0.2em] uppercase">
-              {t('breath.repairForceBreadcrumb', 'Repair Force · Cellular Breath')}
-            </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold bg-cyan-100 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/40">
-              <Wind className="w-2.5 h-2.5 mr-1" /> {t('breath.activeRepair', 'Active Repair')}
-            </span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-sans font-extrabold text-slate-900 dark:text-white leading-tight mt-0.5">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-white leading-tight truncate">
             {t('breath.powerOfBreath', 'Power of Breath')}
           </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+            {t('breath.repairForceBreadcrumb', 'Repair Force · Cellular Breath')}
+          </p>
         </div>
+        <span className="hidden min-[380px]:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 whitespace-nowrap shrink-0">
+          <Wind className="w-3 h-3" /> {t('breath.activeRepair', 'Active Repair')}
+        </span>
       </div>
 
-      {/* Hero Overview Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-cyan-500 via-teal-600 to-emerald-700 text-white p-5 sm:p-6 mb-5 shadow-lg shadow-cyan-500/10">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[11px] font-semibold tracking-wide text-cyan-50 mb-2.5">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-200" />
-              {t('breath.mitochondrialAtpBadge', 'Mitochondrial ATP & Vagal Tone')}
+      <div className="space-y-4">
+        {/* Hero Overview Card */}
+        <div className="rounded-2xl border p-4 bg-cyan-50/70 border-cyan-200/80 dark:bg-cyan-500/10 dark:border-cyan-500/25">
+          <div className="flex items-start gap-3">
+            <div className="h-10 w-10 shrink-0 rounded-xl bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-300 flex items-center justify-center border border-cyan-200/80 dark:border-cyan-500/25">
+              <Wind className="h-5 w-5" />
             </div>
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight mb-1 text-white">
-              {t('breath.heroTitle', 'Breathe intentionally to reset cellular stress')}
-            </h2>
-            <p className="text-xs sm:text-sm text-cyan-50/90 leading-relaxed font-normal">
-              {t('breath.heroDesc', 'Slow nasal breathing releases sinus nitric oxide, dilates micro-vessels, and activates the parasympathetic brake to halt cellular oxidation.')}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 bg-white/10 backdrop-blur-md rounded-2xl p-2.5 border border-white/15 shrink-0 text-center">
-            <div className="px-1.5 py-1">
-              <p className="text-[9px] uppercase tracking-wider text-cyan-100 font-bold">{t('breath.sinusNo', 'Sinus NO')}</p>
-              <p className="text-sm font-extrabold text-white mt-0.5">+15x</p>
-              <p className="text-[8px] text-cyan-200">{t('breath.viaNasal', 'via Nasal')}</p>
-            </div>
-            <div className="px-1.5 py-1 border-x border-white/15">
-              <p className="text-[9px] uppercase tracking-wider text-cyan-100 font-bold">{t('breath.hrv', 'HRV')}</p>
-              <p className="text-sm font-extrabold text-white mt-0.5">+42%</p>
-              <p className="text-[8px] text-cyan-200">{t('breath.coherence', 'Coherence')}</p>
-            </div>
-            <div className="px-1.5 py-1">
-              <p className="text-[9px] uppercase tracking-wider text-cyan-100 font-bold">{t('breath.cortisol', 'Cortisol')}</p>
-              <p className="text-sm font-extrabold text-white mt-0.5">-35%</p>
-              <p className="text-[8px] text-cyan-200">{t('breath.fiveMinSession', '5 min session')}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Technique Selector Pills */}
-      <div className="mb-4">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            {t('breath.chooseExercise', 'Choose Breathing Exercise')}
-          </span>
-          <span className="text-[11px] font-medium text-cyan-600 dark:text-cyan-400">
-            {TECHNIQUES.length} {t('breath.protocolsAvailable', 'Protocols Available')}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {TECHNIQUES.map((tech) => {
-            const isSelected = selectedTech === tech.id;
-            return (
-              <button
-                key={tech.id}
-                onClick={() => setSelectedTech(tech.id)}
-                className={`p-3 rounded-2xl text-left border transition-all relative overflow-hidden flex flex-col justify-between ${
-                  isSelected 
-                    ? 'bg-cyan-500/10 dark:bg-cyan-500/20 border-cyan-500 text-cyan-950 dark:text-cyan-100 shadow-sm ring-1 ring-cyan-500/50' 
-                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
-                      isSelected 
-                        ? 'bg-cyan-600 text-white' 
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-                    }`}>
-                      {tech.badge}
-                    </span>
-                    <Wind className={`w-3.5 h-3.5 ${isSelected ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-400'}`} />
-                  </div>
-                  <h3 className="font-bold text-xs sm:text-sm leading-snug line-clamp-1">
-                    {tech.name}
-                  </h3>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                    {tech.tagline}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Interactive Breath Trainer Studio */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-3xl p-5 sm:p-6 mb-5 transition-colors">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          
-          {/* Visual Breathing Orb */}
-          <div className="flex flex-col items-center justify-center w-full md:w-1/2 py-4">
-            <div className="relative flex items-center justify-center w-56 h-56">
-              {/* Outer pulsing wave rings */}
-              <div 
-                className={`absolute inset-0 rounded-full bg-cyan-400/20 dark:bg-cyan-500/10 blur-xl transition-all duration-700 ${
-                  isActive ? 'scale-110 opacity-100' : 'scale-90 opacity-40'
-                }`} 
-              />
-              
-              {/* Animated Pacer Orb */}
-              <div 
-                className="w-40 h-40 rounded-full flex flex-col items-center justify-center shadow-xl border-4 border-white/60 dark:border-slate-800/80 transition-transform duration-300 ease-out text-center relative overflow-hidden"
-                style={{
-                  transform: `scale(${orbScale})`,
-                  background: isInhaling 
-                    ? 'radial-gradient(circle, #06b6d4 0%, #0891b2 70%, #0e7490 100%)' 
-                    : isHolding 
-                      ? 'radial-gradient(circle, #10b981 0%, #059669 70%, #047857 100%)' 
-                      : 'radial-gradient(circle, #3b82f6 0%, #2563eb 70%, #1d4ed8 100%)',
-                  boxShadow: isActive ? '0 0 40px rgba(6, 182, 212, 0.45)' : '0 10px 25px rgba(0,0,0,0.1)'
-                }}
-              >
-                <div className="relative z-10 text-white px-2">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-100 opacity-90 block">
-                    {isActive ? activePhase.name : t('breath.ready', 'Ready')}
-                  </span>
-                  <span className="text-3xl font-mono font-extrabold tracking-tight">
-                    {isActive ? `${Math.ceil(phaseSecondsLeft)}s` : `${currentTechnique.phases[0].duration}s`}
-                  </span>
-                  <span className="text-[9px] text-white/80 font-medium block mt-0.5">
-                    {isActive ? `${t('breath.cycleNum', 'Cycle #')}${completedCycles + 1}` : currentTechnique.name}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Live Instruction Pill */}
-            <div className="mt-4 text-center min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/50 max-w-sm w-full">
-              <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                {isActive ? activePhase.instruction : currentTechnique.description}
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-cyan-700 dark:text-cyan-300">
+                {t('breath.mitochondrialAtpBadge', 'Mitochondrial ATP & Vagal Tone')}
+              </p>
+              <h2 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-snug mt-0.5">
+                {t('breath.heroTitle', 'Breathe intentionally to reset cellular stress')}
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-1">
+                {t('breath.heroDesc', 'Slow nasal breathing releases sinus nitric oxide, dilates micro-vessels, and activates the parasympathetic brake to halt cellular oxidation.')}
               </p>
             </div>
-
-            {/* Trainer Controls */}
-            <div className="flex items-center gap-3 mt-4">
-              <button
-                onClick={toggleTrainer}
-                className={`px-6 py-2.5 rounded-2xl font-bold text-sm flex items-center gap-2 shadow-sm transition-all active:scale-95 ${
-                  isActive
-                    ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/20'
-                    : 'bg-cyan-600 hover:bg-cyan-700 text-white shadow-cyan-600/20'
-                }`}
-              >
-                {isActive ? (
-                  <>
-                    <Pause className="w-4 h-4" /> {t('breath.pauseSession', 'Pause Session')}
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-4 h-4 fill-current" /> {t('breath.startPractice', 'Start Practice')}
-                  </>
-                )}
-              </button>
-
-              <button
-                onClick={resetTrainer}
-                className="p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
-                title={t('resetSession')}
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-            </div>
           </div>
-
-          {/* Technique Details & Sequence Breakdown */}
-          <div className="w-full md:w-1/2 flex flex-col justify-between border-t md:border-t-0 md:border-l border-slate-100 dark:border-slate-800/80 pt-4 md:pt-0 md:pl-6">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
-                  {t('breath.cadenceBreakdown', 'Cadence Breakdown')}
-                </span>
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                  {currentTechnique.phases.reduce((acc, p) => acc + p.duration, 0)}{t('breath.sPerCycle', 's per cycle')}
-                </span>
-              </div>
-
-              {/* Phase Step List */}
-              <div className="space-y-2 mb-4">
-                {currentTechnique.phases.map((p, idx) => {
-                  const isCurrent = isActive && phaseIndex === idx;
-                  return (
-                    <div 
-                      key={idx}
-                      className={`p-2.5 rounded-xl border transition-all flex items-center justify-between ${
-                        isCurrent 
-                          ? 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-300 dark:border-cyan-800 text-cyan-950 dark:text-cyan-100 font-semibold' 
-                          : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                          isCurrent ? 'bg-cyan-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-                        }`}>
-                          {idx + 1}
-                        </span>
-                        <div>
-                          <p className="text-xs font-bold leading-tight">{p.name}</p>
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">{p.instruction}</p>
-                        </div>
-                      </div>
-                      <span className="text-xs font-mono font-extrabold shrink-0 ml-2">
-                        {p.duration}s
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Science Note Callout */}
-              <div className="bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 rounded-xl p-3 text-emerald-900 dark:text-emerald-200 text-xs">
-                <p className="font-bold flex items-center gap-1.5 mb-0.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  {t('breath.physioBenefit', 'Physiological Benefit:')}
-                </p>
-                <p className="text-[11px] leading-relaxed text-emerald-800 dark:text-emerald-300">
-                  {currentTechnique.benefit}
-                </p>
-              </div>
-            </div>
-
-            {/* Quick Session Counter */}
-            {totalSecondsTrained > 2 && (
-              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                <span>{t('breath.practicedJustNow', 'Practiced just now:')} <strong className="text-slate-800 dark:text-slate-200">{Math.round(totalSecondsTrained)}s</strong></span>
-                <span>{t('breath.completedCycles', 'Completed:')} <strong className="text-slate-800 dark:text-slate-200">{completedCycles} {t('breath.cycles', 'cycles')}</strong></span>
-              </div>
-            )}
-          </div>
-
         </div>
-      </div>
 
-      {/* Quick Logging Section */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-3xl p-5 mb-5 transition-colors">
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
-              {t('breath.dailyHabitLogger', 'Daily Habit Logger')}
+        {/* Summary tiles */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-2xl border p-3 bg-cyan-50/70 border-cyan-200/80 dark:bg-cyan-500/10 dark:border-cyan-500/25 min-w-0">
+            <p className="text-xs font-medium text-cyan-700 dark:text-cyan-300 truncate">{t('breath.sinusNo', 'Sinus NO')}</p>
+            <p className="mt-1 text-2xl leading-none font-semibold text-slate-900 dark:text-white">+15x</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">{t('breath.viaNasal', 'via Nasal')}</p>
+          </div>
+          <div className="rounded-2xl border p-3 bg-emerald-50/70 border-emerald-200/80 dark:bg-emerald-500/10 dark:border-emerald-500/25 min-w-0">
+            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300 truncate">{t('breath.hrv', 'HRV')}</p>
+            <p className="mt-1 text-2xl leading-none font-semibold text-slate-900 dark:text-white">+42%</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">{t('breath.coherence', 'Coherence')}</p>
+          </div>
+          <div className="rounded-2xl border p-3 bg-teal-50/70 border-teal-200/80 dark:bg-teal-500/10 dark:border-teal-500/25 min-w-0">
+            <p className="text-xs font-medium text-teal-700 dark:text-teal-300 truncate">{t('breath.cortisol', 'Cortisol')}</p>
+            <p className="mt-1 text-2xl leading-none font-semibold text-slate-900 dark:text-white">-35%</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">{t('breath.fiveMinSession', '5 min session')}</p>
+          </div>
+        </div>
+
+        {/* Technique Selector */}
+        <div className={`${cardCls} p-4`}>
+          <div className="flex items-center gap-3 mb-3">
+            <div className="h-10 w-10 shrink-0 rounded-xl bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 flex items-center justify-center">
+              <ListChecks className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white truncate">
+                {t('breath.chooseExercise', 'Choose Breathing Exercise')}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                {TECHNIQUES.length} {t('breath.protocolsAvailable', 'Protocols Available')}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {TECHNIQUES.map((tech) => {
+              const isSelected = selectedTech === tech.id;
+              return (
+                <button
+                  key={tech.id}
+                  onClick={() => setSelectedTech(tech.id)}
+                  className={`p-3 rounded-xl text-left border transition-colors min-w-0 flex flex-col ${
+                    isSelected 
+                      ? 'bg-cyan-50 dark:bg-cyan-500/15 border-cyan-500 text-cyan-900 dark:text-cyan-100' 
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <span className={`self-start text-[11px] font-medium px-2 py-0.5 rounded-full mb-1.5 max-w-full truncate ${
+                    isSelected 
+                      ? 'bg-cyan-600 text-white' 
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                  }`}>
+                    {tech.badge}
+                  </span>
+                  <h3 className="font-semibold text-sm leading-snug line-clamp-1">
+                    {tech.name}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                    {tech.tagline}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Interactive Breath Trainer Studio */}
+        <div className={`${cardCls} p-4 sm:p-5 transition-colors`}>
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            
+            {/* Visual Breathing Orb */}
+            <div className="flex flex-col items-center justify-center w-full md:w-1/2 py-2">
+              <div className="relative flex items-center justify-center w-56 h-56">
+                {/* Outer soft ring */}
+                <div 
+                  className={`absolute inset-4 rounded-full bg-cyan-100 dark:bg-cyan-500/10 transition-all duration-700 ${
+                    isActive ? 'scale-110 opacity-100' : 'scale-95 opacity-60'
+                  }`} 
+                />
+                
+                {/* Animated Pacer Orb */}
+                <div 
+                  className="w-40 h-40 rounded-full flex flex-col items-center justify-center border-4 border-white dark:border-slate-900 transition-transform duration-300 ease-out text-center relative overflow-hidden"
+                  style={{
+                    transform: `scale(${orbScale})`,
+                    background: isInhaling 
+                      ? '#0891b2' 
+                      : isHolding 
+                        ? '#059669' 
+                        : '#2563eb',
+                    boxShadow: '0 6px 20px -8px rgba(15,23,42,0.35)'
+                  }}
+                >
+                  <div className="relative z-10 text-white px-2">
+                    <span className="text-xs font-medium text-white/90 block">
+                      {isActive ? activePhase.name : t('breath.ready', 'Ready')}
+                    </span>
+                    <span className="text-3xl font-semibold tabular-nums tracking-tight">
+                      {isActive ? `${Math.ceil(phaseSecondsLeft)}s` : `${currentTechnique.phases[0].duration}s`}
+                    </span>
+                    <span className="text-[11px] text-white/85 font-medium block mt-0.5 line-clamp-1">
+                      {isActive ? `${t('breath.cycleNum', 'Cycle #')}${completedCycles + 1}` : currentTechnique.name}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Live Instruction */}
+              <div className="mt-3 text-center min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 max-w-sm w-full">
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-200 leading-relaxed">
+                  {isActive ? activePhase.instruction : currentTechnique.description}
+                </p>
+              </div>
+
+              {/* Trainer Controls */}
+              <div className="flex items-center gap-2 mt-4 w-full max-w-sm">
+                <button
+                  onClick={toggleTrainer}
+                  className={`flex-1 h-11 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                      : 'bg-primary hover:bg-primary-dark text-white'
+                  }`}
+                >
+                  {isActive ? (
+                    <>
+                      <Pause className="w-4 h-4 shrink-0" /> <span className="truncate">{t('breath.pauseSession', 'Pause Session')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-4 h-4 shrink-0 fill-current" /> <span className="truncate">{t('breath.startPractice', 'Start Practice')}</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  onClick={resetTrainer}
+                  className="h-11 w-11 shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center justify-center"
+                  title={t('resetSession')}
+                  aria-label={t('resetSession', 'Reset session')}
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Technique Details & Sequence Breakdown */}
+            <div className="w-full md:w-1/2 flex flex-col justify-between border-t md:border-t-0 md:border-l border-slate-100 dark:border-slate-800 pt-4 md:pt-0 md:pl-6">
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                    {t('breath.cadenceBreakdown', 'Cadence Breakdown')}
+                  </span>
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    {currentTechnique.phases.reduce((acc, p) => acc + p.duration, 0)}{t('breath.sPerCycle', 's per cycle')}
+                  </span>
+                </div>
+
+                {/* Phase Step List */}
+                <div className="rounded-xl border border-slate-200/70 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden mb-4">
+                  {currentTechnique.phases.map((p, idx) => {
+                    const isCurrent = isActive && phaseIndex === idx;
+                    return (
+                      <div 
+                        key={idx}
+                        className={`px-3 py-2.5 transition-colors flex items-center justify-between gap-2 ${
+                          isCurrent 
+                            ? 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-900 dark:text-cyan-100' 
+                            : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-semibold ${
+                            isCurrent ? 'bg-cyan-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                          }`}>
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium leading-tight">{p.name}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">{p.instruction}</p>
+                          </div>
+                        </div>
+                        <span className="text-sm font-semibold tabular-nums shrink-0">
+                          {p.duration}s
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Science Note Callout */}
+                <div className="bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 rounded-xl p-3 text-emerald-900 dark:text-emerald-200">
+                  <p className="text-sm font-semibold flex items-center gap-1.5 mb-0.5">
+                    <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    {t('breath.physioBenefit', 'Physiological Benefit:')}
+                  </p>
+                  <p className="text-xs leading-relaxed text-emerald-800 dark:text-emerald-300">
+                    {currentTechnique.benefit}
+                  </p>
+                </div>
+              </div>
+
+              {/* Quick Session Counter */}
+              {totalSecondsTrained > 2 && (
+                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span>{t('breath.practicedJustNow', 'Practiced just now:')} <strong className="font-semibold text-slate-800 dark:text-slate-200">{Math.round(totalSecondsTrained)}s</strong></span>
+                  <span>{t('breath.completedCycles', 'Completed:')} <strong className="font-semibold text-slate-800 dark:text-slate-200">{completedCycles} {t('breath.cycles', 'cycles')}</strong></span>
+                </div>
+              )}
+            </div>
+
+          </div>
+        </div>
+
+        {/* Quick Logging Section */}
+        <div className={`${cardCls} p-4 transition-colors`}>
+          <div className="flex items-start justify-between gap-3 mb-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="h-10 w-10 shrink-0 rounded-xl bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 flex items-center justify-center">
+                <ClipboardCheck className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white leading-snug">
+                  {t('breath.logTodaysSession', "Log Today's Breathwork Session")}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {t('breath.dailyHabitLogger', 'Daily Habit Logger')}
+                </p>
+              </div>
+            </div>
+            <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
+              {t('breath.plusRepairScore', '+1 Repair Score')}
             </span>
-            <h3 className="font-bold text-base text-slate-900 dark:text-white">
-              {t('breath.logTodaysSession', "Log Today's Breathwork Session")}
+          </div>
+
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
+            {t('breath.recordDesc', 'Record your daily practice to strengthen your Cellular Repair Defence and keep your streak active.')}
+          </p>
+
+          {/* Quick Log Presets */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+            {[3, 5, 10, 15].map((mins) => (
+              <button
+                key={mins}
+                onClick={() => handleLogBreath(mins)}
+                disabled={logging}
+                className="h-[72px] px-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-cyan-50 dark:hover:bg-cyan-500/10 border border-slate-200 dark:border-slate-700 hover:border-cyan-300 dark:hover:border-cyan-500/40 text-slate-800 dark:text-slate-200 flex flex-col items-center justify-center gap-0.5 transition-colors active:scale-95 disabled:opacity-50 min-w-0"
+              >
+                <Clock className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                <span className="text-sm font-semibold whitespace-nowrap">{mins} {t('common.minutes', 'Minutes')}</span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-full">{mins === 5 ? t('breath.standard', 'Standard') : mins === 10 ? t('breath.optimal', 'Optimal') : mins > 10 ? t('breath.deep', 'Deep') : t('breath.quick', 'Quick')}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Custom Input Logger */}
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl px-3 h-11">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap flex-1 truncate">{t('breath.customDuration', 'Custom Duration:')}</span>
+              <input
+                type="number"
+                min={1}
+                max={120}
+                value={customMinutes}
+                onChange={(e) => setCustomMinutes(Math.max(1, parseInt(e.target.value) || 1))}
+                className="w-16 h-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-cyan-500/40 text-slate-800 dark:text-slate-100"
+              />
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('breath.mins', 'mins')}</span>
+            </div>
+
+            <button
+              onClick={() => handleLogBreath(customMinutes)}
+              disabled={logging}
+              className="w-full h-11 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center whitespace-nowrap"
+            >
+              {logging ? t('common.saving') : t('breath.saveLog', 'Save Log')}
+            </button>
+          </div>
+        </div>
+
+        {/* Science & Health Tips */}
+        <div className={`${cardCls} overflow-hidden`}>
+          <div className="flex items-center gap-3 p-4">
+            <div className="h-10 w-10 shrink-0 rounded-xl bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 flex items-center justify-center">
+              <Brain className="w-5 h-5" />
+            </div>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white leading-snug min-w-0">
+              {t('breath.scienceNotesTitle', 'Health & Cellular Science Notes')}
             </h3>
           </div>
-          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full border border-emerald-200/50 dark:border-emerald-900/30">
-            {t('breath.plusRepairScore', '+1 Repair Score')}
-          </span>
-        </div>
 
-        <p className="text-xs text-slate-600 dark:text-slate-400 mb-4">
-          {t('breath.recordDesc', 'Record your daily practice to strengthen your Cellular Repair Defence and keep your streak active.')}
-        </p>
-
-        {/* Quick Log Presets */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-          {[3, 5, 10, 15].map((mins) => (
-            <button
-              key={mins}
-              onClick={() => handleLogBreath(mins)}
-              disabled={logging}
-              className="py-3 px-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 border border-slate-200 dark:border-slate-700 hover:border-cyan-300 dark:hover:border-cyan-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex flex-col items-center gap-1 transition-all active:scale-95 disabled:opacity-50"
-            >
-              <Clock className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-              <span>{mins} {t('common.minutes', 'Minutes')}</span>
-              <span className="text-[9px] font-normal text-slate-400">{mins === 5 ? t('breath.standard', 'Standard') : mins === 10 ? t('breath.optimal', 'Optimal') : mins > 10 ? t('breath.deep', 'Deep') : t('breath.quick', 'Quick')}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Custom Input Logger */}
-        <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex-1 flex items-center gap-2 bg-slate-50 dark:bg-slate-800/50 rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700">
-            <span className="text-xs text-slate-500 font-medium whitespace-nowrap">{t('breath.customDuration', 'Custom Duration:')}</span>
-            <input
-              type="number"
-              min={1}
-              max={120}
-              value={customMinutes}
-              onChange={(e) => setCustomMinutes(Math.max(1, parseInt(e.target.value) || 1))}
-              className="w-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-center focus:outline-none focus:ring-1 focus:ring-cyan-500 text-slate-800 dark:text-slate-100"
-            />
-            <span className="text-xs text-slate-500 font-medium">{t('breath.mins', 'mins')}</span>
-          </div>
-
-          <button
-            onClick={() => handleLogBreath(customMinutes)}
-            disabled={logging}
-            className="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs shadow-sm transition-all active:scale-95 disabled:opacity-50 flex items-center gap-1.5"
-          >
-            {logging ? t('common.saving') : t('breath.saveLog', 'Save Log')}
-          </button>
-        </div>
-      </div>
-
-      {/* Science & Health Tips: High Value Clean Cards */}
-      <div className="mb-5">
-        <div className="flex items-center gap-2 mb-3">
-          <Brain className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-          <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">
-            {t('breath.scienceNotesTitle', 'Health & Cellular Science Notes')}
-          </h3>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {/* Card 1: Nitric Oxide */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600 dark:text-cyan-400 shrink-0">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
+            {/* Card 1: Nitric Oxide */}
+            <div className="p-4 flex items-start gap-3">
+              <div className="h-8 w-8 rounded-lg bg-cyan-50 dark:bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 shrink-0 flex items-center justify-center">
                 <Zap className="w-4 h-4" />
               </div>
-              <div>
-                <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white mb-1">
+              <div className="min-w-0">
+                <h4 className="font-semibold text-sm text-slate-900 dark:text-white mb-0.5">
                   {t('breath.card1Title', 'Nasal Breathing & Nitric Oxide (NO)')}
                 </h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   {t('breath.card1Desc', 'Your paranasal sinuses continuously produce nitric oxide gas. Breathing strictly in and out through the nose carries NO into the lower lungs, expanding alveolar capillaries and increasing arterial oxygen saturation by up to 10–18%.')}
                 </p>
               </div>
             </div>
-          </div>
 
-          {/* Card 2: Vagus Nerve & Heart Rate Variability */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 shrink-0">
+            {/* Card 2: Vagus Nerve & Heart Rate Variability */}
+            <div className="p-4 flex items-start gap-3">
+              <div className="h-8 w-8 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0 flex items-center justify-center">
                 <HeartPulse className="w-4 h-4" />
               </div>
-              <div>
-                <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white mb-1">
+              <div className="min-w-0">
+                <h4 className="font-semibold text-sm text-slate-900 dark:text-white mb-0.5">
                   {t('breath.card2Title', 'Vagus Nerve Anti-Inflammatory Reflex')}
                 </h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   {t('breath.card2Desc', 'When exhalations are slower than inhalations (as in 4-7-8 and Box breathing), the vagal nerve releases acetylcholine on the sinoatrial node, calming heart rate and downregulating inflammatory cytokines (TNF-α and IL-6).')}
                 </p>
               </div>
             </div>
-          </div>
 
-          {/* Card 3: The Bohr Effect & CO2 Tolerance */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 shrink-0">
+            {/* Card 3: The Bohr Effect & CO2 Tolerance */}
+            <div className="p-4 flex items-start gap-3">
+              <div className="h-8 w-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0 flex items-center justify-center">
                 <Activity className="w-4 h-4" />
               </div>
-              <div>
-                <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white mb-1">
+              <div className="min-w-0">
+                <h4 className="font-semibold text-sm text-slate-900 dark:text-white mb-0.5">
                   {t('breath.card3Title', 'The Bohr Effect & Cellular Oxygen Delivery')}
                 </h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   {t('breath.card3Desc', 'Over-breathing or shallow mouth breathing expels too much CO₂, preventing hemoglobin from unbinding and releasing oxygen into your vital organs and brain. Gentle, slow breathing optimizes tissue oxygen delivery.')}
                 </p>
               </div>
             </div>
-          </div>
 
-          {/* Card 4: Daily Tactical Protocols */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 shrink-0">
-                <Sparkles className="w-4 h-4" />
+            {/* Card 4: Daily Tactical Protocols */}
+            <div className="p-4 flex items-start gap-3">
+              <div className="h-8 w-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0 flex items-center justify-center">
+                <CalendarClock className="w-4 h-4" />
               </div>
-              <div>
-                <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white mb-1">
+              <div className="min-w-0">
+                <h4 className="font-semibold text-sm text-slate-900 dark:text-white mb-0.5">
                   {t('breath.card4Title', 'Daily Rhythm Protocols')}
                 </h4>
-                <ul className="text-xs text-slate-600 dark:text-slate-400 space-y-1 mt-1">
-                  <li>• {t('morningHRVBreathing')}</li>
-                  <li>• {t('preMealBoxBreathing')}</li>
-                  <li>• {t('bedtimeSleepBreathing')}</li>
+                <ul className="text-xs text-slate-500 dark:text-slate-400 space-y-1 mt-1 list-disc pl-4">
+                  <li>{t('morningHRVBreathing')}</li>
+                  <li>{t('preMealBoxBreathing')}</li>
+                  <li>{t('bedtimeSleepBreathing')}</li>
                 </ul>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Reminder Scheduler */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-2xl p-4 sm:p-5 mb-5 transition-colors">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
-              <Clock className="w-5 h-5" />
+        {/* Reminder Scheduler */}
+        <div className={`${cardCls} p-4 transition-colors`}>
+          <div className="flex items-start gap-3">
+            <div className="h-10 w-10 shrink-0 rounded-xl bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 flex items-center justify-center">
+              <Bell className="w-5 h-5" />
             </div>
-            <div>
-              <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+            <div className="min-w-0">
+              <h4 className="text-base font-semibold text-slate-900 dark:text-white leading-snug">
                 {t('breath.notificationTitle', 'Daily Breathwork Notification')}
               </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {t('breath.notificationDesc', 'Get a timely chime to pause and practice for 5 minutes.')}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 mt-3">
             <input 
               type="time" 
               value={reminderTime}
               onChange={(e) => setReminderTime(e.target.value)}
-              className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+              className="flex-1 min-w-0 h-10 px-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
             />
             <button 
               onClick={handleSaveReminder}
               disabled={savingReminder}
-              className="px-4 py-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 text-xs font-bold rounded-xl shadow-xs transition-all disabled:opacity-50"
+              className="h-10 px-4 shrink-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 whitespace-nowrap"
             >
               {savingReminder ? t('common.saving') : t('breath.setReminder', 'Set Reminder')}
             </button>
           </div>
         </div>
-      </div>
 
-      {/* 7-Day History Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-2xl p-4 transition-colors">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase">{t('breath.recentSessions', 'Recent Breath Sessions')}</span>
-          <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
-            <button
-              type="button"
-              onClick={() => setHistoryFilter('7')}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
-                historyFilter === '7'
-                  ? 'bg-white dark:bg-slate-700 text-cyan-600 dark:text-cyan-300 shadow-2xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
-              }`}
-            >
-              7D
-            </button>
-            <button
-              type="button"
-              onClick={() => setHistoryFilter('30')}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
-                historyFilter === '30'
-                  ? 'bg-white dark:bg-slate-700 text-cyan-600 dark:text-cyan-300 shadow-2xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
-              }`}
-            >
-              30D
-            </button>
-            <button
-              type="button"
-              onClick={() => setHistoryFilter('365')}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
-                historyFilter === '365'
-                  ? 'bg-white dark:bg-slate-700 text-cyan-600 dark:text-cyan-300 shadow-2xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
-              }`}
-            >
-              1Y
-            </button>
+        {/* 7-Day History Card */}
+        <div className={`${cardCls} overflow-hidden transition-colors`}>
+          <div className="flex items-center justify-between gap-2 p-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="h-10 w-10 shrink-0 rounded-xl bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 flex items-center justify-center">
+                <History className="h-5 w-5" />
+              </div>
+              <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-snug min-w-0">{t('breath.recentSessions', 'Recent Breath Sessions')}</h3>
+            </div>
+            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl shrink-0">
+              <button
+                type="button"
+                onClick={() => setHistoryFilter('7')}
+                className={filterBtn(historyFilter === '7')}
+              >
+                7D
+              </button>
+              <button
+                type="button"
+                onClick={() => setHistoryFilter('30')}
+                className={filterBtn(historyFilter === '30')}
+              >
+                30D
+              </button>
+              <button
+                type="button"
+                onClick={() => setHistoryFilter('365')}
+                className={filterBtn(historyFilter === '365')}
+              >
+                1Y
+              </button>
+            </div>
           </div>
+
+          {loadingHistory ? (
+            <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">{t('common.loading')}</div>
+          ) : history.length === 0 ? (
+            <div className="py-8 px-4 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
+              {historyFilter === '30'
+                ? t('breath.noSessionsDesc30', 'No breath sessions logged in the last 30 days. Start your first session above!')
+                : t('breath.noSessionsDesc', 'No breath sessions logged in the last 7 days. Start your first session above!')}
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
+              {history.map((item) => {
+                const dateStr = new Date(item.timestamp || (item as any).createdAt).toLocaleDateString(activeLocale, { 
+                  weekday: 'short', 
+                  month: 'short', 
+                  day: 'numeric' 
+                });
+                const mins = (item.value as any)?.minutes !== undefined ? (item.value as any).minutes : ((item.value as any)?.duration ?? 0);
+                const tech = (item.value as any)?.technique || t('dashboard.breathPractice', 'Breath Practice');
+
+                const logId = item.id || (item as any)._id || `${item.timestamp}-${mins}`;
+
+                return (
+                  <div key={logId} className="px-4 py-3 min-h-12 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 shrink-0 rounded-lg bg-cyan-50 dark:bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
+                        <Wind className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 block truncate">{tech}</span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">{dateStr} · {new Date(item.timestamp || (item as any).createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {mins} {t('common.minutes', 'minutes')}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full whitespace-nowrap">
+                        {t('common.logged', 'Logged')}
+                      </span>
+                      <button 
+                        onClick={() => handleDelete(logId)}
+                        className="text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 p-1.5 rounded-lg transition-colors"
+                        title={t('deleteLog')}
+                        aria-label={t('deleteLog', 'Delete log')}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-
-        {loadingHistory ? (
-          <div className="py-6 text-center text-xs text-slate-400">{t('common.loading')}</div>
-        ) : history.length === 0 ? (
-          <div className="py-6 text-center text-xs text-slate-400">
-            {historyFilter === '30'
-              ? t('breath.noSessionsDesc30', 'No breath sessions logged in the last 30 days. Start your first session above!')
-              : t('breath.noSessionsDesc', 'No breath sessions logged in the last 7 days. Start your first session above!')}
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
-            {history.map((item) => {
-              const dateStr = new Date(item.timestamp || (item as any).createdAt).toLocaleDateString(activeLocale, { 
-                weekday: 'short', 
-                month: 'short', 
-                day: 'numeric' 
-              });
-              const mins = (item.value as any)?.minutes !== undefined ? (item.value as any).minutes : ((item.value as any)?.duration ?? 0);
-              const tech = (item.value as any)?.technique || t('dashboard.breathPractice', 'Breath Practice');
-
-              const logId = item.id || (item as any)._id || `${item.timestamp}-${mins}`;
-
-              return (
-                <div key={logId} className="py-2.5 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-3">
-                    <div className="w-7 h-7 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold">
-                      <Wind className="w-3.5 h-3.5" />
-                    </div>
-                    <div>
-                      <span className="font-bold text-slate-700 dark:text-slate-200 block">{tech}</span>
-                      <span className="text-[10px] text-slate-400">{dateStr} · {new Date(item.timestamp || (item as any).createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {mins} {t('common.minutes', 'minutes')}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-extrabold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full border border-emerald-200/40">
-                      {t('common.logged', 'Logged')}
-                    </span>
-                    <button 
-                      onClick={() => handleDelete(logId)}
-                      className="text-slate-300 hover:text-rose-500 p-1 rounded-md transition-colors"
-                      title={t('deleteLog')}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
       </div>
 
     </div>

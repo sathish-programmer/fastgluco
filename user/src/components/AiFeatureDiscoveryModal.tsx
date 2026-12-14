@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, Sparkles, X, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Bot, X, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface AiFeatureDiscoveryModalProps {
@@ -23,7 +23,7 @@ export const AiFeatureDiscoveryModal: React.FC<AiFeatureDiscoveryModalProps> = (
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md">
+      <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-950/70">
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -32,7 +32,7 @@ export const AiFeatureDiscoveryModal: React.FC<AiFeatureDiscoveryModalProps> = (
           className="relative w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl overflow-hidden text-center"
         >
           {/* Top Decorative Banner */}
-          <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600" />
+          
 
           {/* Close button */}
           <button
@@ -43,16 +43,16 @@ export const AiFeatureDiscoveryModal: React.FC<AiFeatureDiscoveryModalProps> = (
           </button>
 
           {/* Bot Badge */}
-          <div className="h-16 w-16 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center mx-auto mb-4 text-white shadow-lg shadow-blue-500/25 ring-4 ring-blue-500/10">
+          <div className="h-16 w-16 rounded-2xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center mx-auto mb-4 text-primary dark:text-blue-300">
             <Bot className="h-8 w-8 animate-pulse" />
           </div>
 
-          <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 px-3 py-1 rounded-full mb-2">
-            <Sparkles className="h-3 w-3 text-amber-400 fill-amber-400" />
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 px-3 py-1 rounded-full mb-2">
+            <Bot className="h-3 w-3 text-amber-400 fill-amber-400" />
             <span>{t('fasterAiExperience')}</span>
           </div>
 
-          <h3 className="text-lg font-black text-slate-900 dark:text-slate-100 tracking-tight leading-snug">
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-snug">
             {t('logFasterWithAi', { target: targetFeatureName }, `Log ${targetFeatureName} 10x Faster with AI!`)}
           </h3>
 
@@ -79,7 +79,7 @@ export const AiFeatureDiscoveryModal: React.FC<AiFeatureDiscoveryModalProps> = (
                 onOpenAiChat();
                 onClose();
               }}
-              className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold rounded-2xl text-xs tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
+              className="w-full py-3.5 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl text-sm shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
             >
               <span>{t('tryAiCheckinNow')}</span>
               <ArrowRight className="h-4 w-4" />

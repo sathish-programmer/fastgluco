@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X, ExternalLink, Sparkles, AlertCircle, Heart } from 'lucide-react';
+import { X, ExternalLink, AlertCircle, Heart, PlayCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface EducationalVideoModalProps {
@@ -71,7 +71,7 @@ export const EducationalVideoModal: React.FC<EducationalVideoModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200">
       {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-slate-950/75 backdrop-blur-md transition-opacity"
+        className="fixed inset-0 bg-slate-950/75 transition-opacity"
         onClick={onClose}
       />
 
@@ -85,10 +85,10 @@ export const EducationalVideoModal: React.FC<EducationalVideoModalProps> = ({
             </span>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 bg-rose-100/60 dark:bg-rose-900/40 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-100/60 dark:bg-rose-900/40 px-2 py-0.5 rounded-full">
                   {t('video.medicalAnimation', 'Medical Animation')}
                 </span>
-                <span className="text-[10px] text-slate-400 font-medium">· Self Care</span>
+                <span className="text-[11px] text-slate-400 font-medium">· Self Care</span>
               </div>
               <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 line-clamp-1">
                 {displayTitle}
@@ -146,8 +146,8 @@ export const EducationalVideoModal: React.FC<EducationalVideoModalProps> = ({
           {/* Clinical Advice Box */}
           <div className="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-150 dark:border-rose-900/30 rounded-2xl p-4">
             <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-rose-900 dark:text-rose-200">
+              <PlayCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+              <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200">
                 {t('video.guidelinesTitle', 'Clinical Self-Exam Guidelines')}
               </h4>
             </div>

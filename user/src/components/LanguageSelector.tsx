@@ -52,7 +52,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="inline-flex items-center gap-2 px-3.5 py-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-800 rounded-full shadow-xs hover:shadow-md hover:bg-slate-50 dark:hover:bg-slate-800/90 transition-all text-xs font-bold text-slate-700 dark:text-slate-200 active:scale-95 cursor-pointer select-none"
+          className="inline-flex items-center gap-2 px-3.5 py-2 bg-white/90 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 rounded-full shadow-xs hover:shadow-md hover:bg-slate-50 dark:hover:bg-slate-800/90 transition-all text-xs font-bold text-slate-700 dark:text-slate-200 active:scale-95 cursor-pointer select-none"
           aria-haspopup="true"
           aria-expanded={isOpen}
         >
@@ -75,10 +75,10 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.95 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
-              className="absolute right-0 top-full mt-2 w-52 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl z-50 p-1.5 overflow-hidden"
+              className="absolute right-0 top-full mt-2 w-52 bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl z-50 p-1.5 overflow-hidden"
             >
               <div className="px-3 py-1.5 border-b border-slate-100 dark:border-slate-800 mb-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500">
                   {t('profile.appLanguage', 'Language / மொழி')}
                 </span>
               </div>
@@ -100,7 +100,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
                         <span className="text-base leading-none">{l.flag}</span>
                         <div className="text-left leading-tight">
                           <div className="font-bold">{l.nativeName}</div>
-                          <div className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">{l.name}</div>
+                          <div className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">{l.name}</div>
                         </div>
                       </div>
                       {isSelected && (
@@ -163,7 +163,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
               isDefault ? 'col-span-2' : 'col-span-1'
             } ${
               isSelected
-                ? 'bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border-primary ring-1 ring-primary/40 text-slate-900 dark:text-white shadow-xs'
+                ? 'bg-blue-50 dark:bg-blue-500/10 border-primary ring-1 ring-primary/40 text-slate-900 dark:text-white shadow-xs'
                 : 'bg-white dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-slate-800/60'
             }`}
           >
@@ -188,7 +188,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
                     {l.nativeName}
                   </p>
                 </div>
-                <p className="text-[10.5px] text-slate-400 dark:text-slate-500 font-medium truncate mt-0.5">
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium truncate mt-0.5">
                   {l.name}
                   {isDefault && (
                     <span className="text-primary font-bold ml-1.5">• {t('common.default', 'Default')}</span>

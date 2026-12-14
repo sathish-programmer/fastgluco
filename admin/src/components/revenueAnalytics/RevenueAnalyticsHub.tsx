@@ -39,6 +39,7 @@ import {
   Tooltip,
   CartesianGrid
 } from 'recharts';
+import { EmptyRow, LoadingRow } from '../ui/TableStates';
 
 interface RevenueAnalyticsHubProps {
   apiUrl: string;
@@ -1004,6 +1005,8 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                  {loading && !subscriptionsData?.subscriptions?.length && <LoadingRow colSpan={6} />}
+                  {!loading && !subscriptionsData?.subscriptions?.length && <EmptyRow colSpan={6} text="No subscriptions in this period." />}
                   {subscriptionsData?.subscriptions?.map((s: any) => (
                     <tr key={s._id} className="hover:bg-slate-50/70">
                       <td className="py-3 px-4">
@@ -1074,6 +1077,8 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                  {loading && !userPaymentsData?.users?.length && <LoadingRow colSpan={6} />}
+                  {!loading && !userPaymentsData?.users?.length && <EmptyRow colSpan={6} text="No paying users found." />}
                   {userPaymentsData?.users?.map((u: any) => (
                     <tr key={u.userId} className="hover:bg-slate-50/70">
                       <td className="py-3.5 px-4 font-bold text-slate-900">
@@ -1162,6 +1167,8 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                  {loading && !askMitoData?.recentQueries?.length && <LoadingRow colSpan={7} />}
+                  {!loading && !askMitoData?.recentQueries?.length && <EmptyRow colSpan={7} text="No Ask Mito queries in this period." />}
                   {askMitoData?.recentQueries?.map((q: any) => (
                     <tr key={q._id} className="hover:bg-slate-50/70">
                       <td className="py-3 px-4 font-bold text-slate-900">
@@ -1252,6 +1259,8 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                  {loading && !shopSalesData?.vendorBreakdown?.length && <LoadingRow colSpan={5} />}
+                  {!loading && !shopSalesData?.vendorBreakdown?.length && <EmptyRow colSpan={5} text="No vendor sales in this period." />}
                   {shopSalesData?.vendorBreakdown?.map((v: any) => (
                     <tr key={v.vendorName} className="hover:bg-slate-50/70">
                       <td className="py-3 px-4 font-bold text-slate-900">{v.vendorName}</td>
@@ -1384,6 +1393,8 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                  {loading && !refundsData?.failedTransactions?.length && <LoadingRow colSpan={5} />}
+                  {!loading && !refundsData?.failedTransactions?.length && <EmptyRow colSpan={5} text="No failed transactions in this period." />}
                   {refundsData?.failedTransactions?.map((f: any) => (
                     <tr key={f.id} className="hover:bg-slate-50/70">
                       <td className="py-3 px-4 font-mono font-bold text-slate-900">{f.identifier}</td>

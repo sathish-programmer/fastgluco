@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Play, ChevronRight, Wind, FileText, Calendar, Utensils, Heart, ShieldCheck, Dna, Sparkles } from 'lucide-react';
+import { Play, ChevronRight, Wind, FileText, Calendar, Utensils, Heart, ShieldCheck, Dna, Flower2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export interface UnfinishedJourney {
@@ -52,9 +52,9 @@ export const ContinueWhereLeftOff: React.FC<ContinueWhereLeftOffProps> = ({
         title: 'CGM Report Insights',
         subtitle: 'View glucose spike analysis',
         progressText: 'Ready',
-        icon: <FileText className="h-4 w-4 text-indigo-500" />,
+        icon: <FileText className="h-4 w-4 text-blue-500" />,
         actionKey: 'Reports',
-        accentBg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
+        accentBg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
       });
     }
 
@@ -89,7 +89,7 @@ export const ContinueWhereLeftOff: React.FC<ContinueWhereLeftOffProps> = ({
       title: 'Hair Loss Wigs & Head Coverings',
       subtitle: 'Comfortable medical-grade wigs',
       progressText: 'Explore',
-      icon: <Sparkles className="h-4 w-4 text-pink-500" />,
+      icon: <Flower2 className="h-4 w-4 text-pink-500" />,
       actionKey: 'shop_wigs',
       accentBg: 'bg-pink-500/10 text-pink-600 dark:text-pink-400'
     });
@@ -154,9 +154,9 @@ export const ContinueWhereLeftOff: React.FC<ContinueWhereLeftOffProps> = ({
         title: 'Genetic Tendency Assessment',
         subtitle: 'Family history & susceptibility',
         progressText: 'Not started',
-        icon: <Dna className="h-4 w-4 text-violet-500" />,
+        icon: <Dna className="h-4 w-4 text-teal-500" />,
         actionKey: 'genetics',
-        accentBg: 'bg-violet-500/10 text-violet-600 dark:text-violet-400'
+        accentBg: 'bg-teal-500/10 text-teal-600 dark:text-teal-400'
       });
     }
 
@@ -191,7 +191,7 @@ export const ContinueWhereLeftOff: React.FC<ContinueWhereLeftOffProps> = ({
   return (
     <div className="w-full my-4">
       <div className="flex items-center justify-between mb-2">
-        <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center space-x-1.5">
+        <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center space-x-1.5">
           <Play className="h-3 w-3 text-primary fill-primary" />
           <span>{t('dashboard.continueHeader', 'Continue Where You Left Off')}</span>
         </h4>
@@ -210,13 +210,13 @@ export const ContinueWhereLeftOff: React.FC<ContinueWhereLeftOffProps> = ({
                 {j.icon}
               </div>
               <div className="min-w-0">
-                <span className="text-[9px] font-black uppercase text-slate-400 dark:text-slate-500 block truncate">
+                <span className="text-[11px] font-semibold uppercase text-slate-400 dark:text-slate-500 block truncate">
                   {j.progressText}
                 </span>
-                <h5 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate leading-snug">
+                <h5 className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate leading-snug">
                   {j.title}
                 </h5>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                   {j.subtitle}
                 </p>
               </div>
