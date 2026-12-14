@@ -1165,14 +1165,14 @@ const MainAppContent: React.FC = () => {
             {/* Ask Mito Button */}
             <button
               onClick={() => setShowAskMitoDrawer(true)}
-              className="h-8 min-[400px]:h-9 pl-2 pr-1.5 sm:pl-2.5 sm:pr-2 bg-primary hover:bg-primary-dark active:scale-95 text-white rounded-full transition-all flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0"
+              className="h-8 pl-2 pr-1 bg-primary hover:bg-primary-dark active:scale-95 text-white rounded-full transition-all flex items-center gap-1 cursor-pointer shrink-0"
               title="Ask expert your medical query at 100 rupees"
             >
-              <Stethoscope className="h-3.5 w-3.5 text-white shrink-0" />
+              <Stethoscope className="h-3.5 w-3.5 text-white shrink-0" strokeWidth={2.2} />
               <div className="flex flex-col items-start leading-tight text-left">
                 <div className="flex items-center gap-1">
-                  <span className="text-[11px] min-[400px]:text-xs font-semibold whitespace-nowrap">{t('nav.askMito', 'Ask Expert')}</span>
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-white/20 text-white rounded-full leading-none">
+                  <span className="text-[11px] font-semibold whitespace-nowrap">{t('nav.askMito', 'Ask Expert')}</span>
+                  <span className="text-[10px] font-semibold px-1.5 h-[18px] inline-flex items-center bg-white/20 text-white rounded-full leading-none">
                     ₹100
                   </span>
                 </div>
@@ -1182,11 +1182,11 @@ const MainAppContent: React.FC = () => {
             {/* Support / Help */}
             <button
               onClick={() => setShowHelpModal(true)}
-              className="h-8 w-8 min-[400px]:h-9 min-[400px]:w-9 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer shrink-0 flex items-center justify-center active:scale-95"
+              className="h-8 w-8 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer shrink-0 flex items-center justify-center active:scale-95"
               title={t('modals.helpSupport', 'Help & Support')}
               aria-label={t('modals.helpSupport', 'Help & Support')}
             >
-              <Headphones className="h-4 w-4 min-[400px]:h-[18px] min-[400px]:w-[18px]" />
+              <Headphones className="h-4 w-4" />
             </button>
 
             {/* Notification Bell */}
