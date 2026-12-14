@@ -232,11 +232,11 @@ export const NotificationBell: React.FC = () => {
     <div className="relative shrink-0" ref={dropdownRef}>
       <button
         onClick={handleToggleDropdown}
-        className="h-8.5 w-8.5 sm:h-9 sm:w-9 flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-full bg-slate-100/80 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-750 transition-all cursor-pointer relative focus:outline-none shrink-0 active:scale-95 shadow-2xs"
+        className="h-8 w-8 min-[400px]:h-9 min-[400px]:w-9 flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer relative focus:outline-none shrink-0 active:scale-95"
         title={t('navigation.notifications')}
         aria-label={t('navigation.notifications')}
       >
-        <Bell className="h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[2.2]" />
+        <Bell className="h-4 w-4 min-[400px]:h-[18px] min-[400px]:w-[18px]" />
         {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1.5 bg-rose-500 text-white font-black text-[9px] leading-none h-4 min-w-4 px-1 rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-xs">
             {unreadCount > 9 ? '9+' : unreadCount}

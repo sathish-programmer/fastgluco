@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Flame, Sparkles, CheckCircle2, ChevronRight, X, Trophy, Shield } from 'lucide-react';
+import { Flame, CheckCircle2, ChevronRight, X, Trophy, Shield } from 'lucide-react';
 import { triggerHaptic } from '../utils/hapticHelper';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -131,20 +131,17 @@ export const HabitStreakBadge: React.FC<HabitStreakBadgeProps> = ({ habits }) =>
       >
         {/* Glowing Fiery Icon */}
         <div className="relative flex items-center justify-center shrink-0">
-          {streak > 0 && (
-            <div className="absolute inset-0 bg-orange-500/25 rounded-xl blur-xs group-hover:scale-110 transition-transform" />
-          )}
           <div
             className={`relative w-7 h-7 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 ${
               streak > 0
-                ? 'bg-gradient-to-tr from-amber-400 via-orange-500 to-rose-500 text-white shadow-xs shadow-orange-500/30'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
+                ? 'bg-orange-500 text-white'
+                : 'bg-orange-50 dark:bg-orange-500/10 text-orange-400 dark:text-orange-300'
             }`}
           >
             {streak > 0 ? (
               <Flame className="w-4 h-4 text-white fill-white" />
             ) : (
-              <Sparkles className="w-3.5 h-3.5" />
+              <Flame className="w-4 h-4" />
             )}
           </div>
         </div>
@@ -152,10 +149,10 @@ export const HabitStreakBadge: React.FC<HabitStreakBadgeProps> = ({ habits }) =>
         {/* Counter & 7-Day Mini Dots */}
         <div className="flex flex-col min-w-0 pr-0.5">
           <div className="flex items-center gap-1 leading-none">
-            <span className="text-xs font-black text-slate-900 dark:text-white tracking-tight">
+            <span className="text-sm font-bold text-slate-900 dark:text-white">
               {streak}
             </span>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               {streak === 1 ? t('streak.day', 'Day') : t('streak.days', 'Days')}
             </span>
             {isTodayLogged && (

@@ -2177,17 +2177,17 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
         <div className="mb-4">
           <div className="flex items-center justify-between gap-2.5">
             <div className="min-w-0 flex-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
-                {new Date().toLocaleDateString(activeLocale, { weekday: 'long', day: 'numeric', month: 'short' }).toUpperCase()}
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+                {new Date().toLocaleDateString(activeLocale, { weekday: 'long', day: 'numeric', month: 'short' })}
               </span>
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight leading-tight mt-0.5 truncate">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-tight mt-0.5 truncate">
                 {(() => {
                   const h = new Date().getHours();
                   if (h >= 5 && h < 12) return t('dashboard.goodMorning', 'Good Morning');
                   if (h >= 12 && h < 18) return t('dashboard.goodAfternoon', 'Good Afternoon');
                   return t('dashboard.goodEvening', 'Good Evening');
                 })()},{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
+                <span className="text-primary dark:text-blue-400">
                   {user?.name?.split(' ')[0] || 'Friend'}
                 </span>
               </h2>

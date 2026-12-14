@@ -52,7 +52,8 @@ import {
   ShieldCheck,
   WifiOff,
   X,
-  ShoppingBag
+  ShoppingBag,
+  Stethoscope
 } from 'lucide-react';
 import { AskMitoDrawer } from './components/AskMitoDrawer';
 import { GlobalAICoachPopup } from './components/GlobalAICoachPopup';
@@ -1115,35 +1116,35 @@ const MainAppContent: React.FC = () => {
           !isOnline ? 'pt-2.5' : 'pt-[calc(env(safe-area-inset-top,0px)+8px)]'
         } pb-2 max-w-5xl w-full mx-auto flex items-center justify-between gap-1 sm:gap-3 transition-all duration-300`}>
           {/* Brand Identity */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
             {branding.appLogoUrl ? (
               <img
                 src={branding.appLogoUrl.startsWith('http') ? branding.appLogoUrl : `${apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl}${branding.appLogoUrl.startsWith('/') ? '' : '/'}${branding.appLogoUrl}`}
                 alt={branding.appName}
-                className="h-5 sm:h-6 w-auto object-contain max-w-[28px] sm:max-w-[36px] shrink-0"
+                className="h-7 w-auto object-contain max-w-[36px] shrink-0 rounded-lg"
               />
             ) : (
-              <Heart className="h-4.5 w-4.5 sm:h-5.5 sm:w-5.5 fill-primary text-primary shrink-0" />
+              <span className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center shrink-0"><Heart className="h-4 w-4 fill-white text-white" /></span>
             )}
             <div className="flex flex-col justify-center min-w-0">
               <div className="flex items-center gap-1 sm:gap-2 leading-none">
-                <span className="text-xs min-[360px]:text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight leading-none whitespace-nowrap">
+                <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-none whitespace-nowrap">
                   {branding.appName || 'Mito_Reboot'}
                 </span>
                 {branding.enableSubscriptions !== false && (
                   <button
                     onClick={() => setActiveTab('Subscription')}
-                    className={`text-[8px] sm:text-[9px] font-bold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full inline-flex items-center gap-0.5 sm:gap-1 border shadow-2xs shrink-0 leading-none cursor-pointer hover:opacity-95 active:scale-95 transition-all ${
+                    className={`text-[10px] font-semibold h-[18px] min-w-[18px] justify-center px-1 min-[440px]:px-1.5 rounded-full inline-flex items-center gap-0.5 border shrink-0 leading-none cursor-pointer active:scale-95 transition-all ${
                       /premium|pro/i.test(basicPlan)
-                        ? 'bg-gradient-to-r from-amber-500/15 via-amber-400/20 to-yellow-500/15 dark:from-amber-500/25 dark:via-amber-400/30 dark:to-yellow-500/25 text-amber-700 dark:text-amber-300 border-amber-300/80 dark:border-amber-600/70 shadow-amber-500/10'
-                        : 'bg-gradient-to-r from-emerald-500/15 via-teal-500/20 to-emerald-500/15 dark:from-emerald-500/25 dark:via-teal-500/30 dark:to-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-600/70 shadow-emerald-500/10'
+                        ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30'
+                        : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
                     }`}
                     title={t('viewUpgradePlanTitle')}
                   >
                     {/premium|pro/i.test(basicPlan) ? (
-                      <Crown className="h-2.5 w-2.5 text-amber-500 fill-amber-400 shrink-0" />
+                      <Crown className="h-3 w-3 text-amber-500 fill-amber-400 shrink-0" />
                     ) : (
-                      <ShieldCheck className="h-2.5 w-2.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <ShieldCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     )}
                     <span className="whitespace-nowrap hidden min-[440px]:inline">
                       {basicPlan.replace(/\s*plan\s*/i, '').trim()}
@@ -1152,7 +1153,7 @@ const MainAppContent: React.FC = () => {
                 )}
               </div>
               {branding.appTagline && (
-                <span className="text-[8.5px] sm:text-[9.5px] text-slate-400 dark:text-slate-500 font-medium leading-none truncate max-w-[110px] min-[360px]:max-w-[140px] sm:max-w-[240px] mt-0.5">
+                <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-none truncate max-w-[130px] min-[360px]:max-w-[150px] sm:max-w-[240px] mt-1">
                   {branding.appTagline}
                 </span>
               )}
@@ -1164,31 +1165,28 @@ const MainAppContent: React.FC = () => {
             {/* Ask Mito Button */}
             <button
               onClick={() => setShowAskMitoDrawer(true)}
-              className="px-2 py-1 sm:px-2.5 sm:py-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:opacity-95 active:scale-95 text-white rounded-xl transition-all flex items-center gap-1 sm:gap-1.5 shadow-sm border border-white/20 cursor-pointer shrink-0"
+              className="h-8 min-[400px]:h-9 pl-2 pr-1.5 sm:pl-2.5 sm:pr-2 bg-primary hover:bg-primary-dark active:scale-95 text-white rounded-full transition-all flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0"
               title="Ask expert your medical query at 100 rupees"
             >
-              <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-300 fill-amber-300 shrink-0" />
+              <Stethoscope className="h-3.5 w-3.5 text-white shrink-0" />
               <div className="flex flex-col items-start leading-tight text-left">
                 <div className="flex items-center gap-1">
-                  <span className="text-[10px] sm:text-xs font-black tracking-tight">{t('nav.askMito', 'Ask Expert')}</span>
-                  <span className="text-[9px] font-black px-1 py-px bg-amber-400 text-slate-950 rounded font-mono shadow-2xs leading-none">
+                  <span className="text-[11px] min-[400px]:text-xs font-semibold whitespace-nowrap">{t('nav.askMito', 'Ask Expert')}</span>
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-white/20 text-white rounded-full leading-none">
                     ₹100
                   </span>
                 </div>
-                <span className="text-[7.5px] text-blue-100 font-semibold tracking-tight hidden min-[500px]:inline">
-                  Ask expert @ ₹100
-                </span>
               </div>
             </button>
 
             {/* Support / Help */}
             <button
               onClick={() => setShowHelpModal(true)}
-              className="h-8.5 w-8.5 sm:h-9 sm:w-9 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-full bg-slate-100/80 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-750 transition-all cursor-pointer shrink-0 flex items-center justify-center active:scale-95 shadow-2xs"
+              className="h-8 w-8 min-[400px]:h-9 min-[400px]:w-9 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer shrink-0 flex items-center justify-center active:scale-95"
               title={t('modals.helpSupport', 'Help & Support')}
               aria-label={t('modals.helpSupport', 'Help & Support')}
             >
-              <Headphones className="h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[2.2]" />
+              <Headphones className="h-4 w-4 min-[400px]:h-[18px] min-[400px]:w-[18px]" />
             </button>
 
             {/* Notification Bell */}
