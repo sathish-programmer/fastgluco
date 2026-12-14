@@ -1121,30 +1121,30 @@ const MainAppContent: React.FC = () => {
               <img
                 src={branding.appLogoUrl.startsWith('http') ? branding.appLogoUrl : `${apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl}${branding.appLogoUrl.startsWith('/') ? '' : '/'}${branding.appLogoUrl}`}
                 alt={branding.appName}
-                className="h-7 w-auto object-contain max-w-[36px] shrink-0 rounded-lg"
+                className="h-6 w-auto object-contain max-w-[32px] shrink-0"
               />
             ) : (
-              <span className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center shrink-0"><Heart className="h-4 w-4 fill-white text-white" /></span>
+              <Heart className="h-6 w-6 fill-primary text-primary shrink-0" />
             )}
             <div className="flex flex-col justify-center min-w-0">
-              <div className="flex items-center gap-1 sm:gap-2 leading-none">
-                <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-none whitespace-nowrap">
+              <div className="flex items-center gap-1 leading-none">
+                <span className="text-[15px] sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-none whitespace-nowrap">
                   {branding.appName || 'Mito_Reboot'}
                 </span>
                 {branding.enableSubscriptions !== false && (
                   <button
                     onClick={() => setActiveTab('Subscription')}
-                    className={`text-[10px] font-semibold h-[18px] min-w-[18px] justify-center px-1 min-[440px]:px-1.5 rounded-full inline-flex items-center gap-0.5 border shrink-0 leading-none cursor-pointer active:scale-95 transition-all ${
+                    className={`shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold leading-none cursor-pointer active:scale-95 transition-transform ${
                       /premium|pro/i.test(basicPlan)
-                        ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30'
-                        : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
+                        ? 'text-amber-600 dark:text-amber-300'
+                        : 'text-emerald-600 dark:text-emerald-400'
                     }`}
                     title={t('viewUpgradePlanTitle')}
                   >
                     {/premium|pro/i.test(basicPlan) ? (
-                      <Crown className="h-3 w-3 text-amber-500 fill-amber-400 shrink-0" />
+                      <Crown className="h-4 w-4 text-amber-500 fill-amber-400 shrink-0" />
                     ) : (
-                      <ShieldCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <ShieldCheck className="h-4 w-4 shrink-0" />
                     )}
                     <span className="whitespace-nowrap hidden min-[440px]:inline">
                       {basicPlan.replace(/\s*plan\s*/i, '').trim()}
@@ -1153,7 +1153,7 @@ const MainAppContent: React.FC = () => {
                 )}
               </div>
               {branding.appTagline && (
-                <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-none truncate max-w-[130px] min-[360px]:max-w-[150px] sm:max-w-[240px] mt-1">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-none truncate max-w-[150px] sm:max-w-[240px] mt-1">
                   {branding.appTagline}
                 </span>
               )}
@@ -1161,32 +1161,27 @@ const MainAppContent: React.FC = () => {
           </div>
 
           {/* Quick Action Cluster */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0">
             {/* Ask Mito Button */}
             <button
               onClick={() => setShowAskMitoDrawer(true)}
-              className="h-8 pl-2 pr-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:opacity-95 active:scale-95 text-white rounded-full transition-all flex items-center gap-1 shadow-sm border border-white/20 cursor-pointer shrink-0"
+              className="h-7 px-2.5 mr-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:opacity-95 active:scale-95 text-white rounded-full transition-all flex items-center gap-1 shadow-sm border border-white/20 cursor-pointer shrink-0"
               title="Ask expert your medical query at 100 rupees"
             >
               <Stethoscope className="h-3.5 w-3.5 text-white shrink-0" strokeWidth={2.2} />
-              <div className="flex flex-col items-start leading-tight text-left">
-                <div className="flex items-center gap-1">
-                  <span className="text-[11px] font-semibold whitespace-nowrap">{t('nav.askMito', 'Ask Expert')}</span>
-                  <span className="text-[10px] font-semibold px-1.5 h-[18px] inline-flex items-center bg-white/20 text-white rounded-full leading-none">
-                    ₹100
-                  </span>
-                </div>
-              </div>
+              <span className="text-[11px] font-semibold whitespace-nowrap leading-none">
+                {t('nav.askMito', 'Ask Expert')}<span className="text-white/75 font-medium"> · ₹100</span>
+              </span>
             </button>
 
             {/* Support / Help */}
             <button
               onClick={() => setShowHelpModal(true)}
-              className="h-8 w-8 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer shrink-0 flex items-center justify-center active:scale-95"
+              className="h-8 w-8 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0 flex items-center justify-center active:scale-95"
               title={t('modals.helpSupport', 'Help & Support')}
               aria-label={t('modals.helpSupport', 'Help & Support')}
             >
-              <Headphones className="h-4 w-4" />
+              <Headphones className="h-5 w-5" strokeWidth={1.8} />
             </button>
 
             {/* Notification Bell */}

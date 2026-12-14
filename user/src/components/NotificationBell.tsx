@@ -232,11 +232,11 @@ export const NotificationBell: React.FC = () => {
     <div className="relative shrink-0" ref={dropdownRef}>
       <button
         onClick={handleToggleDropdown}
-        className="h-8 w-8 flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer relative focus:outline-none shrink-0 active:scale-95"
+        className="h-8 w-8 flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer relative focus:outline-none shrink-0 active:scale-95"
         title={t('navigation.notifications')}
         aria-label={t('navigation.notifications')}
       >
-        <Bell className="h-4 w-4" />
+        <Bell className="h-5 w-5" strokeWidth={1.8} />
         {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1.5 bg-rose-500 text-white font-black text-[9px] leading-none h-4 min-w-4 px-1 rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-xs">
             {unreadCount > 9 ? '9+' : unreadCount}
