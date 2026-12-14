@@ -1134,17 +1134,17 @@ const MainAppContent: React.FC = () => {
                 {branding.enableSubscriptions !== false && (
                   <button
                     onClick={() => setActiveTab('Subscription')}
-                    className={`shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold leading-none cursor-pointer active:scale-95 transition-transform ${
+                    className={`shrink-0 inline-flex items-center justify-center gap-1 h-5 min-w-5 px-1 min-[440px]:pl-1 min-[440px]:pr-1.5 rounded-full border text-[10px] font-semibold leading-none shadow-sm cursor-pointer active:scale-95 transition-transform ${
                       /premium|pro/i.test(basicPlan)
-                        ? 'text-amber-600 dark:text-amber-300'
-                        : 'text-emerald-600 dark:text-emerald-400'
+                        ? 'bg-gradient-to-r from-amber-100 to-yellow-50 dark:from-amber-500/20 dark:to-amber-400/10 border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-200'
+                        : 'bg-gradient-to-r from-emerald-100 to-teal-50 dark:from-emerald-500/20 dark:to-emerald-400/10 border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-200'
                     }`}
                     title={t('viewUpgradePlanTitle')}
                   >
                     {/premium|pro/i.test(basicPlan) ? (
-                      <Crown className="h-4 w-4 text-amber-500 fill-amber-400 shrink-0" />
+                      <Crown className="h-3 w-3 text-amber-500 fill-amber-400 shrink-0" />
                     ) : (
-                      <ShieldCheck className="h-4 w-4 shrink-0" />
+                      <ShieldCheck className="h-3 w-3 shrink-0" />
                     )}
                     <span className="whitespace-nowrap hidden min-[440px]:inline">
                       {basicPlan.replace(/\s*plan\s*/i, '').trim()}
@@ -1165,13 +1165,12 @@ const MainAppContent: React.FC = () => {
             {/* Ask Mito Button */}
             <button
               onClick={() => setShowAskMitoDrawer(true)}
-              className="h-7 px-2.5 mr-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:opacity-95 active:scale-95 text-white rounded-full transition-all flex items-center gap-1 shadow-sm border border-white/20 cursor-pointer shrink-0"
+              className="h-7 pl-2 pr-1 mr-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:opacity-95 active:scale-95 text-white rounded-full transition-all flex items-center gap-1 shadow-sm border border-white/20 cursor-pointer shrink-0"
               title="Ask expert your medical query at 100 rupees"
             >
-              <Stethoscope className="h-3.5 w-3.5 text-white shrink-0" strokeWidth={2.2} />
-              <span className="text-[11px] font-semibold whitespace-nowrap leading-none">
-                {t('nav.askMito', 'Ask Expert')}<span className="text-white/75 font-medium"> · ₹100</span>
-              </span>
+              <Stethoscope className="h-3 w-3 text-white shrink-0" strokeWidth={2.4} />
+              <span className="text-[11px] font-semibold whitespace-nowrap leading-none">{t('nav.askMito', 'Ask Expert')}</span>
+              <span className="text-[10px] font-bold h-5 px-1 inline-flex items-center rounded-full bg-amber-400 text-slate-900 leading-none">₹100</span>
             </button>
 
             {/* Support / Help */}
