@@ -7,6 +7,7 @@ interface Toast {
   id: string;
   message: string;
   type: ToastType;
+  durationMs: number;
 }
 
 interface ToastContextType {
@@ -27,7 +28,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       // Limit to at most 3 visible toasts on screen
       const trimmed = prev.slice(-2);
-      return [...trimmed, { id, message, type }];
+      return [...trimmed, { id, message, type, durationMs }];
     });
 
     // Auto dismiss after duration
@@ -44,38 +45,40 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     <ToastContext.Provider value={{ showToast }}>
       {children}
       
-      {/* Toast Notification Container Overlay */}
-      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] w-full max-w-sm px-4 space-y-2 pointer-events-none">
+      {/* Toast stack: sits below the notch / Dynamic Island via the safe-area inset */}
+      <div
+        className="fixed left-1/2 -translate-x-1/2 z-[9999] w-full max-w-sm px-3 flex flex-col gap-2 pointer-events-none"
+        style={{ top: 'calc(env(safe-area-inset-top, 0px) + 8px)' }}
+        role="status"
+        aria-live="polite"
+      >
         {toasts.map((toast) => {
-          let bgColor = 'bg-slate-900/95 text-white';
-          let borderColor = 'border-slate-800';
-          let icon = <Info className="h-5 w-5 text-blue-400 shrink-0" />;
-
-          if (toast.type === 'success') {
-            bgColor = 'bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 shadow-xl';
-            borderColor = 'border-emerald-100 dark:border-emerald-900/30';
-            icon = <CheckCircle className="h-5 w-5 text-emerald-500 shrink-0" />;
-          } else if (toast.type === 'error') {
-            bgColor = 'bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 shadow-xl';
-            borderColor = 'border-red-100 dark:border-red-900/30';
-            icon = <AlertCircle className="h-5 w-5 text-red-500 shrink-0" />;
-          }
-
+          const tone = toast.type === 'success'
+            ? { tile: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400', bar: 'bg-emerald-500', Icon: CheckCircle }
+            : toast.type === 'error'
+              ? { tile: 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400', bar: 'bg-red-500', Icon: AlertCircle }
+              : { tile: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400', bar: 'bg-blue-500', Icon: Info };
+          const { Icon } = tone;
           return (
             <div
               key={toast.id}
-              className={`flex items-start justify-between p-4 rounded-2xl border ${borderColor} ${bgColor} backdrop-blur-md shadow-lg pointer-events-auto transition-all duration-300 animate-slide-in`}
+              className="relative overflow-hidden flex items-center gap-2.5 pl-2 pr-1.5 py-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 shadow-[0_8px_24px_rgba(15,23,42,0.12)] pointer-events-auto animate-toast-in"
             >
-              <div className="flex items-start space-x-3">
-                {icon}
-                <p className="text-xs font-bold leading-normal">{toast.message}</p>
-              </div>
+              <span className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 ${tone.tile}`}>
+                <Icon className="h-4 w-4" />
+              </span>
+              <p className="flex-1 min-w-0 text-[13px] font-semibold leading-snug text-slate-800 dark:text-slate-100">{toast.message}</p>
               <button
                 onClick={() => removeToast(toast.id)}
-                className="text-slate-400 hover:text-slate-600 transition-colors ml-3 shrink-0"
+                aria-label="Dismiss"
+                className="h-7 w-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" />
               </button>
+              <span
+                className={`absolute left-0 bottom-0 h-0.5 ${tone.bar} opacity-60 animate-toast-timer`}
+                style={{ animationDuration: `${toast.durationMs}ms` }}
+              />
             </div>
           );
         })}

@@ -1353,12 +1353,12 @@ const MainAppContent: React.FC = () => {
 
       {/* Floating In-App Reminder Alert Card (Dynamic Light & Dark Theme) */}
       {inAppReminder && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[999] max-w-md w-[92%] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-900 dark:text-white p-3.5 rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.12)] dark:shadow-2xl border border-blue-200/80 dark:border-blue-500/40 flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-300">
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shrink-0 shadow-sm">
-            <Bot className="h-5 w-5 text-white" />
+        <div className="fixed left-1/2 -translate-x-1/2 z-[999] max-w-sm w-[calc(100%-24px)] bg-white dark:bg-slate-900 text-slate-900 dark:text-white pl-2 pr-1.5 py-2 rounded-2xl shadow-[0_8px_24px_rgba(15,23,42,0.14)] border border-slate-200/80 dark:border-slate-700 flex items-center gap-2.5 animate-toast-in" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 8px)' }}>
+          <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shrink-0 shadow-sm">
+            <Bot className="h-4 w-4 text-white" />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="text-xs font-black text-slate-900 dark:text-white leading-tight">{inAppReminder.title}</h4>
+            <h4 className="text-[13px] font-bold text-slate-900 dark:text-white leading-tight truncate">{inAppReminder.title}</h4>
             <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5">{inAppReminder.body}</p>
           </div>
           <button
@@ -1376,7 +1376,7 @@ const MainAppContent: React.FC = () => {
                 window.dispatchEvent(new CustomEvent('openDailyCheckinChatbot'));
               }
             }}
-            className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black rounded-xl shrink-0 cursor-pointer shadow-xs hover:shadow-md transition-all"
+            className="h-8 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-full shrink-0 cursor-pointer transition-colors"
           >
             {inAppReminder.type === 'REPORT_UPLOAD'
               ? 'Upload'
@@ -1388,9 +1388,10 @@ const MainAppContent: React.FC = () => {
           </button>
           <button
             onClick={() => setInAppReminder(null)}
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs p-1 cursor-pointer transition-colors"
+            aria-label="Dismiss"
+            className="h-7 w-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors shrink-0"
           >
-            ✕
+            <X className="h-3.5 w-3.5" />
           </button>
         </div>
       )}

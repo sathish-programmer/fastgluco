@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { triggerHaptic } from '../utils/hapticHelper';
+import { useLanguage } from '../context/LanguageContext';
 
 interface PullToRefreshProps {
   onRefresh: () => Promise<void>;
@@ -10,6 +11,7 @@ interface PullToRefreshProps {
 }
 
 export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, children, disabled = false }) => {
+  const { t } = useLanguage();
   const [pullDistance, setPullDistance] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -104,45 +106,47 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
 
   return (
     <div ref={containerRef} className="relative w-full h-full overflow-y-auto overscroll-none">
-      {/* Instagram-Style Circular Floating Pull Indicator */}
+      {/* Pull indicator: drops from just below the notch / Dynamic Island */}
       <div
-        className="fixed top-2.5 left-1/2 -translate-x-1/2 z-[999] pointer-events-none transition-all duration-200 ease-out"
+        className="fixed left-1/2 z-[999] pointer-events-none"
         style={{
-          transform: `translate(-50%, ${isRefreshing || showSuccess ? '16px' : Math.max(-48, pullDistance - 48)}px) scale(${pullDistance > 8 || isRefreshing || showSuccess ? 1 : 0.6})`,
-          opacity: pullDistance > 8 || isRefreshing || showSuccess ? 1 : 0
+          top: 'calc(env(safe-area-inset-top, 0px) + 4px)',
+          transform: `translate(-50%, ${isRefreshing || showSuccess ? 12 : Math.max(-44, pullDistance * 0.7 - 44)}px) scale(${pullDistance > 8 || isRefreshing || showSuccess ? 1 : 0.7})`,
+          opacity: pullDistance > 8 || isRefreshing || showSuccess ? 1 : 0,
+          transition: pullDistance > 0 && !isRefreshing ? 'opacity 0.15s' : 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s',
         }}
       >
-        <div className="w-10 h-10 rounded-full bg-white/95 dark:bg-[#262626]/95 backdrop-blur-md border border-slate-200/90 dark:border-white/10 shadow-xl shadow-black/15 flex items-center justify-center transition-all">
+        <div
+          className={`h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 shadow-[0_6px_20px_rgba(15,23,42,0.14)] flex items-center justify-center gap-1.5 transition-all duration-300 ${showSuccess ? 'px-3' : 'w-9'}`}
+        >
           {showSuccess ? (
-            <CheckCircle2 className="w-5 h-5 text-emerald-500 animate-in zoom-in duration-150" />
+            <>
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 animate-in zoom-in duration-150" />
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">{t('common.updated', 'Updated')}</span>
+            </>
           ) : isRefreshing ? (
-            <svg className="w-5 h-5 text-blue-600 dark:text-blue-400 animate-spin" viewBox="0 0 24 24" fill="none">
-              <circle
-                cx="12"
-                cy="12"
-                r="9"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeDasharray="38 20"
-              />
+            <svg className="text-primary animate-spin" style={{ width: 18, height: 18 }} viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.15" strokeWidth="3" />
+              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
             </svg>
           ) : (
             <svg
-              className="w-5 h-5 text-slate-700 dark:text-slate-200 transition-transform"
               viewBox="0 0 24 24"
               fill="none"
-              style={{ transform: `rotate(${Math.min(360, (pullDistance / THRESHOLD) * 270)}deg)` }}
+              style={{ width: 18, height: 18, transform: `rotate(${Math.min(1, pullDistance / THRESHOLD) * 180}deg)` }}
+              className={pullDistance >= THRESHOLD ? 'text-primary' : 'text-slate-400 dark:text-slate-500'}
             >
+              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.15" strokeWidth="3" />
               <circle
                 cx="12"
                 cy="12"
                 r="9"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth="3"
                 strokeLinecap="round"
                 strokeDasharray="56.5"
                 strokeDashoffset={56.5 * (1 - Math.min(1, pullDistance / THRESHOLD))}
+                transform="rotate(-90 12 12)"
               />
             </svg>
           )}

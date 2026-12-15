@@ -108,6 +108,7 @@ export class ProfileController {
       if (addressLine1 !== undefined) user.addressLine1 = addressLine1;
       if (addressCity !== undefined) user.addressCity = addressCity;
       if (addressState !== undefined) user.addressState = addressState;
+      if (addressPinCode !== undefined) user.addressPinCode = String(addressPinCode ?? '').trim().slice(0, 12);
       if (checkinReminderTime !== undefined) user.checkinReminderTime = checkinReminderTime;
       if (dailyMotivationTime !== undefined) user.dailyMotivationTime = dailyMotivationTime;
       if (dailyMotivationEnabled !== undefined) user.dailyMotivationEnabled = dailyMotivationEnabled;

@@ -110,7 +110,11 @@ export const authenticateToken = async (req: AuthRequest, res: Response, next: N
         // Fail closed: never let a token through unchecked when the DB is unavailable
         return res.status(503).json({ message: 'Service temporarily unavailable' });
       }
-      if (!dbUser || dbUser.isBlocked || dbUser.isDeleted) {
+      if (!dbUser || dbUser.isDeleted) {
+        // Account no longer exists (deleted / purged): treat as an expired session, not a suspension
+        return res.status(401).json({ message: 'Session expired. Please log in again.', code: 'ACCOUNT_NOT_FOUND' });
+      }
+      if (dbUser.isBlocked) {
         return res.status(403).json({
           message: 'Your account has been suspended by an administrator. Please contact support.',
           isBlocked: true,

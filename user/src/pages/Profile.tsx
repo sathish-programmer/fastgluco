@@ -177,7 +177,6 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
   const [isSyncing, setIsSyncing] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
 
-  const [saveSuccess, setSaveSuccess] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
   // Manage subView state signaling for Android hardware back button
@@ -310,7 +309,6 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
       showToast('You must accept the disclaimer to select this journey.', 'error');
       return;
     }
-    setSaveSuccess(false);
 
     // Save notification preferences locally and sync scheduler
     localStorage.setItem('mito_notification_preferences', JSON.stringify(withLockedOrderPrefs(notifPrefs)));
@@ -369,8 +367,6 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
         await setActiveMode(cancerJourney);
       }
       showToast(t('profile.savedSuccessfully'), 'success');
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
       return true;
     } else {
       showToast('Failed to update profile.', 'error');
@@ -828,6 +824,13 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
 
   const completionChecks = [name, email, mobile, age, height, weight, gender, activityLevel, ...(cancerJourney === 'PREVENTION' ? [addressLine1, addressCity, addressPinCode] : [])];
   const completion = Math.round((completionChecks.filter((v) => String(v ?? '').trim() !== '').length / completionChecks.length) * 100);
+  // Tell the user which details are still missing (otherwise "73% complete" is a mystery)
+  const missingLabels = [
+    [name, t('profile.fieldName', 'Name')], [email, t('profile.fieldEmail', 'Email')], [mobile, t('profile.fieldMobile', 'Mobile')],
+    [age, t('profile.fieldAge', 'Age')], [height, t('profile.fieldHeight', 'Height')], [weight, t('profile.fieldWeight', 'Weight')],
+    [gender, t('profile.fieldGender', 'Gender')], [activityLevel, t('profile.fieldActivity', 'Activity level')],
+    ...(cancerJourney === 'PREVENTION' ? [[addressLine1, t('profile.fieldAddress', 'Address')], [addressCity, t('profile.fieldCity', 'City')], [addressPinCode, t('profile.fieldPin', 'PIN code')]] : []),
+  ].filter(([v]) => String(v ?? '').trim() === '').map(([, l]) => String(l));
   const ringR = 34;
   const ringC = 2 * Math.PI * ringR;
 
@@ -894,8 +897,6 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
           {/* Avatar with profile-completion ring */}
           <div
             className="relative h-[72px] w-[72px] shrink-0"
-            role="img"
-            aria-label={t('profile.profilePercent', { pct: completion }, `Profile ${completion}% complete`)}
           >
             <svg viewBox="0 0 80 80" className="absolute inset-0 -rotate-90">
               <circle cx="40" cy="40" r={ringR} fill="none" stroke="currentColor" strokeWidth="2.5" className="text-blue-200 dark:text-slate-700" />
@@ -904,6 +905,20 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
             <div className="absolute inset-[9px] rounded-full bg-primary text-white flex items-center justify-center text-base font-bold tracking-tight">
               {initials}
             </div>
+            {completion < 100 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsEditing(true);
+                  setTimeout(() => document.getElementById('profile-missing-hint')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+                }}
+                title={missingLabels.join(', ')}
+                aria-label={`${t('profile.profilePercent', { pct: completion }, `Profile ${completion}% complete`)}. ${t('profile.missingPrefix', 'Add:')} ${missingLabels.join(', ')}`}
+                className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-5 px-1.5 rounded-full bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-500/50 text-amber-700 dark:text-amber-300 text-[10px] font-bold leading-none shadow-sm flex items-center"
+              >
+                {completion}%
+              </button>
+            )}
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white leading-tight truncate">{user?.name || 'Patient'}</h2>
@@ -913,11 +928,6 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
                 <span className="truncate">{journeyLabel(user.cancerJourney)}</span>
               </span>
             )}
-            <p className={`text-xs mt-1.5 ${completion >= 100 ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500 dark:text-slate-400'}`}>
-              {completion >= 100
-                ? `✓ ${t('profile.profileComplete', 'Profile complete')}`
-                : t('profile.profilePercent', { pct: completion }, `Profile ${completion}% complete`)}
-            </p>
           </div>
         </div>
       </motion.section>
@@ -957,12 +967,6 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
           <div>
             <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">{t('profile.pendingReview', 'Pending Review')}</p>
           </div>
-        </div>
-      )}
-      {saveSuccess && (
-        <div className="mb-4 p-3.5 bg-emerald-50 dark:bg-emerald-900/25 text-emerald-800 dark:text-emerald-300 text-sm font-semibold rounded-2xl border border-emerald-200 dark:border-emerald-800/50 flex items-center gap-2">
-          <Check className="h-4 w-4" />
-          {t('profile.savedSuccessfully')}
         </div>
       )}
       {error && (
@@ -1024,6 +1028,12 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
         }}
         className="space-y-5 mb-5"
       >
+        {missingLabels.length > 0 && (
+          <div id="profile-missing-hint" className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/30 text-xs text-amber-800 dark:text-amber-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
+            <span className="min-w-0"><span className="font-semibold">{t('profile.missingPrefix', 'Add:')}</span> {missingLabels.join(', ')}</span>
+          </div>
+        )}
         <motion.section {...fadeUp(0.15)} className={`${cardCls} p-4`}>
           <SectionTitle icon={User} title={t('profile.personalDetails', 'Personal details')} />
           <div className="space-y-4">
