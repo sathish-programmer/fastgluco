@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { SupportedLanguage } from '../i18n/types';
 
-export const CURRENT_APP_VERSION = 'v6.4.4';
+export const CURRENT_APP_VERSION = 'v6.4.5';
 
 interface WhatsNewModalProps {
   isOpen?: boolean;
@@ -50,41 +50,41 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
   if (suppress) return null;
   if (!isOpen && !shouldShow) return null;
 
-  // v6.4.4 Release Features
+  // v6.4.5 Release Features
   const features = [
     {
-      key: 'screens_refresh',
-      badge: 'REDESIGNED',
+      key: 'profile_polish',
+      badge: 'PROFILE',
       badgeColor: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-      title: t('whatsNew.screensRefresh.title', 'Refreshed Shop, Profile, Reports & Booking'),
-      description: t('whatsNew.screensRefresh.desc', 'Compact, modern layouts across Subscription, Shop, Learn, Reports, Analysis, Food Log, and Doctor Booking with clear coupon breakdowns.'),
-      icon: <LayoutGrid className="h-5 w-5 text-emerald-500" />,
+      title: t('whatsNew.profilePolish.title', 'Profile Completion Badge & PIN Save'),
+      description: t('whatsNew.profilePolish.desc', 'Track profile completeness right on your avatar, see missing fields at a glance, and save your address PIN code reliably.'),
+      icon: <CheckCircle2 className="h-5 w-5 text-emerald-500" />,
       bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
     },
     {
-      key: 'nav_header',
-      badge: 'NAVIGATION',
+      key: 'notch_alerts',
+      badge: 'POLISH',
       badgeColor: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30',
-      title: t('whatsNew.navHeader.title', 'Sleeker Header & Reliable Back Navigation'),
-      description: t('whatsNew.navHeader.desc', 'Slimmer top bar with a gold Premium badge, compact Ask Expert shortcut, accurate Shop tab highlight, and consistent back navigation.'),
+      title: t('whatsNew.notchAlerts.title', 'Notch-Safe Alerts & Modern Refresh'),
+      description: t('whatsNew.notchAlerts.desc', 'Solid toast cards and reminder banners placed cleanly below the notch/Dynamic Island, plus an upgraded pull-to-refresh indicator.'),
       icon: <Zap className="h-5 w-5 text-blue-500" />,
       bg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
     },
     {
-      key: 'booking_ai',
-      badge: 'SMART CARE',
+      key: 'screens_refresh',
+      badge: 'REDESIGNED',
       badgeColor: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30',
-      title: t('whatsNew.bookingAi.title', 'Reliable Bookings & Seamless AI Voice'),
-      description: t('whatsNew.bookingAi.desc', 'Local-date appointment booking with instant slot release on cancelled payments, plus uninterrupted AI voice speed switching.'),
-      icon: <CheckCircle2 className="h-5 w-5 text-purple-500" />,
+      title: t('whatsNew.screensRefresh.title', 'Refreshed Shop, Profile, Reports & Booking'),
+      description: t('whatsNew.screensRefresh.desc', 'Compact, modern layouts across Subscription, Shop, Learn, Reports, Analysis, Food Log, and Doctor Booking with clear coupon breakdowns.'),
+      icon: <LayoutGrid className="h-5 w-5 text-purple-500" />,
       bg: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
     },
     {
-      key: 'security_sync',
-      badge: 'SECURITY',
+      key: 'stability_sec',
+      badge: 'RELIABILITY',
       badgeColor: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
-      title: t('whatsNew.securitySync.title', 'Hardened Security & Live AQI Refresh'),
-      description: t('whatsNew.securitySync.desc', 'Strengthened session and API protection, dead push-token cleanup for reliable alerts, and live-location air quality updates.'),
+      title: t('whatsNew.stabilitySec.title', 'iOS Scene Lifecycle, AI Voice & Security'),
+      description: t('whatsNew.stabilitySec.desc', 'Adopted iOS UIScene lifecycle for latest iOS compatibility, instant slot release on failed payments, continuous AI voice, and security fixes.'),
       icon: <ShieldCheck className="h-5 w-5 text-indigo-500" />,
       bg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
     }

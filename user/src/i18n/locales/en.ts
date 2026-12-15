@@ -4309,4 +4309,12 @@ export const en = {
   "profile.fieldPin": "PIN code",
   "profile.missingPrefix": "Add:",
   "common.updated": "Updated",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.5) ---
+  "whatsNew.profilePolish.title": "Profile Completion Badge & PIN Save",
+  "whatsNew.profilePolish.desc": "Track profile completeness right on your avatar, see missing fields at a glance, and save your address PIN code reliably.",
+  "whatsNew.notchAlerts.title": "Notch-Safe Alerts & Modern Refresh",
+  "whatsNew.notchAlerts.desc": "Solid toast cards and reminder banners placed cleanly below the notch/Dynamic Island, plus an upgraded pull-to-refresh indicator.",
+  "whatsNew.stabilitySec.title": "iOS Scene Lifecycle, AI Voice & Security",
+  "whatsNew.stabilitySec.desc": "Adopted iOS UIScene lifecycle for latest iOS compatibility, instant slot release on failed payments, continuous AI voice, and security fixes.",
 } as const;

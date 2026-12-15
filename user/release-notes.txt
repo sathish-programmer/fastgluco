@@ -1,12 +1,12 @@
 <en-US>
-• Refreshed Screens: Updated Shop, Subscription, Profile, Learn, Reports, Analysis, Food Log & Doctor Booking UI with clear coupon breakdowns.
-• Sleeker Header & Navigation: Compact top bar, gold Premium badge, accurate Shop highlight & reliable back navigation.
-• Reliable Bookings & AI Voice: Local-date slots, instant slot release on cancelled payments & seamless AI voice speed switching.
-• Security & Live AQI: Hardened session security, push reliability & live-location AQI refresh.
+• Profile Badge & PIN Save: Avatar completion % badge listing missing fields plus reliable address PIN code saving.
+• Notch-Safe Alerts & Refresh: Solid toast & reminder cards below the status bar and a modern pull-to-refresh indicator.
+• Refreshed Screens & Header: Updated Shop, Subscription, Profile, Reports & Booking UI with a slimmer header & reliable back nav.
+• Bookings, AI Voice & Security: Instant slot release on failed payments, continuous AI voice & security fixes.
 </en-US>
 <en-IN>
-• Refreshed Screens: Updated Shop, Subscription, Profile, Learn, Reports, Analysis, Food Log & Doctor Booking UI with clear coupon breakdowns.
-• Sleeker Header & Navigation: Compact top bar, gold Premium badge, accurate Shop highlight & reliable back navigation.
-• Reliable Bookings & AI Voice: Local-date slots, instant slot release on cancelled payments & seamless AI voice speed switching.
-• Security & Live AQI: Hardened session security, push reliability & live-location AQI refresh.
+• Profile Badge & PIN Save: Avatar completion % badge listing missing fields plus reliable address PIN code saving.
+• Notch-Safe Alerts & Refresh: Solid toast & reminder cards below the status bar and a modern pull-to-refresh indicator.
+• Refreshed Screens & Header: Updated Shop, Subscription, Profile, Reports & Booking UI with a slimmer header & reliable back nav.
+• Bookings, AI Voice & Security: Instant slot release on failed payments, continuous AI voice & security fixes.
 </en-IN>

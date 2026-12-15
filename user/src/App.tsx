@@ -1085,11 +1085,11 @@ const MainAppContent: React.FC = () => {
             setActiveTab('Profile');
           } else if (featureKey === 'signed_links') {
             setActiveTab('Reports');
-          } else if (featureKey === 'care_sync' || featureKey === 'auth_polish' || featureKey === 'nav_header' || featureKey === 'booking_ai') {
+          } else if (featureKey === 'care_sync' || featureKey === 'auth_polish' || featureKey === 'nav_header' || featureKey === 'booking_ai' || featureKey === 'notch_alerts' || featureKey === 'stability_sec') {
             setActiveTab('Home');
           } else if (featureKey === 'screens_refresh') {
             setActiveTab('Shop');
-          } else if (featureKey === 'security_sync') {
+          } else if (featureKey === 'security_sync' || featureKey === 'profile_polish') {
             setActiveTab('Profile');
           }
         }}

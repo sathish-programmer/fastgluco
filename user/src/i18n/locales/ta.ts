@@ -4323,4 +4323,12 @@ export const ta = {
   "profile.fieldPin": "பின் குறியீடு",
   "profile.missingPrefix": "சேர்க்கவும்:",
   "common.updated": "புதுப்பிக்கப்பட்டது",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.5) ---
+  "whatsNew.profilePolish.title": "சுயவிவர நிறைவு பேட்ஜ் & PIN சேமிப்பு",
+  "whatsNew.profilePolish.desc": "உங்கள் அவதாரிலேயே சுயவிவர நிறைவு சதவீதத்தைக் காணலாம், விடுபட்ட விவரங்களைச் சேர்க்கலாம் மற்றும் முகவரி PIN குறியீட்டை நம்பகமாகச் சேமிக்கலாம்.",
+  "whatsNew.notchAlerts.title": "நாட்ச்-பாதுகாப்பான எச்சரிக்கைகள் & நவீன புதுப்பிப்பு",
+  "whatsNew.notchAlerts.desc": "நாட்ச்/டைனமிக் ஐலண்டிற்குக் கீழே தெளிவான அறிவிப்பு அட்டைகள் மற்றும் மேம்படுத்தப்பட்ட கீழிழுத்துப் புதுப்பிக்கும் காட்டி.",
+  "whatsNew.stabilitySec.title": "iOS சீன் வாழ்க்கைச் சுழற்சி, AI குரல் & பாதுகாப்பு",
+  "whatsNew.stabilitySec.desc": "புதிய iOS பதிப்புக்கான UIScene ஆதரவு, தோல்வியுற்ற கட்டணங்களில் உடனடி நேர விடுவிப்பு, தடையற்ற AI குரல் மற்றும் பாதுகாப்புத் திருத்தங்கள்.",
 } as const;

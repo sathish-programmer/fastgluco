@@ -4323,4 +4323,12 @@ export const te = {
   "profile.fieldPin": "పిన్ కోడ్",
   "profile.missingPrefix": "జోడించండి:",
   "common.updated": "నవీకరించబడింది",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.5) ---
+  "whatsNew.profilePolish.title": "ప్రొఫైల్ పూర్తి బ్యాడ్జ్ & పిన్ సేవ్",
+  "whatsNew.profilePolish.desc": "మీ అవతార్‌పైనే ప్రొఫైల్ పూర్తి శాతాన్ని చూడండి, లోపించిన వివరాలను తెలుసుకోండి మరియు చిరునామా పిన్ కోడ్‌ను నమ్మకంగా సేవ్ చేయండి.",
+  "whatsNew.notchAlerts.title": "నాచ్-సేఫ్ అలర్ట్‌లు & ఆధునిక రీఫ్రెష్",
+  "whatsNew.notchAlerts.desc": "నాచ్/డైనమిక్ ఐలాండ్ కింద స్పష్టమైన టోస్ట్ కార్డులు, రిమైండర్ బ్యానర్లు మరియు ఆధునిక పుల్-టు-రీఫ్రెష్ సూచిక.",
+  "whatsNew.stabilitySec.title": "iOS సీన్ లైఫ్‌సైకిల్, AI వాయిస్ & భద్రత",
+  "whatsNew.stabilitySec.desc": "తాజా iOS కోసం UIScene మద్దతు, విఫలమైన చెల్లింపులకు తక్షణ స్లాట్ విడుదల, నిరంతర AI వాయిస్ మరియు భద్రతా దిద్దుబాట్లు.",
 } as const;

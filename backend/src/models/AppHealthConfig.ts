@@ -96,25 +96,25 @@ const appHealthConfigSchema = new Schema<IAppHealthConfig>(
     androidVersionRules: {
       type: versionRuleSchema,
       default: () => ({
-        latestReleasedVersion: '6.4.4',
-        latestBuildNumber: '136',
+        latestReleasedVersion: '6.4.5',
+        latestBuildNumber: '137',
         minSupportedVersion: '5.20.0',
-        recommendedVersion: '6.4.4',
+        recommendedVersion: '6.4.5',
         forceUpdate: false,
         updateUrl: 'https://play.google.com/store/apps/details?id=com.mitoreboot.app',
-        releaseNotes: 'Refreshed Shop, Profile, Reports & Booking UI, slimmer header, reliable hardware back navigation, instant appointment slot release on cancelled payments, continuous AI voice speed switching, and security upgrades.'
+        releaseNotes: 'Profile completion badge & PIN code save, notch-safe alerts & modern pull-to-refresh, refreshed Shop/Reports/Booking UI, and session security fixes.'
       })
     },
     iosVersionRules: {
       type: versionRuleSchema,
       default: () => ({
-        latestReleasedVersion: '6.4.4',
-        latestBuildNumber: '136',
+        latestReleasedVersion: '6.4.5',
+        latestBuildNumber: '137',
         minSupportedVersion: '5.20.0',
-        recommendedVersion: '6.4.4',
+        recommendedVersion: '6.4.5',
         forceUpdate: false,
         updateUrl: 'https://apps.apple.com/app/mitoreboot/id6783705985',
-        releaseNotes: 'Refreshed Shop, Profile, Reports & Booking UI, slimmer header for compact iPhones, smoother back navigation, instant appointment slot release on cancelled payments, continuous AI voice playback, and security upgrades.'
+        releaseNotes: 'iOS UIScene lifecycle support, Dynamic Island-safe alerts & pull-to-refresh, profile completion badge & PIN save, refreshed Shop/Booking UI, and security fixes.'
       })
     },
 

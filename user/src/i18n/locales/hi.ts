@@ -4323,4 +4323,12 @@ export const hi = {
   "profile.fieldPin": "पिन कोड",
   "profile.missingPrefix": "जोड़ें:",
   "common.updated": "अपडेट हुआ",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.5) ---
+  "whatsNew.profilePolish.title": "प्रोफ़ाइल पूर्णता बैज और पिन सेव",
+  "whatsNew.profilePolish.desc": "अपने अवतार पर ही प्रोफ़ाइल पूर्णता देखें, छूटे हुए फ़ील्ड जानें और पता पिन कोड भरोसेमंद तरीके से सेव करें।",
+  "whatsNew.notchAlerts.title": "नॉच-सुरक्षित अलर्ट और आधुनिक रिफ्रेश",
+  "whatsNew.notchAlerts.desc": "नॉच/डायनेमिक आइलैंड के ठीक नीचे साफ़ टोस्ट कार्ड और रिमाइंडर बैनर, साथ ही नया पुल-टू-रिफ्रेश संकेतक।",
+  "whatsNew.stabilitySec.title": "iOS सीन लाइफसाइकल, AI वॉइस और सुरक्षा",
+  "whatsNew.stabilitySec.desc": "नवीनतम iOS के लिए UIScene सपोर्ट, विफल भुगतान पर तुरंत स्लॉट रिलीज़, निरंतर AI वॉइस और सुरक्षा सुधार।",
 } as const;

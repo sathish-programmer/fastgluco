@@ -4322,4 +4322,12 @@ export const kn = {
   "profile.fieldPin": "ಪಿನ್ ಕೋಡ್",
   "profile.missingPrefix": "ಸೇರಿಸಿ:",
   "common.updated": "ನವೀಕರಿಸಲಾಗಿದೆ",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.5) ---
+  "whatsNew.profilePolish.title": "ಪ್ರೊಫೈಲ್ ಪೂರ್ಣತಾ ಬ್ಯಾಡ್ಜ್ ಮತ್ತು PIN ಸೇವ್",
+  "whatsNew.profilePolish.desc": "ನಿಮ್ಮ ಅವತಾರ್ ಮೇಲೆಯೇ ಪ್ರೊಫೈಲ್ ಪೂರ್ಣತೆಯನ್ನು ನೋಡಿ, ಬಾಕಿ ವಿವರಗಳನ್ನು ತಿಳಿಯಿರಿ ಮತ್ತು ವಿಳಾಸ PIN ಕೋಡ್ ಅನ್ನು ವಿಶ್ವಾಸಾರ್ಹವಾಗಿ ಉಳಿಸಿ.",
+  "whatsNew.notchAlerts.title": "ನಾಚ್-ಸುರಕ್ಷಿತ ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ಆಧುನಿಕ ರಿಫ್ರೆಶ್",
+  "whatsNew.notchAlerts.desc": "ನಾಚ್/ಡೈನಾಮಿಕ್ ಐಲ್ಯಾಂಡ್ ಕೆಳಗೆ ಸ್ಪಷ್ಟ ಟೋಸ್ಟ್ ಕಾರ್ಡ್‌ಗಳು, ಜ್ಞಾಪನೆ ಬ್ಯಾನರ್‌ಗಳು ಮತ್ತು ಆಧುನಿಕ ಪುಲ್-ಟು-ರಿಫ್ರೆಶ್ ಸೂಚಕ.",
+  "whatsNew.stabilitySec.title": "iOS ಸೀನ್ ಲೈಫ್‌ಸೈಕಲ್, AI ಧ್ವನಿ ಮತ್ತು ಭದ್ರತೆ",
+  "whatsNew.stabilitySec.desc": "ಹೊಸ iOS ಹೊಂದಾಣಿಕೆಗಾಗಿ UIScene ಬೆಂಬಲ, ವಿಫಲ ಪಾವತಿಗಳಿಗೆ ತಕ್ಷಣದ ಸ್ಲಾಟ್ ಬಿಡುಗಡೆ, ನಿರಂತರ AI ಧ್ವನಿ ಮತ್ತು ಭದ್ರತಾ ಸುಧಾರಣೆಗಳು.",
 } as const;
