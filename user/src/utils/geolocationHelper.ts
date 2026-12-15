@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
+import { timeoutSignal } from './timeoutSignal';
 
 export interface LocationCoords {
   lat: number;
@@ -79,6 +80,7 @@ export const reverseGeocodeCoordsToPincode = async (
   // 1. Try OpenStreetMap Nominatim first (high precision for Indian PIN codes) with explicit language
   try {
     const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=${encodeURIComponent(languageCode)}`, {
+      signal: timeoutSignal(8000),
       headers: { 
         'User-Agent': 'MitoRebootHealthApp/1.0',
         'Accept-Language': languageCode
@@ -109,7 +111,7 @@ export const reverseGeocodeCoordsToPincode = async (
 
   // 2. Fallback to BigDataCloud
   try {
-    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${encodeURIComponent(languageCode)}`);
+    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${encodeURIComponent(languageCode)}`, { signal: timeoutSignal(8000) });
     if (res.ok) {
       const data = await res.json();
       const rawCode = (data.postcode || '').replace(/\D/g, '');

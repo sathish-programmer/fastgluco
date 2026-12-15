@@ -40,7 +40,7 @@ import {
   Crown
 } from 'lucide-react';
 
-const CURRENT_APP_VERSION = 'v6.4.5';
+const CURRENT_APP_VERSION = 'v6.4.6';
 
 const getEmbedUrl = (url: string) => {
   if (!url) return '';

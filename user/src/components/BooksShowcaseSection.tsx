@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ExternalLink, BookOpen, ChevronRight, Sparkles } from 'lucide-react';
+import { ExternalLink, BookOpen, ChevronRight, Bookmark } from 'lucide-react';
 
 export interface BookItem {
   id: string;
@@ -366,7 +366,7 @@ export const BooksShowcaseSection: React.FC<BooksShowcaseSectionProps> = ({
                   {/* Highlight */}
                   {book.highlight && (
                     <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1 italic flex items-center gap-1">
-                      <Sparkles className="h-2.5 w-2.5 text-amber-500 shrink-0" />
+                      <Bookmark className="h-2.5 w-2.5 text-amber-500 shrink-0" />
                       <span>{book.highlight}</span>
                     </p>
                   )}

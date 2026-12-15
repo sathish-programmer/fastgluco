@@ -96,25 +96,25 @@ const appHealthConfigSchema = new Schema<IAppHealthConfig>(
     androidVersionRules: {
       type: versionRuleSchema,
       default: () => ({
-        latestReleasedVersion: '6.4.5',
-        latestBuildNumber: '137',
+        latestReleasedVersion: '6.4.6',
+        latestBuildNumber: '138',
         minSupportedVersion: '5.20.0',
-        recommendedVersion: '6.4.5',
+        recommendedVersion: '6.4.6',
         forceUpdate: false,
         updateUrl: 'https://play.google.com/store/apps/details?id=com.mitoreboot.app',
-        releaseNotes: 'Profile completion badge & PIN code save, notch-safe alerts & modern pull-to-refresh, refreshed Shop/Reports/Booking UI, and session security fixes.'
+        releaseNotes: 'Redesigned Ask an Expert doctor consultation, faster Brotli API responses & lazy image loading, timeout protection for AQI/location & AI, and cleaner domain icons.'
       })
     },
     iosVersionRules: {
       type: versionRuleSchema,
       default: () => ({
-        latestReleasedVersion: '6.4.5',
-        latestBuildNumber: '137',
+        latestReleasedVersion: '6.4.6',
+        latestBuildNumber: '138',
         minSupportedVersion: '5.20.0',
-        recommendedVersion: '6.4.5',
+        recommendedVersion: '6.4.6',
         forceUpdate: false,
         updateUrl: 'https://apps.apple.com/app/mitoreboot/id6783705985',
-        releaseNotes: 'iOS UIScene lifecycle support, Dynamic Island-safe alerts & pull-to-refresh, profile completion badge & PIN save, refreshed Shop/Booking UI, and security fixes.'
+        releaseNotes: 'Redesigned Ask an Expert doctor consultation, faster Brotli API responses & lazy image loading, timeout protection for AQI/location & AI, and cleaner domain icons.'
       })
     },
 

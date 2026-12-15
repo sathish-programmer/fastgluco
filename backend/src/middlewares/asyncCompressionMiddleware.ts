@@ -9,7 +9,8 @@ import zlib from 'zlib';
  */
 export const asyncCompressionMiddleware = (req: Request, res: Response, next: NextFunction) => {
   const acceptEncoding = (req.headers['accept-encoding'] as string) || '';
-  if (!acceptEncoding.includes('gzip') && !acceptEncoding.includes('deflate')) {
+  const acceptsBrotli = /\bbr\b/.test(acceptEncoding);
+  if (!acceptsBrotli && !acceptEncoding.includes('gzip') && !acceptEncoding.includes('deflate')) {
     return next();
   }
 
@@ -42,12 +43,12 @@ export const asyncCompressionMiddleware = (req: Request, res: Response, next: Ne
       return originalSend.call(this, body);
     }
 
-    const useGzip = acceptEncoding.includes('gzip');
-    const compressFn = useGzip ? zlib.gzip : zlib.deflate;
+    // Prefer Brotli (smaller JSON), then gzip, then deflate. Brotli quality 4 keeps CPU cost close to gzip level 6.
+    const encoding: 'br' | 'gzip' | 'deflate' = acceptsBrotli ? 'br' : acceptEncoding.includes('gzip') ? 'gzip' : 'deflate';
     const input = buffer;
     const self = this;
 
-    compressFn(input, { level: 6 }, (err, compressed) => {
+    const done = (err: Error | null, compressed: Buffer) => {
       if (res.headersSent || res.writableEnded) return;
       if (err) {
         // If compression fails, fall back smoothly to uncompressed body
@@ -56,10 +57,23 @@ export const asyncCompressionMiddleware = (req: Request, res: Response, next: Ne
       }
       // Remove Content-Length so compressed size is calculated correctly
       res.removeHeader('Content-Length');
-      res.setHeader('Content-Encoding', useGzip ? 'gzip' : 'deflate');
+      res.setHeader('Content-Encoding', encoding);
       res.setHeader('Vary', 'Accept-Encoding');
       originalSend.call(self, compressed);
-    });
+    };
+
+    if (encoding === 'br') {
+      zlib.brotliCompress(input, {
+        params: {
+          [zlib.constants.BROTLI_PARAM_QUALITY]: 4,
+          [zlib.constants.BROTLI_PARAM_SIZE_HINT]: input.length,
+        },
+      }, done);
+    } else if (encoding === 'gzip') {
+      zlib.gzip(input, { level: 6 }, done);
+    } else {
+      zlib.deflate(input, { level: 6 }, done);
+    }
 
     return res;
   };

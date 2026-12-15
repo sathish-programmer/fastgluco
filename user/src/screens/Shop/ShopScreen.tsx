@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ArrowLeft, Search, SlidersHorizontal, AlertCircle, ShoppingCart, Package, MapPin, Plus, Minus, ChevronRight, ExternalLink, Check, X, Share2, Stethoscope, Truck, Tag, BookOpen, Star, LayoutGrid, Cherry, Salad, Leaf, Activity, Ribbon, Smile, CookingPot, Sprout, Brain, Flower, BadgeCheck } from 'lucide-react';
 import { BasketScreen } from './BasketScreen';
 import { PincodeDeliveryChecker } from '../../components/PincodeDeliveryChecker';
@@ -379,8 +379,13 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
     fetchProducts();
   }, [selectedCategory, selectedBrand, onlyDoctorRecommended, onlyAvailable, sortBy, bookSubcategory]);
 
-  // Real-time debounced backend search when typing
+  // Real-time debounced backend search when typing (skips the first run: the filter effect above already loads products on mount)
+  const searchEffectReadyRef = useRef(false);
   useEffect(() => {
+    if (!searchEffectReadyRef.current) {
+      searchEffectReadyRef.current = true;
+      return;
+    }
     const handler = setTimeout(() => {
       fetchProducts();
     }, 300);

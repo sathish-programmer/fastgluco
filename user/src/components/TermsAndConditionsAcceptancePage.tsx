@@ -556,7 +556,7 @@ export const TermsAndConditionsAcceptancePage: React.FC<TermsAndConditionsAccept
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-primary-light text-primary rounded-xl">
             {logoSrc ? (
-              <img src={logoSrc} alt={branding.appName} className="h-6 w-auto object-contain" />
+              <img loading="lazy" decoding="async" src={logoSrc} alt={branding.appName} className="h-6 w-auto object-contain" />
             ) : (
               <Heart className="h-5 w-5 fill-primary text-primary" />
             )}

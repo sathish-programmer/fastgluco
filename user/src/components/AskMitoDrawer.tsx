@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, Send, Loader2,
   Stethoscope, Clock, CheckCircle2, Plus, RefreshCw,
-  MessageSquare, ChevronDown, Sparkles, User, ShieldCheck, CreditCard,
-  AlertTriangle, UploadCloud, ArrowRight, Maximize2, ExternalLink, Download, Eye
+  MessageSquare, ChevronDown, User, ShieldCheck, CreditCard,
+  AlertTriangle, UploadCloud, Gift, Maximize2, ExternalLink, Download, Eye
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -436,43 +436,27 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
         {/* ========================================================================= */}
         {/* ULTRA-CLEAN MODERN TELEHEALTH TOP BAR                                     */}
         {/* ========================================================================= */}
-        <div className="bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-xl px-5 pt-[max(env(safe-area-inset-top),16px)] pb-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0 z-20 shadow-xs">
+        <div className="bg-white dark:bg-[#0F172A] px-4 pt-[max(env(safe-area-inset-top),14px)] pb-2.5 border-b border-slate-100 dark:border-slate-800 shrink-0 z-20">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <div className="h-10 w-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-                  <Stethoscope className="h-5 w-5" />
-                </div>
-                <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 border-2 border-white dark:border-[#0F172A]" />
-              </div>
-
-              <div>
-                <h3 className="text-base font-extrabold text-slate-900 dark:text-white leading-tight flex items-center gap-1.5">
-                  <span>{t('askMito.doctorConsultation', 'Ask Expert • Doctor Consultation')}</span>
-                </h3>
-                <div className="text-[11px] text-blue-600 dark:text-blue-400 font-extrabold mt-0.5 flex items-center gap-1">
-                  <Sparkles className="h-3 w-3 text-amber-500 fill-amber-500 shrink-0" />
-                  <span>Ask expert your medical query at 100 rupees</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('askMito.title', 'Ask an expert')}</h3>
+            <div className="flex items-center gap-1">
               <button
                 onClick={() => {
                   fetchMyQueries();
                   fetchQuotaStatus();
                 }}
-                className="h-8.5 w-8.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-all cursor-pointer"
+                className="h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 flex items-center justify-center text-slate-500 dark:text-slate-300 transition-all cursor-pointer"
                 title={t('common.refresh')}
+                aria-label={t('common.refresh', 'Refresh')}
               >
                 <RefreshCw className="h-4 w-4" />
               </button>
               <button 
                 onClick={onClose} 
-                className="h-8.5 w-8.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-all cursor-pointer"
+                aria-label={t('close', 'Close')}
+                className="h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 flex items-center justify-center text-slate-500 dark:text-slate-300 transition-all cursor-pointer"
               >
-                <X className="h-4.5 w-4.5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
           </div>
@@ -481,101 +465,77 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
         {/* ========================================================================= */}
         {/* TIMELINE CONSULTATIONS STREAM                                             */}
         {/* ========================================================================= */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-          {/* Ask Expert Modern Hero Card */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 p-4 text-white shadow-xl shadow-blue-500/20 border border-white/20">
-            <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none" />
-            <div className="relative z-10 flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <div className="h-10 w-10 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shrink-0 shadow-xs">
-                  <Stethoscope className="h-5 w-5 text-amber-300" />
+        <div className="flex-1 overflow-y-auto">
+          {/* Soft blue hero */}
+          <div className="bg-blue-50 dark:bg-slate-900 border-b border-blue-100 dark:border-slate-800 rounded-b-[20px] px-4 pt-4 pb-10">
+            <div className="flex items-start gap-3">
+              <div className="relative h-11 w-11 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
+                <Stethoscope className="h-5 w-5" />
+                <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 border-2 border-blue-50 dark:border-slate-900" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white">{t('askMito.heroTitle', 'Doctor consultation')}</h4>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">
+                  {t('askMito.heroDesc', 'Specialists review your reports, CGM data and symptoms')}
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span className="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-[11px] font-medium text-primary dark:text-blue-300">
+                    <Clock className="h-3 w-3" />
+                    {t('askMito.reply48h', 'Reply in 48h')}
+                  </span>
+                  <span className="inline-flex items-center h-5 px-2 rounded-full bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-500/50 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                    {t('askMito.perQuery', { fee: questionFee }, `₹${questionFee} per query`)}
+                  </span>
                 </div>
-                <div>
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black uppercase tracking-wider mb-1.5 shadow-xs">
-                    <Sparkles className="h-2.5 w-2.5 fill-current" />
-                    <span>Clinical Specialist</span>
-                  </div>
-                  <h4 className="text-sm sm:text-base font-black tracking-tight leading-snug">
-                    Ask expert your medical query at 100 rupees
-                  </h4>
-                  <p className="text-[11px] text-blue-100 font-medium mt-1 leading-relaxed">
-                    Get certified medical specialists to review your CGMs, blood reports, symptoms & medications with detailed clinical advice.
-                  </p>
-                </div>
               </div>
-              <div className="flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 text-center shrink-0">
-                <span className="text-sm font-black text-amber-300 font-mono">₹100</span>
-                <span className="text-[8px] uppercase font-bold text-white/90 tracking-wider">Per query</span>
-              </div>
-            </div>
-
-            <div className="mt-3.5 pt-3 border-t border-white/15 flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-[10.5px] text-blue-100 font-semibold">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Specialists online • 48h SLA</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowNewQuestionModal(true)}
-                className="px-3 py-1.5 bg-white text-blue-700 hover:bg-blue-50 active:scale-95 text-xs font-black rounded-xl shadow-xs transition-all flex items-center gap-1 cursor-pointer"
-              >
-                <span>Ask Query Now</span>
-                <ArrowRight className="h-3 w-3" />
-              </button>
             </div>
           </div>
 
-          {/* Plan Quota or Per-Question Fee Banner */}
+          <div className="px-4 pb-4 space-y-3">
+          {/* Plan quota / fee card overlapping the hero */}
           {quotaStatus && (
-            hasFreeQuota ? (
-              <div className="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40 border border-emerald-200 dark:border-emerald-800/80 rounded-2xl p-3 flex items-center justify-between shadow-xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="h-7 w-7 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <Sparkles className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-[11.5px] font-black text-emerald-900 dark:text-emerald-200">
-                      {t('askMito.freeQuestionsRemaining', { count: quotaStatus.remainingFreeQuestions }, `${quotaStatus.remainingFreeQuestions} Free Question${quotaStatus.remainingFreeQuestions > 1 ? 's' : ''} Remaining`)}
-                    </p>
-                    <p className="text-[10px] text-emerald-700/80 dark:text-emerald-400/80 font-semibold">
-                      {t('askMito.includedSubscriptionSla', 'Included with your subscription • 48h Response SLA')}
-                    </p>
-                  </div>
+            <div
+              onClick={hasFreeQuota ? undefined : () => setShowNewQuestionModal(true)}
+              className={`relative z-10 -mt-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-3 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.2)] ${hasFreeQuota ? '' : 'cursor-pointer'}`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${hasFreeQuota ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400' : 'bg-blue-50 text-primary dark:bg-blue-500/15 dark:text-blue-400'}`}>
+                  {hasFreeQuota ? <Gift className="h-4 w-4" /> : <CreditCard className="h-4 w-4" />}
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-emerald-600 text-white rounded-md shrink-0">
-                  {t('common.free', 'FREE')}
-                </span>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-semibold text-slate-900 dark:text-white truncate">
+                    {hasFreeQuota
+                      ? t('askMito.freeQuestionsRemaining', { count: quotaStatus.remainingFreeQuestions }, `${quotaStatus.remainingFreeQuestions} free question(s) left`)
+                      : t('askMito.doctorConsultationFee', 'Doctor Consultation Fee')}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    {hasFreeQuota
+                      ? t('askMito.includedWithPlan', 'Included with your plan')
+                      : t('askMito.verifiedClinicalReview', 'Verified Clinical Review within 48 hours')}
+                  </p>
+                </div>
               </div>
-            ) : (
-              <div 
-                onClick={() => setShowNewQuestionModal(true)}
-                className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/40 dark:to-indigo-950/40 border border-blue-200 dark:border-blue-800/80 rounded-2xl p-3 flex items-center justify-between shadow-xs cursor-pointer hover:border-blue-300 dark:hover:border-blue-700 transition-all"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="h-7 w-7 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                    <CreditCard className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-[11.5px] font-black text-blue-950 dark:text-blue-200">
-                      Ask expert your medical query at 100 rupees
-                    </p>
-                    <p className="text-[10px] text-blue-700/80 dark:text-blue-400/80 font-semibold">
-                      {t('askMito.verifiedClinicalReview', 'Verified Clinical Review within 48 hours')}
-                    </p>
-                  </div>
-                </div>
+              {hasFreeQuota ? (
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 shrink-0">
+                  {t('common.free', 'Free')}
+                </span>
+              ) : (
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     setShowNewQuestionModal(true);
                   }}
-                  className="text-[10.5px] font-black px-2.5 py-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg shadow-xs shrink-0 cursor-pointer active:scale-95 transition-all"
+                  className="h-7 px-3 rounded-full bg-primary hover:bg-blue-700 text-white text-xs font-semibold shrink-0 cursor-pointer transition-colors"
                 >
-                  {t('askMito.askNow', 'Ask Now')}
+                  ₹{questionFee}
                 </button>
-              </div>
-            )
+              )}
+            </div>
+          )}
+
+          {queries.length > 0 && !loadingQueries && (
+            <p className={`text-xs font-medium text-slate-500 dark:text-slate-400 ${quotaStatus ? 'pt-1' : 'pt-4'}`}>{t('askMito.yourConsultations', 'Your consultations')}</p>
           )}
 
           {/* Success Banner */}
@@ -583,26 +543,26 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
             <motion.div 
               initial={{ opacity: 0, y: -8 }} 
               animate={{ opacity: 1, y: 0 }} 
-              className="p-3.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl text-emerald-900 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2.5 shadow-xs"
+              className="p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-xl text-emerald-900 dark:text-emerald-200 text-xs font-medium flex items-center gap-2"
             >
-              <CheckCircle2 className="h-4.5 w-4.5 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
               <span className="leading-snug">{submitSuccessMsg}</span>
             </motion.div>
           )}
 
           {/* Loading Indicator */}
           {loadingQueries ? (
-            <div className="py-24 text-center text-xs font-semibold text-slate-400 flex flex-col items-center justify-center gap-2">
-              <Loader2 className="h-7 w-7 animate-spin text-blue-600" />
+            <div className="py-16 text-center text-xs font-medium text-slate-400 flex flex-col items-center justify-center gap-2">
+              <Loader2 className="h-6 w-6 animate-spin text-primary" />
               <span>{t('loadingConsultations')}</span>
             </div>
           ) : queries.length === 0 ? (
             /* Empty State */
-            <div className="py-20 px-6 text-center">
-              <div className="h-16 w-16 rounded-3xl bg-white dark:bg-slate-800/80 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-4 border border-slate-200/80 dark:border-slate-700 shadow-sm">
-                <MessageSquare className="h-8 w-8" />
+            <div className="py-12 px-6 text-center">
+              <div className="h-12 w-12 rounded-2xl bg-blue-50 dark:bg-slate-800/80 text-primary dark:text-blue-400 flex items-center justify-center mx-auto mb-3">
+                <MessageSquare className="h-6 w-6" />
               </div>
-              <h4 className="text-base font-black text-slate-900 dark:text-white">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                 {t('askMito.noConsultationsYet', 'No Consultations Yet')}
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed max-w-xs mx-auto">
@@ -611,7 +571,7 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
             </div>
           ) : (
             /* Modern Conversational Thread Cards */
-            <div className="space-y-4">
+            <div className="space-y-3">
               {queries.map(q => {
                 const hasDoctorReply = Boolean(q.adminReply && q.adminReply.trim());
                 const isAnswered = q.status?.toLowerCase() === 'answered' || hasDoctorReply;
@@ -621,26 +581,26 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
                 return (
                   <div 
                     key={q._id}
-                    className="bg-white dark:bg-[#111A2E] rounded-3xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4"
+                    className="bg-white dark:bg-[#111A2E] rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-3"
                   >
                     {/* Header Row: Subject, Category Pill & Status Tag */}
-                    <div className="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 pb-3">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[10px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/80 px-2.5 py-0.5 rounded-xl">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[11px] font-medium text-primary dark:text-blue-300 bg-blue-50 dark:bg-blue-950/80 px-2 py-0.5 rounded-full">
                             {q.category}
                           </span>
                           {q.isFreeQuotaUsed ? (
-                            <span className="text-[9px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800">
-                              ✨ {t('askMito.freeQuotaBadge', 'Free Quota')}
+                            <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full">
+                              {t('askMito.freeQuotaBadge', 'Free Quota')}
                             </span>
                           ) : (
-                            <span className="text-[9px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800">
-                              💳 ₹{q.amountPaid || 100} {t('askMito.paidBadge', 'Paid')}
+                            <span className="text-[11px] font-medium text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full">
+                              ₹{q.amountPaid || 100} {t('askMito.paidBadge', 'Paid')}
                             </span>
                           )}
                         </div>
-                        <h4 className="text-base font-extrabold text-slate-900 dark:text-white leading-snug pt-1">
+                        <h4 className="text-sm font-semibold text-slate-900 dark:text-white leading-snug pt-0.5">
                           {q.subject}
                         </h4>
                         <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
@@ -648,31 +608,31 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
                         </p>
                       </div>
 
-                      <span className={`text-[10.5px] font-bold px-3 py-1 rounded-full border shrink-0 flex items-center gap-1.5 ${
+                      <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1.5 ${
                         isAnswered
-                          ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                          : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300'
                       }`}>
-                        <span className={`h-1.5 w-1.5 rounded-full ${isAnswered ? 'bg-emerald-500' : 'bg-amber-500 animate-ping'}`} />
+                        <span className={`h-1.5 w-1.5 rounded-full ${isAnswered ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                         {isAnswered ? t('askMito.doctorReplied', 'Doctor Replied') : t('askMito.underReview', 'Under Review')}
                       </span>
                     </div>
 
                     {/* Patient Question Bubble */}
                     <div className="flex items-start gap-2.5">
-                      <div className="h-7 w-7 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 shrink-0 mt-0.5">
-                        <User className="h-4 w-4" />
+                      <div className="h-6 w-6 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0 mt-0.5">
+                        <User className="h-3.5 w-3.5" />
                       </div>
-                      <div className="flex-1 bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-2xl rounded-tl-sm border border-slate-100 dark:border-slate-800">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                      <div className="flex-1 min-w-0 bg-slate-50 dark:bg-slate-800/80 p-3 rounded-xl rounded-tl-sm">
+                        <span className="text-[11px] font-medium text-slate-400 block mb-0.5">
                           {t('askMito.yourInquiry', 'Your Inquiry')}
                         </span>
-                        <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium leading-relaxed whitespace-pre-wrap">
+                        <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
                           {q.question}
                         </p>
                         {q.patientImageUrl && (
                           <div className="mt-2.5 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                            <span className="text-[11px] font-medium text-slate-500 block mb-1">
                               {t('askMito.attachedDiagnosticReport', 'Attached Diagnostic Image / Report')}
                             </span>
                             <div 
@@ -680,7 +640,7 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
                               className="relative group inline-block cursor-pointer mt-1"
                               title={t('clickToPreview', 'Click to Preview Full Image')}
                             >
-                              <img 
+                              <img loading="lazy" decoding="async" 
                                 src={q.patientImageUrl} 
                                 alt={t('attachedPatientReport', 'Attached Diagnostic Image')} 
                                 className="h-36 max-w-xs object-cover rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs group-hover:brightness-95 transition-all" 
@@ -698,36 +658,36 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
                     {/* Doctor Clinical Response */}
                     {hasDoctorReply ? (
                       <div className="flex items-start gap-2.5 pt-1">
-                        <div className="h-7 w-7 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
-                          <Stethoscope className="h-4 w-4" />
+                        <div className="h-6 w-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                          <Stethoscope className="h-3.5 w-3.5" />
                         </div>
-                        <div className="flex-1 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 p-4 rounded-2xl rounded-tl-sm space-y-2">
-                          <div className="flex items-center justify-between border-b border-emerald-500/15 dark:border-emerald-800/40 pb-1.5">
+                        <div className="flex-1 min-w-0 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 p-3 rounded-xl rounded-tl-sm space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-extrabold text-emerald-950 dark:text-emerald-200 text-xs">
+                              <span className="font-semibold text-emerald-900 dark:text-emerald-200 text-xs">
                                 {q.repliedBy || t('askMito.clinicalTeamResponse', 'Clinical Team Response')}
                               </span>
                               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                             </div>
                             {q.repliedAt && (
-                              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">
+                              <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium shrink-0">
                                 {new Date(q.repliedAt).toLocaleDateString(activeLocale, { month: 'short', day: 'numeric' })}
                               </span>
                             )}
                           </div>
-                          <p className="text-xs sm:text-sm text-emerald-950 dark:text-emerald-100 font-medium leading-relaxed whitespace-pre-wrap">
+                          <p className="text-xs text-emerald-950 dark:text-emerald-100 leading-relaxed whitespace-pre-wrap">
                             {q.adminReply}
                           </p>
                         </div>
                       </div>
                     ) : isAnswered ? (
-                      <div className="flex items-center gap-2.5 text-xs text-emerald-800 dark:text-emerald-300 font-semibold bg-emerald-50/80 dark:bg-emerald-950/30 p-3.5 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/50">
+                      <div className="flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-300 font-medium bg-emerald-50/80 dark:bg-emerald-950/30 p-3 rounded-xl">
                         <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                         <span>{t('askMito.consultationResolved', 'Clinical consultation reviewed and resolved.')}</span>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-3 text-xs text-amber-800 dark:text-amber-300 font-semibold bg-amber-50/80 dark:bg-amber-950/30 p-3.5 rounded-2xl border border-amber-200/80 dark:border-amber-900/50">
-                        <Clock className="h-4 w-4 text-amber-600 shrink-0" />
+                      <div className="flex items-start gap-2 text-xs text-amber-800 dark:text-amber-300 font-medium bg-amber-50/80 dark:bg-amber-950/30 p-3 rounded-xl">
+                        <Clock className="h-4 w-4 text-amber-600 shrink-0 mt-px" />
                         <span>
                           {hoursElapsed > 48
                             ? t('askMito.reviewInProgressPriority', 'Under priority clinical review. Our medical team is finalizing your response.')
@@ -740,15 +700,16 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
               })}
             </div>
           )}
+          </div>
         </div>
 
         {/* ========================================================================= */}
         {/* DOCKED BOTTOM ACTION BUTTON                                               */}
         {/* ========================================================================= */}
-        <div className="p-4 bg-white dark:bg-[#0F172A] border-t border-slate-200/80 dark:border-slate-800 shrink-0 z-20 shadow-lg">
+        <div className="px-4 pt-3 pb-[max(env(safe-area-inset-bottom),12px)] bg-white dark:bg-[#0F172A] border-t border-slate-200/80 dark:border-slate-800 shrink-0 z-20">
           <button
             onClick={() => setShowNewQuestionModal(true)}
-            className="w-full h-12 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:opacity-95 active:scale-[0.98] text-white rounded-2xl text-xs font-black shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 cursor-pointer transition-all"
+            className="w-full h-11 bg-primary hover:bg-blue-700 active:scale-[0.98] text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all"
           >
             <Plus className="h-4 w-4" />
             <span>
@@ -777,29 +738,23 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
                 exit={{ y: '100%', opacity: 0 }}
                 transition={{ type: 'spring', damping: 28, stiffness: 300 }}
                 onSubmit={handleQuestionSubmit}
-                className="relative w-full max-w-md bg-white dark:bg-[#0F172A] rounded-t-3xl sm:rounded-3xl p-6 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 z-10 max-h-[85vh] overflow-y-auto"
+                className="relative w-full max-w-md bg-white dark:bg-[#0F172A] rounded-t-3xl sm:rounded-3xl px-5 pt-3 pb-[max(env(safe-area-inset-bottom),20px)] space-y-3.5 shadow-2xl border border-slate-200 dark:border-slate-800 z-10 max-h-[88vh] overflow-y-auto"
               >
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-9 w-9 rounded-2xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                      <Sparkles className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h4 className="text-base font-black text-slate-900 dark:text-white">{t('askMito.doctor', 'Ask Doctor')}</h4>
-                      <p className="text-xs text-blue-600 dark:text-blue-400 font-extrabold">Ask expert your medical query at 100 rupees</p>
-                    </div>
-                  </div>
+                <div className="w-9 h-1 rounded-full bg-slate-200 dark:bg-slate-700 mx-auto sm:hidden" />
+                <div className="flex items-center justify-between">
+                  <h4 className="text-base font-bold text-slate-900 dark:text-white">{t('askMito.doctor', 'Ask a doctor')}</h4>
                   <button
                     type="button"
                     onClick={() => setShowNewQuestionModal(false)}
-                    className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                    aria-label={t('close', 'Close')}
+                    className="h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 transition-colors cursor-pointer"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-5 w-5" />
                   </button>
                 </div>
 
                 {questionError && (
-                  <div className="p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-xs font-semibold rounded-2xl border border-red-200 dark:border-red-800 flex items-center justify-between">
+                  <div className="p-3 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-xs font-medium rounded-xl border border-red-200 dark:border-red-800 flex items-center justify-between">
                     <span>{questionError}</span>
                     <button type="button" onClick={() => setQuestionError(null)} className="text-red-500 hover:text-red-700">
                       <X className="h-3.5 w-3.5" />
@@ -809,11 +764,11 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
 
                 {/* Quota & Pricing Summary Card */}
                 {hasFreeQuota ? (
-                  <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl flex items-center justify-between text-xs">
+                  <div className="px-3 py-2.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <ShieldCheck className="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-400" />
+                      <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <div>
-                        <span className="font-bold text-emerald-950 dark:text-emerald-200 block">
+                        <span className="font-semibold text-emerald-900 dark:text-emerald-200 block">
                           {t('askMito.includedFreeWithSub', 'Included Free with Subscription')}
                         </span>
                         <span className="text-[11px] text-emerald-700 dark:text-emerald-400">
@@ -821,35 +776,35 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
                         </span>
                       </div>
                     </div>
-                    <span className="text-xs font-black px-2.5 py-1 bg-emerald-600 text-white rounded-lg">
+                    <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
                       ₹0
                     </span>
                   </div>
                 ) : (
-                  <div className="p-3.5 bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl flex items-center justify-between text-xs">
+                  <div className="px-3 py-2.5 bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl flex items-center justify-between text-xs">
                     <div>
-                      <span className="font-bold text-blue-950 dark:text-blue-200 block">
+                      <span className="font-semibold text-blue-950 dark:text-blue-200 block">
                         {t('askMito.doctorConsultationFee', 'Doctor Consultation Fee')}
                       </span>
                       <span className="text-[11px] text-blue-700 dark:text-blue-400">
                         {t('askMito.detailedReview48h', 'Detailed review by clinical team within 48h')}
                       </span>
                     </div>
-                    <span className="text-sm font-black text-blue-700 dark:text-blue-300">
+                    <span className="text-sm font-bold text-blue-700 dark:text-blue-300">
                       ₹{questionFee}
                     </span>
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                     {t('askMito.category', 'Category')}
                   </label>
                   <div className="relative">
                     <select
                       value={newCategory}
                       onChange={e => setNewCategory(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer appearance-none pr-9"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 h-11 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer appearance-none pr-9"
                     >
                       {QUESTION_CATEGORIES.map(c => {
                         let label = c;
@@ -865,13 +820,13 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
                         return <option key={c} value={c}>{label}</option>;
                       })}
                     </select>
-                    <ChevronDown className="absolute right-3.5 top-3.5 h-4 w-4 text-slate-400 pointer-events-none" />
+                    <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
                   </div>
                 </div>
 
                 {newCategory === 'Others' && (
                   <div>
-                    <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                       {t('askMito.specifyTopic', 'Specify Health Topic')}
                     </label>
                     <input
@@ -880,13 +835,13 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
                       onChange={e => setCustomCategory(e.target.value)}
                       placeholder={t('categoryPlaceholder')}
                       required={newCategory === 'Others'}
-                      className="w-full bg-slate-50 dark:bg-slate-800 border border-blue-200 dark:border-blue-800 rounded-2xl px-4 py-3 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-blue-200 dark:border-blue-800 rounded-xl px-3.5 h-11 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                     {t('askMito.subjectTitle', 'Subject / Question Title')}
                   </label>
                   <input
@@ -895,12 +850,12 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
                     onChange={e => setNewSubject(e.target.value)}
                     placeholder={t('queryTitlePlaceholder')}
                     required
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 h-11 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                     {t('askMito.detailedSymptoms', 'Detailed Symptoms & Inquiry')}
                   </label>
                   <textarea
@@ -909,31 +864,31 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
                     onChange={e => setNewQuestion(e.target.value)}
                     placeholder={t('describeHealthQuestionPlaceholder')}
                     required
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 leading-relaxed"
+                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 leading-relaxed"
                   />
                 </div>
 
                 {/* Image Attachment & Policy Warning Section */}
                 {quotaStatus?.enableGlobalImageUpload === false ? (
-                  <div className="p-3 bg-slate-100 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700 text-xs text-slate-500 font-medium flex items-center gap-2">
+                  <div className="p-3 bg-slate-100 dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-slate-700 text-xs text-slate-500 font-medium flex items-center gap-2">
                     <AlertTriangle className="h-4 w-4 text-slate-400 shrink-0" />
                     <span>{t('imageAttachmentsDisabled')}</span>
                   </div>
                 ) : (
                   <div className="space-y-2.5 pt-1">
-                    <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
                       {t('askMito.attachReportOptional', 'Attach Diagnostic Image / Lab Report (Optional)')}
                     </label>
 
                     {/* Strict Policy & Guidelines Callout */}
-                    <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 rounded-2xl flex items-start gap-2.5 text-xs">
-                      <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                    <div className="px-3 py-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 rounded-xl flex items-start gap-2 text-xs">
+                      <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                       <div className="text-[11px] text-amber-900 dark:text-amber-200 leading-relaxed font-medium">
-                        <strong className="font-bold text-amber-950 dark:text-amber-100 block mb-0.5">
+                        <strong className="font-semibold text-amber-950 dark:text-amber-100 block mb-0.5">
                           {t('askMito.medicalImageNotice', 'Medical Image Guidelines & Compliance Notice:')}
                         </strong>
                         {t('askMito.medicalImageDesc', 'Only upload clear photos of lab reports, CGM glucose readings, food items, or relevant diagnostic charts.')}
-                        <span className="text-rose-600 dark:text-rose-400 font-extrabold block mt-1">
+                        <span className="text-rose-600 dark:text-rose-400 font-semibold block mt-1">
                           {t('askMito.strictlyNoExplicit', '🚫 Strictly NO nudity, explicit, offensive, or non-medical personal images. Violations result in immediate permanent account suspension.')}
                         </span>
                       </div>
@@ -941,10 +896,10 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
 
                     {patientImageUrl ? (
                       <div className="relative inline-block mt-2">
-                        <img 
+                        <img loading="lazy" decoding="async" 
                           src={patientImageUrl} 
                           alt="Uploaded preview" 
-                          className="h-28 w-auto object-cover rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm"
+                          className="h-24 w-auto object-cover rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"
                         />
                         <button
                           type="button"
@@ -956,7 +911,7 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
                         </button>
                       </div>
                     ) : (
-                      <label className="flex items-center justify-center gap-2 p-3.5 bg-slate-50 dark:bg-slate-800/80 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-blue-500 rounded-2xl cursor-pointer transition-colors text-xs font-bold text-slate-600 dark:text-slate-300">
+                      <label className="flex items-center justify-center gap-2 h-11 bg-slate-50 dark:bg-slate-800/80 border border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 rounded-xl cursor-pointer transition-colors text-xs font-medium text-slate-600 dark:text-slate-300">
                         {imageUploading ? (
                           <>
                             <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
@@ -980,18 +935,18 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
                   </div>
                 )}
 
-                <div className="pt-2 flex gap-3">
+                <div className="pt-1 flex gap-2.5">
                   <button
                     type="button"
                     onClick={() => setShowNewQuestionModal(false)}
-                    className="flex-1 py-3 text-xs font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-2xl hover:bg-slate-200 transition-colors cursor-pointer"
+                    className="flex-1 h-11 text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-xl hover:bg-slate-200 transition-colors cursor-pointer"
                   >
                     {t('common.cancel', 'Cancel')}
                   </button>
                   <button
                     type="submit"
                     disabled={submittingQuestion || !newSubject.trim() || !newQuestion.trim()}
-                    className="flex-1 py-3 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white rounded-2xl text-xs font-black shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50 transition-all cursor-pointer"
+                    className="flex-[1.4] h-11 bg-primary hover:bg-blue-700 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
                   >
                     {submittingQuestion ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -1058,7 +1013,7 @@ export const AskMitoDrawer: React.FC<AskMitoDrawerProps> = ({ isOpen, onClose })
 
                 {/* Image Content Container */}
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-2 sm:p-3 overflow-hidden shadow-2xl flex items-center justify-center max-h-[82vh] w-full">
-                  <img 
+                  <img loading="lazy" decoding="async" 
                     src={viewingImage} 
                     alt="Patient Diagnostic Full View" 
                     className="max-h-[76vh] max-w-full object-contain rounded-xl select-none"

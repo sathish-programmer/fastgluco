@@ -93,7 +93,7 @@ export const PartnerLabsScreen: React.FC<PartnerLabsScreenProps> = ({ testId, te
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex items-center gap-4">
                     <div className="h-12 w-12 rounded-xl bg-slate-100 overflow-hidden border border-slate-200 flex shrink-0 items-center justify-center">
-                      {lab.logo ? <img src={lab.logo} alt={lab.name} className="h-full w-full object-cover" /> : <Building2 className="h-6 w-6 text-slate-400" />}
+                      {lab.logo ? <img loading="lazy" decoding="async" src={lab.logo} alt={lab.name} className="h-full w-full object-cover" /> : <Building2 className="h-6 w-6 text-slate-400" />}
                     </div>
                     <div>
                       <h4 className="font-bold text-slate-800 text-lg flex items-center gap-2">

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { HeartHandshake, Calendar, Cloud, CheckCircle2, Loader2, History, X, Trash2, Check, Sparkles } from 'lucide-react';
+import { HeartHandshake, Calendar, Cloud, CheckCircle2, Loader2, History, X, Trash2, Check } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 /** Colour scale used everywhere a 0-100% score is shown */
@@ -375,7 +375,7 @@ export function ConditionSaveButton({
             </>
           ) : (
             <>
-              <Sparkles className="h-3.5 w-3.5" />
+              <Check className="h-3.5 w-3.5" />
               <span>{saveButtonText || t('common.saveEntry', "Save Today's Entry")}</span>
             </>
           )}

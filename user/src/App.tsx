@@ -36,25 +36,7 @@ const ScreenSuspenseFallback: React.FC = () => (
     <div className="h-40 bg-slate-100 dark:bg-slate-800 rounded-3xl w-full" />
   </div>
 );
-import {
-  Home,
-  FileText,
-  Utensils,
-  Activity,
-  UserCircle2,
-  Heart,
-  BookOpen,
-  Calendar,
-  Headphones,
-  Bot,
-  Sparkles,
-  Crown,
-  ShieldCheck,
-  WifiOff,
-  X,
-  ShoppingBag,
-  Stethoscope
-} from 'lucide-react';
+import { Home, FileText, Utensils, Activity, UserCircle2, Heart, BookOpen, Calendar, Headphones, Bot, Crown, ShieldCheck, WifiOff, X, ShoppingBag, Stethoscope, Clock } from 'lucide-react';
 import { AskMitoDrawer } from './components/AskMitoDrawer';
 import { GlobalAICoachPopup } from './components/GlobalAICoachPopup';
 import { NotificationBell } from './components/NotificationBell';
@@ -1023,7 +1005,7 @@ const MainAppContent: React.FC = () => {
       {trialEndingHours !== null && showTrialEndingAlert && (
         <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white text-[11.5px] font-bold px-3.5 py-2.5 flex items-center justify-between sticky top-0 z-50 shadow-md">
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="h-4 w-4 shrink-0 text-amber-200 animate-pulse" />
+            <Clock className="h-4 w-4 shrink-0 text-amber-200" />
             <span className="truncate">
               Your 48-Hour Free Trial ends in {trialEndingHours} hours! Upgrade now to keep unlimited access.
             </span>
@@ -1085,9 +1067,9 @@ const MainAppContent: React.FC = () => {
             setActiveTab('Profile');
           } else if (featureKey === 'signed_links') {
             setActiveTab('Reports');
-          } else if (featureKey === 'care_sync' || featureKey === 'auth_polish' || featureKey === 'nav_header' || featureKey === 'booking_ai' || featureKey === 'notch_alerts' || featureKey === 'stability_sec') {
+          } else if (featureKey === 'care_sync' || featureKey === 'auth_polish' || featureKey === 'nav_header' || featureKey === 'booking_ai' || featureKey === 'notch_alerts' || featureKey === 'stability_sec' || featureKey === 'ask_expert' || featureKey === 'smart_timeouts' || featureKey === 'domain_icons') {
             setActiveTab('Home');
-          } else if (featureKey === 'screens_refresh') {
+          } else if (featureKey === 'screens_refresh' || featureKey === 'faster_engine') {
             setActiveTab('Shop');
           } else if (featureKey === 'security_sync' || featureKey === 'profile_polish') {
             setActiveTab('Profile');

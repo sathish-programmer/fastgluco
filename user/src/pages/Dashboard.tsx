@@ -2301,17 +2301,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
         <div
           onClick={() => setShowChatbotModal(true)}
           className="group relative flex items-center gap-2 bg-white dark:bg-slate-900 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl shadow-[0_6px_20px_-6px_rgba(15,23,42,0.18)] border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600 transition-all cursor-pointer active:scale-95 animate-in fade-in slide-in-from-right-4 duration-300"
-          title="Too tired to log ? Let the robo do"
+          title={`${t('dashboard.tooTiredToLog', 'Too tired to log?')} ${t('dashboard.letRoboDo', 'Let the robo do it')}`}
         >
           <div className="h-7 w-7 rounded-lg bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center text-primary dark:text-blue-300 shrink-0">
             <Lightbulb className="h-4 w-4" />
           </div>
           <div className="flex flex-col text-left leading-tight">
             <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
-              Too tired to log ?
+              {t('dashboard.tooTiredToLog', 'Too tired to log?')}
             </span>
             <span className="text-[11px] sm:text-xs font-semibold text-primary dark:text-blue-300 whitespace-nowrap">
-              Let the robo do
+              {t('dashboard.letRoboDo', 'Let the robo do it')}
             </span>
           </div>
 
@@ -2323,7 +2323,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
         <button
           onClick={() => setShowChatbotModal(true)}
           className="relative bg-primary hover:bg-primary-dark text-white p-3 sm:p-3.5 rounded-full shadow-[0_10px_25px_-5px_rgba(37,99,235,0.45)] flex items-center justify-center border-2 border-white dark:border-slate-800 active:scale-95 transition-all cursor-pointer group shrink-0"
-          title="Too tired to log ? Let the robo do"
+          title={`${t('dashboard.tooTiredToLog', 'Too tired to log?')} ${t('dashboard.letRoboDo', 'Let the robo do it')}`}
           aria-label="Open AI Daily Check-in Assistant"
         >
           <Bot className="h-5 w-5 sm:h-6 sm:w-6 text-white group-hover:rotate-12 transition-transform duration-300" />

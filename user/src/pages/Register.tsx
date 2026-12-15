@@ -6,7 +6,7 @@ import {
   User, ChevronLeft, Mail, Check, 
   Calendar, Ruler, Scale, CheckCircle2, ShieldCheck, 
   ArrowRight, ChevronDown, Coffee, Footprints, HeartPulse, Zap,
-  Stethoscope, Dna, Hourglass, Droplet, Heart, Activity, Sparkles, Brain
+  Stethoscope, Dna, Hourglass, Droplet, Heart, Activity, CalendarHeart, Brain
 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { sanitizeRichHtml } from '../utils/sanitizeHtml';
@@ -45,7 +45,7 @@ const HEALTH_PATHWAYS: FocusPathway[] = [
   { value: 'DIABETES', titleKey: 'modes.diabetesTitle', defaultTitle: 'Diabetes & Glucose', desc: 'Insulin sensitivity, HbA1c optimization & glycemic stability', icon: Droplet },
   { value: 'CARDIAC', titleKey: 'modes.cardiacTitle', defaultTitle: 'Cardiac Health', desc: 'Arterial elasticity, circulation & cardiovascular resilience', icon: Heart },
   { value: 'HYPERTENSION', titleKey: 'modes.hypertensionTitle', defaultTitle: 'Hypertension (HTN)', desc: 'Vascular tone, stress modulation & BP stabilization', icon: Activity },
-  { value: 'PCOD', titleKey: 'modes.pcodTitle', defaultTitle: 'PCOD / PCOS Care', desc: 'Hormonal balance, ovarian wellness & metabolic rhythm', icon: Sparkles },
+  { value: 'PCOD', titleKey: 'modes.pcodTitle', defaultTitle: 'PCOD / PCOS Care', desc: 'Hormonal balance, ovarian wellness & metabolic rhythm', icon: CalendarHeart },
   { value: 'PARKINSON', titleKey: 'modes.parkinsonTitle', defaultTitle: "Parkinson's Care", desc: 'Neuroprotective nutrition, motor support & cognitive vitality', icon: Brain },
 ];
 
@@ -197,7 +197,7 @@ export const Register: React.FC<RegisterProps> = ({ onNavigateToLogin }) => {
               />
             ) : (
               <img 
-                src="/icon.png" 
+                src="/icon-256.webp" 
                 alt="Logo" 
                 className="w-full h-full object-contain rounded-xl" 
               />

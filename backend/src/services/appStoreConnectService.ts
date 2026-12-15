@@ -70,6 +70,7 @@ export class AppStoreConnectService {
       const cleanBundleId = bundleId || 'com.mitoreboot.app';
 
       const response = await fetch(`${this.BASE_URL}/apps?filter[bundleId]=${cleanBundleId}`, {
+        signal: AbortSignal.timeout(20000),
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -156,6 +157,7 @@ export class AppStoreConnectService {
 
       // 1. Fetch App details to get App ID if missing
       const appRes = await fetch(`${this.BASE_URL}/apps?filter[bundleId]=${bundleId}`, {
+        signal: AbortSignal.timeout(20000),
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
@@ -171,6 +173,7 @@ export class AppStoreConnectService {
       if (appId) {
         try {
           const reportRes = await fetch(`${this.BASE_URL}/apps/${appId}/analyticsReportRequests`, {
+            signal: AbortSignal.timeout(20000),
             headers: { 'Authorization': `Bearer ${token}` }
           });
 
@@ -189,6 +192,7 @@ export class AppStoreConnectService {
         // 3. Fetch Diagnostic Signatures (Crashes) if available
         try {
           const diagRes = await fetch(`${this.BASE_URL}/diagnosticSignatures?filter[diagnosticType]=CRASHES`, {
+            signal: AbortSignal.timeout(20000),
             headers: { 'Authorization': `Bearer ${token}` }
           });
 

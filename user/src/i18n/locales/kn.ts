@@ -4330,4 +4330,21 @@ export const kn = {
   "whatsNew.notchAlerts.desc": "ನಾಚ್/ಡೈನಾಮಿಕ್ ಐಲ್ಯಾಂಡ್ ಕೆಳಗೆ ಸ್ಪಷ್ಟ ಟೋಸ್ಟ್ ಕಾರ್ಡ್‌ಗಳು, ಜ್ಞಾಪನೆ ಬ್ಯಾನರ್‌ಗಳು ಮತ್ತು ಆಧುನಿಕ ಪುಲ್-ಟು-ರಿಫ್ರೆಶ್ ಸೂಚಕ.",
   "whatsNew.stabilitySec.title": "iOS ಸೀನ್ ಲೈಫ್‌ಸೈಕಲ್, AI ಧ್ವನಿ ಮತ್ತು ಭದ್ರತೆ",
   "whatsNew.stabilitySec.desc": "ಹೊಸ iOS ಹೊಂದಾಣಿಕೆಗಾಗಿ UIScene ಬೆಂಬಲ, ವಿಫಲ ಪಾವತಿಗಳಿಗೆ ತಕ್ಷಣದ ಸ್ಲಾಟ್ ಬಿಡುಗಡೆ, ನಿರಂತರ AI ಧ್ವನಿ ಮತ್ತು ಭದ್ರತಾ ಸುಧಾರಣೆಗಳು.",
+  "askMito.title": "ತಜ್ಞರನ್ನು ಕೇಳಿ",
+  "askMito.heroTitle": "ವೈದ್ಯರ ಸಮಾಲೋಚನೆ",
+  "askMito.heroDesc": "ತಜ್ಞರು ನಿಮ್ಮ ವರದಿಗಳು, CGM ಡೇಟಾ ಮತ್ತು ಲಕ್ಷಣಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತಾರೆ",
+  "askMito.reply48h": "48 ಗಂಟೆಗಳಲ್ಲಿ ಉತ್ತರ",
+  "askMito.perQuery": "ಪ್ರತಿ ಪ್ರಶ್ನೆಗೆ ₹{{fee}}",
+  "askMito.includedWithPlan": "ನಿಮ್ಮ ಯೋಜನೆಯಲ್ಲಿ ಸೇರಿದೆ",
+  "askMito.yourConsultations": "ನಿಮ್ಮ ಸಮಾಲೋಚನೆಗಳು",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.6) ---
+  "whatsNew.askExpert.title": "ತಜ್ಞ ವೈದ್ಯರ ಸಮಾಲೋಚನೆ",
+  "whatsNew.askExpert.desc": "ನಿಮ್ಮ ವರದಿಗಳು, CGM ಡೇಟಾ ಮತ್ತು ಲಕ್ಷಣಗಳನ್ನು ಹಂಚಿಕೊಂಡು 48 ಗಂಟೆಗಳಲ್ಲಿ ವೈದ್ಯರ ಉತ್ತರ ಪಡೆಯುವ ಹೊಸ ವಿನ್ಯಾಸ.",
+  "whatsNew.fasterEngine.title": "ವೇಗವಾದ ಲೋಡಿಂಗ್ ಮತ್ತು Brotli ಕಂಪ್ರೆಷನ್",
+  "whatsNew.fasterEngine.desc": "Brotli ಕಂಪ್ರೆಷನ್ ಮೂಲಕ ಕಡಿಮೆ ಡೇಟಾ, WebP ಚಿತ್ರಗಳು ಮತ್ತು ಸುಗಮ ಸ್ಕ್ರೋಲಿಂಗ್‌ಗಾಗಿ ಲೇಜಿ ಇಮೇಜ್ ಲೋಡಿಂಗ್.",
+  "whatsNew.smartTimeouts.title": "ನಿಖರ AQI, ಸ್ಥಳ ಮತ್ತು AI ವಿಶ್ವಾಸಾರ್ಹತೆ",
+  "whatsNew.smartTimeouts.desc": "ಗಾಳಿಯ ಗುಣಮಟ್ಟ, ಸ್ಥಳ ಮತ್ತು AI ಸ್ಕ್ಯಾನ್‌ಗಳಿಗೆ ಟೈಮ್‌ಔಟ್ ರಕ್ಷಣೆ ಹಾಗೂ ವೇಗವಾದ ಶಾಪ್ ಆರಂಭ.",
+  "whatsNew.domainIcons.title": "ಸ್ಪಷ್ಟ ವಿನ್ಯಾಸ ಮತ್ತು ಸುಧಾರಿತ ಐಕಾನ್‌ಗಳು",
+  "whatsNew.domainIcons.desc": "ದೈನಂದಿನ ಚೆಕ್-ಇನ್, ಟೈಮರ್, ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ಆರೋಗ್ಯ ವಿಭಾಗಗಳಲ್ಲಿ ಸ್ಪಷ್ಟವಾದ ಹೊಸ ಐಕಾನ್‌ಗಳು.",
 } as const;

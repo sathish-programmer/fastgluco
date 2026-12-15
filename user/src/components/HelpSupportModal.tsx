@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Star, MessageSquare, Heart, Code2, Headphones, Send, Mail, Edit3, Trash2, Sparkles } from 'lucide-react';
+import { X, Star, MessageSquare, Heart, Code2, Headphones, Send, Mail, Edit3, Trash2, Cpu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -467,7 +467,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ isOpen, onCl
 
                 <div className="pt-3 border-t border-blue-200/60 dark:border-blue-900/40 flex items-center justify-between">
                   <span className="text-[11px] font-black text-slate-900 dark:text-slate-100 flex items-center gap-1">
-                    <Sparkles className="h-3.5 w-3.5 text-blue-500" /> {t('engineeringAITeam', 'Engineering & AI Team')}
+                    <Cpu className="h-3.5 w-3.5 text-blue-500" /> {t('engineeringAITeam', 'Engineering & AI Team')}
                   </span>
                   <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400">{t('craftedForWellness', 'Crafted for Wellness')}</span>
                 </div>

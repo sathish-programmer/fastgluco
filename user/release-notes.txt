@@ -1,12 +1,12 @@
 <en-US>
-• Profile Badge & PIN Save: Avatar completion % badge listing missing fields plus reliable address PIN code saving.
-• Notch-Safe Alerts & Refresh: Solid toast & reminder cards below the status bar and a modern pull-to-refresh indicator.
-• Refreshed Screens & Header: Updated Shop, Subscription, Profile, Reports & Booking UI with a slimmer header & reliable back nav.
-• Bookings, AI Voice & Security: Instant slot release on failed payments, continuous AI voice & security fixes.
+• Redesigned Ask an Expert: Cleaner doctor consultation flow where specialists review your reports, CGM data & symptoms with 48h replies.
+• Faster Load & Compression: Brotli API compression, WebP media & lazy image loading for snappier screens and lower data usage.
+• Timeout & Shop Polish: Timeout guards for AQI, geolocation & AI calls plus faster Shop startup with zero duplicate fetches.
+• Clearer Icons: Purpose-built icons across check-ins, timers, alerts & health modules.
 </en-US>
 <en-IN>
-• Profile Badge & PIN Save: Avatar completion % badge listing missing fields plus reliable address PIN code saving.
-• Notch-Safe Alerts & Refresh: Solid toast & reminder cards below the status bar and a modern pull-to-refresh indicator.
-• Refreshed Screens & Header: Updated Shop, Subscription, Profile, Reports & Booking UI with a slimmer header & reliable back nav.
-• Bookings, AI Voice & Security: Instant slot release on failed payments, continuous AI voice & security fixes.
+• Redesigned Ask an Expert: Cleaner doctor consultation flow where specialists review your reports, CGM data & symptoms with 48h replies.
+• Faster Load & Compression: Brotli API compression, WebP media & lazy image loading for snappier screens and lower data usage.
+• Timeout & Shop Polish: Timeout guards for AQI, geolocation & AI calls plus faster Shop startup with zero duplicate fetches.
+• Clearer Icons: Purpose-built icons across check-ins, timers, alerts & health modules.
 </en-IN>

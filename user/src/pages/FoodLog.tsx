@@ -1624,7 +1624,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                 >
                     {log.imageUrl ? (
                       <div className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={log.imageUrl.startsWith('http') ? log.imageUrl : `${apiUrl.replace(/\/api\/?$/, '')}${log.imageUrl}`}
                           alt={log.name}
                           className="w-full h-full object-cover"
@@ -1741,7 +1741,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                 {editingLog.imageUrl && (
                   <div className="relative w-full rounded-xl overflow-hidden border border-slate-200/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
                     <div className="relative w-full flex items-center justify-center p-2 min-h-[160px] max-h-[280px]">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={editingLog.imageUrl.startsWith('http') ? editingLog.imageUrl : `${apiUrl.replace(/\/api\/?$/, '')}${editingLog.imageUrl}`}
                         alt={editingLog.name}
                         className="max-h-[260px] w-auto max-w-full rounded-lg object-contain"
@@ -2115,7 +2115,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                 /* PREVIEW & SCANNING INTERFACE */
                 <div className="space-y-4">
                   <div className="relative rounded-xl overflow-hidden border border-slate-200/70 dark:border-slate-700 w-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center min-h-[180px] max-h-[300px]">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={scanPreviewUrl}
                       alt="Preview"
                       className="relative z-10 w-auto max-w-full max-h-[300px] object-contain block"

@@ -1,16 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { 
-  Sparkles, 
-  ArrowRight, 
-  Wind, 
-  FileText, 
-  Calendar, 
-  Activity, 
-  ShieldCheck, 
-  Heart,
-  Dna
-} from 'lucide-react';
+import { ArrowRight, Wind, FileText, Calendar, Activity, ShieldCheck, Heart, Dna, Target } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export interface FocusAction {
@@ -235,7 +225,7 @@ export const TodaysFocusCard: React.FC<TodaysFocusCardProps> = ({
     >
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center space-x-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-indigo-500 animate-pulse" />
+          <Target className="h-3.5 w-3.5 text-indigo-500" />
           <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
             {t('dashboard.todaysFocus', 'Today’s Focus')}
           </span>

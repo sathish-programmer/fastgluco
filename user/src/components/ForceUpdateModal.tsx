@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Sparkles, AlertTriangle, ShieldCheck, RefreshCw } from 'lucide-react';
+import { ArrowRight, AlertTriangle, ShieldCheck, RefreshCw, Download } from 'lucide-react';
 import { Browser } from '@capacitor/browser';
 
 export interface ForceUpdateModalProps {
@@ -68,7 +68,7 @@ export const ForceUpdateModal: React.FC<ForceUpdateModalProps> = ({
           <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-blue-500/15 to-purple-500/10 border border-indigo-200/50 dark:border-indigo-800/50 flex items-center justify-center mb-4 text-primary relative">
             <RefreshCw className={`w-8 h-8 text-primary ${isMandatory ? 'animate-spin' : ''}`} style={{ animationDuration: '6s' }} />
             <div className="absolute -top-1 -right-1 bg-amber-400 text-slate-950 p-1 rounded-full shadow-xs">
-              <Sparkles className="w-3 h-3" />
+              <Download className="w-3 h-3" />
             </div>
           </div>
 

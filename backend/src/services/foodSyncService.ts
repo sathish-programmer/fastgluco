@@ -13,7 +13,7 @@ export class FoodSyncService {
     // 1. Import Indian Food Composition Tables (IFCT)
     try {
       console.log('[FoodSync] Fetching IFCT 2017 dataset...');
-      const response = await fetch('https://cdn.jsdelivr.net/npm/@ifct2017/compositions/index.csv');
+      const response = await fetch('https://cdn.jsdelivr.net/npm/@ifct2017/compositions/index.csv', { signal: AbortSignal.timeout(60000) });
       if (response.ok) {
         const csvText = await response.text();
         const records = parse(csvText, {
@@ -80,7 +80,7 @@ export class FoodSyncService {
     // 2. Import USDA FoodData Central (Foundation/SR Legacy)
     try {
       console.log('[FoodSync] Fetching USDA dataset...');
-      const response = await fetch('https://api.nal.usda.gov/fdc/v1/foods/list?api_key=DEMO_KEY&dataType=Foundation,SR%20Legacy&pageSize=50');
+      const response = await fetch('https://api.nal.usda.gov/fdc/v1/foods/list?api_key=DEMO_KEY&dataType=Foundation,SR%20Legacy&pageSize=50', { signal: AbortSignal.timeout(60000) });
       if (response.ok) {
         const foods = await response.json() as any[];
         let usdaCount = 0;
@@ -152,7 +152,7 @@ export class FoodSyncService {
     // 3. Import OpenFoodFacts (Packaged Foods)
     try {
       console.log('[FoodSync] Fetching OpenFoodFacts dataset...');
-      const response = await fetch('https://world.openfoodfacts.org/api/v2/search?categories_tags=en:meals&fields=product_name,nutriments,countries&page_size=50');
+      const response = await fetch('https://world.openfoodfacts.org/api/v2/search?categories_tags=en:meals&fields=product_name,nutriments,countries&page_size=50', { signal: AbortSignal.timeout(60000) });
       if (response.ok) {
         const resJson = await response.json() as any;
         const products = resJson.products || [];

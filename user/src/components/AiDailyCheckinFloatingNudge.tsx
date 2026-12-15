@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, X, ArrowRight, CheckCircle2, Mic, Bell, Clock, Check } from 'lucide-react';
+import { X, ArrowRight, CheckCircle2, Mic, Bell, Clock, Check, Bot } from 'lucide-react';
 import { scheduleDailyCheckinReminder, triggerTestNotification } from '../utils/notificationScheduler';
 import { RoboAvatar } from './RoboAvatar';
 import { useLanguage } from '../context/LanguageContext';
@@ -176,7 +176,7 @@ export const AiDailyCheckinFloatingNudge: React.FC<AiDailyCheckinFloatingNudgePr
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1">
                     <span className={`text-[8.5px] sm:text-[9px] font-black uppercase tracking-wider ${isAllDone ? 'text-emerald-700 dark:text-emerald-400' : 'text-blue-700 dark:text-blue-400'} flex items-center gap-1 leading-none`}>
-                      <Sparkles className="h-2 w-2 sm:h-2.5 sm:w-2.5 fill-current shrink-0" />
+                      <Bot className="h-2 w-2 sm:h-2.5 sm:w-2.5 shrink-0" />
                       <span>{isAllDone ? t('nudge.checkinDone', 'Check-in Done') : t('nudge.dailyAiCheckin', 'Daily AI Check-in')}</span>
                     </span>
                     {!isAllDone && (

@@ -1,18 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  ArrowLeft, 
-  Utensils, 
-  Salad, 
-  Drumstick, 
-  Wheat, 
-  Check, 
-  AlertTriangle, 
-  Sparkles, 
-  ChevronRight, 
-  ShieldCheck, 
-  Trash2,
-  Info
-} from 'lucide-react';
+import { ArrowLeft, Utensils, Salad, Drumstick, Wheat, Check, AlertTriangle, ChevronRight, ShieldCheck, Trash2, Info } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { HabitsService, type HabitLog } from '../../services/habitsService';
@@ -178,7 +165,7 @@ export const DietLogScreen: React.FC<DietLogScreenProps> = ({
         <div className="relative my-3 flex justify-center">
           <div className="relative rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-xs w-full max-w-sm flex items-center justify-center bg-white dark:bg-slate-900">
             <img 
-              src="/assets/balanced-diet-plate.jpg" 
+              src="/assets/balanced-diet-plate.webp" loading="lazy" decoding="async"
               alt="Balanced Diet Plate: 50% Vegetables, 25% Protein, 25% Carbs"
               className="w-full h-auto max-h-72 object-contain rounded-2xl transition-transform duration-300"
               onError={(e) => {
@@ -409,7 +396,7 @@ export const DietLogScreen: React.FC<DietLogScreenProps> = ({
             </>
           ) : (
             <>
-              <Sparkles className="h-4 w-4" />
+              <Check className="h-4 w-4" />
               <span>{t('diet.saveDietScore', "Save Today's Diet Score")}</span>
             </>
           )}

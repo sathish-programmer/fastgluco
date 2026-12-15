@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Heart, Activity, Sparkles, Plus, History, ChevronRight, X } from 'lucide-react';
+import { Heart, Activity, Plus, History, ChevronRight, X, Gauge } from 'lucide-react';
 import { Card, SectionTitle, YesNoToggle, ModeTabs, StressTracker, TalkToDoctorCard, ConditionSaveButton, ConditionHistoryModal } from './shared/ConditionUI';
 import { triggerHealthInsightNotification } from '../utils/notificationScheduler';
 import { useLanguage } from '../context/LanguageContext';
@@ -311,7 +311,7 @@ export const HypertensionModule: React.FC = () => {
       {/* Module Title Banner */}
       <div className="bg-gradient-to-r from-rose-600 via-pink-600 to-red-600 rounded-3xl p-6 text-white shadow-xl">
         <div className="flex items-center gap-2 mb-1.5">
-          <Sparkles className="h-5 w-5 text-amber-200" />
+          <Gauge className="h-5 w-5 text-amber-200" />
           <span className="text-xs font-black uppercase tracking-widest text-rose-100">{t('protocols.hypertensionProtocol')}</span>
         </div>
         <h1 className="text-xl font-black tracking-tight text-white">{t('protocols.hypertensionProtocol')}</h1>

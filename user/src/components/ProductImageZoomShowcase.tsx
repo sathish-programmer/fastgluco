@@ -149,7 +149,7 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
       >
         {/* Render Product Image with Fluid Smooth Hover Zoom */}
         {resolvedUrl && !imageError ? (
-          <img
+          <img loading="lazy" decoding="async"
             src={resolvedUrl}
             alt={productName}
             referrerPolicy="no-referrer"
@@ -236,7 +236,7 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
                 title={t('shopUi.viewImageN', 'View image {{n}}').replace('{{n}}', String(idx + 1))}
               >
                 {thumbUrl ? (
-                  <img src={thumbUrl} alt="" className="h-full w-full object-contain" />
+                  <img loading="lazy" decoding="async" src={thumbUrl} alt="" className="h-full w-full object-contain" />
                 ) : (
                   <span className="text-sm flex items-center justify-center h-full">📦</span>
                 )}
@@ -337,7 +337,7 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
             onMouseUp={handleMouseUp}
             onWheel={handleWheel}
           >
-            <img
+            <img loading="lazy" decoding="async"
               src={resolvedUrl}
               alt={productName}
               draggable={false}
@@ -379,7 +379,7 @@ export const ProductImageZoomShowcase: React.FC<ProductImageZoomShowcaseProps> =
                     }`}
                   >
                     {thumbUrl ? (
-                      <img src={thumbUrl} alt="" className="h-full w-full object-contain" />
+                      <img loading="lazy" decoding="async" src={thumbUrl} alt="" className="h-full w-full object-contain" />
                     ) : (
                       <span className="text-xs flex items-center justify-center h-full">📦</span>
                     )}

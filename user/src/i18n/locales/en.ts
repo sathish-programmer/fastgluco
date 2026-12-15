@@ -4317,4 +4317,21 @@ export const en = {
   "whatsNew.notchAlerts.desc": "Solid toast cards and reminder banners placed cleanly below the notch/Dynamic Island, plus an upgraded pull-to-refresh indicator.",
   "whatsNew.stabilitySec.title": "iOS Scene Lifecycle, AI Voice & Security",
   "whatsNew.stabilitySec.desc": "Adopted iOS UIScene lifecycle for latest iOS compatibility, instant slot release on failed payments, continuous AI voice, and security fixes.",
+  "askMito.title": "Ask an expert",
+  "askMito.heroTitle": "Doctor consultation",
+  "askMito.heroDesc": "Specialists review your reports, CGM data and symptoms",
+  "askMito.reply48h": "Reply in 48h",
+  "askMito.perQuery": "₹{{fee}} per query",
+  "askMito.includedWithPlan": "Included with your plan",
+  "askMito.yourConsultations": "Your consultations",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.6) ---
+  "whatsNew.askExpert.title": "Ask an Expert Doctor Consultation",
+  "whatsNew.askExpert.desc": "Redesigned specialist consultation drawer to share reports, CGM data, and symptoms with 48-hour clinical replies.",
+  "whatsNew.fasterEngine.title": "Faster Loading & Brotli Compression",
+  "whatsNew.fasterEngine.desc": "Smaller API payloads with Brotli compression, optimized WebP assets, and lazy image loading for smoother scrolling.",
+  "whatsNew.smartTimeouts.title": "Smarter AQI, Location & AI Reliability",
+  "whatsNew.smartTimeouts.desc": "Timeout protection across air quality, geocoding, and AI scans, plus faster Shop startup without duplicate requests.",
+  "whatsNew.domainIcons.title": "Cleaner Design & Refined Icons",
+  "whatsNew.domainIcons.desc": "Purpose-built icons across daily check-ins, timers, trial alerts, and condition modules for clearer visual guidance.",
 } as const;

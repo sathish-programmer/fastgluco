@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, Sparkles, HeartHandshake, Calendar, RefreshCw, Moon, PhoneCall, Zap, Volume2, VolumeX } from 'lucide-react';
+import { X, Send, HeartHandshake, Calendar, RefreshCw, Moon, PhoneCall, Zap, Volume2, VolumeX, Leaf, MessageCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { HabitsService } from '../services/habitsService';
@@ -690,7 +690,7 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
               {msg.isLifestyleCard && msg.lifestyleData && (
                 <div className="bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-2xl p-4 space-y-3 text-emerald-900 dark:text-emerald-200 mt-2">
                   <div className="flex items-center gap-2 font-black text-xs text-emerald-800 dark:text-emerald-300">
-                    <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <Leaf className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>{msg.lifestyleData.title}</span>
                   </div>
                   
@@ -986,9 +986,9 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
             <span className="text-[11px]">{t('mia.shortcuts', 'Shortcuts')}</span>
           </button>
 
-          {/* Text Input with Left Sparkles Icon */}
+          {/* Text Input with Left Chat Icon */}
           <div className="relative flex-1 flex items-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus-within:border-indigo-500 dark:focus-within:border-indigo-500 rounded-2xl transition-colors min-w-0">
-            <Sparkles className={`h-4 w-4 ml-3 shrink-0 ${mode === 'stress' ? 'text-rose-500' : 'text-blue-500'}`} />
+            <MessageCircle className={`h-4 w-4 ml-3 shrink-0 ${mode === 'stress' ? 'text-rose-500' : 'text-blue-500'}`} />
             <input
               type="text"
               placeholder={mode === 'stress' ? t('mia.shareWithMia', "Share what's on your mind with Mia...") : t('mia.describeSleepDifficulty', "Describe your sleep difficulty with Mia...")}

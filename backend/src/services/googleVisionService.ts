@@ -339,7 +339,8 @@ export class GoogleVisionService {
               { type: 'WEB_DETECTION', maxResults: 15 }
             ]
           }]
-        }
+        },
+        { timeout: 20000 }
       );
 
       const responseItem = response.data?.responses?.[0];

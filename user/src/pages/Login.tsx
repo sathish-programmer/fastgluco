@@ -835,7 +835,7 @@ export const Login: React.FC<LoginProps> = ({ resetToken: _resetToken, onClearRe
               />
             ) : (
               <img
-                src="/icon.png"
+                src="/icon-256.webp"
                 alt={t('logoAlt')}
                 className="w-full h-full object-contain rounded-xl"
               />

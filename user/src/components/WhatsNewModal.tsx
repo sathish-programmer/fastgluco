@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, X, ChevronRight, Check, Languages, ShieldCheck, CheckCircle2, Zap, LayoutGrid } from 'lucide-react';
+import { X, ChevronRight, Check, Languages, ShieldCheck, Zap, LayoutGrid, Megaphone, Stethoscope } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { SupportedLanguage } from '../i18n/types';
 
-export const CURRENT_APP_VERSION = 'v6.4.5';
+export const CURRENT_APP_VERSION = 'v6.4.6';
 
 interface WhatsNewModalProps {
   isOpen?: boolean;
@@ -50,43 +50,43 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
   if (suppress) return null;
   if (!isOpen && !shouldShow) return null;
 
-  // v6.4.5 Release Features
+  // v6.4.6 Release Features
   const features = [
     {
-      key: 'profile_polish',
-      badge: 'PROFILE',
+      key: 'ask_expert',
+      badge: 'CONSULTATION',
       badgeColor: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-      title: t('whatsNew.profilePolish.title', 'Profile Completion Badge & PIN Save'),
-      description: t('whatsNew.profilePolish.desc', 'Track profile completeness right on your avatar, see missing fields at a glance, and save your address PIN code reliably.'),
-      icon: <CheckCircle2 className="h-5 w-5 text-emerald-500" />,
+      title: t('whatsNew.askExpert.title', 'Ask an Expert Doctor Consultation'),
+      description: t('whatsNew.askExpert.desc', 'Redesigned specialist consultation drawer to share reports, CGM data, and symptoms with 48-hour clinical replies.'),
+      icon: <Stethoscope className="h-5 w-5 text-emerald-500" />,
       bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
     },
     {
-      key: 'notch_alerts',
-      badge: 'POLISH',
+      key: 'faster_engine',
+      badge: 'PERFORMANCE',
       badgeColor: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30',
-      title: t('whatsNew.notchAlerts.title', 'Notch-Safe Alerts & Modern Refresh'),
-      description: t('whatsNew.notchAlerts.desc', 'Solid toast cards and reminder banners placed cleanly below the notch/Dynamic Island, plus an upgraded pull-to-refresh indicator.'),
+      title: t('whatsNew.fasterEngine.title', 'Faster Loading & Brotli Compression'),
+      description: t('whatsNew.fasterEngine.desc', 'Smaller API payloads with Brotli compression, optimized WebP assets, and lazy image loading for smoother scrolling.'),
       icon: <Zap className="h-5 w-5 text-blue-500" />,
       bg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
     },
     {
-      key: 'screens_refresh',
-      badge: 'REDESIGNED',
-      badgeColor: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30',
-      title: t('whatsNew.screensRefresh.title', 'Refreshed Shop, Profile, Reports & Booking'),
-      description: t('whatsNew.screensRefresh.desc', 'Compact, modern layouts across Subscription, Shop, Learn, Reports, Analysis, Food Log, and Doctor Booking with clear coupon breakdowns.'),
-      icon: <LayoutGrid className="h-5 w-5 text-purple-500" />,
-      bg: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
-    },
-    {
-      key: 'stability_sec',
+      key: 'smart_timeouts',
       badge: 'RELIABILITY',
       badgeColor: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
-      title: t('whatsNew.stabilitySec.title', 'iOS Scene Lifecycle, AI Voice & Security'),
-      description: t('whatsNew.stabilitySec.desc', 'Adopted iOS UIScene lifecycle for latest iOS compatibility, instant slot release on failed payments, continuous AI voice, and security fixes.'),
+      title: t('whatsNew.smartTimeouts.title', 'Smarter AQI, Location & AI Reliability'),
+      description: t('whatsNew.smartTimeouts.desc', 'Timeout protection across air quality, geocoding, and AI scans, plus faster Shop startup without duplicate requests.'),
       icon: <ShieldCheck className="h-5 w-5 text-indigo-500" />,
       bg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
+    },
+    {
+      key: 'domain_icons',
+      badge: 'DESIGN',
+      badgeColor: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30',
+      title: t('whatsNew.domainIcons.title', 'Cleaner Design & Refined Icons'),
+      description: t('whatsNew.domainIcons.desc', 'Purpose-built icons across daily check-ins, timers, trial alerts, and condition modules for clearer visual guidance.'),
+      icon: <LayoutGrid className="h-5 w-5 text-purple-500" />,
+      bg: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
     }
   ];
 
@@ -104,7 +104,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
           <div className="p-4 sm:p-5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white flex items-center justify-between shadow-xs shrink-0">
             <div className="flex items-center space-x-3 min-w-0">
               <div className="p-2 bg-white/20 rounded-lg backdrop-blur-md shrink-0">
-                <Sparkles className="h-4.5 w-4.5 text-amber-300" />
+                <Megaphone className="h-4.5 w-4.5 text-amber-300" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">

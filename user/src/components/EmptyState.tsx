@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight, Inbox } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface EmptyStateProps {
@@ -29,7 +29,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       className="w-full p-8 rounded-3xl bg-slate-50/80 dark:bg-slate-950/60 border border-dashed border-slate-200 dark:border-slate-800 text-center flex flex-col items-center justify-center my-4"
     >
       <div className="p-4 bg-primary/10 rounded-3xl text-primary mb-3 shadow-xs">
-        {icon || <Sparkles className="h-8 w-8" />}
+        {icon || <Inbox className="h-8 w-8" />}
       </div>
       <h4 className="text-base font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
         {displayTitle}

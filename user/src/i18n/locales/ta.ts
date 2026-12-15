@@ -4331,4 +4331,21 @@ export const ta = {
   "whatsNew.notchAlerts.desc": "நாட்ச்/டைனமிக் ஐலண்டிற்குக் கீழே தெளிவான அறிவிப்பு அட்டைகள் மற்றும் மேம்படுத்தப்பட்ட கீழிழுத்துப் புதுப்பிக்கும் காட்டி.",
   "whatsNew.stabilitySec.title": "iOS சீன் வாழ்க்கைச் சுழற்சி, AI குரல் & பாதுகாப்பு",
   "whatsNew.stabilitySec.desc": "புதிய iOS பதிப்புக்கான UIScene ஆதரவு, தோல்வியுற்ற கட்டணங்களில் உடனடி நேர விடுவிப்பு, தடையற்ற AI குரல் மற்றும் பாதுகாப்புத் திருத்தங்கள்.",
+  "askMito.title": "நிபுணரிடம் கேளுங்கள்",
+  "askMito.heroTitle": "மருத்துவர் ஆலோசனை",
+  "askMito.heroDesc": "உங்கள் அறிக்கைகள், CGM தரவு மற்றும் அறிகுறிகளை நிபுணர்கள் பரிசீலிப்பார்கள்",
+  "askMito.reply48h": "48 மணி நேரத்தில் பதில்",
+  "askMito.perQuery": "ஒரு கேள்விக்கு ₹{{fee}}",
+  "askMito.includedWithPlan": "உங்கள் திட்டத்தில் சேர்க்கப்பட்டுள்ளது",
+  "askMito.yourConsultations": "உங்கள் ஆலோசனைகள்",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.6) ---
+  "whatsNew.askExpert.title": "நிபுணர் மருத்துவர் ஆலோசனை",
+  "whatsNew.askExpert.desc": "உங்கள் அறிக்கைகள், CGM தரவு மற்றும் அறிகுறிகளைப் பகிர்ந்து 48 மணி நேரத்தில் மருத்துவப் பதில் பெறும் புதிய வடிவமைப்பு.",
+  "whatsNew.fasterEngine.title": "வேகமான இயக்கம் & Brotli சுருக்கம்",
+  "whatsNew.fasterEngine.desc": "Brotli தரவு சுருக்கம், WebP படங்கள் மற்றும் மென்மையான சுழற்சிக்கான தாமதப் பட ஏற்றம்.",
+  "whatsNew.smartTimeouts.title": "நம்பகமான AQI, இருப்பிடம் & AI இயக்கம்",
+  "whatsNew.smartTimeouts.desc": "காற்றின் தரம், இருப்பிடம் மற்றும் AI ஸ்கேன்களுக்கான நேரப் பாதுகாப்பு மற்றும் விரைவான கடை திறப்பு.",
+  "whatsNew.domainIcons.title": "தெளிவான வடிவமைப்பு & புதிய ஐகான்கள்",
+  "whatsNew.domainIcons.desc": "தினசரி செக்-இன், டைமர்கள், எச்சரிக்கைகள் மற்றும் உடல்நலப் பிரிவுகளில் தெளிவான புதிய ஐகான்கள்.",
 } as const;

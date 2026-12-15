@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X, ExternalLink, Sparkles, AlertCircle, Heart } from 'lucide-react';
+import { X, ExternalLink, AlertCircle, Heart, Stethoscope } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface EducationalVideoModalProps {
@@ -146,7 +146,7 @@ export const EducationalVideoModal: React.FC<EducationalVideoModalProps> = ({
           {/* Clinical Advice Box */}
           <div className="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-150 dark:border-rose-900/30 rounded-2xl p-4">
             <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+              <Stethoscope className="w-4 h-4 text-rose-600 dark:text-rose-400" />
               <h4 className="text-xs font-bold uppercase tracking-wider text-rose-900 dark:text-rose-200">
                 {t('video.guidelinesTitle', 'Clinical Self-Exam Guidelines')}
               </h4>

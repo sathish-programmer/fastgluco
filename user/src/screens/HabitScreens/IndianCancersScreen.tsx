@@ -270,7 +270,7 @@ export const IndianCancersScreen: React.FC<IndianCancersScreenProps> = ({ onBack
                   >
                     <div className="relative w-16 h-12 rounded-lg bg-slate-200 dark:bg-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
                       {resolveThumbnail(video.thumbnailUrl || '', video.videoUrl) && !imageErrors[video._id] ? (
-                        <img 
+                        <img loading="lazy" decoding="async" 
                           src={resolveThumbnail(video.thumbnailUrl || '', video.videoUrl)} 
                           alt="" 
                           className="w-full h-full object-cover" 

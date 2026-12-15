@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Activity, Sparkles, AlertTriangle, Check, Calendar, Plus, History, ChevronRight, X, FileText } from 'lucide-react';
+import { Activity, AlertTriangle, Check, Calendar, Plus, History, ChevronRight, X, FileText, Droplet } from 'lucide-react';
 import { Card, SectionTitle, YesNoToggle, ModeTabs, StressTracker, TalkToDoctorCard, ConditionSaveButton, ConditionHistoryModal } from './shared/ConditionUI';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -314,7 +314,7 @@ export const DiabetesModule: React.FC = () => {
       {/* Module Title Banner */}
       <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 rounded-3xl p-6 text-white shadow-xl">
         <div className="flex items-center gap-2 mb-1.5">
-          <Sparkles className="h-5 w-5 text-amber-300" />
+          <Droplet className="h-5 w-5 text-amber-300" />
           <span className="text-xs font-black uppercase tracking-widest text-emerald-100">{t('protocols.glycemicInsulinControl')}</span>
         </div>
         <h1 className="text-xl font-black tracking-tight text-white">{t('protocols.diabetesProtocol')}</h1>

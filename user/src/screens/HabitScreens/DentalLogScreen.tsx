@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, Stethoscope, Camera, Calendar, History, Info, Sparkles, AlertCircle, Eye, Trash2, Edit2, Check, ExternalLink, ShoppingBag, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Stethoscope, Camera, Calendar, History, Info, AlertCircle, Eye, Trash2, Edit2, Check, ExternalLink, ShoppingBag, ChevronRight, CigaretteOff } from 'lucide-react';
 import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from 'recharts';
 import { ConsultationBanner } from '../../components/ConsultationBanner';
@@ -664,7 +664,7 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
               <div ref={trackerRef} className="mt-6 border-t border-slate-100 pt-6">
                 <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-teal-600 animate-pulse" />
+                    <CigaretteOff className="h-5 w-5 text-teal-600" />
                     <h3 className="text-base font-bold text-slate-800 animate-fade-in">{t('dental.tobaccoStainTracker', 'Tobacco Stain Tracker')}</h3>
                   </div>
                   <span className="text-[9px] font-bold text-teal-600 bg-teal-50 border border-teal-150 px-2 py-0.5 rounded-full uppercase tracking-wider">
@@ -1231,7 +1231,7 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
 
             <div className="flex justify-center mb-4">
               <div className="relative inline-block max-w-full">
-                <img
+                <img loading="lazy" decoding="async"
                   src={selectedHistoryItem.value.imageUrl.startsWith('http')
                     ? selectedHistoryItem.value.imageUrl
                     : `${apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl}${selectedHistoryItem.value.imageUrl}`}

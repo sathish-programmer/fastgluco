@@ -4331,4 +4331,21 @@ export const hi = {
   "whatsNew.notchAlerts.desc": "नॉच/डायनेमिक आइलैंड के ठीक नीचे साफ़ टोस्ट कार्ड और रिमाइंडर बैनर, साथ ही नया पुल-टू-रिफ्रेश संकेतक।",
   "whatsNew.stabilitySec.title": "iOS सीन लाइफसाइकल, AI वॉइस और सुरक्षा",
   "whatsNew.stabilitySec.desc": "नवीनतम iOS के लिए UIScene सपोर्ट, विफल भुगतान पर तुरंत स्लॉट रिलीज़, निरंतर AI वॉइस और सुरक्षा सुधार।",
+  "askMito.title": "विशेषज्ञ से पूछें",
+  "askMito.heroTitle": "डॉक्टर परामर्श",
+  "askMito.heroDesc": "विशेषज्ञ आपकी रिपोर्ट, CGM डेटा और लक्षणों की समीक्षा करते हैं",
+  "askMito.reply48h": "48 घंटे में जवाब",
+  "askMito.perQuery": "₹{{fee}} प्रति प्रश्न",
+  "askMito.includedWithPlan": "आपके प्लान में शामिल",
+  "askMito.yourConsultations": "आपके परामर्श",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.6) ---
+  "whatsNew.askExpert.title": "विशेषज्ञ डॉक्टर परामर्श",
+  "whatsNew.askExpert.desc": "रिपोर्ट, CGM डेटा और लक्षण साझा कर 48 घंटे में डॉक्टर से जवाब पाने के लिए नया डिज़ाइन किया गया परामर्श पैनल।",
+  "whatsNew.fasterEngine.title": "तेज़ लोडिंग और Brotli कम्प्रेशन",
+  "whatsNew.fasterEngine.desc": "Brotli कम्प्रेशन के साथ कम डेटा उपयोग, WebP इमेज और स्मूथ स्क्रॉलिंग के लिए लेज़ी इमेज लोडिंग।",
+  "whatsNew.smartTimeouts.title": "बेहतर AQI, लोकेशन और AI विश्वसनीयता",
+  "whatsNew.smartTimeouts.desc": "एयर क्वालिटी, लोकेशन और AI स्कैन के लिए टाइमआउट सुरक्षा और बिना डुप्लिकेट अनुरोध के तेज़ शॉप स्टार्टअप।",
+  "whatsNew.domainIcons.title": "साफ़ डिज़ाइन और बेहतर आइकन",
+  "whatsNew.domainIcons.desc": "डेली चेक-इन, टाइमर, ट्रायल अलर्ट और हेल्थ मॉड्यूल में स्पष्ट मार्गदर्शन के लिए नए आइकन।",
 } as const;

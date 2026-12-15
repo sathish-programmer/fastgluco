@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Stethoscope, Sparkles } from 'lucide-react';
+import { X, Stethoscope, HeartPulse } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { sanitizeRichHtml } from '../utils/sanitizeHtml';
 
@@ -199,7 +199,7 @@ export const FounderNoteModal: React.FC<FounderNoteModalProps> = ({ isOpen, onCl
         {/* Footer */}
         <div className="px-5 sm:px-6 py-3.5 bg-slate-50/80 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-600 dark:text-slate-300">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <HeartPulse className="w-3.5 h-3.5 text-amber-500" />
             <span>MitoReboot — Prevention as a Daily Practice</span>
           </div>
           <button

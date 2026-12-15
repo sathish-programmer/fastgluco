@@ -35,7 +35,7 @@ export const OfflineScreen: React.FC<OfflineScreenProps> = ({
       <header className="w-full max-w-lg mx-auto flex items-center justify-between pt-[max(1rem,calc(env(safe-area-inset-top,0px)+12px))] px-1 pb-4">
         <div className="flex items-center gap-2">
           {logoUrl ? (
-            <img src={logoUrl} alt={appName} className="h-7 w-auto object-contain" />
+            <img loading="lazy" decoding="async" src={logoUrl} alt={appName} className="h-7 w-auto object-contain" />
           ) : (
             <div className="h-7 w-7 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-xs shadow-xs">
               M

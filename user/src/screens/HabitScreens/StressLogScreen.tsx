@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, BrainCircuit, MessageSquare, Sparkles, CheckCircle2, AlertTriangle, ShieldCheck, Wind, Trash2 } from 'lucide-react';
+import { ArrowLeft, BrainCircuit, MessageSquare, CheckCircle2, AlertTriangle, ShieldCheck, Wind, Trash2, Brain } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
@@ -191,7 +191,7 @@ export const StressLogScreen: React.FC<StressLogScreenProps> = ({ onBack, onBook
         <div className="space-y-1.5 max-w-xl">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-widest text-indigo-700 dark:text-indigo-300 bg-indigo-100/80 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 border border-indigo-200/60 dark:border-indigo-800">
-              <Sparkles className="h-3 w-3 text-indigo-600" /> {t('mia.mentalHealthAiExpert', 'Mental Health AI Expert')}
+              <Brain className="h-3 w-3 text-indigo-600" /> {t('mia.mentalHealthAiExpert', 'Mental Health AI Expert')}
             </span>
           </div>
           <h3 className="text-base font-extrabold text-slate-900 dark:text-white leading-tight">{t('mia.stressHeading', 'Stress Management & Mood Log')}</h3>

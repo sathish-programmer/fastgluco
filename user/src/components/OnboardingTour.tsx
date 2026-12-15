@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Heart, Sparkles, FileUp, Utensils, ChevronRight, ChevronLeft, X } from 'lucide-react';
+import { Heart, FileUp, Utensils, ChevronRight, ChevronLeft, X, Bot } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -25,7 +25,7 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({ onComplete }) =>
       title: t('tourWelcomeTitle', 'Welcome to {appName}!').replace('{appName}', branding.appName),
       description: t('tourWelcomeDesc', 'Your premium {appTagline}. We help you monitor glucose spikes, log meals, and get intelligent clinical recommendations to optimize your metabolic health.').replace('{appTagline}', branding.appTagline || 'Preventive Lifestyle App'),
       icon: branding.appLogoUrl ? (
-        <img src={branding.appLogoUrl} alt={branding.appName} className="h-16 w-auto object-contain max-w-[100px]" />
+        <img loading="lazy" decoding="async" src={branding.appLogoUrl} alt={branding.appName} className="h-16 w-auto object-contain max-w-[100px]" />
       ) : (
         <Heart className="h-16 w-16 text-rose-500 fill-rose-500 animate-pulse" />
       ),
@@ -49,7 +49,7 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({ onComplete }) =>
     {
       title: t('tourAiTitle', 'AI Health Coach'),
       description: t('tourAiDesc', 'Interact with our integrated AI Coach for personalized feedback on your metrics. Receive advice tailored to your activity level, demographics, and health goals.'),
-      icon: <Sparkles className="h-16 w-16 text-violet-500" />,
+      icon: <Bot className="h-16 w-16 text-violet-500" />,
       bgGradient: 'from-violet-500/10 to-fuchsia-500/10',
       accentColor: 'bg-violet-500'
     }

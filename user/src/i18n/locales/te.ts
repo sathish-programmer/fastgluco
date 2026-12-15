@@ -4331,4 +4331,21 @@ export const te = {
   "whatsNew.notchAlerts.desc": "నాచ్/డైనమిక్ ఐలాండ్ కింద స్పష్టమైన టోస్ట్ కార్డులు, రిమైండర్ బ్యానర్లు మరియు ఆధునిక పుల్-టు-రీఫ్రెష్ సూచిక.",
   "whatsNew.stabilitySec.title": "iOS సీన్ లైఫ్‌సైకిల్, AI వాయిస్ & భద్రత",
   "whatsNew.stabilitySec.desc": "తాజా iOS కోసం UIScene మద్దతు, విఫలమైన చెల్లింపులకు తక్షణ స్లాట్ విడుదల, నిరంతర AI వాయిస్ మరియు భద్రతా దిద్దుబాట్లు.",
+  "askMito.title": "నిపుణుడిని అడగండి",
+  "askMito.heroTitle": "డాక్టర్ సంప్రదింపు",
+  "askMito.heroDesc": "నిపుణులు మీ నివేదికలు, CGM డేటా మరియు లక్షణాలను సమీక్షిస్తారు",
+  "askMito.reply48h": "48 గంటల్లో సమాధానం",
+  "askMito.perQuery": "ఒక్కో ప్రశ్నకు ₹{{fee}}",
+  "askMito.includedWithPlan": "మీ ప్లాన్‌లో చేర్చబడింది",
+  "askMito.yourConsultations": "మీ సంప్రదింపులు",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.6) ---
+  "whatsNew.askExpert.title": "నిపుణుల డాక్టర్ సంప్రదింపు",
+  "whatsNew.askExpert.desc": "మీ రిపోర్టులు, CGM డేటా మరియు లక్షణాలను పంచుకుని 48 గంటల్లో వైద్యుల సమాధానం పొందే కొత్త డిజైన్.",
+  "whatsNew.fasterEngine.title": "వేగవంతమైన లోడింగ్ & Brotli కంప్రెషన్",
+  "whatsNew.fasterEngine.desc": "Brotli కంప్రెషన్‌తో చిన్న API డేటా, WebP చిత్రాలు మరియు స్మూత్ స్క్రోలింగ్ కోసం లేజీ ఇమేజ్ లోడింగ్.",
+  "whatsNew.smartTimeouts.title": "నమ్మకమైన AQI, లొకేషన్ & AI పనితీరు",
+  "whatsNew.smartTimeouts.desc": "గాలి నాణ్యత, జియోకోడింగ్ మరియు AI స్కాన్లకు టైమ్అవుట్ రక్షణ, అలాగే వేగవంతమైన షాప్ స్క్రీన్ ప్రారంభం.",
+  "whatsNew.domainIcons.title": "స్పష్టమైన డిజైన్ & కొత్త ఐకాన్లు",
+  "whatsNew.domainIcons.desc": "రోజువారీ చెక్-ఇన్లు, టైమర్లు, అలర్ట్లు మరియు ఆరోగ్య మాడ్యూల్స్‌లో స్పష్టమైన కొత్త ఐకాన్లు.",
 } as const;

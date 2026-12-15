@@ -1166,7 +1166,7 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
             <div className="space-y-4">
               <div>
                 <label className={labelCls}>{t('profile.streetAddress', 'Street Address')}</label>
-                <input type="text" value={addressLine1} onChange={(e) => setAddressLine1(e.target.value)} placeholder={t('profile.streetAddressPlaceholder', 'e.g. Apartment, Suite, Road number')} className={inputCls} autoComplete="address-line1" />
+                <input id="profile-address-line1" type="text" value={addressLine1} onChange={(e) => setAddressLine1(e.target.value)} placeholder={t('profile.streetAddressPlaceholder', 'e.g. Apartment, Suite, Road number')} className={inputCls} autoComplete="address-line1" />
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
@@ -1226,7 +1226,22 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
           <InfoRow icon={Mail} tone={chip.files} label={t('profile.emailAddress', 'Email Address')} value={user?.email} />
           <InfoRow icon={Smartphone} tone={chip.learn} label={t('profile.mobileNumber', 'Mobile Number')} value={user?.mobileNumber} />
           {cancerJourney === 'PREVENTION' && (
-            <InfoRow icon={MapPin} tone={chip.orders} label={t('profile.address', 'Address')} value={addressText || <span className="text-primary dark:text-blue-300 font-semibold">{t('profile.addAddress', 'Add address')}</span>} />
+            <InfoRow icon={MapPin} tone={chip.orders} label={t('profile.address', 'Address')} value={addressText || (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsEditing(true);
+                  setTimeout(() => {
+                    const el = document.getElementById('profile-address-line1') as HTMLInputElement | null;
+                    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el?.focus({ preventScroll: true });
+                  }, 150);
+                }}
+                className="text-primary dark:text-blue-300 font-semibold hover:underline cursor-pointer"
+              >
+                {t('profile.addAddress', 'Add address')}
+              </button>
+            )} />
           )}
         </div>
       </motion.section>
@@ -1419,13 +1434,20 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
       </motion.section>
 
       {/* Footer */}
-      <div className="mb-8 text-center px-4 space-y-1">
+      <div className="mb-6 text-center px-4 space-y-1">
         <p className="font-semibold text-xs text-slate-500 dark:text-slate-400">MitoReboot Private Limited</p>
         <p className="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed max-w-xs mx-auto">
           No 11/7, Krishna Residency, Flat No B-1, Basavanagudi, Bangalore South, Bangalore - 560004, Karnataka, India
         </p>
         <p className="text-[11px] text-slate-400 dark:text-slate-600 pt-1">
           © {new Date().getFullYear()} MitoReboot Private Limited. All rights reserved.
+        </p>
+      </div>
+
+      {/* Brand wordmark watermark */}
+      <div aria-hidden className="-mx-4 -mt-4 mb-2 overflow-hidden select-none pointer-events-none">
+        <p className="text-center font-black tracking-tighter leading-none whitespace-nowrap text-[clamp(48px,17vw,108px)] text-slate-200/70 dark:text-slate-800/70">
+          MitoReboot
         </p>
       </div>
 

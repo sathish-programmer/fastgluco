@@ -1,16 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  Activity, 
-  Leaf, 
-  Stethoscope, 
-  ShoppingBag, 
-  ChevronRight, 
-  ChevronLeft, 
-  X,
-  Sparkles,
-  ShieldCheck
-} from 'lucide-react';
+import { Activity, Leaf, Stethoscope, ShoppingBag, ChevronRight, ChevronLeft, X, ShieldCheck, HeartPulse } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -149,7 +139,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({ 
         <div className="flex items-center justify-between px-6 pt-6 pb-2 z-10">
           <div className="flex items-center space-x-2">
             <div className="p-2 bg-primary/10 rounded-2xl">
-              <Sparkles className="h-4 w-4 text-primary" />
+              <HeartPulse className="h-4 w-4 text-primary" />
             </div>
             <span className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
               {branding.appName} Companion

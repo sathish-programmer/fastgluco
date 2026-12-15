@@ -1,18 +1,5 @@
 import React, { useState } from 'react';
-import { 
-  Compass, 
-  ChevronRight, 
-  Wind, 
-  Utensils, 
-  Dna, 
-  Calendar, 
-  ShoppingBag, 
-  FileText, 
-  Heart, 
-  ShieldCheck, 
-  Activity,
-  Sparkles
-} from 'lucide-react';
+import { Compass, ChevronRight, Wind, Utensils, Dna, Calendar, ShoppingBag, FileText, Heart, ShieldCheck, Activity, Cherry } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface ExploreFeaturesGridProps {
@@ -33,7 +20,7 @@ export const ExploreFeaturesGrid: React.FC<ExploreFeaturesGridProps> = ({
         { key: 'Reports', label: t('explore.cgmDiagnostics', 'CGM & Diagnostics'), icon: <FileText className="h-4 w-4 text-indigo-500" />, desc: t('explore.cgmDiagnosticsDesc', 'Review glucose spike charts') },
         { key: 'Book Appointment', label: t('explore.doctorAppointments', 'Doctor Appointments'), icon: <Calendar className="h-4 w-4 text-cyan-500" />, desc: t('explore.doctorAppointmentsDesc', 'Consult oncologists & dietitians') },
         { key: 'stress', label: t('explore.caregiverSymptoms', 'Caregiver & Symptoms'), icon: <Heart className="h-4 w-4 text-rose-500" />, desc: t('explore.caregiverSymptomsDesc', 'Log treatment side-effects') },
-        { key: 'shop_wigs', label: t('explore.hairLossWigsExplore', 'Hair Loss Wigs'), icon: <Sparkles className="h-4 w-4 text-amber-500" />, desc: t('explore.hairLossWigsExploreDesc', 'Comfortable head coverings'), params: { search: 'Wig' } },
+        { key: 'shop_wigs', label: t('explore.hairLossWigsExplore', 'Hair Loss Wigs'), icon: <ShoppingBag className="h-4 w-4 text-amber-500" />, desc: t('explore.hairLossWigsExploreDesc', 'Comfortable head coverings'), params: { search: 'Wig' } },
         { key: 'Food Log', label: t('explore.glycemicFoodLog', 'Glycemic Food Log'), icon: <Utensils className="h-4 w-4 text-emerald-500" />, desc: t('explore.glycemicFoodLogDesc', 'Track nutritional response') },
         { key: 'shop_all', label: t('explore.wellnessShop', 'Wellness Shop'), icon: <ShoppingBag className="h-4 w-4 text-violet-500" />, desc: t('explore.wellnessShopDesc', 'Browse health support products') }
       ];
@@ -43,7 +30,7 @@ export const ExploreFeaturesGrid: React.FC<ExploreFeaturesGridProps> = ({
       return [
         { key: 'cancer_screening', label: t('explore.surveillanceRecovery', 'Surveillance & Recovery'), icon: <ShieldCheck className="h-4 w-4 text-rose-500" />, desc: t('explore.surveillanceRecoveryDesc', 'Long-term recurrence checks') },
         { key: 'environmental_exposures', label: t('explore.envRiskAudit', 'Environment Risk Audit'), icon: <Wind className="h-4 w-4 text-sky-500" />, desc: t('explore.envRiskAuditDesc', 'Air particulates & toxins') },
-        { key: 'antioxidants', label: t('explore.bioactiveAntioxidants', 'Bioactive Antioxidants'), icon: <Sparkles className="h-4 w-4 text-emerald-500" />, desc: t('explore.bioactiveAntioxidantsDesc', 'Nutrient-dense cell protection') },
+        { key: 'antioxidants', label: t('explore.bioactiveAntioxidants', 'Bioactive Antioxidants'), icon: <Cherry className="h-4 w-4 text-emerald-500" />, desc: t('explore.bioactiveAntioxidantsDesc', 'Nutrient-dense cell protection') },
         { key: 'fasting', label: t('explore.circadianFasting', 'Circadian Metabolic Fasting'), icon: <Activity className="h-4 w-4 text-amber-500" />, desc: t('explore.circadianFastingDesc', 'Autophagy & mitochondrial health') },
         { key: 'Book Appointment', label: t('explore.followupVisits', 'Follow-up Doctor Visits'), icon: <Calendar className="h-4 w-4 text-cyan-500" />, desc: t('explore.followupVisitsDesc', 'Schedule specialist checkups') },
         { key: 'shop_all', label: t('explore.recoveryProducts', 'Recovery Products'), icon: <ShoppingBag className="h-4 w-4 text-indigo-500" />, desc: t('explore.recoveryProductsDesc', 'Air purifiers & water filters') }
@@ -54,7 +41,7 @@ export const ExploreFeaturesGrid: React.FC<ExploreFeaturesGridProps> = ({
     return [
       { key: 'environmental_exposures', label: t('explore.environmentToxins', 'Environment & Toxins'), icon: <Wind className="h-4 w-4 text-sky-500" />, desc: t('explore.environmentToxinsDesc', 'AQI, air toxins & water safety') },
       { key: 'genetics', label: t('explore.geneticSusceptibility', 'Genetic Susceptibility'), icon: <Dna className="h-4 w-4 text-violet-500" />, desc: t('explore.geneticSusceptibilityDesc', 'Hereditary risk reduction') },
-      { key: 'antioxidants', label: t('explore.bioactiveAntioxidants', 'Bioactive Antioxidants'), icon: <Sparkles className="h-4 w-4 text-emerald-500" />, desc: t('explore.bioactiveAntioxidantsDesc', 'Nutrient-dense cell protection') },
+      { key: 'antioxidants', label: t('explore.bioactiveAntioxidants', 'Bioactive Antioxidants'), icon: <Cherry className="h-4 w-4 text-emerald-500" />, desc: t('explore.bioactiveAntioxidantsDesc', 'Nutrient-dense cell protection') },
       { key: 'fasting', label: t('explore.lifestyleFasting', 'Lifestyle & Fasting'), icon: <Activity className="h-4 w-4 text-amber-500" />, desc: t('explore.lifestyleFastingDesc', 'Circadian rhythm alignment') },
       { key: 'Book Appointment', label: t('explore.preventiveAppointments', 'Preventive Appointments'), icon: <Calendar className="h-4 w-4 text-cyan-500" />, desc: t('explore.preventiveAppointmentsDesc', 'Book physician consultations') },
       { key: 'shop_all', label: t('explore.healthcareShop', 'Healthcare Shop'), icon: <ShoppingBag className="h-4 w-4 text-rose-500" />, desc: t('explore.healthcareShopDesc', 'Non-toxic daily essentials') }

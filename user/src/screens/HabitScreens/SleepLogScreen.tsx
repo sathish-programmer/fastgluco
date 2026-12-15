@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Check, Minus, Moon, Trash2, Sparkles, MessageSquare, Smartphone, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Check, Minus, Moon, Trash2, MessageSquare, Smartphone, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
@@ -134,7 +134,7 @@ export const SleepLogScreen: React.FC<SleepLogScreenProps> = ({ onBack, onBookAp
       <div className="bg-gradient-to-r from-blue-50/90 via-indigo-50/80 to-slate-50 dark:from-slate-900 dark:to-slate-900/90 rounded-3xl p-5 mb-6 shadow-xs border border-blue-100 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1.5 max-w-xl">
           <span className="text-[10px] font-black uppercase tracking-widest text-blue-700 dark:text-blue-300 bg-blue-100/80 dark:bg-blue-950/60 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 border border-blue-200/60 dark:border-blue-800">
-            <Sparkles className="h-3 w-3 text-blue-600" /> {t('mia.sleepAssessment', 'Sleep Health & Mental AI')}
+            <Moon className="h-3 w-3 text-blue-600" /> {t('mia.sleepAssessment', 'Sleep Health & Mental AI')}
           </span>
           <h3 className="text-base font-extrabold text-slate-900 dark:text-white leading-tight">{t('habits.troubleSleepingTitle', 'Having trouble sleeping or staying asleep?')}</h3>
           <p className="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">

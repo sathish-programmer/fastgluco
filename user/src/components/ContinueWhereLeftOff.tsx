@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Play, ChevronRight, Wind, FileText, Calendar, Utensils, Heart, ShieldCheck, Dna, Sparkles } from 'lucide-react';
+import { Play, ChevronRight, Wind, FileText, Calendar, Utensils, Heart, ShieldCheck, Dna, ShoppingBag } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export interface UnfinishedJourney {
@@ -89,7 +89,7 @@ export const ContinueWhereLeftOff: React.FC<ContinueWhereLeftOffProps> = ({
       title: 'Hair Loss Wigs & Head Coverings',
       subtitle: 'Comfortable medical-grade wigs',
       progressText: 'Explore',
-      icon: <Sparkles className="h-4 w-4 text-pink-500" />,
+      icon: <ShoppingBag className="h-4 w-4 text-pink-500" />,
       actionKey: 'shop_wigs',
       accentBg: 'bg-pink-500/10 text-pink-600 dark:text-pink-400'
     });

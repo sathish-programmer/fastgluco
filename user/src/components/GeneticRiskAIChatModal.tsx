@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, ShoppingBag, Calendar, RefreshCw, FileText, CheckCircle2, Zap, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { X, Send, ShoppingBag, Calendar, RefreshCw, FileText, CheckCircle2, Zap, Volume2, VolumeX, MessageCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { HabitsService } from '../services/habitsService';
@@ -655,9 +655,9 @@ export const GeneticRiskAIChatModal: React.FC<GeneticRiskAIChatModalProps> = ({
             <span className="text-[11px]">{t('gia.shortcuts', 'Shortcuts')}</span>
           </button>
 
-          {/* Text Input with Left Sparkles Icon */}
+          {/* Text Input with Left Chat Icon */}
           <div className="relative flex-1 flex items-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus-within:border-purple-500 dark:focus-within:border-purple-500 rounded-2xl transition-colors min-w-0">
-            <Sparkles className="h-4 w-4 text-purple-500 ml-3 shrink-0" />
+            <MessageCircle className="h-4 w-4 text-purple-500 ml-3 shrink-0" />
             <input
               type="text"
               placeholder={t('gia.inputPlaceholder', "Ask Gia about cancer genes, guidelines, or risk...")}

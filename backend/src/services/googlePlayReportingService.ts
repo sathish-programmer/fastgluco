@@ -50,6 +50,7 @@ export class GooglePlayReportingService {
     });
 
     const response = await fetch(this.OAUTH_TOKEN_URL, {
+      signal: AbortSignal.timeout(20000),
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: postBody.toString()
@@ -89,6 +90,7 @@ export class GooglePlayReportingService {
       // Attempt to query crash rate metric set for the package
       const testUrl = `${this.REPORTING_BASE_URL}/apps/${packageName || 'com.mitoreboot.app'}/crashRateMetricSet`;
       const res = await fetch(testUrl, {
+        signal: AbortSignal.timeout(20000),
         headers: {
           'Authorization': `Bearer ${accessToken}`,
           'Content-Type': 'application/json'
@@ -167,6 +169,7 @@ export class GooglePlayReportingService {
 
         const crashQueryUrl = `${this.REPORTING_BASE_URL}/apps/${packageName}/crashRateMetricSet:query`;
         const crashRes = await fetch(crashQueryUrl, {
+          signal: AbortSignal.timeout(20000),
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${accessToken}`,
@@ -231,6 +234,7 @@ export class GooglePlayReportingService {
 
         const anrQueryUrl = `${this.REPORTING_BASE_URL}/apps/${packageName}/anrRateMetricSet:query`;
         const anrRes = await fetch(anrQueryUrl, {
+          signal: AbortSignal.timeout(20000),
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${accessToken}`,
@@ -290,6 +294,7 @@ export class GooglePlayReportingService {
       try {
         const errorIssuesUrl = `${this.REPORTING_BASE_URL}/apps/${packageName}/errorIssues?pageSize=20`;
         const errorRes = await fetch(errorIssuesUrl, {
+          signal: AbortSignal.timeout(20000),
           headers: {
             'Authorization': `Bearer ${accessToken}`,
             'Content-Type': 'application/json'

@@ -488,6 +488,7 @@ export class ArivuFoodsAdapter implements IVendorAdapter {
 
       const endpoint = `${baseUrl}/api/mitoreboot/orders`;
       const response = await fetch(endpoint, {
+        signal: AbortSignal.timeout(20000),
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -565,6 +566,7 @@ export class ArivuFoodsAdapter implements IVendorAdapter {
     try {
       const endpoint = `${baseUrl}/api/mitoreboot/orders/${encodeURIComponent(vendorOrderId)}`;
       const response = await fetch(endpoint, {
+        signal: AbortSignal.timeout(10000),
         method: 'GET',
         headers: {
           'accept': 'application/json',
@@ -666,6 +668,7 @@ export class ArivuFoodsAdapter implements IVendorAdapter {
     try {
       const endpoint = `${baseUrl}/api/mitoreboot/orders/status`;
       const response = await fetch(endpoint, {
+        signal: AbortSignal.timeout(10000),
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

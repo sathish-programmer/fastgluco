@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Brain, Activity, Plus, Pill, Sparkles, Heart, History, ChevronRight, X, CheckCircle2 } from 'lucide-react';
+import { Brain, Activity, Plus, Pill, Heart, History, ChevronRight, X, CheckCircle2 } from 'lucide-react';
 import { Card, SectionTitle, Slider1to10, YesNoToggle, TalkToDoctorCard, ConditionSaveButton, ConditionHistoryModal } from './shared/ConditionUI';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -307,7 +307,7 @@ export const ParkinsonModule: React.FC = () => {
       {/* Module Title Banner */}
       <div className="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 rounded-3xl p-6 text-white shadow-xl">
         <div className="flex items-center gap-2 mb-1.5">
-          <Sparkles className="h-5 w-5 text-amber-200" />
+          <Brain className="h-5 w-5 text-amber-200" />
           <span className="text-xs font-black uppercase tracking-widest text-violet-100">{t('protocols.neuroprotectiveCare')}</span>
         </div>
         <h1 className="text-xl font-black tracking-tight text-white">{t('protocols.parkinsonProtocol')}</h1>

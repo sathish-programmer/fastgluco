@@ -1,19 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  ArrowLeft, 
-  Wind, 
-  Play, 
-  Pause, 
-  RotateCcw, 
-  Clock, 
-  Trash2, 
-  Sparkles, 
-  HeartPulse, 
-  Brain, 
-  ShieldCheck, 
-  Activity, 
-  Zap 
-} from 'lucide-react';
+import { ArrowLeft, Wind, Play, Pause, RotateCcw, Clock, Trash2, HeartPulse, Brain, ShieldCheck, Activity, Zap } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -327,7 +313,7 @@ export const BreathLogScreen: React.FC<BreathLogScreenProps> = ({ onBack, initia
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[11px] font-semibold tracking-wide text-cyan-50 mb-2.5">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-200" />
+              <Zap className="w-3.5 h-3.5 text-cyan-200" />
               {t('breath.mitochondrialAtpBadge', 'Mitochondrial ATP & Vagal Tone')}
             </div>
             <h2 className="text-lg sm:text-xl font-bold tracking-tight mb-1 text-white">
@@ -679,7 +665,7 @@ export const BreathLogScreen: React.FC<BreathLogScreenProps> = ({ onBack, initia
           <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
             <div className="flex items-start gap-3">
               <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 shrink-0">
-                <Sparkles className="w-4 h-4" />
+                <Clock className="w-4 h-4" />
               </div>
               <div>
                 <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white mb-1">

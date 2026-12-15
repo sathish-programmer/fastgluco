@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { Eye, Smile, Bone, Heart, Brain, Activity, Sparkles, Check } from 'lucide-react';
+import { Eye, Smile, Bone, Heart, Brain, Activity, Leaf, Check, Hourglass } from 'lucide-react';
 import { Card, SectionTitle, ScoreBadge, TalkToDoctorCard, ConditionSaveButton, ConditionHistoryModal } from './shared/ConditionUI';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -385,7 +385,7 @@ export const AgeingModule: React.FC = () => {
     <div className="space-y-5">
       <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-3xl p-6 text-white shadow-xl">
         <div className="flex items-center gap-2 mb-1.5">
-          <Sparkles className="h-5 w-5 text-amber-300" />
+          <Hourglass className="h-5 w-5 text-amber-300" />
           <span className="text-xs font-black uppercase tracking-widest text-blue-100">{t('protocols.longevityProtocol', 'Longevity Protocol')}</span>
         </div>
         <h1 className="text-xl font-black tracking-tight text-white">{t('protocols.healthyAgeingTitle', 'Healthy Ageing & Longevity')}</h1>
@@ -438,7 +438,7 @@ export const AgeingModule: React.FC = () => {
 
       <Card>
         <div className="flex items-center justify-between mb-3">
-          <SectionTitle icon={Sparkles}>{t('protocols.foundationalHabits', 'Foundational Longevity Habits')}</SectionTitle>
+          <SectionTitle icon={Leaf}>{t('protocols.foundationalHabits', 'Foundational Longevity Habits')}</SectionTitle>
           <ScoreBadge pct={foundationalScore} />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

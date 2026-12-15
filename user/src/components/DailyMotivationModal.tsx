@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, X, Share2, Check, Flame, Heart, Sun } from 'lucide-react';
+import { X, Share2, Check, Flame, Heart, Sun } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface DailyMotivationModalProps {
@@ -141,7 +141,7 @@ export const DailyMotivationModal: React.FC<DailyMotivationModalProps> = ({
                 onClick={onClose}
                 className="flex-1 flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-primary hover:opacity-95 text-white font-extrabold text-xs shadow-md shadow-rose-500/20 active:scale-98 transition-all cursor-pointer"
               >
-                <Sparkles className="h-4 w-4" />
+                <Sun className="h-4 w-4" />
                 <span>{t('motivation.startMyDay', 'Start My Day')}</span>
               </button>
             </div>

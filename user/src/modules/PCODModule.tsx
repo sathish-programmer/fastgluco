@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { Sparkles, Calendar, Activity, Scale, AlertCircle, Plus, History, ChevronRight, X } from 'lucide-react';
+import { Calendar, Activity, Scale, AlertCircle, Plus, History, ChevronRight, X, CalendarHeart } from 'lucide-react';
 import { Card, SectionTitle, YesNoToggle, TalkToDoctorCard, StressTracker, ConditionSaveButton, ConditionHistoryModal } from './shared/ConditionUI';
 import { triggerHealthInsightNotification } from '../utils/notificationScheduler';
 import { useLanguage } from '../context/LanguageContext';
@@ -247,7 +247,7 @@ export const PCODModule: React.FC = () => {
       {/* Module Title Banner */}
       <div className="bg-gradient-to-r from-pink-600 via-rose-600 to-purple-600 rounded-3xl p-6 text-white shadow-xl">
         <div className="flex items-center gap-2 mb-1.5">
-          <Sparkles className="h-5 w-5 text-pink-200" />
+          <CalendarHeart className="h-5 w-5 text-pink-200" />
           <span className="text-xs font-black uppercase tracking-widest text-pink-100">{t('protocols.hormonalCycleDefense')}</span>
         </div>
         <h1 className="text-xl font-black tracking-tight text-white">{t('protocols.pcodProtocol')}</h1>

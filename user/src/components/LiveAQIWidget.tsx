@@ -4,6 +4,7 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, ReferenceL
 import { useLanguage } from '../context/LanguageContext';
 
 import { getDeviceLocation } from '../utils/geolocationHelper';
+import { timeoutSignal } from '../utils/timeoutSignal';
 
 interface LiveAQIWidgetProps {
   className?: string;
@@ -55,7 +56,7 @@ const calcIndianAQIFromPM25 = (pm25: number): number => {
 // Reverse Geocoding helper to fetch live city/locality name from GPS coordinates
 const fetchCityNameFromCoords = async (lat: number, lon: number): Promise<string> => {
   try {
-    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`, { signal: timeoutSignal(8000) });
     if (res.ok) {
       const data = await res.json();
       const place = data.locality || data.city || data.principalSubdivision;
@@ -135,7 +136,8 @@ export const LiveAQIWidget: React.FC<LiveAQIWidgetProps> = ({ className = '', co
     try {
       const res = await fetch(
         `https air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5,pm10,nitrogen_dioxide,ozone&hourly=pm2_5,pm10,nitrogen_dioxide,ozone,us_aqi&forecast_days=1`
-          .replace('https ', 'https://')
+          .replace('https ', 'https://'),
+        { signal: timeoutSignal(10000) }
       );
 
       if (!res.ok) throw new Error('Failed to fetch live air quality data');
@@ -237,7 +239,8 @@ export const LiveAQIWidget: React.FC<LiveAQIWidgetProps> = ({ className = '', co
     try {
       const res = await fetch(
         `https geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(searchCity.trim())}&count=1`
-          .replace('https ', 'https://')
+          .replace('https ', 'https://'),
+        { signal: timeoutSignal(10000) }
       );
       const data = await res.json();
       if (data.results && data.results.length > 0) {

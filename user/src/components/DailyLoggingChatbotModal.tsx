@@ -1,10 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  X, Send, CheckCircle2,
-  Upload, RefreshCw, ArrowRight, Pencil, Check,
-  Volume2, VolumeX, Sparkles, Bell, BellOff, Clock,
-  Zap
-} from 'lucide-react';
+import { X, Send, CheckCircle2, Upload, RefreshCw, ArrowRight, Pencil, Check, Volume2, VolumeX, Bell, BellOff, Clock, Zap, Lightbulb, ListChecks, MessageCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Capacitor } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
@@ -28,6 +23,7 @@ import {
 import { RoboAvatar } from './RoboAvatar';
 import { useTtsSpeed, setNativeRangeHandler, snapToWordStart } from '../utils/ttsHelper';
 import { apiFetch } from '../utils/apiFetch';
+import { timeoutSignal } from '../utils/timeoutSignal';
 
 interface WorkflowStep {
   stepId: string;
@@ -623,7 +619,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
     try {
       const fetchByCoords = async (lat: number, lon: number, cityName: string, isFallback: boolean) => {
         try {
-          const res = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5,pm10&forecast_days=1`);
+          const res = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5,pm10&forecast_days=1`, { signal: timeoutSignal(8000) });
           if (!res.ok) return;
           const data = await res.json();
           const pm25 = Number((data.current?.pm2_5 || 12).toFixed(1));
@@ -643,7 +639,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
       const loc = await getDeviceLocation();
       if (loc) {
         try {
-          const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${loc.lat}&longitude=${loc.lon}&localityLanguage=en`);
+          const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${loc.lat}&longitude=${loc.lon}&localityLanguage=en`, { signal: timeoutSignal(8000) });
           if (geoRes.ok) {
             const geoData = await geoRes.json();
             const place = geoData.locality || geoData.city || geoData.principalSubdivision || 'Your City';
@@ -3045,7 +3041,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                         {msg.isMultiHabitSummary && msg.multiHabitsList && (
                           <div className="bg-gradient-to-br from-indigo-50/90 to-blue-50/90 dark:from-indigo-950/40 dark:to-blue-950/40 border border-indigo-200 dark:border-indigo-800/60 rounded-2xl p-3.5 shadow-sm my-2 max-w-[95%]">
                             <div className="flex items-center gap-1.5 text-xs font-black text-indigo-700 dark:text-indigo-300 mb-2">
-                              <Sparkles className="h-4 w-4 text-indigo-600 animate-pulse" />
+                              <ListChecks className="h-4 w-4 text-indigo-600" />
                               <span>
                                 {curLang === 'ta' ? `${msg.multiHabitsList.length} பழக்கங்கள் தானாகக் கண்டறியப்பட்டன:` :
                                  curLang === 'kn' ? `${msg.multiHabitsList.length} ಅಭ್ಯಾಸಗಳನ್ನು ಸ್ವಯಂ ಪತ್ತೆಹಚ್ಚಲಾಗಿದೆ:` :
@@ -3193,7 +3189,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                     {/* Tips to Reduce Damage Section */}
                     <div className="bg-slate-50/90 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-800 text-left mb-4">
                       <div className="flex items-center gap-1.5 mb-3">
-                        <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                        <Lightbulb className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                         <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
                           {t('chatModal.tipsToReduceDamage', 'Tips to Reduce Damage Based on Your Logs')}
                         </span>
@@ -3346,9 +3342,9 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
                   <span className="text-[11px]">{t('chatbot.shortcuts', 'Shortcuts')}</span>
                 </button>
 
-                {/* Text input with left Sparkles icon */}
+                {/* Text input with left chat icon */}
                 <div className="relative flex-1 flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus-within:border-blue-500 dark:focus-within:border-blue-500 rounded-2xl transition-colors min-w-0">
-                  <Sparkles className="h-4 w-4 text-blue-500/80 dark:text-blue-400/80 ml-3 shrink-0" />
+                  <MessageCircle className="h-4 w-4 text-blue-500/80 dark:text-blue-400/80 ml-3 shrink-0" />
                   <input
                     type={currentStep?.inputType === 'NUMBER' ? 'number' : 'text'}
                     value={inputText}

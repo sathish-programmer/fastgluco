@@ -611,7 +611,7 @@ const TestRowItem: React.FC<{
               className="relative w-16 h-11 sm:w-20 sm:h-13 rounded-xl overflow-hidden bg-slate-900 border border-rose-200/60 dark:border-rose-900/40 shrink-0 shadow-sm cursor-pointer group"
             >
               {getYouTubeThumbnailUrl(activeVideoUrl) ? (
-                <img
+                <img loading="lazy" decoding="async"
                   src={getYouTubeThumbnailUrl(activeVideoUrl)}
                   alt="Thumbnail"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

@@ -6,47 +6,7 @@ import type { HabitLog } from '../services/habitsService';
 import { PullToRefresh } from '../components/PullToRefresh';
 import { HabitStreakBadge } from '../components/HabitStreakBadge';
 import { flushOfflineQueue } from '../utils/offlineSyncQueue';
-import {
-  Skull,
-  Frown,
-  Moon,
-  Cigarette,
-  Wine,
-  Pill,
-  Leaf,
-  Timer,
-  Cherry,
-  Activity,
-  User,
-  Palette,
-  ShieldCheck,
-  Microscope,
-  ArrowRight,
-  Calendar,
-  X,
-  Scale,
-  Stethoscope,
-  Flame,
-  Dna,
-  ShieldPlus,
-  Globe,
-  BrainCircuit,
-  ShoppingBag,
-  ArrowLeft,
-  Bot,
-  DownloadCloud,
-  Utensils,
-  Sparkles,
-  Filter,
-  ChevronDown,
-  Loader2,
-  Wind,
-  TrendingUp,
-  TrendingDown,
-  LineChart,
-  Maximize2,
-  Info
-} from 'lucide-react';
+import { Skull, Frown, Moon, Cigarette, Wine, Pill, Leaf, Timer, Cherry, Activity, User, Palette, ShieldCheck, Microscope, ArrowRight, Calendar, X, Scale, Stethoscope, Flame, Dna, ShieldPlus, Globe, BrainCircuit, ShoppingBag, ArrowLeft, Bot, DownloadCloud, Utensils, Filter, ChevronDown, Loader2, Wind, TrendingUp, TrendingDown, LineChart, Maximize2, Info, ClipboardCheck, MessageCircle } from 'lucide-react';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -2570,7 +2530,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent dark:from-indigo-950/40 dark:via-indigo-900/20 dark:to-transparent border border-indigo-500/25 dark:border-indigo-500/30 p-3.5 shadow-sm transition-all hover:border-indigo-500/40 hover:shadow-md">
                         <div className="flex items-center justify-between gap-1.5">
                           <div className="flex items-center gap-1.5 text-xs font-black text-indigo-800 dark:text-indigo-300">
-                            <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                            <Scale className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
                             <span className="whitespace-nowrap">{t('dashboard.overallBalance', 'Overall Balance')}</span>
                             <div className="group relative inline-flex items-center cursor-help">
                               <Info className="w-3 h-3 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors shrink-0" />
@@ -2639,7 +2599,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
                           onClick={() => setShowChatbotModal(true)}
                           className="mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-all cursor-pointer active:scale-95"
                         >
-                          <Sparkles className="w-3.5 h-3.5" />
+                          <ClipboardCheck className="w-3.5 h-3.5" />
                           <span>Start Daily Check-in</span>
                         </button>
                       </div>
@@ -2822,7 +2782,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
                                     <div className="w-full h-28 sm:h-32 my-2 flex items-center justify-center">
                                       <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center text-indigo-500 group-hover:scale-110 transition-transform">
-                                        <Sparkles className="w-5 h-5" />
+                                        <ClipboardCheck className="w-5 h-5" />
                                       </div>
                                     </div>
 
@@ -3721,7 +3681,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
 
                         {displayNet > 0 ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 shadow-2xs shrink-0">
-                            <Sparkles className="w-3 h-3 text-emerald-500" />
+                            <TrendingUp className="w-3 h-3 text-emerald-500" />
                             {timePeriod === 'today'
                               ? t('dashboard.netRepair', { count: displayNet }, `+${displayNet} Net Repair`)
                               : `+${displayNet} Net Repair/day`}
@@ -4133,17 +4093,17 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
           <div
             onClick={() => setShowChatbotModal(true)}
             className="group relative flex items-center gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl shadow-[0_8px_30px_rgb(37,99,235,0.18)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.5)] border border-blue-200/90 dark:border-blue-800/80 hover:border-blue-400 dark:hover:border-blue-600 transition-all cursor-pointer active:scale-95 animate-in fade-in slide-in-from-right-4 duration-300"
-            title="Too tired to log ? Let the robo do"
+            title={`${t('dashboard.tooTiredToLog', 'Too tired to log?')} ${t('dashboard.letRoboDo', 'Let the robo do it')}`}
           >
             <div className="h-6 w-6 rounded-lg bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center text-white shrink-0 shadow-xs">
-              <Sparkles className="h-3.5 w-3.5 fill-current animate-pulse" />
+              <MessageCircle className="h-3.5 w-3.5" />
             </div>
             <div className="flex flex-col text-left leading-tight">
               <span className="text-[9.5px] sm:text-[10px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                Too tired to log ?
+                {t('dashboard.tooTiredToLog', 'Too tired to log?')}
               </span>
               <span className="text-[11px] sm:text-xs font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 dark:from-blue-400 dark:to-indigo-300 whitespace-nowrap">
-                Let the robo do
+                {t('dashboard.letRoboDo', 'Let the robo do it')}
               </span>
             </div>
 
@@ -4155,7 +4115,7 @@ export const NonCancerDashboard: React.FC<NonCancerDashboardProps> = ({
           <button
             onClick={() => setShowChatbotModal(true)}
             className="relative bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:to-indigo-700 text-white p-3 sm:p-3.5 rounded-full shadow-[0_10px_25px_-5px_rgba(37,99,235,0.45)] flex items-center justify-center border-2 border-white dark:border-slate-800 active:scale-95 transition-all cursor-pointer group shrink-0"
-            title="Too tired to log ? Let the robo do"
+            title={`${t('dashboard.tooTiredToLog', 'Too tired to log?')} ${t('dashboard.letRoboDo', 'Let the robo do it')}`}
             aria-label="Open AI Daily Check-in Assistant"
           >
             <Bot className="h-5 w-5 sm:h-6 sm:w-6 text-white group-hover:rotate-12 transition-transform duration-300" />

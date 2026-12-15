@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Dna, Sparkles, AlertTriangle, ShieldAlert, ShieldCheck, ArrowRight, Trash2 } from 'lucide-react';
+import { ArrowLeft, Dna, AlertTriangle, ShieldAlert, ShieldCheck, ArrowRight, Trash2 } from 'lucide-react';
 import { ConsultationBanner } from '../../components/ConsultationBanner';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -220,7 +220,7 @@ export const GeneticLogScreen: React.FC<GeneticLogScreenProps> = ({ onBack, onBo
         <div className="space-y-1.5 max-w-xl">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[10px] font-black uppercase tracking-widest text-purple-700 dark:text-purple-300 bg-purple-100/80 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 border border-purple-200/60 dark:border-purple-800">
-              <Sparkles className="h-3 w-3 text-purple-600" /> {t('gia.badge', 'GENETIC AI COUNSELOR')}
+              <Dna className="h-3 w-3 text-purple-600" /> {t('gia.badge', 'GENETIC AI COUNSELOR')}
             </span>
             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">{t('gia.guidelines', 'NCCN v2.2025 & ASCO 2024 Guidelines')}</span>
           </div>

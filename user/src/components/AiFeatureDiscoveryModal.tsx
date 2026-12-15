@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, Sparkles, X, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Bot, X, ArrowRight, CheckCircle2, Zap } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface AiFeatureDiscoveryModalProps {
@@ -48,7 +48,7 @@ export const AiFeatureDiscoveryModal: React.FC<AiFeatureDiscoveryModalProps> = (
           </div>
 
           <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 px-3 py-1 rounded-full mb-2">
-            <Sparkles className="h-3 w-3 text-amber-400 fill-amber-400" />
+            <Zap className="h-3 w-3 text-amber-400" />
             <span>{t('fasterAiExperience')}</span>
           </div>
 

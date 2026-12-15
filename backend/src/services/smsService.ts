@@ -76,6 +76,7 @@ export class SMSService {
       console.log(`[Fast2SMS] Attempting low-cost route: "${selectedRoute}" (₹0.25) to destination ***${cleaned.slice(-4)}`);
 
       const response = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+        signal: AbortSignal.timeout(10000),
         method: 'POST',
         headers: {
           'authorization': apiKey,
@@ -97,6 +98,7 @@ export class SMSService {
       console.warn(`[Fast2SMS] Low-cost route "${selectedRoute}" rejected by gateway (${statusMsg}). Triggering emergency Quick route ('q') fallback for iOS...`);
 
       const quickResponse = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+        signal: AbortSignal.timeout(10000),
         method: 'POST',
         headers: {
           'authorization': apiKey,

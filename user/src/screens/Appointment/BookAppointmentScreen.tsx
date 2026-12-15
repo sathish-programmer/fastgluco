@@ -1536,7 +1536,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
                   style={{ width: 72, height: 72, minWidth: 72, minHeight: 72 }}
                 >
                   {getAvatarUrl(profileDoctor.avatar, apiUrl) ? (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={getAvatarUrl(profileDoctor.avatar, apiUrl)!}
                       alt={profileDoctor.name}
                       className="w-full h-full object-cover rounded-xl block"
