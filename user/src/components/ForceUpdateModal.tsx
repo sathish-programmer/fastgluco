@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, AlertTriangle, ShieldCheck, RefreshCw, Download } from 'lucide-react';
+import { ArrowRight, AlertTriangle, CheckCircle2, RefreshCw, Download } from 'lucide-react';
 import { Browser } from '@capacitor/browser';
 
 export interface ForceUpdateModalProps {
@@ -51,88 +51,81 @@ export const ForceUpdateModal: React.FC<ForceUpdateModalProps> = ({
     }
   };
 
+  // Up to three short points from the release notes (lines, bullets or sentences)
+  const notePoints = (releaseNotes || '')
+    .split(/\r?\n|•|·|;|\.\s+(?=[A-Z])/)
+    .map((x) => x.replace(/^[\s\-*–\d.)]+/, '').trim())
+    .filter((x) => x.length > 2)
+    .slice(0, 3);
+
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+      <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-label={isMandatory ? 'Update required' : 'Update available'}>
+        <div className="absolute inset-0 bg-slate-900/60" onClick={!isMandatory && onDismiss ? onDismiss : undefined} />
         <motion.div
-          initial={{ opacity: 0, scale: 0.92, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.92, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 w-full max-w-sm border border-slate-100 dark:border-slate-800 shadow-2xl text-center relative overflow-hidden"
+          className="relative w-full max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+20px)] sm:pb-5 border border-slate-100 dark:border-slate-800 shadow-2xl"
         >
-          {/* Decorative glowing gradient top bar */}
-          <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600" />
+          <div className="sm:hidden mx-auto h-1 w-10 rounded-full bg-slate-200 dark:bg-slate-700 mb-4" />
 
-          {/* Icon Header */}
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-blue-500/15 to-purple-500/10 border border-indigo-200/50 dark:border-indigo-800/50 flex items-center justify-center mb-4 text-primary relative">
-            <RefreshCw className={`w-8 h-8 text-primary ${isMandatory ? 'animate-spin' : ''}`} style={{ animationDuration: '6s' }} />
-            <div className="absolute -top-1 -right-1 bg-amber-400 text-slate-950 p-1 rounded-full shadow-xs">
-              <Download className="w-3 h-3" />
+          {/* App + versions */}
+          <div className="flex items-center gap-3.5">
+            <img src="/icon-256.webp" alt="" className="h-14 w-14 rounded-2xl border border-slate-100 dark:border-slate-800 shrink-0 object-cover" />
+            <div className="min-w-0">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
+                {isMandatory ? 'Update required' : 'Update available'}
+              </h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5 font-mono">
+                <span>v{currentVersion || '—'}</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                <span className="font-semibold text-primary dark:text-blue-300">v{latestVersion}</span>
+              </p>
             </div>
           </div>
 
-          {/* Title */}
-          <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1.5">
-            {isMandatory ? 'Update Required' : 'New Version Available'}
-          </h3>
-
-          <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed mb-4">
-            {isMandatory ? (
-              <>
-                A critical update (<strong>v{latestVersion}</strong>) is required to continue using Mito_Reboot. This release includes essential improvements, clinical accuracy, and authentication fixes.
-              </>
-            ) : (
-              <>
-                A new version of Mito_Reboot (<strong>v{latestVersion}</strong>) is available with the latest improvements and bug fixes.
-              </>
-            )}
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-4">
+            {isMandatory
+              ? 'This version of Mito_Reboot is no longer supported. Update to keep using the app.'
+              : 'A new version of Mito_Reboot is ready with improvements and fixes.'}
           </p>
 
-          {/* Version Comparison Card */}
-          <div className="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3 mb-4 border border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-            <div className="text-left">
-              <span className="block text-[9px] uppercase font-bold text-slate-400">Current App</span>
-              <span className="font-mono font-bold text-slate-700 dark:text-slate-300">v{currentVersion || 'Current'}</span>
-            </div>
-            <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
-            <div className="text-right">
-              <span className="block text-[9px] uppercase font-bold text-emerald-600 dark:text-emerald-400">Required</span>
-              <span className="font-mono font-black text-primary dark:text-indigo-400">v{latestVersion}</span>
-            </div>
-          </div>
-
-          {/* Release Notes if provided */}
-          {releaseNotes && (
-            <div className="bg-blue-50/60 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 rounded-xl p-2.5 mb-5 text-[11px] text-slate-600 dark:text-slate-400 text-left font-medium">
-              <p className="text-[9.5px] uppercase font-bold text-blue-600 dark:text-blue-400 mb-0.5 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3" />
-                <span>What's In This Update</span>
-              </p>
-              <p className="line-clamp-3">{releaseNotes}</p>
+          {notePoints.length > 0 && (
+            <div className="mt-4">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">What's in it</p>
+              <ul className="space-y-2">
+                {notePoints.map((pt, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-200">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                    <span className="line-clamp-2">{pt}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 
-          {/* Action Buttons */}
-          <div className="space-y-2">
+          {/* Actions */}
+          <div className="mt-6 space-y-1.5">
             <button
               type="button"
               onClick={handleOpenStore}
-              className="w-full py-3.5 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:opacity-95 active:scale-98 text-white rounded-2xl font-black text-xs transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full h-12 rounded-2xl bg-primary hover:bg-blue-700 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-colors"
             >
-              <span>Update App from Store</span>
-              <ArrowRight className="w-4 h-4" />
+              <Download className="w-4 h-4" />
+              <span>Update now</span>
             </button>
 
-            {onRetry && (
+            {onRetry && isMandatory && (
               <button
                 type="button"
                 onClick={handleRetry}
                 disabled={isChecking}
-                className="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 rounded-2xl font-bold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full h-11 rounded-2xl text-sm font-semibold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-2 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-60"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isChecking ? 'animate-spin' : ''}`} />
-                <span>{isChecking ? 'Checking version...' : "I've Updated • Re-check"}</span>
+                <RefreshCw className={`w-4 h-4 ${isChecking ? 'animate-spin' : ''}`} />
+                <span>{isChecking ? 'Checking…' : "I've updated, check again"}</span>
               </button>
             )}
 
@@ -140,17 +133,17 @@ export const ForceUpdateModal: React.FC<ForceUpdateModalProps> = ({
               <button
                 type="button"
                 onClick={onDismiss}
-                className="w-full py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors"
+                className="w-full h-11 rounded-2xl text-sm font-semibold text-slate-500 dark:text-slate-400 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800"
               >
-                Maybe Later
+                Later
               </button>
             )}
           </div>
 
           {isMandatory && (
-            <p className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold mt-3 flex items-center justify-center gap-1">
-              <AlertTriangle className="w-3 h-3 text-amber-500" />
-              <span>You must update to continue using the application.</span>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-2 flex items-center justify-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
+              <span>Required to continue using the app</span>
             </p>
           )}
         </motion.div>
@@ -158,4 +151,3 @@ export const ForceUpdateModal: React.FC<ForceUpdateModalProps> = ({
     </AnimatePresence>
   );
 };
-

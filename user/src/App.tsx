@@ -1065,14 +1065,16 @@ const MainAppContent: React.FC = () => {
             setActiveTab('Shop');
           } else if (featureKey === 'notif_prefs') {
             setActiveTab('Profile');
-          } else if (featureKey === 'signed_links') {
+          } else if (featureKey === 'signed_links' || featureKey === 'gst_invoices') {
             setActiveTab('Reports');
-          } else if (featureKey === 'care_sync' || featureKey === 'auth_polish' || featureKey === 'nav_header' || featureKey === 'booking_ai' || featureKey === 'notch_alerts' || featureKey === 'stability_sec' || featureKey === 'ask_expert' || featureKey === 'smart_timeouts' || featureKey === 'domain_icons') {
+          } else if (featureKey === 'care_sync' || featureKey === 'auth_polish' || featureKey === 'nav_header' || featureKey === 'booking_ai' || featureKey === 'notch_alerts' || featureKey === 'stability_sec' || featureKey === 'ask_expert' || featureKey === 'smart_timeouts' || featureKey === 'domain_icons' || featureKey === 'streak_rescue') {
             setActiveTab('Home');
-          } else if (featureKey === 'screens_refresh' || featureKey === 'faster_engine') {
+          } else if (featureKey === 'screens_refresh' || featureKey === 'faster_engine' || featureKey === 'shop_filters') {
             setActiveTab('Shop');
           } else if (featureKey === 'security_sync' || featureKey === 'profile_polish') {
             setActiveTab('Profile');
+          } else if (featureKey === 'ui_polish_647') {
+            setTimeout(() => window.dispatchEvent(new CustomEvent('open_notifications')), 200);
           }
         }}
       />
@@ -1335,7 +1337,7 @@ const MainAppContent: React.FC = () => {
 
       {/* Floating In-App Reminder Alert Card (Dynamic Light & Dark Theme) */}
       {inAppReminder && (
-        <div className="fixed left-1/2 -translate-x-1/2 z-[999] max-w-sm w-[calc(100%-24px)] bg-white dark:bg-slate-900 text-slate-900 dark:text-white pl-2 pr-1.5 py-2 rounded-2xl shadow-[0_8px_24px_rgba(15,23,42,0.14)] border border-slate-200/80 dark:border-slate-700 flex items-center gap-2.5 animate-toast-in" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 8px)' }}>
+        <div className="fixed inset-x-0 mx-auto z-[999] max-w-sm w-[calc(100%-24px)] bg-white dark:bg-slate-900 text-slate-900 dark:text-white pl-2 pr-1.5 py-2 rounded-2xl shadow-[0_8px_24px_rgba(15,23,42,0.14)] border border-slate-200/80 dark:border-slate-700 flex items-center gap-2.5 animate-toast-in" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 8px)' }}>
           <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shrink-0 shadow-sm">
             <Bot className="h-4 w-4 text-white" />
           </div>

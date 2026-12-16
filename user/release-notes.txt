@@ -1,12 +1,12 @@
 <en-US>
-• Redesigned Ask an Expert: Cleaner doctor consultation flow where specialists review your reports, CGM data & symptoms with 48h replies.
-• Faster Load & Compression: Brotli API compression, WebP media & lazy image loading for snappier screens and lower data usage.
-• Timeout & Shop Polish: Timeout guards for AQI, geolocation & AI calls plus faster Shop startup with zero duplicate fetches.
-• Clearer Icons: Purpose-built icons across check-ins, timers, alerts & health modules.
+• Instant Shop Filters & Sort: Filter products by price, discount, brand, availability & seller with fast local sorting.
+• Smarter Habit Streaks: Accurate local-day streak calculation, best streak & monthly stats, plus 9 PM streak-at-risk reminders.
+• GST Invoices & Cleaner PDFs: Official company GSTIN on invoices and sharper prescription & report PDFs.
+• Refreshed Sheets & Deep Links: Sleek What's New & update bottom sheets, refined notification bell & reliable order links.
 </en-US>
 <en-IN>
-• Redesigned Ask an Expert: Cleaner doctor consultation flow where specialists review your reports, CGM data & symptoms with 48h replies.
-• Faster Load & Compression: Brotli API compression, WebP media & lazy image loading for snappier screens and lower data usage.
-• Timeout & Shop Polish: Timeout guards for AQI, geolocation & AI calls plus faster Shop startup with zero duplicate fetches.
-• Clearer Icons: Purpose-built icons across check-ins, timers, alerts & health modules.
+• Instant Shop Filters & Sort: Filter products by price, discount, brand, availability & seller with fast local sorting.
+• Smarter Habit Streaks: Accurate local-day streak calculation, best streak & monthly stats, plus 9 PM streak-at-risk reminders.
+• GST Invoices & Cleaner PDFs: Official company GSTIN on invoices and sharper prescription & report PDFs.
+• Refreshed Sheets & Deep Links: Sleek What's New & update bottom sheets, refined notification bell & reliable order links.
 </en-IN>

@@ -305,7 +305,7 @@ export const ShopOrderDetailView: React.FC<ShopOrderDetailViewProps> = ({
 
         {/* Order Overview band (soft status tint, under the white header) */}
         <motion.section {...fadeUp(0)} className={`relative overflow-hidden ${heroTone.bg} text-slate-900 dark:text-white -mx-4 -mt-3 px-4 pt-3 pb-14 rounded-b-[20px]`}>
-          <HealthBandPattern className={heroTone.pattern} />
+          <HealthBandPattern icon={Truck} className={heroTone.pattern} />
           <div className="relative flex items-start gap-2.5">
             <span className={`h-10 w-11 rounded-2xl flex items-center justify-center shrink-0 ${heroTone.tile}`}>
               <statusMeta.icon className="h-5 w-5" />

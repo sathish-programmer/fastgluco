@@ -4,7 +4,7 @@ import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { LanguageSelector } from '../components/LanguageSelector';
-import { ChevronRight, ArrowLeft, LogOut, Calculator, BookOpen, Save, CreditCard, Globe, Heart, Trash2, Moon, Sun, ShieldCheck, Bell, Mail, MessageSquare, Smartphone, Volume2, Check, Clock, Lock, User, HeartPulse, MapPin, Upload, Flame, Scale, Gauge, Pencil, Activity, Package, BadgeCheck } from 'lucide-react';
+import { ChevronRight, ArrowLeft, LogOut, Calculator, BookOpen, Save, CreditCard, Globe, Heart, Trash2, Moon, Sun, ShieldCheck, Bell, Mail, MessageSquare, Smartphone, Volume2, Check, Clock, Lock, User, HeartPulse, MapPin, Upload, Flame, Scale, Gauge, Pencil, Activity, Package, BadgeCheck , UserCog} from 'lucide-react';
 import { motion } from 'framer-motion';
 import { CURRENT_APP_VERSION } from '../components/WhatsNewModal';
 import { Educational } from './Educational'; // import the sub-view
@@ -892,7 +892,7 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
     >
       {/* Hero */}
       <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-4 pt-5 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
-        <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+        <HealthBandPattern icon={UserCog} className="!text-primary dark:!text-blue-400" />
         <div className="relative flex items-center gap-4">
           {/* Avatar with profile-completion ring */}
           <div

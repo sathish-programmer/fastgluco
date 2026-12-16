@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { ArrowLeft, Search, SlidersHorizontal, AlertCircle, ShoppingCart, Package, MapPin, Plus, Minus, ChevronRight, ExternalLink, Check, X, Share2, Stethoscope, Truck, Tag, BookOpen, Star, LayoutGrid, Cherry, Salad, Leaf, Activity, Ribbon, Smile, CookingPot, Sprout, Brain, Flower, BadgeCheck } from 'lucide-react';
+import { ArrowLeft, Search, SlidersHorizontal, AlertCircle, ShoppingCart, Package, MapPin, Plus, Minus, ChevronRight, ExternalLink, Check, X, Share2, Stethoscope, Truck, Tag, BookOpen, Star, LayoutGrid, Cherry, Salad, Leaf, Activity, Ribbon, Smile, CookingPot, Sprout, Brain, Flower, BadgeCheck , ArrowUpDown} from 'lucide-react';
 import { BasketScreen } from './BasketScreen';
 import { PincodeDeliveryChecker } from '../../components/PincodeDeliveryChecker';
 import { ProductImageZoomShowcase } from '../../components/ProductImageZoomShowcase';
@@ -158,7 +158,6 @@ export interface ShopItem {
 // ---------- Presentation-only style tokens (shared design language) ----------
 const SHOP_CARD = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm';
 const SHOP_INPUT = 'w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
-const SELECT_ARROW: React.CSSProperties = { backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" };
 const DETAIL_TAB_BASE = 'h-9 px-3.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap';
 const DETAIL_TAB_ACTIVE = 'bg-white dark:bg-slate-900 text-primary dark:text-blue-300 shadow-sm';
 const DETAIL_TAB_IDLE = 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100';
@@ -224,6 +223,11 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [sortBy, setSortBy] = useState('newest');
   const [showFiltersPanel, setShowFiltersPanel] = useState(false);
+  const [showSortSheet, setShowSortSheet] = useState(false);
+  const [filterTab, setFilterTab] = useState<'price' | 'discount' | 'brand' | 'availability' | 'seller'>('price');
+  const [priceBand, setPriceBand] = useState<string>('');
+  const [minDiscount, setMinDiscount] = useState<number>(0);
+  const [sellerFilter, setSellerFilter] = useState<'all' | 'mito' | 'amazon'>('all');
   const [bookSubcategory, setBookSubcategory] = useState<string>('All');
   const [showClinicalInfo, setShowClinicalInfo] = useState<boolean>(false);
 
@@ -377,7 +381,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
     fetchCategories();
     fetchStorefronts();
     fetchProducts();
-  }, [selectedCategory, selectedBrand, onlyDoctorRecommended, onlyAvailable, sortBy, bookSubcategory]);
+  }, [selectedCategory, onlyDoctorRecommended, onlyAvailable, bookSubcategory]);
 
   // Real-time debounced backend search when typing (skips the first run: the filter effect above already loads products on mount)
   const searchEffectReadyRef = useRef(false);
@@ -498,27 +502,18 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      let url = `${apiUrl}/shop/products?sortBy=${sortBy}`;
+      let url = `${apiUrl}/shop/products?sortBy=newest`;
       if (selectedCategory !== 'All') {
         url += `&category=${encodeURIComponent(selectedCategory)}`;
       }
       if (selectedCategory === 'Books' && bookSubcategory !== 'All') {
         url += `&subcategory=${encodeURIComponent(bookSubcategory)}`;
       }
-      if (selectedBrand !== 'All') {
-        url += `&brand=${encodeURIComponent(selectedBrand)}`;
-      }
       if (onlyDoctorRecommended) {
         url += `&doctorRecommended=true`;
       }
       if (onlyAvailable) {
         url += `&available=true`;
-      }
-      if (minPrice) {
-        url += `&minPrice=${minPrice}`;
-      }
-      if (maxPrice) {
-        url += `&maxPrice=${maxPrice}`;
       }
       if (search) {
         url += `&search=${encodeURIComponent(search)}`;
@@ -633,7 +628,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
   const hasOwnProducts = useMemo(() => products.some(p => !p.buyOnAmazonUrl), [products]);
 
   // Instant real-time multi-word client-side filter with smart fallback
-  const displayedProducts = useMemo(() => {
+  const searchedProducts = useMemo(() => {
     let list = products;
     if (selectedCategory === 'Books' && bookSubcategory !== 'All') {
       list = list.filter((item) => item.subcategory === bookSubcategory);
@@ -658,6 +653,93 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
       return significantTerms.some((term) => searchable.includes(term));
     });
   }, [products, search, selectedCategory, bookSubcategory]);
+
+  // Sale price shown on the card (first variant, after discount) — used for price filters and sorting
+  const cardPrice = (item: ShopItem) => {
+    let base = Number(item.price || item.regularPrice || 0);
+    if (item.variants && item.variants.length > 0) base = Number(item.variants[0].price || 0);
+    const d = Number(item.discountPercent || 0);
+    return d > 0 ? base * (1 - d / 100) : base;
+  };
+
+  const PRICE_BANDS: Record<string, [number, number]> = {
+    u250: [0, 250],
+    '250-500': [250, 500],
+    '500-1000': [500, 1000],
+    '1000+': [1000, Infinity],
+  };
+
+  const displayedProducts = useMemo(() => {
+    const min = minPrice ? Number(minPrice) : null;
+    const max = maxPrice ? Number(maxPrice) : null;
+    const band = priceBand ? PRICE_BANDS[priceBand] : null;
+    const list = searchedProducts.filter((item) => {
+      const price = cardPrice(item);
+      if (band && (price < band[0] || price >= band[1])) return false;
+      if (min !== null && !Number.isNaN(min) && price < min) return false;
+      if (max !== null && !Number.isNaN(max) && price > max) return false;
+      if (minDiscount > 0 && Number(item.discountPercent || 0) < minDiscount) return false;
+      if (selectedBrand !== 'All' && item.brand !== selectedBrand) return false;
+      if (sellerFilter === 'amazon' && !item.buyOnAmazonUrl) return false;
+      if (sellerFilter === 'mito' && item.buyOnAmazonUrl) return false;
+      return true;
+    });
+    if (sortBy === 'newest') return list; // Featured: keep the store's own order
+    const sorted = [...list];
+    const time = (it: any) => (it.createdAt ? new Date(it.createdAt).getTime() : 0);
+    sorted.sort((a, b) => {
+      switch (sortBy) {
+        case 'price_asc': return cardPrice(a) - cardPrice(b);
+        case 'price_desc': return cardPrice(b) - cardPrice(a);
+        case 'discount': return Number(b.discountPercent || 0) - Number(a.discountPercent || 0);
+        case 'latest': return time(b) - time(a);
+        case 'name_az': return (a.name || '').localeCompare(b.name || '');
+        default: return 0;
+      }
+    });
+    return sorted;
+  }, [searchedProducts, priceBand, minPrice, maxPrice, minDiscount, selectedBrand, sellerFilter, sortBy]);
+
+  const SORT_OPTIONS = [
+    { id: 'newest', label: t('shopUi.sortFeatured', 'Featured') },
+    { id: 'price_asc', label: t('shopUi.sortPriceLowHigh', 'Price: Low-High') },
+    { id: 'price_desc', label: t('shopUi.sortPriceHighLow', 'Price: High-Low') },
+    { id: 'discount', label: t('shopUi.sortDiscount', 'Biggest discount') },
+    { id: 'latest', label: t('shopUi.sortNewest', 'Newest first') },
+    { id: 'name_az', label: t('shopUi.sortNameAz', 'Name: A to Z') },
+  ];
+  const SORT_SHORT: Record<string, string> = {
+    newest: t('shopUi.sortFeatured', 'Featured'),
+    price_asc: t('shopUi.sortShortPriceUp', 'Price ↑'),
+    price_desc: t('shopUi.sortShortPriceDown', 'Price ↓'),
+    discount: t('shopUi.sortShortDiscount', 'Discount'),
+    latest: t('shopUi.sortShortNewest', 'Newest'),
+    name_az: t('shopUi.sortShortAz', 'A–Z'),
+  };
+  const currentSortLabel = SORT_SHORT[sortBy] || SORT_SHORT.newest;
+
+  const priceBandLabel = (id: string) => ({
+    u250: t('shopUi.priceUnder', { amount: `${curr}250` }, 'Under {{amount}}'),
+    '250-500': `${curr}250 – ${curr}500`,
+    '500-1000': `${curr}500 – ${curr}1000`,
+    '1000+': t('shopUi.priceAbove', { amount: `${curr}1000` }, 'Above {{amount}}'),
+  } as Record<string, string>)[id] || id;
+
+  // Active filter chips (shown under the sort row, each removable)
+  const activeFilterChips: { key: string; label: string; clear: () => void }[] = [
+    ...(priceBand ? [{ key: 'band', label: priceBandLabel(priceBand), clear: () => setPriceBand('') }] : []),
+    ...(minPrice || maxPrice ? [{ key: 'range', label: `${minPrice ? curr + minPrice : curr + '0'} – ${maxPrice ? curr + maxPrice : '∞'}`, clear: () => { setMinPrice(''); setMaxPrice(''); } }] : []),
+    ...(minDiscount > 0 ? [{ key: 'disc', label: t('shopUi.discountOrMore', { percent: minDiscount }, '{{percent}}% off or more'), clear: () => setMinDiscount(0) }] : []),
+    ...(selectedBrand !== 'All' ? [{ key: 'brand', label: selectedBrand, clear: () => setSelectedBrand('All') }] : []),
+    ...(sellerFilter !== 'all' ? [{ key: 'seller', label: sellerFilter === 'amazon' ? t('shopUi.sellerAmazon', 'Buy on Amazon') : t('shopUi.sellerMito', 'Delivered by MitoReboot'), clear: () => setSellerFilter('all') }] : []),
+    ...(onlyAvailable ? [{ key: 'stock', label: t('shopUi.inStock', 'In Stock'), clear: () => setOnlyAvailable(false) }] : []),
+    ...(onlyDoctorRecommended ? [{ key: 'dr', label: t('shopUi.drFormulated', 'Dr. Formulated'), clear: () => setOnlyDoctorRecommended(false) }] : []),
+  ];
+  const sheetFilterCount = activeFilterChips.filter((c) => c.key !== 'stock' && c.key !== 'dr').length + (onlyAvailable ? 1 : 0) + (onlyDoctorRecommended ? 1 : 0);
+  const clearAllFilters = () => {
+    setPriceBand(''); setMinPrice(''); setMaxPrice(''); setMinDiscount(0);
+    setSelectedBrand('All'); setSellerFilter('all'); setOnlyAvailable(false); setOnlyDoctorRecommended(false);
+  };
 
   const updateItemQty = (itemId: string, delta: number, variantName?: string) => {
     setBasket(prev => {
@@ -1462,15 +1544,15 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
               onClick={() => setShowFiltersPanel(!showFiltersPanel)}
               aria-label={t('shopUi.filters', 'Filters')}
               className={`relative h-10 min-w-[44px] px-3 border rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer active:scale-95 ${
-                showFiltersPanel || minPrice || maxPrice || selectedBrand !== 'All'
+                showFiltersPanel || sheetFilterCount > 0
                   ? 'bg-blue-50 border-blue-200 text-primary dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-blue-300'
                   : 'bg-slate-100 border-transparent text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
               }`}
             >
               <SlidersHorizontal className="h-[18px] w-[18px]" />
               <span className="hidden sm:inline">{t('shopUi.filters', 'Filters')}</span>
-              {(minPrice || maxPrice || selectedBrand !== 'All') && (
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary ring-2 ring-white dark:ring-slate-900"></span>
+              {sheetFilterCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900">{sheetFilterCount}</span>
               )}
             </button>
           </div>
@@ -1481,7 +1563,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
 
         {/* Store band: curated-by-care-team (soft band under the white sticky header) */}
         <div className={`relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-4 pt-2 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800 ${hasOwnProducts ? 'pb-14' : 'pb-6'}`}>
-          <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+          <HealthBandPattern icon={Leaf} className="!text-primary dark:!text-blue-400" />
           <div className="relative flex items-start gap-2.5">
             <span className="h-9 w-9 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0">
               <Stethoscope className="h-5 w-5" />
@@ -1639,85 +1721,168 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ onBack, onOpenOrders, ty
           </button>
 
           <div className="ml-auto shrink-0">
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
+            <button
+              type="button"
+              onClick={() => setShowSortSheet(true)}
               aria-label={t('shopUi.sortBy', 'Sort by')}
-              style={SELECT_ARROW}
-              className="h-9 pl-3 pr-8 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer appearance-none bg-no-repeat bg-[right_0.7rem_center] bg-[length:12px]"
+              className={`h-9 pl-3 pr-3 rounded-full border text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer active:scale-95 ${
+                sortBy !== 'newest'
+                  ? 'bg-blue-50 border-blue-200 text-primary dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-blue-300'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
+              }`}
             >
-              <option value="newest">{t('shopUi.sortFeatured', 'Featured')}</option>
-              <option value="price_asc">{t('shopUi.sortPriceLowHigh', 'Price: Low-High')}</option>
-              <option value="price_desc">{t('shopUi.sortPriceHighLow', 'Price: High-Low')}</option>
-            </select>
+              <ArrowUpDown className="h-3.5 w-3.5" />
+              <span className="max-w-[120px] truncate">{currentSortLabel}</span>
+            </button>
           </div>
         </div>
 
-        {/* Expandable Advanced Filter Panel */}
-        {showFiltersPanel && (
-          <div className={`${SHOP_CARD} p-4`}>
-            <div className="flex items-start justify-between gap-2.5">
-              <ShopSectionTitle
-                icon={SlidersHorizontal}
-                title={t('shopUi.filterByPriceBrand', 'Filter by Price & Brand')}
-                hint={t('shopUi.filterHint', 'Narrow down what you see')}
-              />
+        {/* Active filter chips (each removable) */}
+        {activeFilterChips.length > 0 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scrollbar-none -mx-4 px-4">
+            {activeFilterChips.map((chip) => (
               <button
+                key={chip.key}
                 type="button"
-                onClick={() => {
-                  setSelectedBrand('All');
-                  setMinPrice('');
-                  setMaxPrice('');
-                  setOnlyDoctorRecommended(false);
-                  setOnlyAvailable(false);
-                }}
-                className="h-8 px-3 rounded-lg text-xs text-primary dark:text-blue-300 font-semibold cursor-pointer shrink-0 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors"
+                onClick={chip.clear}
+                className="h-8 pl-3 pr-2 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 text-primary dark:text-blue-300 text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
               >
-                {t('shopUi.resetFilters', 'Reset Filters')}
+                <span>{chip.label}</span>
+                <X className="h-3.5 w-3.5" />
               </button>
-            </div>
+            ))}
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="h-8 px-3 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              {t('shopUi.clearAll', 'Clear all')}
+            </button>
+          </div>
+        )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {distinctBrands.length > 0 && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">{t('shopUi.brand', 'Brand')}</label>
-                  <select
-                    value={selectedBrand}
-                    onChange={(e) => setSelectedBrand(e.target.value)}
-                    style={SELECT_ARROW}
-                    className={`${SHOP_INPUT} cursor-pointer appearance-none bg-no-repeat bg-[right_0.85rem_center] bg-[length:14px] pr-9`}
-                  >
-                    <option value="All">{t('shopUi.allBrands', 'All Brands')}</option>
-                    {distinctBrands.map((b, idx) => (
-                      <option key={idx} value={b}>{b}</option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">{t('shopUi.priceRange', { curr }, 'Price Range ({{curr}})')}</label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    placeholder={t('shopUi.min', 'Min')}
-                    value={minPrice}
-                    onChange={(e) => setMinPrice(e.target.value)}
-                    className={`${SHOP_INPUT} font-mono`}
-                  />
-                  <span className="text-slate-400 font-semibold">–</span>
-                  <input
-                    type="number"
-                    placeholder={t('shopUi.max', 'Max')}
-                    value={maxPrice}
-                    onChange={(e) => setMaxPrice(e.target.value)}
-                    className={`${SHOP_INPUT} font-mono`}
-                  />
-                </div>
+        {/* Sort sheet */}
+        {showSortSheet && (
+          <div className="fixed inset-0 z-[90] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={t('shopUi.sortBy', 'Sort by')}>
+            <button type="button" aria-label={t('common.close', 'Close')} className="absolute inset-0 bg-slate-900/40" onClick={() => setShowSortSheet(false)} />
+            <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl pt-2 pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-2xl">
+              <div className="mx-auto h-1 w-10 rounded-full bg-slate-200 dark:bg-slate-700 mb-2" />
+              <div className="flex items-center justify-between px-5 py-2">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('shopUi.sortBy', 'Sort by')}</h3>
+                <button type="button" onClick={() => setShowSortSheet(false)} aria-label={t('common.close', 'Close')} className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer"><X className="h-4 w-4" /></button>
+              </div>
+              <div className="px-2">
+                {SORT_OPTIONS.map((opt) => {
+                  const on = sortBy === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => { setSortBy(opt.id); setShowSortSheet(false); }}
+                      className={`w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm cursor-pointer ${on ? 'text-primary dark:text-blue-300 font-semibold bg-blue-50/60 dark:bg-blue-500/10' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
+                    >
+                      <span>{opt.label}</span>
+                      <span className={`h-[18px] w-[18px] rounded-full border-2 flex items-center justify-center ${on ? 'border-primary' : 'border-slate-300 dark:border-slate-600'}`}>
+                        {on && <span className="h-2 w-2 rounded-full bg-primary" />}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
         )}
+
+        {/* Filter sheet (side tabs, like big shopping apps) */}
+        {showFiltersPanel && (() => {
+          const chipCls = (on: boolean) => `h-9 px-3 rounded-full border text-xs font-semibold cursor-pointer active:scale-95 transition-colors ${on ? 'bg-blue-50 border-blue-300 text-primary dark:bg-blue-500/15 dark:border-blue-500/40 dark:text-blue-300' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'}`;
+          const optRow = (on: boolean, label: string, onClick: () => void, key: string) => (
+            <button key={key} type="button" onClick={onClick} className="w-full flex items-center justify-between gap-2 py-2.5 text-left text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+              <span className={`min-w-0 truncate ${on ? 'font-semibold text-primary dark:text-blue-300' : ''}`}>{label}</span>
+              <span className={`h-[18px] w-[18px] shrink-0 rounded-md border-2 flex items-center justify-center ${on ? 'bg-primary border-primary text-white' : 'border-slate-300 dark:border-slate-600'}`}>{on && <Check className="h-3 w-3 stroke-[3]" />}</span>
+            </button>
+          );
+          const tabs: { id: typeof filterTab; label: string; active: boolean }[] = [
+            { id: 'price', label: t('shopUi.price', 'Price'), active: !!(priceBand || minPrice || maxPrice) },
+            { id: 'discount', label: t('shopUi.discount', 'Discount'), active: minDiscount > 0 },
+            { id: 'brand', label: t('shopUi.brand', 'Brand'), active: selectedBrand !== 'All' },
+            { id: 'availability', label: t('shopUi.availability', 'Availability'), active: onlyAvailable || onlyDoctorRecommended },
+            { id: 'seller', label: t('shopUi.seller', 'Seller'), active: sellerFilter !== 'all' },
+          ];
+          return (
+            <div className="fixed inset-0 z-[90] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={t('shopUi.filters', 'Filters')}>
+              <button type="button" aria-label={t('common.close', 'Close')} className="absolute inset-0 bg-slate-900/40" onClick={() => setShowFiltersPanel(false)} />
+              <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl pt-2 shadow-2xl flex flex-col max-h-[85vh]">
+                <div className="mx-auto h-1 w-10 rounded-full bg-slate-200 dark:bg-slate-700 mb-2" />
+                <div className="flex items-center justify-between px-5 py-2 border-b border-slate-100 dark:border-slate-800">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('shopUi.filters', 'Filters')}</h3>
+                  <button type="button" onClick={() => setShowFiltersPanel(false)} aria-label={t('common.close', 'Close')} className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer"><X className="h-4 w-4" /></button>
+                </div>
+                <div className="flex h-[52vh] min-h-[300px]">
+                  <div className="w-[38%] bg-slate-50 dark:bg-slate-950/40 overflow-y-auto">
+                    {tabs.map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setFilterTab(tab.id)}
+                        className={`w-full text-left px-3.5 py-3.5 text-[13px] border-l-[3px] flex items-center justify-between gap-1 cursor-pointer ${filterTab === tab.id ? 'bg-white dark:bg-slate-900 border-primary text-primary dark:text-blue-300 font-semibold' : 'border-transparent text-slate-600 dark:text-slate-300'}`}
+                      >
+                        <span className="truncate">{tab.label}</span>
+                        {tab.active && <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex-1 overflow-y-auto px-4 py-3">
+                    {filterTab === 'price' && (
+                      <div>
+                        <div className="flex flex-wrap gap-2">
+                          {Object.keys(PRICE_BANDS).map((id) => (
+                            <button key={id} type="button" className={chipCls(priceBand === id)} onClick={() => { setPriceBand(priceBand === id ? '' : id); setMinPrice(''); setMaxPrice(''); }}>{priceBandLabel(id)}</button>
+                          ))}
+                        </div>
+                        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-4 mb-1.5">{t('shopUi.customRange', { curr }, 'Custom range ({{curr}})')}</p>
+                        <div className="flex items-center gap-2">
+                          <input type="number" inputMode="numeric" min={0} placeholder={t('shopUi.min', 'Min')} value={minPrice} onChange={(e) => { setMinPrice(e.target.value); setPriceBand(''); }} className={`${SHOP_INPUT} font-mono`} />
+                          <span className="text-slate-400 font-semibold">–</span>
+                          <input type="number" inputMode="numeric" min={0} placeholder={t('shopUi.max', 'Max')} value={maxPrice} onChange={(e) => { setMaxPrice(e.target.value); setPriceBand(''); }} className={`${SHOP_INPUT} font-mono`} />
+                        </div>
+                      </div>
+                    )}
+                    {filterTab === 'discount' && (
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {[10, 25, 40].map((d) => optRow(minDiscount === d, t('shopUi.discountOrMore', { percent: d }, '{{percent}}% off or more'), () => setMinDiscount(minDiscount === d ? 0 : d), `d${d}`))}
+                      </div>
+                    )}
+                    {filterTab === 'brand' && (
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {distinctBrands.length === 0 && <p className="text-sm text-slate-500 py-2">{t('shopUi.noBrands', 'No brands to filter yet.')}</p>}
+                        {distinctBrands.map((b) => optRow(selectedBrand === b, b, () => setSelectedBrand(selectedBrand === b ? 'All' : b), `b-${b}`))}
+                      </div>
+                    )}
+                    {filterTab === 'availability' && (
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {optRow(onlyAvailable, t('shopUi.inStockOnly', 'In stock only'), () => setOnlyAvailable(!onlyAvailable), 'stock')}
+                        {optRow(onlyDoctorRecommended, t('shopUi.drFormulated', 'Dr. Formulated'), () => setOnlyDoctorRecommended(!onlyDoctorRecommended), 'dr')}
+                      </div>
+                    )}
+                    {filterTab === 'seller' && (
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {optRow(sellerFilter === 'mito', t('shopUi.sellerMito', 'Delivered by MitoReboot'), () => setSellerFilter(sellerFilter === 'mito' ? 'all' : 'mito'), 'mito')}
+                        {optRow(sellerFilter === 'amazon', t('shopUi.sellerAmazon', 'Buy on Amazon'), () => setSellerFilter(sellerFilter === 'amazon' ? 'all' : 'amazon'), 'amazon')}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="flex gap-2.5 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+14px)] border-t border-slate-100 dark:border-slate-800">
+                  <button type="button" onClick={clearAllFilters} className="flex-1 h-11 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer active:scale-95">{t('shopUi.clearAll', 'Clear all')}</button>
+                  <button type="button" onClick={() => setShowFiltersPanel(false)} className="flex-[1.4] h-11 rounded-xl bg-primary text-white text-sm font-semibold cursor-pointer active:scale-95">
+                    {loading ? t('shopUi.showResultsLoading', 'Show results') : t('shopUi.showNResults', { count: displayedProducts.length }, 'Show {{count}} results')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Books Sub-Collections Selector (When Books category is selected) */}
         {selectedCategory === 'Books' && (

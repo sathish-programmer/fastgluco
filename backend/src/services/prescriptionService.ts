@@ -3,6 +3,10 @@ import path from 'path';
 import PDFDocument from 'pdfkit';
 import { IAppointment } from '../models/Appointment';
 import { PaymentGatewayConfig } from '../models/PaymentGatewayConfig';
+import { drawCheckMark, drawRxMark, ensureSpace, formatPdfDate } from '../utils/pdfHelpers';
+
+// Content stops here so it never runs into the signature block (A4: 842pt tall, 40pt margins)
+const CONTENT_LIMIT_RESERVE = 120;
 
 export class PrescriptionService {
   /**
@@ -27,7 +31,7 @@ export class PrescriptionService {
         const fileName = `Prescription-${appointment._id}.pdf`;
         const filePath = path.join(prescriptionsDir, fileName);
 
-        const doc = new PDFDocument({ margin: 40, size: 'A4' });
+        const doc = new PDFDocument({ margin: 40, size: 'A4', bufferPages: true });
         const writeStream = fs.createWriteStream(filePath);
         doc.pipe(writeStream);
 
@@ -97,7 +101,7 @@ export class PrescriptionService {
 
         // Right side of meta box
         doc.fillColor('#475569').fontSize(8).font('Helvetica-Bold').text('DATE:', 360, metaTop + 8);
-        doc.fillColor('#0F172A').fontSize(8.5).font('Helvetica').text(appointment.date || new Date().toISOString().split('T')[0], 430, metaTop + 8);
+        doc.fillColor('#0F172A').fontSize(8.5).font('Helvetica').text(formatPdfDate(appointment.date || new Date()), 430, metaTop + 8);
 
         doc.fillColor('#475569').fontSize(8).font('Helvetica-Bold').text('PRESCRIPTION #:', 360, metaTop + 22);
         doc.fillColor('#0284C7').fontSize(8.5).font('Helvetica-Bold').text(`RX-${appointment._id.toString().slice(-8).toUpperCase()}`, 430, metaTop + 22);
@@ -113,12 +117,14 @@ export class PrescriptionService {
         doc.fillColor('#0F172A').fontSize(8.5).font('Helvetica-Bold').text('CLINICAL ASSESSMENT & DIAGNOSIS', 48, currentY + 6);
         currentY += 24;
 
-        doc.fillColor('#334155').fontSize(9).font('Helvetica').text(diagnosis, 48, currentY, { width: 495, lineGap: 3 });
+        doc.fillColor('#334155').fontSize(9).font('Helvetica');
         const diagHeight = doc.heightOfString(diagnosis, { width: 495, lineGap: 3 });
+        doc.text(diagnosis, 48, currentY, { width: 495, lineGap: 3 });
         currentY += diagHeight + 12;
 
         // --- Rx SYMBOL & MEDICINES SECTION ---
-        doc.fillColor('#0284C7').fontSize(22).font('Helvetica-Bold').text('℞', 42, currentY);
+        currentY = ensureSpace(doc, currentY, 80, CONTENT_LIMIT_RESERVE);
+        drawRxMark(doc, 42, currentY, '#0284C7');
         doc.fillColor('#0F172A').fontSize(10).font('Helvetica-Bold').text('PRESCRIPTION / MEDICATIONS', 70, currentY + 8);
         currentY += 28;
 
@@ -127,22 +133,35 @@ export class PrescriptionService {
           : [];
 
         if (medicines.length > 0) {
-          // Table Header
-          doc.rect(40, currentY, 515, 20).fill('#0F172A');
-          doc.fillColor('#FFFFFF').fontSize(7.5).font('Helvetica-Bold');
-          doc.text('#', 45, currentY + 6, { width: 20, align: 'center' });
-          doc.text('MEDICINE & STRENGTH', 70, currentY + 6, { width: 150 });
-          doc.text('DOSAGE', 225, currentY + 6, { width: 60 });
-          doc.text('FREQUENCY', 290, currentY + 6, { width: 65 });
-          doc.text('TIMING', 360, currentY + 6, { width: 65 });
-          doc.text('DURATION', 430, currentY + 6, { width: 55 });
-          doc.text('INSTRUCTIONS', 490, currentY + 6, { width: 60 });
+          // Table Header (redrawn at the top of each continuation page)
+          const drawMedHeader = (top: number): number => {
+            doc.rect(40, top, 515, 20).fill('#0F172A');
+            doc.fillColor('#FFFFFF').fontSize(7.5).font('Helvetica-Bold');
+            doc.text('#', 45, top + 6, { width: 20, align: 'center' });
+            doc.text('MEDICINE & STRENGTH', 70, top + 6, { width: 150 });
+            doc.text('DOSAGE', 225, top + 6, { width: 60 });
+            doc.text('FREQUENCY', 290, top + 6, { width: 65 });
+            doc.text('TIMING', 360, top + 6, { width: 65 });
+            doc.text('DURATION', 430, top + 6, { width: 55 });
+            doc.text('INSTRUCTIONS', 490, top + 6, { width: 60 });
+            return top + 20;
+          };
 
-          currentY += 20;
+          currentY = ensureSpace(doc, currentY, 42, CONTENT_LIMIT_RESERVE);
+          currentY = drawMedHeader(currentY);
 
-          // Rows
+          // Rows grow with their longest cell so wrapped text stays inside the row
           medicines.forEach((med: any, index: number) => {
-            const rowHeight = 22;
+            doc.fontSize(8).font('Helvetica-Bold');
+            const nameH = doc.heightOfString(med.name || 'Medicine', { width: 150 });
+            doc.fontSize(7.5).font('Helvetica');
+            const cellH = Math.max(
+              nameH,
+              ...[[med.dosage, 60], [med.frequency, 65], [med.timing, 65], [med.duration, 55], [med.instructions, 60]]
+                .map(([v, w]) => doc.heightOfString(String(v || '-'), { width: w as number })),
+            );
+            const rowHeight = Math.max(22, cellH + 12);
+            currentY = ensureSpace(doc, currentY, rowHeight, CONTENT_LIMIT_RESERVE, (top) => drawMedHeader(top));
             const bg = index % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
             doc.rect(40, currentY, 515, rowHeight).fill(bg);
 
@@ -161,10 +180,13 @@ export class PrescriptionService {
           });
         } else if (appointment.prescriptionText && appointment.prescriptionText.trim()) {
           // Fallback text prescription
-          doc.rect(40, currentY, 515, 60).fill('#F8FAFC');
-          doc.rect(40, currentY, 515, 60).strokeColor('#CBD5E1').lineWidth(0.5).stroke();
+          doc.fontSize(8.5).font('Helvetica');
+          const rxH = Math.max(60, doc.heightOfString(appointment.prescriptionText, { width: 495, lineGap: 3 }) + 16);
+          currentY = ensureSpace(doc, currentY, rxH, CONTENT_LIMIT_RESERVE);
+          doc.rect(40, currentY, 515, rxH).fill('#F8FAFC');
+          doc.rect(40, currentY, 515, rxH).strokeColor('#CBD5E1').lineWidth(0.5).stroke();
           doc.fillColor('#1E293B').fontSize(8.5).font('Helvetica').text(appointment.prescriptionText, 48, currentY + 8, { width: 495, lineGap: 3 });
-          currentY += 68;
+          currentY += rxH + 8;
         } else {
           doc.rect(40, currentY, 515, 30).fill('#F8FAFC');
           doc.fillColor('#64748B').fontSize(8).font('Helvetica-Oblique').text('No prescription medications recorded for this consultation.', 48, currentY + 10);
@@ -176,6 +198,7 @@ export class PrescriptionService {
         // --- DIETARY & LIFESTYLE MODULATION ADVICE ---
         const advice = appointment.dietaryAdvice || appointment.lifestyleAdvice;
         if (advice || appointment.notes) {
+          currentY = ensureSpace(doc, currentY, 50, CONTENT_LIMIT_RESERVE);
           doc.rect(40, currentY, 515, 18).fill('#E0F2FE');
           doc.fillColor('#0369A1').fontSize(8).font('Helvetica-Bold').text('SPECIAL ADVICE / LIFESTYLE & DIETARY MODULATION', 48, currentY + 5);
           currentY += 22;
@@ -185,14 +208,17 @@ export class PrescriptionService {
             appointment.notes && appointment.notes !== diagnosis ? `• Notes: ${appointment.notes}` : ''
           ].filter(Boolean).join('\n') || 'Maintain proper hydration, follow low-glycemic nutrition, and adequate restorative sleep.';
 
-          doc.fillColor('#334155').fontSize(8).font('Helvetica').text(adviceContent, 48, currentY, { width: 495, lineGap: 2.5 });
+          doc.fillColor('#334155').fontSize(8).font('Helvetica');
           const advHeight = doc.heightOfString(adviceContent, { width: 495, lineGap: 2.5 });
+          currentY = ensureSpace(doc, currentY, Math.min(advHeight, 300), CONTENT_LIMIT_RESERVE);
+          doc.text(adviceContent, 48, currentY, { width: 495, lineGap: 2.5 });
           currentY += advHeight + 10;
         }
 
         // Follow Up
         if (appointment.followUpDate) {
-          doc.fillColor('#0284C7').fontSize(8).font('Helvetica-Bold').text(`Recommended Follow-up: ${appointment.followUpDate}`, 48, currentY);
+          currentY = ensureSpace(doc, currentY, 16, CONTENT_LIMIT_RESERVE);
+          doc.fillColor('#0284C7').fontSize(8).font('Helvetica-Bold').text(`Recommended Follow-up: ${formatPdfDate(appointment.followUpDate)}`, 48, currentY);
           currentY += 14;
         }
 
@@ -210,13 +236,24 @@ export class PrescriptionService {
         // Right side Doctor Signature
         doc.fillColor('#0284C7').fontSize(9).font('Helvetica-Bold').text(docName, 360, footerStart + 10, { width: 185, align: 'right' });
         doc.fillColor('#475569').fontSize(7.5).font('Helvetica').text(docSpec, 360, footerStart + 23, { width: 185, align: 'right' });
-        doc.fillColor('#10B981').fontSize(7).font('Helvetica-Bold').text('✓ SIGNED ELECTRONICALLY', 360, footerStart + 35, { width: 185, align: 'right' });
+        doc.fillColor('#10B981').fontSize(7).font('Helvetica-Bold');
+        const signedLabel = 'SIGNED ELECTRONICALLY';
+        const signedW = doc.widthOfString(signedLabel);
+        doc.text(signedLabel, 360, footerStart + 35, { width: 185, align: 'right' });
+        drawCheckMark(doc, 545 - signedW - 11, footerStart + 35, 7, '#10B981');
 
-        // Bottom legal disclaimer
-        doc.fillColor('#94A3B8').fontSize(6.5).font('Helvetica-Oblique').text(
-          'In case of emergency or severe acute distress, please visit the nearest hospital casualty immediately.',
-          40, 775, { width: 515, align: 'center' }
-        );
+        // Bottom legal disclaimer (and page numbers when the prescription runs past one page)
+        const range = doc.bufferedPageRange();
+        for (let i = range.start; i < range.start + range.count; i++) {
+          doc.switchToPage(i);
+          doc.fillColor('#94A3B8').fontSize(6.5).font('Helvetica-Oblique').text(
+            'In case of emergency or severe acute distress, please visit the nearest hospital casualty immediately.',
+            40, 775, { width: 515, align: 'center' }
+          );
+          if (range.count > 1) {
+            doc.font('Helvetica').text(`Page ${i - range.start + 1} of ${range.count}`, 40, 785, { width: 515, align: 'center' });
+          }
+        }
 
         doc.end();
 

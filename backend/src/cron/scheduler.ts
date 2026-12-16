@@ -5,6 +5,7 @@ import { SubscriptionCron } from './subscriptionCron';
 import { AppointmentReminderCron } from './appointmentReminderCron';
 import { VendorOrderStatusCron } from './vendorOrderStatusCron';
 import { DailyCheckinReminderCron } from './dailyCheckinReminderCron';
+import { StreakRescueCron } from './streakRescueCron';
 import { DailyMotivationCron } from './dailyMotivationCron';
 import { FoodSyncService } from '../services/foodSyncService';
 import { AppHealthSyncService } from '../services/appHealthSyncService';
@@ -69,6 +70,13 @@ export const registerCronJobs = (): void => {
       await DailyCheckinReminderCron.sendDailyCheckinReminders();
     }, NOTIFY);
   }));
+
+  // Streak at risk — 9 PM IST: users who logged yesterday but not yet today
+  tasks.push(cron.schedule('0 21 * * *', async () => {
+    await CronLockService.withLock('streakRescuePush', 600000, async () => {
+      await StreakRescueCron.sendStreakAtRiskPushes();
+    }, NOTIFY);
+  }, { timezone: 'Asia/Kolkata' }));
 
   // Daily Motivation 365 — every 15 mins (IST)
   tasks.push(cron.schedule('*/15 * * * *', async () => {

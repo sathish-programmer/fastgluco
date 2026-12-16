@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Minus, Plus, Trash2, ShieldCheck, Tag, Landmark, User, Mail, Phone, MapPin, Truck, CheckCircle, AlertCircle, RefreshCw, Lock, ShoppingBag, ChevronRight, Package, Stethoscope, Home, Receipt, BadgePercent } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, Trash2, ShieldCheck, Tag, Landmark, User, Mail, Phone, MapPin, Truck, CheckCircle, AlertCircle, RefreshCw, Lock, ShoppingBag, ChevronRight, Package, Stethoscope, Home, Receipt, BadgePercent , BadgeCheck} from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { ShopItem } from './ShopScreen';
 import { ProductImage } from './ShopScreen';
@@ -627,7 +627,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
           </div>
 
           <div className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white rounded-3xl p-4 border border-blue-100 dark:border-slate-800">
-            <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+            <HealthBandPattern icon={BadgeCheck} className="!text-primary dark:!text-blue-400" />
             {placedOrderId && (
               <div className="relative pb-4">
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">{t('basket.orderReferenceId', 'Order Reference ID')}</span>
@@ -693,7 +693,7 @@ export const BasketScreen: React.FC<BasketScreenProps> = ({ onBack, basket, setB
 
             {/* "To pay" band (soft band under the white top bar) */}
             <section className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-4 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
-              <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+              <HealthBandPattern icon={ShoppingBag} className="!text-primary dark:!text-blue-400" />
               <div className="relative flex items-start justify-between gap-2.5">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('shopUi.toPay', 'To pay')}</p>

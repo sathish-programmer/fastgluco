@@ -171,7 +171,9 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
       const url = prescriptionUrl.startsWith('http')
         ? prescriptionUrl
         : `${apiUrl.replace(/\/api$/, '')}${prescriptionUrl}`;
-      const ext = prescriptionUrl.split('.').pop() || 'pdf';
+      // Signed links end in ?exp=..&sig=..; take the extension from the path only
+      const pathExt = (prescriptionUrl.split(/[?#]/)[0].split('/').pop() || '').split('.').pop() || '';
+      const ext = /^(pdf|png|jpe?g|webp|heic)$/i.test(pathExt) ? pathExt.toLowerCase() : 'pdf';
       await downloadFile({
         url,
         filename: `Prescription-${apptId.slice(-6).toUpperCase()}.${ext}`,
@@ -600,7 +602,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({ on
         transition={{ duration: 0.3 }}
         className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-4 pt-5 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800"
       >
-        <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+        <HealthBandPattern icon={Stethoscope} className="!text-primary dark:!text-blue-400" />
         <div className="relative flex items-start justify-between gap-2.5">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-primary dark:text-blue-300 text-xs font-medium">

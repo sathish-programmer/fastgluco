@@ -8,8 +8,10 @@ import { StorageService } from '../services/storageService';
 import fs from 'fs';
 import path from 'path';
 import PDFDocument from 'pdfkit';
+import { fitText, formatPdfDate, formatPdfDateTime } from '../utils/pdfHelpers';
 import mongoose from 'mongoose';
 import { User } from '../models/User';
+import { PaymentGatewayConfig } from '../models/PaymentGatewayConfig';
 import { GlucoseReading } from '../models/GlucoseReading';
 import { FoodLog } from '../models/FoodLog';
 import { FCMService } from '../services/fcmService';
@@ -390,7 +392,7 @@ export class ReportController {
       let avgGlucose = 0;
       let maxGlucose = 0;
       let minGlucose = 0;
-      let timeInRangePct = 0;
+      let timeInRangePct = -1; // -1 = no data
       let dataSourceLabel = 'Continuous Sensor Log';
 
       if (readingsCount > 0) {
@@ -400,16 +402,14 @@ export class ReportController {
         const inRangeReadings = glucoseValues.filter(v => v >= 70 && v <= 140).length;
         timeInRangePct = Math.round((inRangeReadings / readingsCount) * 100);
       } else if (latestCGMReport) {
-        avgGlucose = latestCGMReport.pdfSummaryAverageGlucose || latestCGMReport.calculatedAverageGlucose || 90;
-        timeInRangePct = latestCGMReport.pdfSummaryTimeInRange != null ? latestCGMReport.pdfSummaryTimeInRange : 76;
+        // Only real values from the uploaded report; missing ones show as "N/A" (never placeholder numbers)
+        avgGlucose = Math.round(latestCGMReport.pdfSummaryAverageGlucose || latestCGMReport.calculatedAverageGlucose || 0);
+        timeInRangePct = latestCGMReport.pdfSummaryTimeInRange != null ? Math.round(latestCGMReport.pdfSummaryTimeInRange) : -1;
         if (latestCGMReport.dailySummaries && latestCGMReport.dailySummaries.length > 0) {
           const maxes = latestCGMReport.dailySummaries.map(d => d.maxGlucose || 0).filter(v => v > 0);
           const mins = latestCGMReport.dailySummaries.map(d => d.minGlucose || 0).filter(v => v > 0);
           if (maxes.length > 0) maxGlucose = Math.max(...maxes);
           if (mins.length > 0) minGlucose = Math.min(...mins);
-        } else {
-          maxGlucose = 135;
-          minGlucose = 78;
         }
         dataSourceLabel = `CGM Summary (${latestCGMReport.fileName || 'LibreView Export'})`;
       }
@@ -455,6 +455,11 @@ export class ReportController {
         rangeText = 'Last 30 Days';
       }
 
+      // Same limits the meal status uses (glucoseService): user's target, then the admin "moderate" limit
+      const gwConfig = await PaymentGatewayConfig.findOne();
+      const safeLimit = user.spikeThreshold ?? (gwConfig as any)?.safeGlucoseThreshold ?? 90;
+      const moderateLimit = (gwConfig as any)?.moderateGlucoseThreshold ?? 110;
+
       // Initialize PDFDocument
       const doc = new PDFDocument({ margin: 40, size: 'A4' });
 
@@ -471,7 +476,7 @@ export class ReportController {
       doc.fillColor('#64748B').fontSize(8.5).font('Helvetica-Bold').text('Preventive Lifestyle App', 40, 60);
 
       doc.fillColor('#0F172A').fontSize(14).font('Helvetica-Bold').text('Doctor & Clinical Consultation Summary', 200, 35, { align: 'right' });
-      doc.fillColor('#64748B').fontSize(8.5).font('Helvetica').text(`Generated: ${new Date().toLocaleDateString()}`, 200, 52, { align: 'right' });
+      doc.fillColor('#64748B').fontSize(8.5).font('Helvetica').text(`Generated: ${formatPdfDate(new Date())}`, 200, 52, { align: 'right' });
       doc.text(`Timeframe: ${rangeText}`, 200, 65, { align: 'right' });
 
       // Divider Line
@@ -514,7 +519,7 @@ export class ReportController {
       doc.fillColor('#64748B').font('Helvetica').text('Min Glucose:', 55, 263);
       doc.fillColor('#1E293B').font('Helvetica-Bold').text(minGlucose > 0 ? `${minGlucose} mg/dL` : 'N/A', 155, 263);
       doc.fillColor('#64748B').font('Helvetica').text('Time In Range (TIR):', 55, 278);
-      doc.fillColor('#059669').font('Helvetica-Bold').text(timeInRangePct > 0 ? `${timeInRangePct}% (70-140)` : 'N/A', 155, 278);
+      doc.fillColor('#059669').font('Helvetica-Bold').text(timeInRangePct >= 0 ? `${timeInRangePct}% (70-140)` : 'N/A', 155, 278);
 
       // Lifestyle Adherence (Right Card)
       doc.fillColor('#0F172A').fontSize(10.5).font('Helvetica-Bold').text('Lifestyle & Defense Habit Adherence', 305, 180);
@@ -540,17 +545,17 @@ export class ReportController {
       // Col 1: Safe meals
       doc.fillColor('#059669').fontSize(10).font('Helvetica-Bold').text('Safe meals (Green)', 55, 345);
       doc.fillColor('#1E293B').fontSize(14).font('Helvetica-Bold').text(`${safeMealsCount}`, 55, 362);
-      doc.fillColor('#64748B').fontSize(7.5).font('Helvetica').text('Peak < 90 mg/dL', 55, 380);
+      doc.fillColor('#64748B').fontSize(7.5).font('Helvetica').text(`Peak up to ${safeLimit} mg/dL`, 55, 380);
 
       // Col 2: Moderate meals
       doc.fillColor('#D97706').fontSize(10).font('Helvetica-Bold').text('Moderate meals', 190, 345);
       doc.fillColor('#1E293B').fontSize(14).font('Helvetica-Bold').text(`${moderateMealsCount}`, 190, 362);
-      doc.fillColor('#64748B').fontSize(7.5).font('Helvetica').text('Peak 90 - 110 mg/dL', 190, 380);
+      doc.fillColor('#64748B').fontSize(7.5).font('Helvetica').text(`Peak > ${safeLimit}, rise > 10 mg/dL`, 190, 380);
 
       // Col 3: Avoid meals
       doc.fillColor('#DC2626').fontSize(10).font('Helvetica-Bold').text('Avoid meals (Red)', 320, 345);
       doc.fillColor('#1E293B').fontSize(14).font('Helvetica-Bold').text(`${avoidMealsCount}`, 320, 362);
-      doc.fillColor('#64748B').fontSize(7.5).font('Helvetica').text('Peak > 110 mg/dL', 320, 380);
+      doc.fillColor('#64748B').fontSize(7.5).font('Helvetica').text(`Peak > ${moderateLimit}, rise > 20 mg/dL`, 320, 380);
 
       // Col 4: Meals count & Totals
       doc.fillColor('#0F172A').fontSize(10).font('Helvetica-Bold').text('Total Meals Logged', 440, 345);
@@ -575,9 +580,11 @@ export class ReportController {
 
       // 2. Meal Spikes
       if (avoidMealsCount > 0) {
-        clinicalInsights.push(`• Spike Sensitivity: ${avoidMealsCount} meal(s) triggered spikes exceeding ${user.spikeThreshold || 90} mg/dL. Refer to Page 2 for trigger meal identification.`);
-      } else if (safeMealsCount > 0) {
+        clinicalInsights.push(`• Spike Sensitivity: ${avoidMealsCount} meal(s) triggered spikes exceeding ${moderateLimit} mg/dL. Refer to Page 2 for trigger meal identification.`);
+      } else if (safeMealsCount > 0 && moderateMealsCount === 0) {
         clinicalInsights.push(`• Favorable Dietary Response: All logged meals remained within safe metabolic boundaries without severe glycemic spikes.`);
+      } else if (moderateMealsCount > 0) {
+        clinicalInsights.push(`• Moderate Meal Responses: ${moderateMealsCount} meal(s) peaked above ${safeLimit} mg/dL without crossing the high-spike limit. Refer to Page 2 to review these meals.`);
       }
 
       // 3. Cellular Defense & Lifestyle Adherence
@@ -603,8 +610,11 @@ export class ReportController {
 
       let insightY = 446;
       clinicalInsights.slice(0, 4).forEach((insight) => {
-        doc.fillColor('#334155').fontSize(7.8).font('Helvetica').text(insight, 52, insightY, { width: 490, lineGap: 1.5 });
-        insightY += 21;
+        doc.fillColor('#334155').fontSize(7.8).font('Helvetica');
+        const h = doc.heightOfString(insight, { width: 490, lineGap: 1.5 });
+        if (insightY + h > 528) return; // stay inside the observations box
+        doc.text(insight, 52, insightY, { width: 490, lineGap: 1.5 });
+        insightY += Math.max(21, h + 8);
       });
 
       // Helper function to render clinical disclaimer and footer on every page
@@ -614,7 +624,7 @@ export class ReportController {
 
         pageDoc.fillColor('#475569').fontSize(6.8).font('Helvetica-Bold').text('CONFIDENTIAL MEDICAL & LIFESTYLE REPORT — CLINICAL DISCLAIMER', 50, 746);
         pageDoc.fillColor('#64748B').fontSize(6.2).font('Helvetica').text(
-          'This summary is prepared for clinical consultation and personal metabolic monitoring. It does not replace independent oncology diagnoses, laboratory tests, or hospital-directed therapies. The patient and healthcare team must review all lifestyle, fasting, and supplement adjustments in accordance with the individual patient\'s full medical history and current treatment protocols.',
+          'This summary is generated from self-logged app data for personal monitoring and to support a consultation with a qualified healthcare professional. It is not a diagnosis and does not replace medical advice, laboratory tests, oncology care or hospital-directed therapies. The patient and healthcare team must review all lifestyle, fasting, and supplement adjustments in accordance with the individual patient\'s full medical history and current treatment protocols.',
           50,
           756,
           { width: 495, lineGap: 1.2 }
@@ -677,13 +687,10 @@ export class ReportController {
           doc.fillColor('#1E293B').fontSize(8).font('Helvetica');
           
           // Date formatting
-          const dateStr = new Date(f.loggedAt).toLocaleString('en-US', { 
-            dateStyle: 'short', 
-            timeStyle: 'short',
-            timeZone: 'Asia/Kolkata' 
-          });
-          doc.text(dateStr, 45, y + 10);
-          doc.font('Helvetica-Bold').text(f.name.substring(0, 24), 130, y + 10);
+          const dateStr = formatPdfDateTime(f.loggedAt);
+          doc.text(dateStr, 45, y + 10, { width: 82, lineBreak: false });
+          doc.font('Helvetica-Bold');
+          doc.text(fitText(doc, f.name || '', 120), 130, y + 10, { lineBreak: false });
           
           doc.font('Helvetica').text(f.mealType, 255, y + 10);
           
@@ -704,7 +711,7 @@ export class ReportController {
 
             doc.fillColor(statusColor).font('Helvetica-Bold').text(statusText, 490, y + 10);
           } else {
-            doc.fillColor('#94A3B8').text('No Readings Matched', 410, y + 10);
+            doc.fillColor('#94A3B8').text('No readings', 410, y + 10);
             doc.text('-', 490, y + 10);
           }
 

@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import Razorpay from 'razorpay';
 import mongoose from 'mongoose';
 import PDFDocument from 'pdfkit';
+import { formatPdfDate } from '../utils/pdfHelpers';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { SubscriptionPlan } from '../models/SubscriptionPlan';
 import { UserSubscription } from '../models/UserSubscription';
@@ -1793,7 +1794,7 @@ export class SubscriptionController {
 
       doc.fillColor('#1E293B').fontSize(20).font('Helvetica-Bold').text('INVOICE', 390, 50, { width: 160, align: 'right' });
       doc.fillColor('#64748B').fontSize(10).font('Helvetica').text(`Invoice #: ${invoice.invoiceNumber}`, 390, 75, { width: 160, align: 'right' });
-      doc.text(`Date: ${new Date(invoice.createdAt || Date.now()).toLocaleDateString('en-IN')}`, 390, 90, { width: 160, align: 'right' });
+      doc.text(`Date: ${formatPdfDate(invoice.createdAt || Date.now())}`, 390, 90, { width: 160, align: 'right' });
 
       // Resolve subscription period end if missing
       let subEnd = invoice.subscriptionPeriodEnd;
@@ -1814,7 +1815,7 @@ export class SubscriptionController {
       }
 
       if (subEnd) {
-        doc.text(`Valid Until: ${new Date(subEnd).toLocaleDateString('en-IN')}`, 390, 105, { width: 160, align: 'right' });
+        doc.text(`Valid Until: ${formatPdfDate(subEnd)}`, 390, 105, { width: 160, align: 'right' });
       }
 
       // Horizontal Line divider
@@ -1851,17 +1852,17 @@ export class SubscriptionController {
       const tableTop = 230;
       doc.rect(50, tableTop, 500, 25).fill('#F8FAFC');
       doc.fillColor('#475569').fontSize(10).font('Helvetica-Bold').text('Description', 60, tableTop + 7);
-      doc.text('Amount (INR)', 450, tableTop + 7, { align: 'right' });
+      doc.text('Amount (INR)', 450, tableTop + 7, { width: 100, align: 'right' });
 
       // Table Row
       const rowTop = tableTop + 25;
       doc.fillColor('#1E293B').fontSize(10).font('Helvetica-Bold').text(`Mito_Reboot Premium Subscription - ${planName}`, 60, rowTop + 6);
 
       const startStr = invoice.subscriptionPeriodStart
-        ? new Date(invoice.subscriptionPeriodStart).toLocaleDateString('en-IN')
-        : new Date(invoice.createdAt || Date.now()).toLocaleDateString('en-IN');
+        ? formatPdfDate(invoice.subscriptionPeriodStart)
+        : formatPdfDate(invoice.createdAt || Date.now());
       const endStr = subEnd
-        ? new Date(subEnd).toLocaleDateString('en-IN')
+        ? formatPdfDate(subEnd)
         : '';
       const cycleStr = (cycle === 'monthly' || invoice.billingCycle === 'monthly')
         ? 'Monthly (30 Days)'
@@ -1869,7 +1870,7 @@ export class SubscriptionController {
 
       doc.fillColor('#64748B').fontSize(8.5).font('Helvetica').text(`Subscription Period: ${startStr} to ${endStr} (${cycleStr})`, 60, rowTop + 20);
 
-      doc.fillColor('#1E293B').fontSize(10).font('Helvetica').text(`Rs.${fmt(invoice.originalAmount, safeNum(invoice.totalAmount))}`, 450, rowTop + 8, { align: 'right' });
+      doc.fillColor('#1E293B').fontSize(10).font('Helvetica').text(`Rs.${fmt(invoice.originalAmount, safeNum(invoice.totalAmount))}`, 450, rowTop + 8, { width: 100, align: 'right' });
 
       // Table Row underline
       doc.moveTo(50, rowTop + 36).lineTo(550, rowTop + 36).strokeColor('#F1F5F9').lineWidth(1).stroke();
@@ -1877,31 +1878,31 @@ export class SubscriptionController {
       // Calculation breakdown
       const calcTop = rowTop + 48;
       doc.fillColor('#64748B').fontSize(10).text('Subtotal:', 350, calcTop);
-      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.originalAmount, safeNum(invoice.totalAmount))}`, 450, calcTop, { align: 'right' });
+      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.originalAmount, safeNum(invoice.totalAmount))}`, 450, calcTop, { width: 100, align: 'right' });
 
       const discountAmt = safeNum(invoice.discountAmount);
       if (discountAmt > 0) {
         doc.fillColor('#64748B').text(`Discount (${invoice.couponCode || 'Promo'}):`, 350, calcTop + 20);
-        doc.fillColor('#EF4444').text(`-Rs.${fmt(invoice.discountAmount)}`, 450, calcTop + 20, { align: 'right' });
+        doc.fillColor('#EF4444').text(`-Rs.${fmt(invoice.discountAmount)}`, 450, calcTop + 20, { width: 100, align: 'right' });
       }
 
       const nextCalcTop = calcTop + (discountAmt > 0 ? 40 : 20);
       doc.fillColor('#64748B').text('Taxable Base Price:', 350, nextCalcTop);
-      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.amount, safeNum(invoice.totalAmount))}`, 450, nextCalcTop, { align: 'right' });
+      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.amount, safeNum(invoice.totalAmount))}`, 450, nextCalcTop, { width: 100, align: 'right' });
 
       // Dynamically calculate dynamic GST percent
       const invoiceAmount = safeNum(invoice.amount, 1);
       const invoiceTax = safeNum(invoice.taxAmount);
       const gstPercent = invoiceAmount > 0 ? Math.round((invoiceTax / invoiceAmount) * 100) : 18;
       doc.fillColor('#64748B').text(`GST (${gstPercent}%):`, 350, nextCalcTop + 20);
-      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.taxAmount)}`, 450, nextCalcTop + 20, { align: 'right' });
+      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.taxAmount)}`, 450, nextCalcTop + 20, { width: 100, align: 'right' });
 
       // Divider line
       doc.moveTo(350, nextCalcTop + 38).lineTo(550, nextCalcTop + 38).strokeColor('#E2E8F0').stroke();
 
       // Total Paid
       doc.fillColor('#1E293B').fontSize(12).font('Helvetica-Bold').text('Total Paid:', 350, nextCalcTop + 45);
-      doc.fillColor('#0284C7').fontSize(14).text(`Rs.${fmt(invoice.totalAmount)}`, 450, nextCalcTop + 44, { align: 'right' });
+      doc.fillColor('#0284C7').fontSize(14).text(`Rs.${fmt(invoice.totalAmount)}`, 450, nextCalcTop + 44, { width: 100, align: 'right' });
 
       // Footer notice
       doc.fillColor('#94A3B8').fontSize(8.5).font('Helvetica').text('This is a computer generated invoice and does not require a physical signature.', 50, 480, { align: 'center', width: 500 });
@@ -1956,11 +1957,11 @@ export class SubscriptionController {
       doc.fillColor('#0284C7').fontSize(24).font('Helvetica-Bold').text('Mito_Reboot', 50, 50);
       doc.fillColor('#64748B').fontSize(10).font('Helvetica-Bold').text('Preventive Lifestyle App', 50, 78);
 
-      doc.fillColor('#1E293B').fontSize(20).font('Helvetica-Bold').text('INVOICE', 400, 50, { align: 'right' });
-      doc.fillColor('#64748B').fontSize(10).font('Helvetica').text(`Invoice #: ${invoice.invoiceNumber}`, 400, 75, { align: 'right' });
-      doc.text(`Date: ${new Date(invoice.createdAt || Date.now()).toLocaleDateString('en-IN')}`, 400, 90, { align: 'right' });
+      doc.fillColor('#1E293B').fontSize(20).font('Helvetica-Bold').text('INVOICE', 400, 50, { width: 150, align: 'right' });
+      doc.fillColor('#64748B').fontSize(10).font('Helvetica').text(`Invoice #: ${invoice.invoiceNumber}`, 400, 75, { width: 150, align: 'right' });
+      doc.text(`Date: ${formatPdfDate(invoice.createdAt || Date.now())}`, 400, 90, { width: 150, align: 'right' });
       if (subEnd) {
-        doc.text(`Valid Until: ${new Date(subEnd).toLocaleDateString('en-IN')}`, 400, 105, { align: 'right' });
+        doc.text(`Valid Until: ${formatPdfDate(subEnd)}`, 400, 105, { width: 150, align: 'right' });
       }
 
       // Horizontal Line divider
@@ -1983,17 +1984,17 @@ export class SubscriptionController {
       const tableTop = 230;
       doc.rect(50, tableTop, 500, 25).fill('#F8FAFC');
       doc.fillColor('#475569').fontSize(10).font('Helvetica-Bold').text('Description', 60, tableTop + 7);
-      doc.text('Amount (INR)', 450, tableTop + 7, { align: 'right' });
+      doc.text('Amount (INR)', 450, tableTop + 7, { width: 100, align: 'right' });
 
       // Table Row
       const rowTop = tableTop + 25;
       doc.fillColor('#1E293B').fontSize(10).font('Helvetica-Bold').text(`Mito_Reboot Premium Subscription - ${planName}`, 60, rowTop + 6);
 
       const startStr = invoice.subscriptionPeriodStart
-        ? new Date(invoice.subscriptionPeriodStart).toLocaleDateString('en-IN')
-        : new Date(invoice.createdAt || Date.now()).toLocaleDateString('en-IN');
+        ? formatPdfDate(invoice.subscriptionPeriodStart)
+        : formatPdfDate(invoice.createdAt || Date.now());
       const endStr = subEnd
-        ? new Date(subEnd).toLocaleDateString('en-IN')
+        ? formatPdfDate(subEnd)
         : '';
       const cycleStr = (cycle === 'monthly' || invoice.billingCycle === 'monthly')
         ? 'Monthly (30 Days)'
@@ -2001,7 +2002,7 @@ export class SubscriptionController {
 
       doc.fillColor('#64748B').fontSize(8.5).font('Helvetica').text(`Subscription Period: ${startStr} to ${endStr} (${cycleStr})`, 60, rowTop + 20);
 
-      doc.fillColor('#1E293B').fontSize(10).font('Helvetica').text(`Rs.${fmt(invoice.originalAmount, safeNum(invoice.totalAmount))}`, 450, rowTop + 8, { align: 'right' });
+      doc.fillColor('#1E293B').fontSize(10).font('Helvetica').text(`Rs.${fmt(invoice.originalAmount, safeNum(invoice.totalAmount))}`, 450, rowTop + 8, { width: 100, align: 'right' });
 
       // Table Row underline
       doc.moveTo(50, rowTop + 36).lineTo(550, rowTop + 36).strokeColor('#F1F5F9').lineWidth(1).stroke();
@@ -2009,31 +2010,31 @@ export class SubscriptionController {
       // Calculation breakdown
       const calcTop = rowTop + 48;
       doc.fillColor('#64748B').fontSize(10).text('Subtotal:', 350, calcTop);
-      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.originalAmount, safeNum(invoice.totalAmount))}`, 450, calcTop, { align: 'right' });
+      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.originalAmount, safeNum(invoice.totalAmount))}`, 450, calcTop, { width: 100, align: 'right' });
 
       const discountAmt = safeNum(invoice.discountAmount);
       if (discountAmt > 0) {
         doc.fillColor('#64748B').text(`Discount (${invoice.couponCode || 'Promo'}):`, 350, calcTop + 20);
-        doc.fillColor('#EF4444').text(`-Rs.${fmt(invoice.discountAmount)}`, 450, calcTop + 20, { align: 'right' });
+        doc.fillColor('#EF4444').text(`-Rs.${fmt(invoice.discountAmount)}`, 450, calcTop + 20, { width: 100, align: 'right' });
       }
 
       const nextCalcTop = calcTop + (discountAmt > 0 ? 40 : 20);
       doc.fillColor('#64748B').text('Taxable Base Price:', 350, nextCalcTop);
-      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.amount, safeNum(invoice.totalAmount))}`, 450, nextCalcTop, { align: 'right' });
+      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.amount, safeNum(invoice.totalAmount))}`, 450, nextCalcTop, { width: 100, align: 'right' });
 
       // Dynamically calculate dynamic GST percent
       const invoiceAmount = safeNum(invoice.amount, 1);
       const invoiceTax = safeNum(invoice.taxAmount);
       const gstPercent = invoiceAmount > 0 ? Math.round((invoiceTax / invoiceAmount) * 100) : 18;
       doc.fillColor('#64748B').text(`GST (${gstPercent}%):`, 350, nextCalcTop + 20);
-      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.taxAmount)}`, 450, nextCalcTop + 20, { align: 'right' });
+      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.taxAmount)}`, 450, nextCalcTop + 20, { width: 100, align: 'right' });
 
       // Divider line
       doc.moveTo(350, nextCalcTop + 38).lineTo(550, nextCalcTop + 38).strokeColor('#E2E8F0').stroke();
 
       // Total Paid
       doc.fillColor('#1E293B').fontSize(12).font('Helvetica-Bold').text('Total Paid:', 350, nextCalcTop + 45);
-      doc.fillColor('#0284C7').fontSize(14).text(`Rs.${fmt(invoice.totalAmount)}`, 450, nextCalcTop + 44, { align: 'right' });
+      doc.fillColor('#0284C7').fontSize(14).text(`Rs.${fmt(invoice.totalAmount)}`, 450, nextCalcTop + 44, { width: 100, align: 'right' });
 
       // Footer notice
       doc.fillColor('#94A3B8').fontSize(8.5).font('Helvetica').text('This is a computer generated invoice and does not require a physical signature.', 50, 480, { align: 'center', width: 500 });

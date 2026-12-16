@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingBag, ChevronRight, Wind, Droplets, Heart, Leaf, Flame, Activity, ArrowRight } from 'lucide-react';
+import { ShoppingBag, ChevronRight, Wind, Droplets, Heart, Leaf, Flame, Activity, ArrowRight , Sprout} from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import HealthBandPattern from './ui/HealthBandPattern';
 
@@ -72,7 +72,7 @@ export const ContextualShopCard: React.FC<ContextualShopCardProps> = ({
   return (
     <div className="w-full my-4">
       <div className="relative overflow-hidden rounded-3xl bg-blue-50 dark:bg-slate-900 border border-blue-100 dark:border-slate-800 text-slate-900 dark:text-white p-4">
-        <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+        <HealthBandPattern icon={Sprout} className="!text-primary dark:!text-blue-400" />
         <div className="relative flex items-start justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="h-9 w-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">

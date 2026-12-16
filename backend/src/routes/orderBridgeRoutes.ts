@@ -1,11 +1,54 @@
 import express, { Request, Response } from 'express';
 import mongoose from 'mongoose';
+import crypto from 'crypto';
 import ShopOrder from '../models/ShopOrder';
 
 const router = express.Router();
 
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.mitoreboot.app';
 const APP_STORE_URL = 'https://apps.apple.com/in/app/mito-reboot/id6783705985';
+const LOGO_FALLBACK_URL = 'https://app.mitoreboot.in/assets/mitoreboot-logo.png';
+
+/** Escape text that came from the request before printing it into the page. */
+const escapeHtml = (v: unknown): string =>
+  String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+
+/** Safe JS string literal for values placed inside the inline script. */
+const jsString = (v: unknown): string => JSON.stringify(String(v ?? '')).replace(/</g, '\\u003c');
+
+/**
+ * Send a bridge page. The app-wide helmet CSP (`script-src 'self'`) blocks the page's
+ * inline script, which left the spinner on "Opening…" forever and never opened the app.
+ * Give this page its own policy: only its own script (by nonce) may run.
+ */
+const sendBridgePage = (res: Response, html: string) => {
+  const nonce = crypto.randomBytes(16).toString('base64');
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'none'",
+      `script-src 'nonce-${nonce}'`,
+      "style-src 'unsafe-inline' https://fonts.googleapis.com",
+      'font-src https://fonts.gstatic.com',
+      "img-src 'self' data: https://app.mitoreboot.in",
+      "base-uri 'none'",
+      "form-action 'none'",
+      "frame-ancestors 'none'",
+    ].join('; ')
+  );
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  return res.status(200).send(html.replace(/<script>/g, `<script nonce="${nonce}">`));
+};
+
+/** Swap in the hosted logo if /uploads/app-logo.png is missing (inline onerror is blocked by CSP). */
+const LOGO_FALLBACK_JS = `
+      var logo = document.getElementById('bridgeLogo');
+      if (logo) {
+        var useFallback = function() { if (logo.src.indexOf(${JSON.stringify(LOGO_FALLBACK_URL)}) === -1) logo.src = ${JSON.stringify(LOGO_FALLBACK_URL)}; };
+        logo.addEventListener('error', useFallback);
+        if (logo.complete && logo.naturalWidth === 0) useFallback();
+      }`;
 
 /**
  * Universal Smart Deep Link Bridge Page
@@ -74,7 +117,7 @@ const renderUniversalAppBridge = async (req: Request, res: Response) => {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>${title}</title>
+  <title>${escapeHtml(title)}</title>
   <meta name="description" content="Open the Mito_Reboot app directly or download it from the official App Store and Google Play." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -228,17 +271,17 @@ const renderUniversalAppBridge = async (req: Request, res: Response) => {
 <body>
   <div class="card">
     <div class="logo-badge">
-      <img src="/uploads/app-logo.png" alt="Mito_Reboot" onerror="this.onerror=null; this.src='https://app.mitoreboot.in/assets/mitoreboot-logo.png';" />
+      <img src="/uploads/app-logo.png" alt="Mito_Reboot" id="bridgeLogo" />
     </div>
 
     <h1>Mito_Reboot</h1>
     <p class="tagline">Preventive Lifestyle App</p>
 
     <div class="spinner" id="spinner"></div>
-    <p class="status-text" id="statusMessage">${subtitle}</p>
+    <p class="status-text" id="statusMessage">${escapeHtml(subtitle)}</p>
 
     <!-- Direct Launch Button -->
-    <a href="${isAndroid ? androidIntentUrl : appSchemeUrl}" id="appBtn" class="btn btn-primary">
+    <a href="${escapeHtml(isAndroid ? androidIntentUrl : appSchemeUrl)}" id="appBtn" class="btn btn-primary">
       📱 Open Mito_Reboot App
     </a>
 
@@ -267,8 +310,8 @@ const renderUniversalAppBridge = async (req: Request, res: Response) => {
 
   <script>
     (function() {
-      var primaryAutoUrl = "${primaryAutoUrl}";
-      var primaryFallbackUrl = "${primaryFallbackUrl}";
+      var primaryAutoUrl = ${jsString(primaryAutoUrl)};
+      var primaryFallbackUrl = ${jsString(primaryFallbackUrl)};${LOGO_FALLBACK_JS}
       var isAndroid = ${isAndroid ? 'true' : 'false'};
       var isIOS = ${isIOS ? 'true' : 'false'};
       var statusMessage = document.getElementById('statusMessage');
@@ -314,9 +357,7 @@ const renderUniversalAppBridge = async (req: Request, res: Response) => {
 </body>
 </html>`;
 
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-  return res.status(200).send(html);
+  return sendBridgePage(res, html);
 };
 
 /**
@@ -358,8 +399,8 @@ const renderOrderBridge = async (req: Request, res: Response) => {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Order #${displayId} — Mito_Reboot</title>
-  <meta name="description" content="View your order #${displayId} status and tracking details in the Mito_Reboot app." />
+  <title>Order #${escapeHtml(displayId)} — Mito_Reboot</title>
+  <meta name="description" content="View your order #${escapeHtml(displayId)} status and tracking details in the Mito_Reboot app." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -534,16 +575,16 @@ const renderOrderBridge = async (req: Request, res: Response) => {
 <body>
   <div class="card">
     <div class="logo-badge">
-      <img src="/uploads/app-logo.png" alt="Mito_Reboot Shop" onerror="this.onerror=null; this.src='https://app.mitoreboot.in/assets/mitoreboot-logo.png';" />
+      <img src="/uploads/app-logo.png" alt="Mito_Reboot Shop" id="bridgeLogo" />
     </div>
 
     <h1>Mito_Reboot Shop</h1>
-    <div class="badge">Order #${displayId}</div>
+    <div class="badge">Order #${escapeHtml(displayId)}</div>
 
     <div class="info-box">
       <div class="info-item">
         <span class="info-label">Status</span>
-        <span class="info-val">${deliveryStatus}</span>
+        <span class="info-val">${escapeHtml(deliveryStatus)}</span>
       </div>
       ${totalAmount ? `
       <div class="info-item">
@@ -560,7 +601,7 @@ const renderOrderBridge = async (req: Request, res: Response) => {
     <div class="spinner" id="spinner"></div>
     <p class="status-text" id="statusMessage">Opening order in Mito_Reboot app...</p>
 
-    <a href="${appSchemeUrl}" id="appBtn" class="btn btn-primary">
+    <a href="${escapeHtml(/Android/i.test(req.headers['user-agent'] || '') ? androidIntentUrl : appSchemeUrl)}" id="appBtn" class="btn btn-primary">
       📱 Open in Mito_Reboot App
     </a>
 
@@ -581,10 +622,10 @@ const renderOrderBridge = async (req: Request, res: Response) => {
 
   <script>
     (function() {
-      const appSchemeUrl = "${appSchemeUrl}";
-      const androidIntentUrl = "${androidIntentUrl}";
-      const playStoreUrl = "${PLAY_STORE_URL}";
-      const appStoreUrl = "${APP_STORE_URL}";
+      const appSchemeUrl = ${jsString(appSchemeUrl)};
+      const androidIntentUrl = ${jsString(androidIntentUrl)};
+      const playStoreUrl = ${jsString(PLAY_STORE_URL)};
+      const appStoreUrl = ${jsString(APP_STORE_URL)};${LOGO_FALLBACK_JS}
       const statusMessage = document.getElementById('statusMessage');
       const spinner = document.getElementById('spinner');
 
@@ -616,16 +657,21 @@ const renderOrderBridge = async (req: Request, res: Response) => {
         }, 1500);
       } else {
         if (spinner) spinner.style.display = 'none';
-        if (statusMessage) statusMessage.textContent = 'Download the MitoReboot mobile app to track your live order:';
+        if (statusMessage) statusMessage.textContent = 'Open this link on your phone, or download the Mito_Reboot app to track your order:';
       }
+
+      // Never leave the spinner running: if the app didn't take over, ask the user to tap.
+      setTimeout(function() {
+        if (document.hidden) return;
+        if (spinner) spinner.style.display = 'none';
+        if (statusMessage && (isAndroid || isIOS)) statusMessage.textContent = 'Tap below to open the order in the Mito_Reboot app:';
+      }, 3000);
     })();
   </script>
 </body>
 </html>`;
 
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-  return res.status(200).send(html);
+  return sendBridgePage(res, html);
 };
 
 // Mount Universal App Bridge

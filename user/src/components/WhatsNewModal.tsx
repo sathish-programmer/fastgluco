@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronRight, Check, Languages, ShieldCheck, Zap, LayoutGrid, Megaphone, Stethoscope } from 'lucide-react';
+import { X, ChevronLeft, Flame, ShoppingBag, FileText, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import type { SupportedLanguage } from '../i18n/types';
 
-export const CURRENT_APP_VERSION = 'v6.4.6';
+export const CURRENT_APP_VERSION = 'v6.4.7';
 
 interface WhatsNewModalProps {
   isOpen?: boolean;
@@ -22,10 +21,12 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
   onExploreFeature
 }) => {
   const { branding } = useAuth();
-  const { t, language, defaultLanguage, setLanguage, languages } = useLanguage();
+  const { t } = useLanguage();
   const [shouldShow, setShouldShow] = useState(false);
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
+    setPage(0);
     if (isOpen) {
       setShouldShow(true);
       return;
@@ -43,230 +44,145 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
     if (onClose) onClose();
   };
 
-  const handleLanguageSelect = (langCode: SupportedLanguage) => {
-    setLanguage(langCode);
-  };
-
   if (suppress) return null;
   if (!isOpen && !shouldShow) return null;
 
-  // v6.4.6 Release Features
+  // v6.4.7 Release Features
   const features = [
     {
-      key: 'ask_expert',
-      badge: 'CONSULTATION',
+      key: 'shop_filters',
+      badge: 'SHOP',
       badgeColor: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-      title: t('whatsNew.askExpert.title', 'Ask an Expert Doctor Consultation'),
-      description: t('whatsNew.askExpert.desc', 'Redesigned specialist consultation drawer to share reports, CGM data, and symptoms with 48-hour clinical replies.'),
-      icon: <Stethoscope className="h-5 w-5 text-emerald-500" />,
+      title: t('whatsNew.shopFilters.title', 'Instant Shop Filters & Sort Sheet'),
+      description: t('whatsNew.shopFilters.desc', 'Browse wellness products faster with tabbed filters for price, discount, brand, availability, and seller plus quick sorting.'),
+      icon: ShoppingBag, tile: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400',
       bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
     },
     {
-      key: 'faster_engine',
-      badge: 'PERFORMANCE',
+      key: 'streak_rescue',
+      badge: 'HABITS',
+      badgeColor: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
+      title: t('whatsNew.streakRescue.title', 'Smarter Habit Streaks & Evening Nudges'),
+      description: t('whatsNew.streakRescue.desc', 'Accurate local-day habit streaks with best-streak tracking, monthly stats, and gentle 9 PM reminders when a streak is at risk.'),
+      icon: Flame, tile: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
+      bg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+    },
+    {
+      key: 'gst_invoices',
+      badge: 'DOCUMENTS',
       badgeColor: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30',
-      title: t('whatsNew.fasterEngine.title', 'Faster Loading & Brotli Compression'),
-      description: t('whatsNew.fasterEngine.desc', 'Smaller API payloads with Brotli compression, optimized WebP assets, and lazy image loading for smoother scrolling.'),
-      icon: <Zap className="h-5 w-5 text-blue-500" />,
+      title: t('whatsNew.gstInvoices.title', 'GST-Compliant Invoices & Cleaner PDFs'),
+      description: t('whatsNew.gstInvoices.desc', 'Official company GSTIN on subscription and order invoices, plus crisper formatting across medical prescriptions and health reports.'),
+      icon: FileText, tile: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400',
       bg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
     },
     {
-      key: 'smart_timeouts',
-      badge: 'RELIABILITY',
+      key: 'ui_polish_647',
+      badge: 'POLISH',
       badgeColor: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
-      title: t('whatsNew.smartTimeouts.title', 'Smarter AQI, Location & AI Reliability'),
-      description: t('whatsNew.smartTimeouts.desc', 'Timeout protection across air quality, geocoding, and AI scans, plus faster Shop startup without duplicate requests.'),
-      icon: <ShieldCheck className="h-5 w-5 text-indigo-500" />,
+      title: t('whatsNew.uiPolish647.title', 'Refreshed Sheets & Instant Order Links'),
+      description: t('whatsNew.uiPolish647.desc', 'Sleek bottom-sheet What’s New and Update prompts, refined notification bell, and seamless deep links from order updates.'),
+      icon: Zap, tile: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400',
       bg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
-    },
-    {
-      key: 'domain_icons',
-      badge: 'DESIGN',
-      badgeColor: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30',
-      title: t('whatsNew.domainIcons.title', 'Cleaner Design & Refined Icons'),
-      description: t('whatsNew.domainIcons.desc', 'Purpose-built icons across daily check-ins, timers, trial alerts, and condition modules for clearer visual guidance.'),
-      icon: <LayoutGrid className="h-5 w-5 text-purple-500" />,
-      bg: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
     }
   ];
 
+  const total = features.length;
+  const current = features[Math.min(page, total - 1)];
+  const isLast = page >= total - 1;
+  const CurrentIcon = current.icon;
+
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-md animate-in fade-in duration-200">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 15 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          transition={{ duration: 0.25 }}
-          className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
-        >
-          {/* Header Banner */}
-          <div className="p-4 sm:p-5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white flex items-center justify-between shadow-xs shrink-0">
-            <div className="flex items-center space-x-3 min-w-0">
-              <div className="p-2 bg-white/20 rounded-lg backdrop-blur-md shrink-0">
-                <Megaphone className="h-4.5 w-4.5 text-amber-300" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-blue-100 bg-white/20 px-2 py-0.5 rounded-md backdrop-blur-md">
-                    {CURRENT_APP_VERSION}
-                  </span>
-                  <span className="text-[10px] font-bold text-amber-200 uppercase tracking-wider">
-                    {t('whatsNew.updates', 'Latest Release')}
-                  </span>
-                </div>
-                <h3 className="text-base sm:text-lg font-black text-white tracking-tight leading-tight mt-0.5 truncate">
-                  {t('whatsNew.title', 'What’s New in')} {branding.appName || 'Mito_Reboot'}
-                </h3>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleDismiss}
-              className="p-1.5 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors cursor-pointer shrink-0"
-              title="Close"
-            >
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-label={`${t('whatsNew.title', 'What’s New in')} ${branding.appName || 'Mito_Reboot'}`}>
+      <button type="button" aria-label={t('common.close', 'Close')} onClick={handleDismiss} className="absolute inset-0 bg-slate-900/55 cursor-default" />
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, ease: 'easeOut' }}
+        className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+20px)] sm:pb-5"
+      >
+        <div className="sm:hidden mx-auto h-1 w-10 rounded-full bg-slate-200 dark:bg-slate-700 mb-3" />
+        {/* Top row */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 text-xs font-semibold">
+            {t('whatsNew.badge', 'What’s new')} · {CURRENT_APP_VERSION}
+          </span>
+          {isLast ? (
+            <button type="button" onClick={handleDismiss} aria-label={t('common.close', 'Close')} className="h-9 w-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer active:scale-95">
               <X className="h-4 w-4" />
             </button>
-          </div>
+          ) : (
+            <button type="button" onClick={handleDismiss} className="h-9 px-3 rounded-full text-sm font-semibold text-slate-500 dark:text-slate-400 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
+              {t('whatsNew.skip', 'Skip')}
+            </button>
+          )}
+        </div>
 
-          <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
-            {/* 🌟 Current Release Major Features */}
-            <div className="space-y-2.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 block px-1">
-                {t('whatsNew.newFeatures', 'New in this release')}
-              </span>
-              {features.map(f => (
-                <div
-                  key={f.key}
-                  className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 flex items-start justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-2xs"
-                >
-                  <div className="flex items-start space-x-3 min-w-0">
-                    <div className={`p-2.5 rounded-lg border shrink-0 ${f.bg}`}>
-                      {f.icon}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-slate-100 tracking-tight">
-                          {f.title}
-                        </h4>
-                        <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded border leading-none shrink-0 ${f.badgeColor}`}>
-                          {f.badge}
-                        </span>
-                      </div>
-                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                        {f.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  {onExploreFeature && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleDismiss();
-                        onExploreFeature(f.key);
-                      }}
-                      className="shrink-0 px-2.5 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary dark:text-primary-light rounded-md text-[10px] font-bold transition-all flex items-center space-x-1 mt-0.5 cursor-pointer"
-                    >
-                      <span>{t('common.explore', 'Explore')}</span>
-                      <ChevronRight className="h-3 w-3" />
-                    </button>
-                  )}
-                </div>
-              ))}
+        {/* One feature, focused */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.key}
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -24 }}
+            transition={{ duration: 0.2 }}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.2}
+            onDragEnd={(_e, info) => {
+              if (info.offset.x < -60 && !isLast) setPage((p) => p + 1);
+              else if (info.offset.x > 60 && page > 0) setPage((p) => p - 1);
+            }}
+            className="mt-4 touch-pan-y"
+          >
+            <div className={`h-40 rounded-3xl flex items-center justify-center ${current.tile}`}>
+              <CurrentIcon className="h-16 w-16" strokeWidth={1.6} />
             </div>
+            <h3 className="mt-5 text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug">{current.title}</h3>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 leading-relaxed min-h-[60px]">{current.description}</p>
+          </motion.div>
+        </AnimatePresence>
 
-            {/* 🌐 Compact Interactive Native Language Selector */}
-            <div className="p-3.5 rounded-xl bg-gradient-to-br from-blue-50/80 via-indigo-50/50 to-purple-50/30 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-purple-950/20 border border-blue-200/80 dark:border-blue-900/60 shadow-2xs">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-md bg-blue-600 text-white shadow-2xs">
-                    <Languages className="h-3.5 w-3.5" />
-                  </div>
-                  <div>
-                    <h4 className="font-extrabold text-xs text-slate-900 dark:text-white tracking-tight">
-                      {t('whatsNew.chooseLanguageTitle', 'Choose Your Preferred Language')}
-                    </h4>
-                  </div>
-                </div>
-                <span className="text-[9px] font-bold text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/40 px-2 py-0.5 rounded-full">
-                  5 Languages
-                </span>
-              </div>
-              
-              <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-relaxed mb-2.5">
-                {t('whatsNew.chooseLanguageSubtitle', 'Experience the entire app in your native language. Switch anytime from the top header or profile:')}
-              </p>
+        {/* Pager dots */}
+        <div className="flex items-center justify-center gap-1.5 mt-4" role="tablist">
+          {features.map((f, i) => (
+            <button
+              key={f.key}
+              type="button"
+              role="tab"
+              aria-selected={i === page}
+              aria-label={`${i + 1} / ${total}`}
+              onClick={() => setPage(i)}
+              className={`h-1.5 rounded-full transition-all cursor-pointer ${i === page ? 'w-5 bg-primary' : 'w-1.5 bg-slate-300 dark:bg-slate-600'}`}
+            />
+          ))}
+        </div>
 
-              {/* Responsive Compact Language Grid */}
-              {(() => {
-                const activeDefault = defaultLanguage || language;
-                const sortedLanguages = [
-                  ...languages.filter((l) => l.code === activeDefault),
-                  ...languages.filter((l) => l.code !== activeDefault)
-                ];
-                return (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                    {sortedLanguages.map((lang) => {
-                      const isSelected = language === lang.code;
-                      const isDefault = activeDefault === lang.code;
-                      return (
-                        <button
-                          key={lang.code}
-                          type="button"
-                          onClick={() => handleLanguageSelect(lang.code)}
-                          className={`p-2 rounded-lg border text-left transition-all duration-150 cursor-pointer relative flex items-center justify-between active:scale-[0.99] ${
-                            isSelected
-                              ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                              : 'bg-white dark:bg-slate-800/90 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200/90 dark:border-slate-700/90'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="text-sm shrink-0 select-none" role="img" aria-label={lang.name}>
-                              {lang.flag}
-                            </span>
-                            <div className="min-w-0">
-                              <span className="text-xs font-black block leading-tight truncate">
-                                {lang.nativeName}
-                              </span>
-                              <span className={`text-[9px] block truncate ${isSelected ? 'text-blue-100 font-medium' : 'text-slate-400 dark:text-slate-400'}`}>
-                                {lang.name} {isDefault ? '• Default' : ''}
-                              </span>
-                            </div>
-                          </div>
-
-                          {isSelected ? (
-                            <div className="h-4 w-4 rounded-full bg-white text-blue-600 flex items-center justify-center shrink-0 ml-1 shadow-2xs">
-                              <Check className="h-2.5 w-2.5 stroke-[3]" />
-                            </div>
-                          ) : (
-                            <div className="h-3.5 w-3.5 rounded-full border border-slate-300 dark:border-slate-600 shrink-0 ml-1" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                );
-              })()}
-            </div>
-          </div>
-
-          {/* Footer CTA */}
-          <div className="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-snug flex-1 pr-1">
-              {t('whatsNew.footer', 'Check back anytime from your profile settings')}
-            </p>
+        {/* Actions */}
+        <div className="flex items-center gap-2.5 mt-5">
+          {page > 0 && (
+            <button type="button" onClick={() => setPage((p) => p - 1)} aria-label={t('common.back', 'Back')} className="h-12 w-12 rounded-2xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 cursor-pointer active:scale-95">
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+          )}
+          {isLast && onExploreFeature && (
             <button
               type="button"
-              onClick={handleDismiss}
-              className="px-5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs rounded-lg shadow-sm transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
+              onClick={() => { handleDismiss(); onExploreFeature(current.key); }}
+              className="flex-1 h-12 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer active:scale-[0.98]"
             >
-              {t('common.confirm', 'Got It')}
+              {t('whatsNew.tryIt', 'Try it')}
             </button>
-          </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+          )}
+          <button
+            type="button"
+            onClick={() => (isLast ? handleDismiss() : setPage((p) => p + 1))}
+            className="flex-[1.4] h-12 rounded-2xl bg-primary hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer active:scale-[0.98] transition-colors"
+          >
+            {isLast ? t('whatsNew.gotIt', 'Got it') : t('common.next', 'Next')}
+          </button>
+        </div>
+      </motion.div>
+    </div>
   );
 };

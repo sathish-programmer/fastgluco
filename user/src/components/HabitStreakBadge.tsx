@@ -1,8 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Flame, CheckCircle2, ChevronRight, X, Trophy, Shield } from 'lucide-react';
+import { Flame, Check, ChevronRight, X, Trophy, Shield, Clock } from 'lucide-react';
 import { triggerHaptic } from '../utils/hapticHelper';
 import { useLanguage } from '../context/LanguageContext';
+
+/** Local calendar day (YYYY-MM-DD). toISOString() is UTC, which put early-morning IST logs on the previous day. */
+const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 interface HabitStreakBadgeProps {
   habits: any[];
@@ -19,7 +22,7 @@ export const HabitStreakBadge: React.FC<HabitStreakBadgeProps> = ({ habits }) =>
       habits.forEach(h => {
         const ts = h.timestamp || h.createdAt;
         if (ts) {
-          const d = new Date(ts).toISOString().split('T')[0];
+          const d = dayKey(new Date(ts));
           dates.add(d);
         }
       });
@@ -34,10 +37,10 @@ export const HabitStreakBadge: React.FC<HabitStreakBadgeProps> = ({ habits }) =>
     const now = new Date();
     let currentStreak = 0;
 
-    const todayStr = now.toISOString().split('T')[0];
+    const todayStr = dayKey(now);
     const yesterday = new Date(now);
     yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split('T')[0];
+    const yesterdayStr = dayKey(yesterday);
 
     let checkDate = new Date(now);
     if (!loggedDates.has(todayStr)) {
@@ -49,7 +52,7 @@ export const HabitStreakBadge: React.FC<HabitStreakBadgeProps> = ({ habits }) =>
     }
 
     while (true) {
-      const dateStr = checkDate.toISOString().split('T')[0];
+      const dateStr = dayKey(checkDate);
       if (loggedDates.has(dateStr)) {
         currentStreak++;
         checkDate.setDate(checkDate.getDate() - 1);
@@ -83,7 +86,7 @@ export const HabitStreakBadge: React.FC<HabitStreakBadgeProps> = ({ habits }) =>
     for (let i = 0; i < 7; i++) {
       const d = new Date(monday);
       d.setDate(monday.getDate() + i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = dayKey(d);
       const isToday = i === currentDayOfWeek;
       const isPast = i < currentDayOfWeek;
       const isLogged = loggedDates.has(dateStr);
@@ -103,9 +106,36 @@ export const HabitStreakBadge: React.FC<HabitStreakBadgeProps> = ({ habits }) =>
   }, [loggedDates]);
 
   const isTodayLogged = useMemo(() => {
-    const todayStr = new Date().toISOString().split('T')[0];
-    return loggedDates.has(todayStr);
+    return loggedDates.has(dayKey(new Date()));
   }, [loggedDates]);
+
+  // Longest run of consecutive logged days, and days logged this month
+  const { bestStreak, monthCount } = useMemo(() => {
+    const sorted = Array.from(loggedDates).sort();
+    let best = 0;
+    let run = 0;
+    let prev: Date | null = null;
+    sorted.forEach((k) => {
+      const [y, m, dd] = k.split('-').map(Number);
+      const cur = new Date(y, m - 1, dd);
+      run = prev && Math.round((cur.getTime() - prev.getTime()) / 86400000) === 1 ? run + 1 : 1;
+      best = Math.max(best, run);
+      prev = cur;
+    });
+    const monthPrefix = dayKey(new Date()).slice(0, 7);
+    return { bestStreak: Math.max(best, streak), monthCount: sorted.filter((k) => k.startsWith(monthPrefix)).length };
+  }, [loggedDates, streak]);
+
+  // Time left until local midnight, for the "streak at risk" state
+  const timeLeftLabel = useMemo(() => {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    const mins = Math.max(0, Math.round((midnight.getTime() - now.getTime()) / 60000));
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  }, [showModal]);
 
   const handleOpenModal = () => {
     triggerHaptic('light');
@@ -180,128 +210,126 @@ export const HabitStreakBadge: React.FC<HabitStreakBadgeProps> = ({ habits }) =>
         <ChevronRight className="w-3 h-3 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-0.5" />
       </button>
 
-      {/* Portalled Detailed Streak Bottom Sheet / Modal */}
+      {/* Streak sheet */}
       {showModal && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-[99999] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
-          {/* Backdrop */}
-          <div
-            onClick={handleCloseModal}
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
-          />
-
-          {/* Content Card */}
-          <div className="relative w-full max-w-sm sm:max-w-md bg-white dark:bg-slate-900 rounded-t-[32px] sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 z-10 overflow-hidden flex flex-col max-h-[85vh] p-6 animate-in slide-in-from-bottom duration-300">
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={handleCloseModal}
-              className="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Glowing Big Flame */}
-            <div className="text-center pt-2 pb-4">
-              <div className="relative inline-flex items-center justify-center mb-3">
-                <div className="absolute inset-0 bg-orange-500/30 rounded-3xl blur-md scale-110" />
-                <div className="relative w-16 h-16 rounded-3xl bg-gradient-to-tr from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center shadow-lg shadow-orange-500/40">
-                  <Flame className="w-9 h-9 text-white fill-white" />
+        (() => {
+          const atRisk = streak > 0 && !isTodayLogged;
+          const tone = isTodayLogged
+            ? { hero: 'bg-orange-50 dark:bg-orange-500/10', text: 'text-orange-800 dark:text-orange-200', tile: 'bg-orange-500 text-white' }
+            : atRisk
+              ? { hero: 'bg-rose-50 dark:bg-rose-500/10', text: 'text-rose-800 dark:text-rose-200', tile: 'bg-white dark:bg-slate-900 border-2 border-rose-300 dark:border-rose-500/50 text-rose-500' }
+              : { hero: 'bg-slate-50 dark:bg-slate-800/60', text: 'text-slate-700 dark:text-slate-200', tile: 'bg-white dark:bg-slate-900 border-2 border-orange-200 dark:border-orange-500/40 text-orange-500' };
+          const statusLine = isTodayLogged
+            ? t('streak.safeToday', 'Streak safe for today')
+            : atRisk
+              ? t('streak.endsAtMidnight', { time: timeLeftLabel }, 'Ends at midnight · {{time}} left')
+              : t('streak.startToday', 'Log a habit today to start a streak');
+          return (
+            <div className="fixed inset-0 z-[99999] flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-label={t('streak.consistencyStreak', 'Consistency Streak')}>
+              <button type="button" aria-label={t('common.close', 'Close')} onClick={handleCloseModal} className="absolute inset-0 bg-slate-900/50 cursor-default" />
+              <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 flex flex-col max-h-[88vh] overflow-y-auto px-5 pt-2 pb-[calc(env(safe-area-inset-bottom)+20px)] sm:pb-5 animate-toast-in sm:animate-none">
+                <div className="sm:hidden mx-auto h-1 w-10 rounded-full bg-slate-200 dark:bg-slate-700 mb-3" />
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('streak.consistencyStreak', 'Consistency Streak')}</h3>
+                  <button type="button" onClick={handleCloseModal} aria-label={t('common.close', 'Close')} className="h-9 w-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer active:scale-95">
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
-              </div>
 
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                {streak} {streak === 1 ? t('streak.day', 'Day') : t('streak.days', 'Days')} {t('streak.consistencyStreak', 'Consistency Streak')}
-              </h3>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">
-                {isTodayLogged
-                  ? t('streak.streakActiveDesc', "Outstanding! You've logged your habits today. Cellular repair defenses are fully active.")
-                  : t('streak.streakPendingDesc', "Keep your flame alive! Complete your daily habit check-in before midnight.")}
-              </p>
-            </div>
-
-            {/* Current Week Day Cards */}
-            <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-3.5 border border-slate-100 dark:border-slate-800 mb-4">
-              <div className="flex items-center justify-between mb-2 px-1">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  {t('streak.thisWeek', 'This Week')}
-                </span>
-                <span className="text-[10px] font-bold text-orange-600 dark:text-orange-400">
-                  {t('streak.daysActive', { count: weekDays.filter(d => d.isLogged).length }, `${weekDays.filter(d => d.isLogged).length} / 7 Days Active`)}
-                </span>
-              </div>
-              <div className="grid grid-cols-7 gap-1.5">
-                {weekDays.map(day => (
-                  <div
-                    key={day.key}
-                    className={`flex flex-col items-center py-2 px-1 rounded-xl transition-all ${
-                      day.isLogged
-                        ? 'bg-gradient-to-b from-orange-500 to-amber-500 text-white shadow-xs shadow-orange-500/20'
-                        : day.isToday
-                          ? 'bg-white dark:bg-slate-800 border-2 border-orange-500 text-slate-900 dark:text-white ring-2 ring-orange-500/20'
-                          : 'bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 text-slate-400'
-                    }`}
-                  >
-                    <span className="text-[9px] font-black uppercase opacity-75">{day.label}</span>
-                    <span className="text-xs font-black mt-0.5">{day.dayNum}</span>
-                    <div className="mt-1">
-                      {day.isLogged ? (
-                        <CheckCircle2 className="w-3 h-3 text-white fill-white/20" />
-                      ) : day.isToday ? (
-                        <span className="w-2 h-2 rounded-full bg-orange-500 animate-ping block" />
-                      ) : (
-                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 block" />
-                      )}
-                    </div>
+                {/* Hero */}
+                <div className={`rounded-2xl p-4 flex items-center gap-4 ${tone.hero}`}>
+                  <div className={`h-16 w-16 rounded-2xl flex items-center justify-center shrink-0 ${tone.tile}`}>
+                    <Flame className={`w-9 h-9 ${isTodayLogged ? 'fill-white' : ''}`} />
                   </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Milestone Roadmap */}
-            <div className="space-y-2 mb-5">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 px-1 block">
-                {t('streak.cellularMilestones', 'Cellular Milestones')}
-              </span>
-
-              <div className="p-3 rounded-2xl bg-orange-500/10 dark:bg-orange-500/15 border border-orange-500/20 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                  <Trophy className="w-4.5 h-4.5" />
+                  <div className="min-w-0">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-4xl font-bold text-slate-900 dark:text-white tabular-nums leading-none">{streak}</span>
+                      <span className={`text-sm font-semibold ${tone.text}`}>{streak === 1 ? t('streak.day', 'Day') : t('streak.days', 'Days')}</span>
+                    </div>
+                    <p className={`text-[13px] font-medium mt-1.5 flex items-center gap-1 ${tone.text}`}>
+                      {atRisk && <Clock className="w-3.5 h-3.5 shrink-0" />}
+                      <span>{statusLine}</span>
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between text-xs font-black text-slate-900 dark:text-white">
-                    <span>{t('streak.nextMilestone', { count: nextMilestone }, `Next Milestone: ${nextMilestone} Days`)}</span>
-                    <span className="text-[10px] text-orange-600 dark:text-orange-400 font-extrabold">
-                      {t('streak.daysToGo', { count: daysToNext }, `${daysToNext} days to go`)}
+
+                {/* This week */}
+                <div className="mt-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('streak.thisWeek', 'This Week')}</span>
+                    <span className="text-xs font-semibold text-orange-600 dark:text-orange-400">
+                      {t('streak.daysActive', { count: weekDays.filter(d => d.isLogged).length }, `${weekDays.filter(d => d.isLogged).length} / 7 Days Active`)}
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-orange-200 dark:bg-orange-950/60 rounded-full mt-1.5 overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(100, Math.max(10, (streak / nextMilestone) * 100))}%` }}
-                    />
+                  <div className="grid grid-cols-7 gap-1">
+                    {weekDays.map(day => {
+                      const missedToday = day.isToday && !day.isLogged;
+                      return (
+                        <div key={day.key} className="flex flex-col items-center gap-1">
+                          <span className={`text-[11px] font-semibold ${day.isToday ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`}>{day.label}</span>
+                          <span
+                            className={`h-9 w-9 rounded-full flex items-center justify-center text-xs font-semibold ${
+                              day.isLogged
+                                ? `bg-orange-500 text-white ${day.isToday ? 'ring-4 ring-orange-200 dark:ring-orange-500/30' : ''}`
+                                : missedToday
+                                  ? atRisk ? 'border-2 border-rose-400 text-rose-500' : 'border-2 border-orange-400 text-orange-500'
+                                  : day.isPast
+                                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                                    : 'border-[1.5px] border-dashed border-slate-300 dark:border-slate-600 text-slate-400'
+                            }`}
+                            title={day.fullLabel}
+                          >
+                            {day.isLogged ? (day.isToday ? <Flame className="w-4 h-4 fill-white" /> : <Check className="w-4 h-4 stroke-[3]" />) : day.dayNum}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
-              </div>
 
-              {/* Science note */}
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-2.5">
-                <Shield className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>
-                  {t('streak.scienceNote', 'Consistent fasting, movement & stillness stimulate mitochondrial autophagy and DNA repair enzymes.')}
-                </span>
+                {/* Milestone */}
+                <div className="mt-5">
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-100">
+                      <Trophy className="w-4 h-4 text-amber-500" />
+                      {t('streak.nextBadge', { count: nextMilestone }, 'Next: {{count}}-day badge')}
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{t('streak.toGo', { count: daysToNext }, '{{count}} to go')}</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 mt-2 overflow-hidden">
+                    <div className="h-full rounded-full bg-orange-500 transition-all duration-500" style={{ width: `${Math.min(100, Math.max(4, (streak / nextMilestone) * 100))}%` }} />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 mt-3">
+                    <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">{t('streak.best', { count: bestStreak }, 'Best: {{count}} days')}</span>
+                    <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">{t('streak.thisMonth', { count: monthCount }, 'This month: {{count}}')}</span>
+                  </div>
+                </div>
+
+                {/* Note */}
+                <p className="mt-4 text-xs text-slate-500 dark:text-slate-400 flex items-start gap-2 leading-relaxed">
+                  <Shield className="w-4 h-4 text-emerald-500 shrink-0 mt-px" />
+                  <span>
+                    {isTodayLogged
+                      ? t('streak.scienceNote', 'Consistent fasting, movement & stillness stimulate mitochondrial autophagy and DNA repair enzymes.')
+                      : t('streak.howToKeep', 'Log any one habit today (fasting, walk, meditation, diet or toxin check) to keep your streak.')}
+                  </span>
+                </p>
+
+                {/* Action */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleCloseModal();
+                    if (!isTodayLogged) setTimeout(() => window.dispatchEvent(new CustomEvent('openDailyCheckinChatbot')), 150);
+                  }}
+                  className={`mt-5 w-full h-12 rounded-2xl font-semibold text-sm text-white active:scale-[0.98] transition-all cursor-pointer ${isTodayLogged ? 'bg-primary hover:bg-blue-700' : 'bg-orange-500 hover:bg-orange-600'}`}
+                >
+                  {isTodayLogged ? t('common.done', 'Done') : t('streak.logHabitNow', 'Log a habit now')}
+                </button>
               </div>
             </div>
-
-            {/* Action Button */}
-            <button
-              type="button"
-              onClick={handleCloseModal}
-              className="w-full py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25 hover:brightness-105 active:scale-98 transition-all cursor-pointer"
-            >
-              {t('streak.continueHabitLog', 'Continue Habit Log')}
-            </button>
-          </div>
-        </div>,
+          );
+        })(),
         document.body
       )}
     </>

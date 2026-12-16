@@ -547,7 +547,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               {isGroupExpanded('telemetry') && (
                 <div className="pl-2 space-y-0.5 border-l-2 border-slate-800/80 ml-4 my-1">
                   {renderSubItem('app-health', 'App Health Overview', 'Live', 'emerald', <Activity className="w-3.5 h-3.5 text-emerald-400" />)}
-                  {renderSubItem('app-health/versions', 'Version Enforcement Rules', '6.4.6', 'blue', <Layers className="w-3.5 h-3.5 text-blue-400" />)}
+                  {renderSubItem('app-health/versions', 'Version Enforcement Rules', '6.4.7', 'blue', <Layers className="w-3.5 h-3.5 text-blue-400" />)}
                   {renderSubItem('app-health/crashes', 'Crash & ANR Diagnostics', undefined, 'amber', <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />)}
                   {renderSubItem('app-health/telemetry', 'Mobile Telemetry & Device Stats')}
                   {renderSubItem('app-health/store-credentials', 'Store Credentials & Keys')}

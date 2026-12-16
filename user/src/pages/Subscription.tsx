@@ -950,7 +950,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       {activeSub && activePlanDetails ? (
         <>
           <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 px-4 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
-            <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+            <HealthBandPattern icon={Crown} className="!text-primary dark:!text-blue-400" />
             <div className="relative flex items-start justify-between gap-2.5">
               <div className="min-w-0">
                 <span className={`${pillBase} bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 text-primary dark:text-blue-300`}>
@@ -1051,7 +1051,7 @@ export const Subscription: React.FC<SubscriptionPageProps> = ({ onBack, onSucces
       ) : (
         <>
           <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 px-4 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
-            <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+            <HealthBandPattern icon={Crown} className="!text-primary dark:!text-blue-400" />
             <div className="relative flex items-start gap-2.5">
               <span className="h-9 w-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
                 <Crown className="h-5 w-5" />

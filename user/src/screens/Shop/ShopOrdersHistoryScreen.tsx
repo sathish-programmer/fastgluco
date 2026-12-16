@@ -564,7 +564,7 @@ export const ShopOrdersHistoryScreen: React.FC<ShopOrdersHistoryScreenProps> = (
 
         {/* My Orders band (soft band under the white header) */}
         <section className="relative overflow-hidden bg-blue-50 dark:bg-slate-900 text-slate-900 dark:text-white -mx-4 -mt-3 px-4 pt-3 pb-14 rounded-b-[20px] border-b border-blue-100 dark:border-slate-800">
-          <HealthBandPattern className="!text-primary dark:!text-blue-400" />
+          <HealthBandPattern icon={Package} className="!text-primary dark:!text-blue-400" />
           <div className="relative flex items-center gap-2.5">
             <span className="h-10 w-11 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0">
               <ShoppingBag className="h-5 w-5" />
