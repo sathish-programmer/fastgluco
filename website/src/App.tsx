@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { InteractiveCGMSimulator } from './components/InteractiveCGMSimulator';
 import { FeatureBentoGrid } from './components/FeatureBentoGrid';
 import { InteractiveBreathworkPacer } from './components/InteractiveBreathworkPacer';
@@ -7,40 +7,62 @@ import { SocialProofStats } from './components/SocialProofStats';
 import { BiomarkerTransformationShowcase } from './components/BiomarkerTransformationShowcase';
 import { HeroAppShowcase } from './components/HeroAppShowcase';
 import {
-  Smartphone,
+  DOCTORS,
+  CARE_MODULES,
+  LANGUAGES,
+  PRODUCTS,
+  SCREENS,
+  GUIDE_TOPICS,
+  GUIDE_VIDEOS,
+  type ModuleId,
+  TOP_FEATURES,
+  type LanguageCode
+} from './siteContent';
+import {
   Activity,
-  Sparkles,
-  Play,
-  Mail,
-  User,
-  Phone,
-  Stethoscope,
-  ShoppingCart,
-  BrainCircuit,
-  Globe,
-  Wind,
-  Heart,
-  ShieldCheck,
-  CheckCircle2,
-  Languages,
-  ChevronRight,
   ArrowRight,
-  HeartPulse,
-  Smile,
-  Menu,
-  X,
-  Flame,
-  TestTube,
-  Video,
-  Award,
+  Check,
+  CheckCircle2,
   ChevronDown,
-  QrCode,
-  Search,
+  Droplets,
+  Flame,
+  Languages,
   Lock,
-  Crown
+  Menu,
+  Play,
+  QrCode,
+  Scale,
+  Search,
+  Smartphone,
+  Stethoscope,
+  TestTube,
+  Wind,
+  X
 } from 'lucide-react';
 
-const CURRENT_APP_VERSION = 'v6.4.7';
+const APP_STORE_URL = 'https://apps.apple.com/in/app/mito-reboot/id6783705985';
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.mitoreboot.app';
+
+
+/** Shown until the API answers with the live released version (see useAppVersion). */
+const FALLBACK_APP_VERSION = 'v6.4.7';
+
+/** Released app version from the backend, so a release needs no website edit. */
+const useAppVersion = () => {
+  const [version, setVersion] = useState(FALLBACK_APP_VERSION);
+  useEffect(() => {
+    const baseUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5001/api' : 'https://api.mitoreboot.in/api');
+    fetch(`${baseUrl}/config/version-check`)
+      .then(r => r.json())
+      .then(d => {
+        const live = d?.latestReleasedVersion || '';
+        // The backend can answer with an old hardcoded version, so never go below the one built in
+        if (/^\d+(\.\d+)+$/.test(live) && live.localeCompare(FALLBACK_APP_VERSION.slice(1), undefined, { numeric: true }) > 0) setVersion(`v${live}`);
+      })
+      .catch(() => {});
+  }, []);
+  return version;
+};
 
 const getEmbedUrl = (url: string) => {
   if (!url) return '';
@@ -62,7 +84,7 @@ export const BrandName: React.FC<{
 }> = ({
   appName = 'Mito_Reboot',
   className = '',
-  supClassName = 'text-[0.6em] font-extrabold text-blue-600 ml-0.5 -top-1.5 relative select-none leading-none tracking-normal',
+  supClassName = 'text-[0.42em] font-semibold ml-[0.15em] -top-[1em] relative select-none leading-none tracking-normal',
   showTM = true
 }) => {
   const formatted = appName || 'Mito_Reboot';
@@ -75,6 +97,7 @@ export const BrandName: React.FC<{
 };
 
 export default function App() {
+  const appVersion = useAppVersion();
   const getInitialTab = (): 'home' | 'privacy-policy' | 'terms-and-conditions' => {
     if (typeof window === 'undefined') return 'home'; // build-time prerender
     const path = window.location.pathname.toLowerCase();
@@ -181,8 +204,8 @@ export default function App() {
     const isAndroid = /Android/.test(navigator.userAgent);
 
     const appSchemeUrl = cleanPath ? `mitoreboot://${cleanPath}` : 'mitoreboot://home';
-    const appStoreUrl = 'https://apps.apple.com/in/app/mito-reboot/id6783705985';
-    const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.mitoreboot.app';
+    const appStoreUrl = APP_STORE_URL;
+    const playStoreUrl = PLAY_STORE_URL;
 
     if (isAndroid) {
       // Android Intent scheme launches the installed package, or automatically falls back to browser fallback url
@@ -215,10 +238,10 @@ export default function App() {
   };
 
   // Active Disease Module Tab
-  const [activeModule, setActiveModule] = useState<'cancer' | 'parkinson' | 'diabetes' | 'cardiac' | 'hypertension' | 'pcod' | 'longevity'>('cancer');
+  const [activeModule, setActiveModule] = useState<ModuleId>('cancer');
 
   // Active Regional Language Preview
-  const [previewLanguage, setPreviewLanguage] = useState<'en' | 'ta' | 'te' | 'kn' | 'hi'>('en');
+  const [previewLanguage, setPreviewLanguage] = useState<LanguageCode>('en');
 
   const [branding, setBranding] = useState({
     appName: 'Mito_Reboot',
@@ -306,1242 +329,509 @@ export default function App() {
     }
   };
 
-  if (activeTab === 'privacy-policy') {
+  if (activeTab === 'privacy-policy' || activeTab === 'terms-and-conditions') {
+    const isPrivacy = activeTab === 'privacy-policy';
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
+      <div className="min-h-screen bg-white flex flex-col justify-between">
         <Header activeTab={activeTab} onTabChange={setActiveTab} branding={branding} foundersCount={0} onOpenApp={openAppOrStore} />
-        <main className="flex-grow max-w-4xl mx-auto w-full px-6 py-12 bg-white rounded-3xl border border-slate-200/80 shadow-soft mt-8 mb-12">
-          <div className="border-b border-slate-100 pb-4 mb-6 flex items-center justify-between">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Privacy Policy for <BrandName appName={branding.appName} />
-            </h1>
-            <span className="text-xs font-bold px-3 py-1 bg-blue-50 text-blue-700 rounded-full">{CURRENT_APP_VERSION} Legal</span>
-          </div>
+        <main className="flex-grow w-full max-w-3xl mx-auto px-5 sm:px-6 pt-10 pb-20">
+          <h1 className="text-3xl sm:text-[42px] font-bold tracking-[-0.032em] leading-tight">
+            {isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'} for <BrandName appName={branding.appName} />
+          </h1>
+          <p className="text-sm text-body mt-3 pb-6 mb-8 border-b border-line">{appVersion} Legal</p>
           <div
-            className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium space-y-4 prose max-w-none"
-            dangerouslySetInnerHTML={{ __html: privacyData }}
+            className="text-[15px] text-body leading-relaxed space-y-4 max-w-none break-words"
+            dangerouslySetInnerHTML={{ __html: isPrivacy ? privacyData : termsData }}
           />
         </main>
-        <Footer onTabChange={setActiveTab} branding={branding} hasFounders={false} />
+        <Footer appVersion={appVersion} onTabChange={setActiveTab} branding={branding} hasFounders={false} />
       </div>
     );
   }
 
-  if (activeTab === 'terms-and-conditions') {
-    return (
-      <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
-        <Header activeTab={activeTab} onTabChange={setActiveTab} branding={branding} foundersCount={0} onOpenApp={openAppOrStore} />
-        <main className="flex-grow max-w-4xl mx-auto w-full px-6 py-12 bg-white rounded-3xl border border-slate-200/80 shadow-soft mt-8 mb-12">
-          <div className="border-b border-slate-100 pb-4 mb-6 flex items-center justify-between">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Terms & Conditions for <BrandName appName={branding.appName} />
-            </h1>
-            <span className="text-xs font-bold px-3 py-1 bg-blue-50 text-blue-700 rounded-full">{CURRENT_APP_VERSION} Legal</span>
-          </div>
-          <div
-            className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium space-y-4 prose max-w-none"
-            dangerouslySetInnerHTML={{ __html: termsData }}
-          />
-        </main>
-        <Footer onTabChange={setActiveTab} branding={branding} hasFounders={false} />
-      </div>
-    );
-  }
+  const careModule = CARE_MODULES.find((m) => m.id === activeModule) || CARE_MODULES[0];
+  const language = LANGUAGES.find((l) => l.code === previewLanguage) || LANGUAGES[0];
+
+  const filteredFaqs = faqsData.filter((faq) => {
+    const query = faqSearchQuery.trim().toLowerCase();
+    const matchesQuery = !query ||
+      (faq.question || '').toLowerCase().includes(query) ||
+      (faq.answer || '').toLowerCase().includes(query);
+    if (!matchesQuery) return false;
+    if (activeFaqCategory === 'all') return true;
+    const text = ((faq.question || '') + ' ' + (faq.answer || '')).toLowerCase();
+    if (activeFaqCategory === 'cgm') return text.includes('cgm') || text.includes('sensor') || text.includes('freestyle') || text.includes('glucose');
+    if (activeFaqCategory === 'consult') return text.includes('doctor') || text.includes('consult') || text.includes('specialist') || text.includes('appointment');
+    if (activeFaqCategory === 'diet') return text.includes('diet') || text.includes('food') || text.includes('fasting') || text.includes('meal');
+    if (activeFaqCategory === 'plans') return text.includes('subscription') || text.includes('cost') || text.includes('free') || text.includes('price') || text.includes('plan');
+    return true;
+  });
 
   return (
-    <div className="bg-white min-h-screen flex flex-col justify-between selection:bg-blue-600 selection:text-white">
-      {/* Sticky Header Navigation */}
+    <div className="bg-white min-h-screen flex flex-col">
       <Header activeTab={activeTab} onTabChange={setActiveTab} branding={branding} foundersCount={foundersData.length} onOpenApp={openAppOrStore} />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/70 via-indigo-50/20 to-white pt-10 pb-16 px-4 sm:px-6 md:pt-16 md:pb-24">
-        {/* Floating Glowing Ambient Orbs */}
-        <div className="absolute top-10 left-1/4 w-96 h-96 bg-blue-400/20 rounded-full filter blur-3xl pointer-events-none animate-pulse-subtle"></div>
-        <div className="absolute top-1/3 right-10 w-80 h-80 bg-teal-400/15 rounded-full filter blur-3xl pointer-events-none animate-pulse-subtle"></div>
+      {/* Hero */}
+      <section className="bg-sky overflow-hidden">
+        <div className="wrap pt-10 sm:pt-16 flex flex-col items-center text-center">
+          <h1 className="max-w-[1080px] text-[38px] sm:text-[58px] lg:text-[68px] font-bold leading-[1.04] tracking-[-0.04em] [text-wrap:balance]">
+            Your cellular health &amp; longevity platform with{' '}
+            <BrandName appName={branding.appName} className="text-blue-600" />
+          </h1>
+          <p className="lead mt-5 sm:mt-6 max-w-[700px] [text-wrap:pretty]">
+            Understand your metabolic health, track real-time Abbott FreeStyle Libre CGM glucose spikes, consult certified radiation oncologists &amp; lifestyle physicians, practice vagus breathwork, and build healthier daily habits.
+          </p>
 
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-8 items-center relative z-10">
-          <div className="lg:col-span-7 space-y-6 text-left">
-            {/* Spotlight Release Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-blue-200/80 shadow-xs backdrop-blur-md">
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
-              </span>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-900">
-                {CURRENT_APP_VERSION} Live
-              </span>
-              <span className="text-slate-300">•</span>
-              <span className="text-[11px] font-bold text-slate-600">
-                Cellular Balance • Abbott CGM • Specialist Care • At-Home Blood Tests
-              </span>
-            </div>
-
-            {/* Main Headline */}
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.12]">
-              Your Cellular Health & Longevity Platform with{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-600">
-                <BrandName appName={branding.appName} />
-              </span>
-            </h1>
-
-            {/* Description */}
-            <p className="text-base sm:text-lg text-slate-600 font-medium leading-relaxed max-w-2xl">
-              Understand your metabolic health, track real-time Abbott FreeStyle Libre CGM glucose spikes, consult certified radiation oncologists & lifestyle physicians, practice vagus breathwork, and build healthier daily habits.
-            </p>
-
-            {/* Key feature pills */}
-            <div className="flex flex-wrap gap-2 pt-1 text-xs font-bold text-slate-700">
-              <span className="px-3 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/70 flex items-center gap-1.5 shadow-2xs">
-                <CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />
-                Damage vs Repair Engine
-              </span>
-              <span className="px-3 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/70 flex items-center gap-1.5 shadow-2xs">
-                <Activity className="h-3.5 w-3.5 text-teal-600" />
-                Abbott CGM Spikes
-              </span>
-              <span className="px-3 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/70 flex items-center gap-1.5 shadow-2xs">
-                <Video className="h-3.5 w-3.5 text-emerald-600" />
-                Doctor Tele-Consultations
-              </span>
-              <span className="px-3 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/70 flex items-center gap-1.5 shadow-2xs">
-                <TestTube className="h-3.5 w-3.5 text-purple-600" />
-                Home Diagnostic Tests
-              </span>
-              <span className="px-3 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/70 flex items-center gap-1.5 shadow-2xs">
-                <Wind className="h-3.5 w-3.5 text-indigo-600" />
-                Vagus Breathwork
-              </span>
-              <span className="px-3 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/70 flex items-center gap-1.5 shadow-2xs">
-                <Languages className="h-3.5 w-3.5 text-rose-600" />
-                5 Regional Languages
-              </span>
-            </div>
-
-            {/* App Store Download & Try in App Badges */}
-            <div className="flex flex-wrap items-center gap-3 pt-3">
-              <button
-                type="button"
-                onClick={() => openAppOrStore()}
-                className="group bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-600 hover:from-blue-700 hover:to-indigo-700 text-white px-5 py-3 rounded-2xl flex items-center space-x-3 transition-all duration-200 shadow-card hover:translate-y-[-2px] cursor-pointer"
-                title="Opens the Mito Reboot app directly if installed on your phone"
-              >
-                <Smartphone className="h-5 w-5 text-white group-hover:scale-110 transition-transform" />
-                <div className="text-left">
-                  <span className="text-[10px] text-blue-100 block font-bold uppercase tracking-wider leading-tight">Installed on phone?</span>
-                  <span className="text-sm font-black block leading-none">Try in App</span>
-                </div>
-              </button>
-
-              <a
-                href="https://apps.apple.com/in/app/mito-reboot/id6783705985"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group bg-slate-950 hover:bg-slate-800 text-white px-5 py-3 rounded-2xl flex items-center space-x-3 transition-all duration-200 shadow-card hover:translate-y-[-2px] border border-slate-800"
-              >
-                <Smartphone className="h-5 w-5 text-white group-hover:scale-105 transition-transform" />
-                <div className="text-left">
-                  <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider leading-tight">Download on the</span>
-                  <span className="text-sm font-bold block leading-none">App Store</span>
-                </div>
-              </a>
-
-              <a
-                href="https://play.google.com/store/apps/details?id=com.mitoreboot.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group bg-slate-950 hover:bg-slate-800 text-white px-5 py-3 rounded-2xl flex items-center space-x-3 transition-all duration-200 shadow-card hover:translate-y-[-2px] border border-slate-800"
-              >
-                <Play className="h-5 w-5 fill-white text-white group-hover:scale-105 transition-transform" />
-                <div className="text-left">
-                  <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider leading-tight">Get it on</span>
-                  <span className="text-sm font-bold block leading-none">Google Play</span>
-                </div>
-              </a>
-
-              <button
-                type="button"
-                onClick={() => setShowQRModal(true)}
-                className="px-4 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 text-slate-700 hover:text-blue-600 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-soft"
-                title="Scan QR Code to download on mobile"
-              >
-                <QrCode className="h-4 w-4 text-blue-600" />
-                <span>Scan QR</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleTrySimulator}
-                className="px-5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 text-slate-700 hover:text-blue-600 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-soft"
-              >
-                <Sparkles className="h-4 w-4 text-blue-500" />
-                <span>Explore Live CGM</span>
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="flex items-center gap-3 text-xs font-medium text-slate-500 pt-1">
-              <div className="flex -space-x-2">
-                <span className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-blue-500 text-white text-[10px] font-bold flex items-center justify-center">M</span>
-                <span className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-teal-500 text-white text-[10px] font-bold flex items-center justify-center">R</span>
-                <span className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-indigo-500 text-white text-[10px] font-bold flex items-center justify-center">C</span>
-              </div>
-              <span className="text-[11px]">Clinical oncology backing • Abbott FreeStyle Libre telemetry • End-to-end encrypted</span>
-            </div>
+          <div className="grid grid-cols-2 sm:flex gap-2.5 mt-7 sm:mt-8 max-sm:w-full">
+            <button
+              type="button"
+              onClick={() => openAppOrStore()}
+              className="btn btn-primary max-sm:col-span-2"
+              title="Opens the Mito Reboot app directly if installed on your phone"
+            >
+              <Smartphone className="h-[18px] w-[18px]" />
+              Try in App
+            </button>
+            <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className="btn bg-white text-ink hover:text-blue-700" aria-label="Download on the App Store">
+              App Store
+            </a>
+            <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="btn bg-white text-ink hover:text-blue-700" aria-label="Get it on Google Play">
+              Google Play
+            </a>
           </div>
 
-          {/* Modern Interactive Mobile Showcase */}
-          <div className="lg:col-span-5 flex justify-center relative">
-            <HeroAppShowcase appName={branding.appName} />
+          <div className="flex flex-wrap justify-center gap-x-7 gap-y-3 mt-5">
+            <button type="button" onClick={() => setShowQRModal(true)} className="text-link" title="Scan QR Code to download on mobile">
+              <QrCode className="h-4 w-4" />
+              Scan QR
+            </button>
+            <button type="button" onClick={handleTrySimulator} className="text-link">
+              Explore Live CGM
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
+        </div>
+
+        <div className="mt-9 sm:mt-12">
+          <HeroAppShowcase />
         </div>
       </section>
 
-      {/* Social Proof Stats Bar */}
-      <SocialProofStats />
+      <p className="wrap pt-6 pb-8 sm:pb-10 text-center text-sm text-body leading-relaxed">
+        Oncology MD review by Dr. Krithikaa Sekar, Abbott FreeStyle Libre telemetry, end-to-end encrypted
+      </p>
 
-      {/* "What's New in v6.0.3" Highlights Banner */}
-      <section className="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 text-white py-5 px-4 shadow-sm">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-white/20 rounded-xl backdrop-blur-md shrink-0">
-              <Sparkles className="h-5 w-5 text-amber-300" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest bg-white/20 px-2 py-0.5 rounded">
-                  What's New in {CURRENT_APP_VERSION}
-                </span>
-                <span className="text-xs font-bold text-amber-200">Live on iOS & Android</span>
-              </div>
-              <p className="text-xs sm:text-sm font-bold text-white/95 mt-0.5">
-                Oncologist & Lifestyle Doctor Tele-Consultations • At-Home Blood Lab Testing • Standardized ₹ INR Store • Non-Stick Cookware Toxic Risk Audit
-              </p>
-            </div>
+      {/* What the app covers, then the headline numbers */}
+      <section className="wrap">
+        <ul className="border-y border-line grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-6 py-6">
+          {[
+            { icon: Scale, label: 'Damage vs Repair Engine' },
+            { icon: Activity, label: 'Abbott CGM Spikes' },
+            { icon: Stethoscope, label: 'Doctor Tele-Consultations' },
+            { icon: TestTube, label: 'Home Diagnostic Tests' },
+            { icon: Wind, label: 'Vagus Breathwork' },
+            { icon: Languages, label: '5 Regional Languages' }
+          ].map(({ icon: Icon, label }) => (
+            <li key={label} className="text-[13.5px] font-semibold leading-snug">
+              <Icon className="h-5 w-5 text-blue-600 mb-2.5" strokeWidth={1.8} />
+              {label}
+            </li>
+          ))}
+        </ul>
+        <div className="pt-12 sm:pt-16">
+          <SocialProofStats />
+        </div>
+
+        {/* Top features */}
+        <div id="top-features" className="mt-16 sm:mt-24">
+          <div className="max-w-2xl">
+            <h2 className="h-section">Top features in the app</h2>
+            <p className="lead mt-4">What members can do every day on iPhone and Android.</p>
           </div>
-          <a
-            href="#features"
-            className="shrink-0 bg-white text-blue-800 hover:bg-blue-50 font-extrabold text-xs px-4 py-2 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
-          >
-            <span>Explore Key Points</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+
+          <div className="no-bar mt-8 sm:mt-10 flex md:grid md:grid-cols-3 gap-4 sm:gap-5 overflow-x-auto snap-x max-md:-mx-5 max-md:px-5 max-md:scroll-px-5">
+            {TOP_FEATURES.map((item) => (
+              <article key={item.title} className="w-[290px] md:w-auto shrink-0 snap-start bg-sky rounded-3xl overflow-hidden flex flex-col">
+                <div className="p-6 sm:p-7 pb-6">
+                  <h3 className="text-xl font-bold tracking-tight leading-snug">{item.title}</h3>
+                  <p className="text-[15px] text-body leading-relaxed mt-2">{item.text}</p>
+                </div>
+                <div className="mt-auto mx-6 sm:mx-7 aspect-square rounded-t-[22px] overflow-hidden bg-white">
+                  <img src={item.image} alt={item.alt} width={680} height={680} loading="lazy" className="w-full h-full object-cover object-top" />
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <a href="#features" className="text-link mt-7">
+            Explore all features
+            <ArrowRight className="h-4 w-4" />
           </a>
         </div>
       </section>
 
-      {/* Interactive CGM Real-Time Telemetry Simulator */}
-      <section id="cgm-simulator" className="py-10 px-4 sm:px-6 max-w-7xl mx-auto">
-        <InteractiveCGMSimulator />
+      {/* CGM simulator */}
+      <section id="cgm-simulator" className="section">
+        <div className="wrap">
+          <InteractiveCGMSimulator />
+        </div>
       </section>
 
-      {/* Modern Asymmetric Bento Grid of Core Longevity Pillars */}
-      <FeatureBentoGrid appName={branding.appName} />
+      <div className="wrap"><hr className="border-line" /></div>
 
-      {/* Specialist Doctors Showcase Section */}
-      <section id="specialists" className="py-20 px-4 sm:px-6 bg-slate-50 border-y border-slate-200/70">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-full mb-3 border border-emerald-200/80">
-              <Award className="h-3.5 w-3.5" />
-              <span>Verified Medical Experts</span>
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Consult Top Specialists In-App
-            </h2>
-            <p className="text-sm sm:text-base text-slate-500 font-medium mt-2">
+      <FeatureBentoGrid appName={branding.appName} onOpenApp={openAppOrStore} />
+
+      {/* Specialists */}
+      <section id="specialists" className="section bg-mist">
+        <div className="wrap">
+          <div className="max-w-2xl">
+            <h2 className="h-section">Consult top specialists in-app</h2>
+            <p className="lead mt-4">
               Book live, secure video appointments with certified oncologists, pulmonologists, and lifestyle doctors focused on prevention and long-term health.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-            {/* Doctor 1: Dr. Krithikaa Sekar */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="flex items-start gap-4">
-                  <img
-                    src="/assets/dr_krithikaa_sekar.jpg"
-                    alt="Dr. Krithikaa Sekar"
-                    className="w-20 h-20 rounded-2xl object-cover shadow-sm shrink-0 border border-slate-100"
-                    onError={(e) => { (e.target as any).src = '/favicon.jpg'; }}
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <h3 className="text-base font-black text-slate-900 leading-snug">Dr. Krithikaa Sekar</h3>
-                      <span className="text-[9px] bg-indigo-50 text-indigo-700 font-extrabold px-1.5 py-0.5 rounded border border-indigo-200">
-                        Founder & Chairman
-                      </span>
-                    </div>
-                    <p className="text-xs font-bold text-blue-600 mt-0.5">Radiation Oncology & Metabolic Modulation</p>
-                    <p className="text-[11px] text-slate-500 font-medium">Radiation Oncology MD • 12+ Yrs Exp</p>
+          <div className="no-bar flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mt-10 sm:mt-12 max-sm:overflow-x-auto max-sm:snap-x max-sm:-mx-5 max-sm:px-5 max-sm:scroll-px-5">
+            {DOCTORS.map((doc) => (
+              <article key={doc.fullName} className="bg-white rounded-3xl p-3 flex flex-col max-sm:w-[295px] max-sm:shrink-0 max-sm:snap-start">
+                <div>
+                  <div className="h-60 sm:h-72 w-full rounded-2xl overflow-hidden bg-sky shrink-0 isolate">
+                    <img
+                      src={doc.photo}
+                      alt={doc.fullName}
+                      loading="lazy"
+                      className={`h-full w-full object-cover ${doc.photoClass || 'object-top'}`}
+                      onError={(e) => { (e.target as any).src = '/favicon.jpg'; }}
+                    />
+                  </div>
+                  <div className="px-3 pt-5">
+                    <h3 className="text-lg font-bold tracking-tight leading-snug">{doc.name}</h3>
+                    <p className="text-[13px] font-semibold text-blue-700 mt-0.5">{doc.badge}</p>
+                    <p className="text-sm font-semibold mt-3">{doc.speciality}</p>
+                    <p className="text-[13px] text-body mt-0.5">{doc.credentials}</p>
                   </div>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                  Founder & Chairman Mitoreboot. Specialized in metabolic lifestyle modulation for cancer prevention, treatment tolerance, and long-term recurrence defense.
-                </p>
-              </div>
-              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                <div>
-                  <span className="text-slate-900 font-black">₹1,000</span>
-                  <span className="text-[10px] text-slate-500 font-medium"> / 30 mins</span>
+                <p className="text-sm text-body leading-relaxed mt-3 px-3">{doc.bio}</p>
+                <div className="mt-auto pt-5 px-3 pb-3 flex items-center justify-between gap-3">
+                  <div className="text-sm text-body">
+                    <span className="text-lg font-bold text-ink tracking-tight">{doc.fee}</span> / 30 mins
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openAppOrStore('doctors')}
+                    className="btn h-10 px-4 text-sm bg-sky text-blue-700 hover:bg-blue-100"
+                    title="Opens doctor booking in the Mito Reboot mobile app"
+                  >
+                    Book via App
+                  </button>
                 </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Breathwork */}
+      <section id="breathwork" className="section">
+        <div className="wrap">
+          <InteractiveBreathworkPacer />
+        </div>
+      </section>
+
+      {/* Care programs */}
+      <section id="modules" className="pb-16 sm:pb-24">
+        <div className="wrap">
+          <div className="max-w-2xl">
+            <h2 className="h-section">Specialized care programs</h2>
+            <p className="lead mt-4">
+              Whether you are preventing disease or navigating active medical care, <BrandName appName={branding.appName} /> provides evidence-based, doctor-formulated lifestyle guidance.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-5 lg:gap-12 mt-10">
+            <div className="no-bar min-w-0 flex lg:flex-col gap-1.5 overflow-x-auto max-lg:-mx-5 max-lg:px-5 sm:max-lg:-mx-6 sm:max-lg:px-6">
+              {CARE_MODULES.map((m) => (
                 <button
+                  key={m.id}
                   type="button"
-                  onClick={() => openAppOrStore('doctors')}
-                  className="text-blue-600 font-extrabold hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1 active:scale-95"
-                  title="Opens doctor booking in the Mito Reboot mobile app"
+                  aria-pressed={activeModule === m.id}
+                  onClick={() => setActiveModule(m.id)}
+                  className={`shrink-0 text-left px-4 py-3 rounded-xl text-[15px] font-semibold transition-colors cursor-pointer ${
+                    activeModule === m.id ? 'bg-sky text-blue-700' : 'text-body hover:bg-mist hover:text-ink max-lg:bg-mist'
+                  }`}
                 >
-                  <span>Book via App</span>
-                  <span>→</span>
+                  {m.label}
                 </button>
-              </div>
+              ))}
             </div>
 
-            {/* Doctor 2: Dr. Ritesh Santosham */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="flex items-start gap-4">
-                  <img
-                    src="/assets/dr_ritesh_santosham.jpg"
-                    alt="Dr. Ritesh Santosham"
-                    className="w-20 h-20 rounded-2xl object-cover shadow-sm shrink-0 border border-slate-100"
-                    onError={(e) => { (e.target as any).src = '/favicon.jpg'; }}
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <h3 className="text-base font-black text-slate-900 leading-snug">Dr. Ritesh Santosham</h3>
-                      <span className="text-[9px] bg-emerald-50 text-emerald-700 font-extrabold px-1.5 py-0.5 rounded border border-emerald-200">
-                        Verified
-                      </span>
-                    </div>
-                    <p className="text-xs font-bold text-blue-600 mt-0.5">Clinical Oncologist & Palliative Care</p>
-                    <p className="text-[11px] text-slate-500 font-medium">M.D., F.R.C.R(UK)., Fellowship (TMC) • 9 Yrs Exp</p>
-                  </div>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                  Comprehensive cancer management through precision radiotherapy, chemotherapy, immunotherapy, pain relief, and integrated palliative care.
+            <div className="card min-w-0 p-6 sm:p-10 lg:min-h-[430px] grid grid-cols-1 md:grid-cols-[1.25fr_1fr] gap-8 lg:gap-12 items-center">
+              <div>
+                <p className="text-sm font-semibold text-blue-700">{careModule.tag}</p>
+                <h3 className="text-2xl sm:text-[28px] font-bold tracking-[-0.025em] leading-tight mt-2 [text-wrap:balance]">{careModule.title}</h3>
+                <p className="text-[15px] text-body leading-relaxed mt-4">
+                  {careModule.description.split('{app}').map((part, i) => (
+                    <React.Fragment key={i}>
+                      {i > 0 && <BrandName appName={branding.appName} />}
+                      {part}
+                    </React.Fragment>
+                  ))}
                 </p>
+                <ul className="mt-5 space-y-2.5">
+                  {careModule.points.map((point) => (
+                    <li key={point} className="flex gap-2.5 text-sm font-medium leading-relaxed">
+                      <Check className="h-4 w-4 text-blue-600 shrink-0 mt-[3px]" strokeWidth={2.5} />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                <div>
-                  <span className="text-slate-900 font-black">₹750</span>
-                  <span className="text-[10px] text-slate-500 font-medium"> / 30 mins</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openAppOrStore('doctors')}
-                  className="text-blue-600 font-extrabold hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1 active:scale-95"
-                  title="Opens doctor booking in the Mito Reboot mobile app"
-                >
-                  <span>Book via App</span>
-                  <span>→</span>
-                </button>
-              </div>
-            </div>
 
-            {/* Doctor 3: Dr. Muthiah Kasi */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="flex items-start gap-4">
-                  <img
-                    src="/assets/dr_muthiah_kasi.jpg"
-                    alt="Dr. Muthiah Kasi"
-                    className="w-20 h-20 rounded-2xl object-cover shadow-sm shrink-0 border border-slate-100"
-                    onError={(e) => { (e.target as any).src = '/favicon.jpg'; }}
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <h3 className="text-base font-black text-slate-900 leading-snug">Dr. Muthiah Kasi</h3>
-                      <span className="text-[9px] bg-emerald-50 text-emerald-700 font-extrabold px-1.5 py-0.5 rounded border border-emerald-200">
-                        Verified
-                      </span>
-                    </div>
-                    <p className="text-xs font-bold text-blue-600 mt-0.5">Radiation Oncology & Lifestyle Medicine</p>
-                    <p className="text-[11px] text-slate-500 font-medium">MD Radiation Oncology (ISLM) • 7 Yrs Exp</p>
+              <div className="bg-mist rounded-2xl p-5 sm:p-6">
+                <div className="text-sm text-body">{careModule.cardLabel}</div>
+                <div className="text-[22px] font-bold tracking-[-0.025em] mt-0.5">{careModule.cardBadge}</div>
+                {careModule.notes?.map((note) => (
+                  <div key={note.title} className="mt-4 pt-4 border-t border-[#DCE6F4]">
+                    <div className="text-sm font-semibold">{note.title}</div>
+                    <p className="text-sm text-body leading-relaxed mt-1">{note.text}</p>
                   </div>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                  Member of Indian Society Of Lifestyle Medicine (ISLM). Specialized in targeted oncology care, radiotherapy support, metabolic therapy, and circadian fasting.
-                </p>
-              </div>
-              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                <div>
-                  <span className="text-slate-900 font-black">₹700</span>
-                  <span className="text-[10px] text-slate-500 font-medium"> / 30 mins</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openAppOrStore('doctors')}
-                  className="text-blue-600 font-extrabold hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1 active:scale-95"
-                  title="Opens doctor booking in the Mito Reboot mobile app"
-                >
-                  <span>Book via App</span>
-                  <span>→</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Doctor 4: Dr Krishnaveni Renganathan */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="flex items-start gap-4">
-                  <img
-                    src="/assets/dr_krishnaveni_renganathan.jpg"
-                    alt="Dr Krishnaveni Renganathan"
-                    className="w-20 h-20 rounded-2xl object-cover shadow-sm shrink-0 border border-slate-100"
-                    onError={(e) => { (e.target as any).src = '/favicon.jpg'; }}
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <h3 className="text-base font-black text-slate-900 leading-snug">Dr Krishnaveni R.</h3>
-                      <span className="text-[9px] bg-emerald-50 text-emerald-700 font-extrabold px-1.5 py-0.5 rounded border border-emerald-200">
-                        Verified
-                      </span>
-                    </div>
-                    <p className="text-xs font-bold text-blue-600 mt-0.5">Pulmonologist, Allergy & Sleep</p>
-                    <p className="text-[11px] text-slate-500 font-medium">MBBS, MD, DNB, DAA (CMC) • 13 Yrs Exp</p>
-                  </div>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                  Consultant pulmonologist, allergy, and sleep specialist. Fellow in Sleep Medicine (St. John's) helping detect treatable sleep disorders to optimize recovery and immunity.
-                </p>
-              </div>
-              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                <div>
-                  <span className="text-slate-900 font-black">₹750</span>
-                  <span className="text-[10px] text-slate-500 font-medium"> / 30 mins</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openAppOrStore('doctors')}
-                  className="text-blue-600 font-extrabold hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1 active:scale-95"
-                  title="Opens doctor booking in the Mito Reboot mobile app"
-                >
-                  <span>Book via App</span>
-                  <span>→</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Doctor 5: Dr. Pavithra Dilip */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="flex items-start gap-4">
-                  <img
-                    src="/assets/dr_pavithra_dilip.jpg"
-                    alt="Dr. Pavithra Dilip"
-                    className="w-20 h-20 rounded-2xl object-cover shadow-sm shrink-0 border border-slate-100"
-                    onError={(e) => { (e.target as any).src = '/favicon.jpg'; }}
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <h3 className="text-base font-black text-slate-900 leading-snug">Dr. Pavithra Dilip</h3>
-                      <span className="text-[9px] bg-emerald-50 text-emerald-700 font-extrabold px-1.5 py-0.5 rounded border border-emerald-200">
-                        Verified
-                      </span>
-                    </div>
-                    <p className="text-xs font-bold text-blue-600 mt-0.5">Preventive Dentistry & Oral Health</p>
-                    <p className="text-[11px] text-slate-500 font-medium">BDS, MDS (Preventive Dentistry) • 22 Yrs Exp</p>
-                  </div>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                  22 years of clinical expertise. Oral health & preventive dentistry for systemic wellness, early screening, oral microbiome balance, and toxic burden reduction.
-                </p>
-              </div>
-              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                <div>
-                  <span className="text-slate-900 font-black">₹750</span>
-                  <span className="text-[10px] text-slate-500 font-medium"> / 30 mins</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openAppOrStore('doctors')}
-                  className="text-blue-600 font-extrabold hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1 active:scale-95"
-                  title="Opens doctor booking in the Mito Reboot mobile app"
-                >
-                  <span>Book via App</span>
-                  <span>→</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Doctor 6: Ms. Sailee Dayanand Rao */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="flex items-start gap-4">
-                  <img
-                    src="/assets/ms_sailee_dayanand_rao.jpg"
-                    alt="Ms. Sailee Dayanand Rao"
-                    className="w-20 h-20 rounded-2xl object-cover shadow-sm shrink-0 border border-slate-100"
-                    onError={(e) => { (e.target as any).src = '/favicon.jpg'; }}
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <h3 className="text-base font-black text-slate-900 leading-snug">Ms. Sailee D. Rao</h3>
-                      <span className="text-[9px] bg-purple-50 text-purple-700 font-extrabold px-1.5 py-0.5 rounded border border-purple-200">
-                        Counselor
-                      </span>
-                    </div>
-                    <p className="text-xs font-bold text-blue-600 mt-0.5">Psycho-Oncology & De-Addiction</p>
-                    <p className="text-[11px] text-slate-500 font-medium">M.Sc Psycho-oncology • 5 Yrs Exp</p>
-                  </div>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                  Specialist in psycho-oncology and certified addiction counselling for restorative emotional resilience, coping strategies, and mental well-being for patients and caregivers.
-                </p>
-              </div>
-              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                <div>
-                  <span className="text-slate-900 font-black">₹500</span>
-                  <span className="text-[10px] text-slate-500 font-medium"> / 30 mins</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openAppOrStore('doctors')}
-                  className="text-blue-600 font-extrabold hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1 active:scale-95"
-                  title="Opens doctor booking in the Mito Reboot mobile app"
-                >
-                  <span>Book via App</span>
-                  <span>→</span>
-                </button>
+                ))}
+                {careModule.readings && (
+                  <dl className="mt-4">
+                    {careModule.readings.map((r) => (
+                      <div key={r.label} className="flex justify-between gap-4 py-3 border-t border-[#DCE6F4] text-sm">
+                        <dt className="text-body">{r.label}</dt>
+                        <dd className="font-semibold text-right">{r.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Interactive Vagus Nerve Breathwork Studio */}
-      <section id="breathwork" className="py-16 px-4 sm:px-6 max-w-7xl mx-auto">
-        <InteractiveBreathworkPacer />
-      </section>
-
-      {/* Metabolic Health & Care Modules Interactive Showcase */}
-      <section id="modules" className="py-20 px-4 sm:px-6 max-w-7xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full mb-3 border border-blue-200/80">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Targeted Clinical Protocols</span>
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            Specialized Care Programs
-          </h2>
-          <p className="text-sm sm:text-base text-slate-500 font-medium mt-2">
-            Whether you are preventing disease or navigating active medical care, <BrandName appName={branding.appName} /> provides evidence-based, doctor-formulated lifestyle guidance.
-          </p>
-        </div>
-
-        {/* Tab switcher */}
-        <div className="flex flex-wrap justify-center gap-2 mb-10">
-          {[
-            { id: 'cancer', label: 'Active Cancer Care', icon: <Sparkles className="h-4 w-4" /> },
-            { id: 'parkinson', label: "Parkinson's Support", icon: <BrainCircuit className="h-4 w-4" /> },
-            { id: 'diabetes', label: 'Diabetes & Abbott CGM', icon: <Activity className="h-4 w-4" /> },
-            { id: 'cardiac', label: 'Cardiac & Lipids', icon: <Heart className="h-4 w-4" /> },
-            { id: 'hypertension', label: 'Hypertension & BP', icon: <HeartPulse className="h-4 w-4" /> },
-            { id: 'pcod', label: 'PCOD / PCOS Balance', icon: <Smile className="h-4 w-4" /> },
-            { id: 'longevity', label: 'Longevity & Autophagy', icon: <Flame className="h-4 w-4" /> }
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveModule(tab.id as any)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-extrabold transition-all cursor-pointer ${
-                activeModule === tab.id
-                  ? 'bg-blue-600 text-white shadow-md scale-102'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/60'
-              }`}
-            >
-              {tab.icon}
-              <span>{tab.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Module Content Card */}
-        <div className="bg-slate-50 rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-soft">
-          {activeModule === 'cancer' && (
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-              <div className="space-y-4">
-                <span className="text-[11px] font-black uppercase tracking-wider text-pink-600 bg-pink-50 px-3 py-1 rounded-full border border-pink-200">
-                  Oncology Support
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-black text-slate-900">
-                  Active Cancer Treatment & Tolerance Protocol
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                  Designed alongside oncologists to support patients through chemotherapy, radiation, and recovery. Safeguards non-cancerous cells, mitigates debilitating fatigue, and defends against secondary recurrence.
-                </p>
-                <div className="space-y-2 text-xs font-bold text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Experimental fasting protocols coordinated around infusion days</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Direct access to oncologists, scalp cooling caps, and chemical-free wigs</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Strict microplastic and carcinogen exposure filters</span>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
-                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-                  <span className="text-xs font-bold text-slate-400 uppercase">Focus Mode Active</span>
-                  <span className="text-xs font-extrabold text-pink-600 bg-pink-50 px-2 py-0.5 rounded">Cancer Care</span>
-                </div>
-                <div className="space-y-3">
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                    <span className="font-extrabold text-slate-900 block">Organ & Gut Shield</span>
-                    <span className="text-slate-500 text-[11px]">Mitigate GI mucositis and protect liver/kidney filtration capacity.</span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                    <span className="font-extrabold text-slate-900 block">Recurrence Defense</span>
-                    <span className="text-slate-500 text-[11px]">Continuous glycemic stabilization to eliminate metabolic fuels for aberrant cells.</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeModule === 'parkinson' && (
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-              <div className="space-y-4">
-                <span className="text-[11px] font-black uppercase tracking-wider text-purple-600 bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
-                  Neuro-Protection • Localized UI
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-black text-slate-900">
-                  Parkinson's Disease Management & UPDRS Tracking
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                  Track motor symptoms (tremors, bradykinesia, rigidity) alongside non-motor markers (sleep quality, autonomic bowel motility, mood).
-                </p>
-                <div className="space-y-2 text-xs font-bold text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Dopamine-supportive nutrition & amino acid timing</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Mitochondrial biogenesis stimulation for substantia nigra neurons</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Fully localized in English, தமிழ், తెలుగు, ಕನ್ನಡ, and हिन्दी</span>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
-                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-                  <span className="text-xs font-bold text-slate-400 uppercase">UPDRS Daily Log</span>
-                  <span className="text-xs font-extrabold text-purple-600 bg-purple-50 px-2 py-0.5 rounded">Motor Stability: 92%</span>
-                </div>
-                <div className="p-3 rounded-xl bg-purple-50/60 border border-purple-100 text-xs">
-                  <span className="font-extrabold text-purple-950 block">Mitochondrial CoQ10 & Polyphenol Protocol</span>
-                  <span className="text-purple-800 text-[11px]">Tracked alongside levodopa timing to optimize cross-blood-brain-barrier absorption.</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeModule === 'diabetes' && (
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-              <div className="space-y-4">
-                <span className="text-[11px] font-black uppercase tracking-wider text-teal-600 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
-                  Metabolic Health • Abbott CGM Sync
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-black text-slate-900">
-                  Type 2 Diabetes Lifestyle Support & Abbott FreeStyle Libre Sync
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                  Continuous glucose monitoring is the cornerstone of metabolic repair. Upload your Abbott CSV or PDF sensor records directly into <BrandName appName={branding.appName} /> to classify meal spikes into Safe, Moderate, or Avoid.
-                </p>
-                <div className="space-y-2 text-xs font-bold text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Time In Range (TIR 70-140 mg/dL) optimization</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Automated food matching to eliminate silent insulin-triggering meals</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Circadian eating windows that lower HbA1c sustainably</span>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
-                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-                  <span className="text-xs font-bold text-slate-400 uppercase">Abbott Sensor Telemetry</span>
-                  <span className="text-xs font-extrabold text-teal-600 bg-teal-50 px-2 py-0.5 rounded">TIR: 94%</span>
-                </div>
-                <div className="space-y-2 text-xs">
-                  <div className="flex justify-between font-bold">
-                    <span className="text-slate-600">Morning Fasting Average:</span>
-                    <span className="text-slate-900">92 mg/dL</span>
-                  </div>
-                  <div className="flex justify-between font-bold">
-                    <span className="text-slate-600">Postprandial Peak:</span>
-                    <span className="text-emerald-600">128 mg/dL (Safe)</span>
-                  </div>
-                  <div className="flex justify-between font-bold">
-                    <span className="text-slate-600">Insulin Sensitivity Score:</span>
-                    <span className="text-blue-600">A+ High</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeModule === 'cardiac' && (
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-              <div className="space-y-4">
-                <span className="text-[11px] font-black uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full border border-rose-200">
-                  Cardiovascular Longevity
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-black text-slate-900">
-                  ApoB, Lipid Panels & Arterial Flexibility
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                  Go beyond standard cholesterol. Track ApoB particle counts, triglycerides-to-HDL ratios, resting heart rate, and heart rate variability (HRV) to protect endothelial integrity.
-                </p>
-                <div className="space-y-2 text-xs font-bold text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Atherosclerotic cardiovascular plaque risk reduction</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Zone 2 aerobic interval prescription for mitochondrial density</span>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
-                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-                  <span className="text-xs font-bold text-slate-400 uppercase">Cardiovascular Health</span>
-                  <span className="text-xs font-extrabold text-rose-600 bg-rose-50 px-2 py-0.5 rounded">HRV: 68 ms</span>
-                </div>
-                <div className="p-3 rounded-xl bg-rose-50/60 border border-rose-100 text-xs">
-                  <span className="font-extrabold text-rose-950 block">Endothelial Nitric Oxide Protocol</span>
-                  <span className="text-rose-800 text-[11px]">Targeted nitrate-rich dietary plans to naturally dilate blood vessels.</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeModule === 'hypertension' && (
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-              <div className="space-y-4">
-                <span className="text-[11px] font-black uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
-                  Vascular Tone & Blood Pressure
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-black text-slate-900">
-                  Hypertension Control & Endothelial Restoration
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                  Reduce arterial stiffness through vagus nerve stimulation, DASH sodium-potassium balance, and continuous stress management.
-                </p>
-                <div className="space-y-2 text-xs font-bold text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Daily Morning & Evening Blood Pressure logs with AI trend prediction</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Instant autonomic nervous system reset via coherent breathing</span>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
-                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-                  <span className="text-xs font-bold text-slate-400 uppercase">Target Range</span>
-                  <span className="text-xs font-extrabold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">118/76 mmHg</span>
-                </div>
-                <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100 text-xs">
-                  <span className="font-extrabold text-blue-950 block">Potassium-to-Sodium Mineral Sync</span>
-                  <span className="text-blue-800 text-[11px]">Real-time feedback on mineral intake to prevent microvascular strain.</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeModule === 'pcod' && (
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-              <div className="space-y-4">
-                <span className="text-[11px] font-black uppercase tracking-wider text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
-                  Hormonal Metabolic Balance
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-black text-slate-900">
-                  PCOD / PCOS & Androgen Regulation
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                  PCOD is rooted in underlying insulin resistance and chronic low-grade inflammation. Synchronize your ovarian cycle phases with circadian intermittent fasting.
-                </p>
-                <div className="space-y-2 text-xs font-bold text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Luteal vs Follicular phase nutrition planning</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Endocrine disruptor avoidance (BPA, phthalates, parabens)</span>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
-                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-                  <span className="text-xs font-bold text-slate-400 uppercase">Cycle Phase</span>
-                  <span className="text-xs font-extrabold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">Follicular (Day 9)</span>
-                </div>
-                <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-100 text-xs">
-                  <span className="font-extrabold text-amber-950 block">Insulin-Sensitizing Inositol Protocol</span>
-                  <span className="text-amber-800 text-[11px]">Balances LH/FSH ratios and encourages spontaneous ovulation.</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeModule === 'longevity' && (
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-              <div className="space-y-4">
-                <span className="text-[11px] font-black uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200">
-                  Cellular Rejuvenation & Anti-Ageing
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-black text-slate-900">
-                  Mitochondrial Biogenesis & Autophagy Activation
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                  Clean up senescent, malfunctioning cells through intermittent fasting-induced autophagy. Boost cellular NAD+ pools, protect telomeres, and optimize biological age markers.
-                </p>
-                <div className="space-y-2 text-xs font-bold text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Autophagy timer tracking cellular recycling thresholds</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Targeted sirtuin activators and heat shock protein logs</span>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
-                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-                  <span className="text-xs font-bold text-slate-400 uppercase">Autophagy Hours</span>
-                  <span className="text-xs font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">16h 45m Active</span>
-                </div>
-                <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 text-xs">
-                  <span className="font-extrabold text-indigo-950 block">Mitochondrial Turn-over Status</span>
-                  <span className="text-indigo-800 text-[11px]">Deep cellular cleanout active; senescent cellular debris degraded into amino acids.</span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Clean Living & Cookware Audit Section */}
-      <section id="environmental" className="py-20 px-4 sm:px-6 bg-slate-100/70 border-y border-slate-200/60">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-full mb-3 border border-emerald-200/80">
-              <Globe className="h-3.5 w-3.5" />
-              <span>Clean Living & Cookware Audit</span>
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Eliminate Silent Environmental Carcinogens
-            </h2>
-            <p className="text-sm sm:text-base text-slate-500 font-medium mt-2">
+      {/* Clean living audit */}
+      <section id="environmental" className="section bg-mist">
+        <div className="wrap">
+          <div className="max-w-2xl">
+            <h2 className="h-section">Eliminate silent environmental carcinogens</h2>
+            <p className="lead mt-4">
               Chronic inflammation is often driven by daily hidden exposures. Audit and eliminate toxic synthetic coatings, microplastics, and contaminated water.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-soft space-y-3 hover:-translate-y-1 transition-all">
-              <div className="h-12 w-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center font-black">
-                <Flame className="h-6 w-6" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-9 mt-12">
+            {[
+              {
+                icon: Flame,
+                title: 'Synthetic Non-Stick & PFAS',
+                text: 'Eliminate forever chemicals released from scratched non-stick pans. Swap to 304 food-grade stainless steel, seasoned cast iron, and pure ceramic.',
+                audit: 'Kitchen Safety Audit'
+              },
+              {
+                icon: Wind,
+                title: 'PM2.5 Smog & Microplastics',
+                text: 'Audit fine particulate inhalation and heated food storage in disposable plastic. Protect alveoli and gut epithelial lining with HEPA filtration.',
+                audit: 'Air & Storage Defense'
+              },
+              {
+                icon: Droplets,
+                title: 'Pesticides & Water Quality',
+                text: 'Detect organophosphates and endocrine disruptors in tap water and raw produce. Use multi-stage RO/UV filtration and baking soda soak rinses.',
+                audit: 'Produce & Water Audit'
+              }
+            ].map(({ icon: Icon, title, text, audit }) => (
+              <div key={title} className="border-t border-[#CFDCEE] pt-6">
+                <Icon className="h-6 w-6 text-blue-600" strokeWidth={1.8} />
+                <h3 className="text-xl font-bold tracking-tight mt-4">{title}</h3>
+                <p className="text-[15px] text-body leading-relaxed mt-2">{text}</p>
+                <p className="text-sm font-semibold text-blue-700 mt-4">{audit}</p>
               </div>
-              <h3 className="text-base font-extrabold text-slate-900">Synthetic Non-Stick & PFAS</h3>
-              <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                Eliminate forever chemicals released from scratched non-stick pans. Swap to 304 food-grade stainless steel, seasoned cast iron, and pure ceramic.
-              </p>
-              <span className="text-[10px] font-black uppercase text-rose-600 block pt-1">Kitchen Safety Audit</span>
-            </div>
-
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-soft space-y-3 hover:-translate-y-1 transition-all">
-              <div className="h-12 w-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center font-black">
-                <Globe className="h-6 w-6" />
-              </div>
-              <h3 className="text-base font-extrabold text-slate-900">PM2.5 Smog & Microplastics</h3>
-              <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                Audit fine particulate inhalation and heated food storage in disposable plastic. Protect alveoli and gut epithelial lining with HEPA filtration.
-              </p>
-              <span className="text-[10px] font-black uppercase text-teal-600 block pt-1">Air & Storage Defense</span>
-            </div>
-
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-soft space-y-3 hover:-translate-y-1 transition-all">
-              <div className="h-12 w-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-black">
-                <ShieldCheck className="h-6 w-6" />
-              </div>
-              <h3 className="text-base font-extrabold text-slate-900">Pesticides & Water Quality</h3>
-              <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                Detect organophosphates and endocrine disruptors in tap water and raw produce. Use multi-stage RO/UV filtration and baking soda soak rinses.
-              </p>
-              <span className="text-[10px] font-black uppercase text-amber-600 block pt-1">Produce & Water Audit</span>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Multi-Lingual Regional Support Interactive Section */}
-      <section id="languages" className="py-20 px-4 sm:px-6 max-w-6xl mx-auto">
-        <div className="bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-950 rounded-[36px] p-8 sm:p-14 text-white shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full filter blur-3xl pointer-events-none"></div>
-
-          <div className="max-w-3xl space-y-4">
-            <span className="inline-flex items-center gap-2 px-3 py-1 bg-white/15 text-blue-200 text-xs font-bold rounded-full backdrop-blur-md">
-              <Languages className="h-3.5 w-3.5" />
-              <span>5 Regional Languages Supported</span>
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-              Health Insights in Your Mother Tongue
-            </h2>
-            <p className="text-sm sm:text-base text-blue-100/80 font-medium leading-relaxed">
-              Medical knowledge should have no language barriers. <BrandName appName={branding.appName} supClassName="text-[0.6em] font-extrabold text-amber-300 ml-0.5 -top-1 relative" /> is completely localized across English, Tamil, Telugu, Kannada, and Hindi.
+      {/* Languages */}
+      <section id="languages" className="section">
+        <div className="wrap grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <div className="min-w-0">
+            <h2 className="h-section">Health insights in your mother tongue</h2>
+            <p className="lead mt-4">
+              Medical knowledge should have no language barriers. <BrandName appName={branding.appName} /> is completely localized across English, Tamil, Telugu, Kannada, and Hindi.
             </p>
+            <div className="flex flex-wrap gap-2 mt-7">
+              {LANGUAGES.map((lang) => (
+                <button
+                  key={lang.code}
+                  type="button"
+                  aria-pressed={previewLanguage === lang.code}
+                  aria-label={lang.label}
+                  onClick={() => setPreviewLanguage(lang.code)}
+                  className={`h-11 px-4 rounded-xl text-[15px] font-semibold border transition-colors cursor-pointer ${
+                    previewLanguage === lang.code ? 'bg-sky border-blue-600 text-blue-700' : 'bg-white border-line text-body hover:text-ink hover:bg-mist'
+                  }`}
+                >
+                  {lang.native}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Interactive Language Selector Tabs */}
-          <div className="flex flex-wrap gap-2.5 my-8">
-            {[
-              { code: 'en', label: 'English', native: 'English' },
-              { code: 'ta', label: 'Tamil', native: 'தமிழ்' },
-              { code: 'te', label: 'Telugu', native: 'తెలుగు' },
-              { code: 'kn', label: 'Kannada', native: 'ಕನ್ನಡ' },
-              { code: 'hi', label: 'Hindi', native: 'हिन्दी' }
-            ].map((lang) => (
-              <button
-                key={lang.code}
-                type="button"
-                onClick={() => setPreviewLanguage(lang.code as any)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
-                  previewLanguage === lang.code
-                    ? 'bg-white text-blue-950 shadow-lg scale-105'
-                    : 'bg-white/10 hover:bg-white/20 text-white border border-white/10'
-                }`}
-              >
-                <span>{lang.native}</span>
-                <span className="text-[9px] opacity-70 font-semibold">({lang.label})</span>
-              </button>
-            ))}
-          </div>
-
-          {/* Localized Sample Card */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/15 max-w-2xl text-left space-y-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 block">
-              In-App Preview ({previewLanguage.toUpperCase()})
-            </span>
-            <p className="text-base sm:text-lg font-bold text-white leading-snug">
-              {previewLanguage === 'en' && '“Master your cellular health, track continuous glucose spikes, and balance damage vs repair every single day.”'}
-              {previewLanguage === 'ta' && '“உங்கள் செல்லுலார் ஆரோக்கியத்தை மேம்படுத்தி, ரத்த சர்க்கரை அளவை துல்லியமாக கண்காணிக்கவும்.”'}
-              {previewLanguage === 'te' && '“మీ సెల్యులార్ ఆరోగ్యాన్ని బలోపేతం చేయండి, నిరంతర గ్లూకోజ్ స్థాయిలను ట్రాక్ చేయండి.”'}
-              {previewLanguage === 'kn' && '“ನಿಮ್ಮ ಸೆಲ್ಯುಲಾರ್ ಆರೋಗ್ಯವನ್ನು ಸುಧಾರಿಸಿ ಮತ್ತು ನಿರಂತರ ಗ್ಲೂಕೋಸ್ ಮಟ್ಟವನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ.”'}
-              {previewLanguage === 'hi' && '“अपने सेलुलर स्वास्थ्य को बेहतर बनाएं, ग्लूकोज स्पाइक्स को ट्रैक करें और बीमारी को मात दें।”'}
+          <div className="min-w-0 bg-sky rounded-[28px] sm:rounded-[36px] p-7 sm:p-12 sm:min-h-[340px] flex flex-col justify-center">
+            <p className="text-sm font-semibold text-blue-700">In-app preview, {language.label}</p>
+            <p lang={language.code} className="text-[22px] sm:text-[28px] font-semibold leading-[1.45] tracking-[-0.01em] mt-4">
+              {language.sample}
             </p>
-            <span className="text-xs text-blue-200/70 font-medium block pt-1">
+            <p className="text-sm text-body mt-6">
               Switch anytime from the app header or profile with instant language synchronization.
-            </span>
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Curated Clean Living Store Section */}
-      <section id="store" className="py-20 px-4 sm:px-6 max-w-6xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-700 text-xs font-bold rounded-full mb-3 border border-amber-200/80">
-            <ShoppingCart className="h-3.5 w-3.5" />
-            <span>Curated Health Store</span>
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            Verified Clean Living Products
-          </h2>
-          <p className="text-sm sm:text-base text-slate-500 font-medium mt-2">
-            Avoid counterfeit sensors and toxic kitchenware. Order verified products vetted directly by the <BrandName appName={branding.appName} /> clinical team, priced strictly in Indian Rupees (₹).
-          </p>
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div className="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-soft flex flex-col justify-between space-y-4">
-            <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase text-teal-600 bg-teal-50 px-2.5 py-1 rounded-full">Metabolic Hardware</span>
-              <h3 className="text-lg font-bold text-slate-900">Abbott FreeStyle Libre Sensors</h3>
-              <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                14-day continuous glucose monitoring patches with protective waterproof shields and sensor applicators.
-              </p>
-            </div>
-            <div className="pt-2 border-t border-slate-200/70 flex justify-between items-center text-xs font-bold">
-              <span className="text-slate-500">₹ Fast Dispatch</span>
-              <button
-                type="button"
-                onClick={() => openAppOrStore('shop')}
-                className="text-blue-600 font-extrabold hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1 active:scale-95"
-                title="Opens shop catalog in the Mito Reboot mobile app"
-              >
-                <span>Available in App</span>
-                <span>→</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-soft flex flex-col justify-between space-y-4">
-            <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase text-purple-600 bg-purple-50 px-2.5 py-1 rounded-full">Cancer Care Specialty</span>
-              <h3 className="text-lg font-bold text-slate-900">Scalp Cooling Caps & Natural Wigs</h3>
-              <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                Medical-grade scalp hypothermia caps to preserve follicles during chemotherapy, plus hypoallergenic natural wigs.
-              </p>
-            </div>
-            <div className="pt-2 border-t border-slate-200/70 flex justify-between items-center text-xs font-bold">
-              <span className="text-slate-500">Oncology Approved</span>
-              <button
-                type="button"
-                onClick={() => openAppOrStore('shop')}
-                className="text-blue-600 font-extrabold hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1 active:scale-95"
-                title="Opens scalp caps in the Mito Reboot mobile app"
-              >
-                <span>Available in App</span>
-                <span>→</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-soft flex flex-col justify-between space-y-4">
-            <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">Kitchen Safety</span>
-              <h3 className="text-lg font-bold text-slate-900">Zero-PFAS Cast Iron Cookware</h3>
-              <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                100% heavy-metal-free, pre-seasoned natural cookware crafted for high-heat cooking without synthetic non-stick fumes.
-              </p>
-            </div>
-            <div className="pt-2 border-t border-slate-200/70 flex justify-between items-center text-xs font-bold">
-              <span className="text-slate-500">Non-Toxic Living</span>
-              <button
-                type="button"
-                onClick={() => openAppOrStore('shop')}
-                className="text-blue-600 font-extrabold hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1 active:scale-95"
-                title="Opens non-toxic cookware in the Mito Reboot mobile app"
-              >
-                <span>Available in App</span>
-                <span>→</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Application Screenshots Showcase Section */}
-      <section id="screenshots" className="bg-slate-50 py-20 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full mb-3 border border-blue-200/80">
-              <Smartphone className="h-3.5 w-3.5" />
-              <span>Native Mobile Experience</span>
-            </span>
-            <h2 className="text-3xl font-extrabold text-slate-900">Application Screens</h2>
-            <p className="text-sm text-slate-500 font-semibold mt-2">
-              Designed with medical clarity, accessibility, and high contrast for daily tracking.
+      {/* Store */}
+      <section id="store" className="pb-16 sm:pb-24">
+        <div className="wrap">
+          <div className="max-w-2xl">
+            <h2 className="h-section">Verified clean living products</h2>
+            <p className="lead mt-4">
+              Avoid counterfeit sensors and toxic kitchenware. Order verified products vetted directly by the <BrandName appName={branding.appName} /> clinical team, priced strictly in Indian Rupees (₹).
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 sm:gap-6">
-            {[
-              { title: '1. Secure Access', file: '/screenshot_login_v2.jpg', desc: 'OTP & 5-Language Sign-In' },
-              { title: '2. Cellular Balance', file: '/screenshot_dashboard_v2.jpg', desc: 'Damage vs Repair Gauge' },
-              { title: '3. Health Store', file: '/screenshot_store_v2.jpg', desc: 'Curated Wellness Store' },
-              { title: '4. Cancer Care Mode', file: '/screenshot_cancer_care_v2.jpg', desc: 'Defense Shield & CGM' },
-              { title: '5. AI Food Scanner', file: '/screenshot_food_scanner_v2.jpg', desc: 'Instant Meal & Macro Scan' }
-            ].map((scr, idx) => (
-              <div
-                key={idx}
-                className="bg-white p-3 sm:p-4 rounded-3xl border border-slate-200 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all"
-              >
-                <span className="text-[11px] sm:text-xs font-extrabold text-slate-600 uppercase tracking-wider block mb-1.5">
-                  {scr.title}
-                </span>
-                <div className="aspect-[9/20] bg-white border border-slate-200/70 rounded-2xl overflow-hidden relative group">
-                  <img
-                    src={scr.file}
-                    alt={scr.title}
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                    loading="lazy"
-                  />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mt-10 sm:mt-12">
+            {PRODUCTS.map((product) => (
+              <div key={product.name} className="card p-6 sm:p-7 flex flex-col">
+                <p className="text-sm font-semibold text-blue-700">{product.category}</p>
+                <h3 className="text-xl font-bold tracking-tight leading-snug mt-2">{product.name}</h3>
+                <p className="text-[15px] text-body leading-relaxed mt-2.5">{product.text}</p>
+                <div className="mt-auto pt-7 flex items-center justify-between gap-3">
+                  <span className="text-sm text-body">{product.note}</span>
+                  <button type="button" onClick={() => openAppOrStore('shop')} className="text-link" title={product.title}>
+                    Available in App
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
                 </div>
-                <span className="text-[11px] sm:text-xs font-bold text-slate-600 block mt-2.5 text-center truncate">
-                  {scr.desc}
-                </span>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Video Guides & Sensor Setup (In-App Paid Members Exclusive) */}
-      <section id="tutorials" className="py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-slate-200/60">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-amber-50 text-amber-700 text-xs font-bold rounded-full mb-3 border border-amber-200/80 shadow-2xs">
-            <Lock className="h-3.5 w-3.5 text-amber-600" />
-            <span>In-App Exclusive &bull; Paid Members</span>
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Video Guides &amp; Sensor Setup
-          </h2>
-          <p className="text-sm text-slate-500 font-semibold mt-2.5 leading-relaxed">
-            Step-by-step video instructions on applying CGM sensors, logging meals with AI, and interpreting glucose spikes — unlocked inside the mobile app for paid members.
-          </p>
-        </div>
+      {/* Screenshots */}
+      <section id="screenshots" className="section bg-sky">
+        <div className="wrap">
+          <div className="max-w-2xl">
+            <h2 className="h-section">Application screens</h2>
+            <p className="lead mt-4">Designed with medical clarity, accessibility, and high contrast for daily tracking.</p>
+          </div>
 
-        <div className="relative rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white p-6 sm:p-10 border border-slate-800/90 shadow-2xl overflow-hidden">
-          {/* Ambient radial glow */}
-          <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-blue-600/20 blur-3xl" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl" />
-
-          <div className="relative grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left: Value Proposition & Open-in-App CTAs */}
-            <div className="lg:col-span-7 space-y-6 text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-[11px] font-black uppercase tracking-wider">
-                <Crown className="h-3.5 w-3.5 text-amber-400" />
-                <span>Premium Member Library &bull; App Only</span>
-              </div>
-
-              <div>
-                <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
-                  Watch Guided Setup &amp; Clinical Videos Inside the App
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-300 font-medium mt-2.5 leading-relaxed max-w-xl">
-                  To protect member-only clinical training, sensor setup tutorials and expert video discussions are not streamed on the public web. Sign in with an active plan on iOS or Android to watch in full HD.
-                </p>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-3">
-                {[
-                  { title: 'FreeStyle Libre Sensor Setup', desc: 'Step-by-step sensor placement & LibreLinkUp sync' },
-                  { title: 'AI Food Scan & Spike Guides', desc: 'Meal portioning & post-meal glucose interpretation' },
-                  { title: 'Doctor & Stress Discussions', desc: 'Expert clinical talks on cortisol, sleep & cellular repair' },
-                  { title: '5 Regional Languages', desc: 'Watch seamlessly inside the mobile app' }
-                ].map((item, i) => (
-                  <div
-                    key={i}
-                    className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-sm flex items-start gap-3"
-                  >
-                    <div className="h-7 w-7 rounded-lg bg-blue-500/15 border border-blue-400/25 flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-blue-400" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-extrabold text-white leading-snug">{item.title}</p>
-                      <p className="text-[11px] text-slate-400 font-medium mt-0.5 leading-snug">{item.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => openAppOrStore('Educational')}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-black shadow-lg shadow-blue-600/30 transition-all cursor-pointer active:scale-[0.99]"
-                >
-                  <Smartphone className="h-4 w-4" />
-                  <span>Open in <BrandName appName={branding.appName} showTM={false} className="text-white" /> App</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowQRModal(true)}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-bold transition-all cursor-pointer"
-                >
-                  <QrCode className="h-4 w-4 text-blue-300" />
-                  <span>Scan QR to Get App</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Right: Frosted Locked Video Player Mockup */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl bg-slate-900/90 border border-white/10 shadow-2xl overflow-hidden backdrop-blur-xl">
-                <div
-                  onClick={() => openAppOrStore('Educational')}
-                  className="aspect-video relative bg-gradient-to-br from-slate-900 via-indigo-950/90 to-slate-950 flex flex-col items-center justify-center p-6 text-center cursor-pointer group border-b border-white/10"
-                >
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.18),transparent_65%)]" />
-                  <div className="relative h-14 w-14 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
-                    <Lock className="h-6 w-6 text-amber-300" />
-                  </div>
-                  <p className="relative text-sm font-black text-white mt-3.5 tracking-tight">
-                    Premium Video Library
-                  </p>
-                  <p className="relative text-[11px] text-slate-300 font-medium mt-1 max-w-[230px]">
-                    Unlock with an active membership inside the mobile app
-                  </p>
-                  <span className="relative mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600/90 group-hover:bg-blue-500 text-[10px] font-black uppercase tracking-wider text-white transition-colors">
-                    <Play className="h-2.5 w-2.5 fill-white" />
-                    <span>Open in App</span>
-                  </span>
+          <div className="no-bar mt-10 sm:mt-12 flex lg:grid lg:grid-cols-6 gap-4 overflow-x-auto snap-x max-lg:-mx-5 max-lg:px-5 max-lg:scroll-px-5">
+            {SCREENS.map((screen) => (
+              <figure key={screen.file} className="w-[210px] lg:w-auto shrink-0 snap-start">
+                <div className="aspect-[560/1229] bg-white rounded-[28px] overflow-hidden border-[5px] border-ink">
+                  <img src={screen.file} alt={`${screen.title} screen`} loading="lazy" className="w-full h-full object-cover object-top" />
                 </div>
-
-                <div className="p-4 space-y-2.5">
-                  {[
-                    { num: '01', title: 'CGM Sensor Application & Pairing', tag: 'Sensor Setup' },
-                    { num: '02', title: 'Reading Meal & Cortisol Spikes', tag: 'Analytics' },
-                    { num: '03', title: 'Clinical Stress & Cellular Repair', tag: 'Expert Talk' }
-                  ].map((vid) => (
-                    <button
-                      key={vid.num}
-                      type="button"
-                      onClick={() => openAppOrStore('Educational')}
-                      className="w-full p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="h-7 w-7 rounded-lg bg-slate-800 border border-white/10 text-[10px] font-black text-blue-300 flex items-center justify-center shrink-0">
-                          {vid.num}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-100 truncate">{vid.title}</p>
-                          <p className="text-[10px] text-slate-400 font-semibold">{vid.tag} &bull; Paid Members</p>
-                        </div>
-                      </div>
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-400/10 border border-amber-400/25 text-[10px] font-bold text-amber-300 shrink-0">
-                        <Lock className="h-3 w-3" />
-                        <span>App</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+                <figcaption className="mt-4 text-[15px] font-semibold">
+                  {screen.title}
+                  <span className="block text-sm font-normal text-body mt-0.5">{screen.desc}</span>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Meet Our Founders Section */}
-      {foundersData.length > 0 && (
-        <section id="founders" className="bg-slate-50 py-20 px-4 sm:px-6 border-t border-slate-200">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center max-w-2xl mx-auto mb-14">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-full mb-3 border border-indigo-200/80">
-                <Stethoscope className="h-3.5 w-3.5" />
-                <span>Executive Leadership</span>
+      {/* Member video guides: streamed inside the app only */}
+      <section id="tutorials" className="w-full min-w-0 section">
+        <div className="wrap grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-16 items-center">
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 mb-3">
+              <Lock className="h-4 w-4" />
+              In-app exclusive for paid members
+            </p>
+            <h2 className="h-section">Video guides &amp; sensor setup</h2>
+            <p className="lead mt-4">
+              Step-by-step video instructions on applying CGM sensors, logging meals with AI, and interpreting glucose spikes, unlocked inside the mobile app for paid members.
+            </p>
+
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 mt-8">
+              {GUIDE_TOPICS.map((item) => (
+                <li key={item.title}>
+                  <p className="text-[15px] font-semibold">{item.title}</p>
+                  <p className="text-sm text-body leading-relaxed mt-0.5">{item.desc}</p>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 mt-8">
+              <button type="button" onClick={() => openAppOrStore('Educational')} className="btn btn-primary">
+                <Smartphone className="h-[18px] w-[18px]" />
+                <span>Open in {branding.appName} App</span>
+              </button>
+              <button type="button" onClick={() => setShowQRModal(true)} className="btn btn-light">
+                <QrCode className="h-[18px] w-[18px]" />
+                Scan QR to Get App
+              </button>
+            </div>
+          </div>
+
+          <div className="min-w-0 card p-3">
+            <button
+              type="button"
+              onClick={() => openAppOrStore('Educational')}
+              className="w-full aspect-video rounded-2xl bg-sky hover:bg-blue-100 transition-colors flex flex-col items-center justify-center p-5 text-center cursor-pointer"
+            >
+              <span className="h-14 w-14 rounded-full bg-white text-blue-600 flex items-center justify-center">
+                <Play className="h-5 w-5 fill-blue-600 ml-0.5" />
               </span>
-              <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Meet Our Founders</h2>
-              <p className="text-sm text-slate-500 font-medium mt-2">
+              <span className="text-lg font-bold tracking-tight mt-4">Premium Video Library</span>
+              <span className="text-sm text-body mt-1">Unlock with an active membership inside the mobile app</span>
+            </button>
+
+            <div className="px-3 pt-2 divide-y divide-line">
+              {GUIDE_VIDEOS.map((video) => (
+                <button
+                  key={video.title}
+                  type="button"
+                  onClick={() => openAppOrStore('Educational')}
+                  className="w-full py-4 flex items-center justify-between gap-4 text-left cursor-pointer group"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-semibold group-hover:text-blue-700 transition-colors">{video.title}</span>
+                    <span className="block text-sm text-body">{video.tag}, paid members</span>
+                  </span>
+                  <Lock className="h-4 w-4 text-body shrink-0" aria-label="Opens in app" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <p className="wrap mt-8 text-sm text-body leading-relaxed">
+          To protect member-only clinical training, sensor setup tutorials and expert video discussions are not streamed on the public web. Sign in with an active plan on iOS or Android to watch in full HD.
+        </p>
+      </section>
+
+      {/* Founders */}
+      {foundersData.length > 0 && (
+        <section id="founders" className="section bg-mist">
+          <div className="wrap">
+            <div className="max-w-2xl">
+              <h2 className="h-section">Meet our founders</h2>
+              <p className="lead mt-4">
                 Discover the medical credentials, achievements, and driving vision behind <BrandName appName={branding.appName} />.
               </p>
             </div>
 
-            <div className="space-y-12">
+            <div className="mt-10 sm:mt-12 space-y-5">
               {foundersData.map((founder, idx) => (
-                <div key={idx} className="bg-white rounded-3xl p-6 md:p-10 border border-slate-200 shadow-soft flex flex-col lg:flex-row gap-8 items-stretch">
-                  <div className="w-full lg:w-5/12 flex items-center justify-center shrink-0">
+                <article key={founder._id || idx} className="bg-white rounded-3xl p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-7 lg:gap-12">
+                  <div className="min-w-0">
                     {founder.videoUrl ? (
-                      <div className="w-full aspect-video bg-slate-100 rounded-2xl overflow-hidden shadow-inner border border-slate-200 relative">
+                      <div className="w-full aspect-video bg-sky rounded-2xl overflow-hidden relative">
                         <iframe
                           src={getEmbedUrl(founder.videoUrl)}
                           className="absolute inset-0 w-full h-full border-none"
@@ -1552,268 +842,185 @@ export default function App() {
                         />
                       </div>
                     ) : (
-                      <div className="w-full aspect-video bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl flex flex-col items-center justify-center border border-slate-200 p-6">
-                        <span className="text-5xl mb-2">🩺</span>
-                        <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">{founder.role}</span>
+                      <div className="w-full aspect-video bg-sky rounded-2xl flex items-center justify-center text-blue-600">
+                        <Stethoscope className="h-10 w-10" strokeWidth={1.5} />
                       </div>
                     )}
+                    <h3 className="text-2xl font-bold tracking-[-0.025em] mt-5">{founder.name}</h3>
+                    <p className="text-[15px] font-semibold text-blue-700 mt-0.5">{founder.role}</p>
                   </div>
 
-                  <div className="w-full lg:w-7/12 flex flex-col justify-between space-y-6">
-                    <div>
-                      <h3 className="text-2xl font-black text-slate-900 tracking-tight">{founder.name}</h3>
-                      <p className="text-sm font-bold text-blue-600 tracking-wide uppercase mt-0.5">{founder.role}</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-semibold text-slate-600">
-                      <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/70">
-                        <span className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-1">🎓 Background</span>
-                        <p className="leading-relaxed font-medium text-slate-600 whitespace-pre-line">{founder.background}</p>
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-9 gap-y-6 content-start">
+                    {[
+                      ['Background', founder.background],
+                      ['Work done', founder.workDone],
+                      ['Achievements', founder.achievements],
+                      ['Mission', founder.tryingToSolve]
+                    ].filter(([, text]) => text).map(([label, text]) => (
+                      <div key={label}>
+                        <dt className="text-[15px] font-semibold">{label}</dt>
+                        <dd className="text-sm text-body leading-relaxed mt-1 whitespace-pre-line">{text}</dd>
                       </div>
-                      <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/70">
-                        <span className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-1">🔬 Work Done</span>
-                        <p className="leading-relaxed font-medium text-slate-600 whitespace-pre-line">{founder.workDone}</p>
-                      </div>
-                      <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/70">
-                        <span className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-1">🏆 Achievements</span>
-                        <p className="leading-relaxed font-medium text-slate-600 whitespace-pre-line">{founder.achievements}</p>
-                      </div>
-                      <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/70">
-                        <span className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-1">🎯 Mission</span>
-                        <p className="leading-relaxed font-medium text-slate-600 whitespace-pre-line">{founder.tryingToSolve}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                    ))}
+                  </dl>
+                </article>
               ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* Clinical Biomarker Transformation Timeline Showcase */}
-      <section className="py-12 px-4 sm:px-6 max-w-7xl mx-auto">
-        <BiomarkerTransformationShowcase />
+      {/* Biomarkers */}
+      <section className="section">
+        <div className="wrap">
+          <BiomarkerTransformationShowcase />
+        </div>
       </section>
 
-      {/* Frequently Asked Questions Section */}
-      <section id="faqs" className="bg-white py-20 px-4 sm:px-6 max-w-4xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full mb-3 border border-blue-200/80">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            <span>Questions & Answers</span>
-          </span>
-          <h2 className="text-3xl font-black text-slate-900 tracking-tight">Frequently Asked Questions</h2>
-          <p className="text-sm text-slate-500 font-medium mt-2">
-            Everything you need to know about <BrandName appName={branding.appName} />, sensor uploads, and specialist consultations.
-          </p>
-        </div>
+      {/* FAQs */}
+      <section id="faqs" className="section bg-mist">
+        <div className="wrap grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-9 lg:gap-16 items-start">
+          <div className="min-w-0">
+            <h2 className="h-section">Frequently asked questions</h2>
+            <p className="lead mt-4">
+              Everything you need to know about <BrandName appName={branding.appName} />, sensor uploads, and specialist consultations.
+            </p>
 
-        {/* FAQ Instant Search and Category Filter Toolbar */}
-        <div className="mb-8 space-y-4">
-          <div className="relative max-w-lg mx-auto">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <input
-              type="text"
-              value={faqSearchQuery}
-              onChange={(e) => setFaqSearchQuery(e.target.value)}
-              placeholder="Search questions by keyword (CGM, fasting, doctor, sensor)..."
-              className="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all"
-            />
-            {faqSearchQuery && (
-              <button
-                type="button"
-                onClick={() => setFaqSearchQuery('')}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-
-          {/* Category Filter Pills */}
-          <div className="flex items-center justify-center gap-1.5 flex-wrap">
-            {[
-              { id: 'all', label: 'All Questions' },
-              { id: 'cgm', label: 'CGM & Sensors' },
-              { id: 'consult', label: 'Doctor Consults' },
-              { id: 'diet', label: 'Fasting & Diet' },
-              { id: 'plans', label: 'Pricing & Plans' }
-            ].map(cat => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setActiveFaqCategory(cat.id as any)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeFaqCategory === cat.id
-                    ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/30'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {(() => {
-          const filtered = faqsData.filter((faq) => {
-            const query = faqSearchQuery.trim().toLowerCase();
-            const matchesQuery = !query ||
-              (faq.question || '').toLowerCase().includes(query) ||
-              (faq.answer || '').toLowerCase().includes(query);
-            if (!matchesQuery) return false;
-            if (activeFaqCategory === 'all') return true;
-            const text = ((faq.question || '') + ' ' + (faq.answer || '')).toLowerCase();
-            if (activeFaqCategory === 'cgm') return text.includes('cgm') || text.includes('sensor') || text.includes('freestyle') || text.includes('glucose');
-            if (activeFaqCategory === 'consult') return text.includes('doctor') || text.includes('consult') || text.includes('specialist') || text.includes('appointment');
-            if (activeFaqCategory === 'diet') return text.includes('diet') || text.includes('food') || text.includes('fasting') || text.includes('meal');
-            if (activeFaqCategory === 'plans') return text.includes('subscription') || text.includes('cost') || text.includes('free') || text.includes('price') || text.includes('plan');
-            return true;
-          });
-
-          if (filtered.length === 0) {
-            return (
-              <div className="text-center py-10 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                <p className="text-xs font-bold text-slate-500">No questions found matching your search.</p>
+            <div className="relative mt-7">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-body" />
+              <input
+                type="text"
+                value={faqSearchQuery}
+                onChange={(e) => setFaqSearchQuery(e.target.value)}
+                placeholder="Search CGM, fasting, doctor…"
+                aria-label="Search questions by keyword"
+                className="field !pl-11 !pr-11"
+              />
+              {faqSearchQuery && (
                 <button
                   type="button"
-                  onClick={() => { setFaqSearchQuery(''); setActiveFaqCategory('all'); }}
-                  className="mt-2 text-xs text-blue-600 font-bold hover:underline cursor-pointer"
+                  onClick={() => setFaqSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-body hover:text-ink p-1.5 cursor-pointer"
                 >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2 mt-4">
+              {([
+                { id: 'all', label: 'All Questions' },
+                { id: 'cgm', label: 'CGM & Sensors' },
+                { id: 'consult', label: 'Doctor Consults' },
+                { id: 'diet', label: 'Fasting & Diet' },
+                { id: 'plans', label: 'Pricing & Plans' }
+              ] as const).map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  aria-pressed={activeFaqCategory === cat.id}
+                  onClick={() => { setActiveFaqCategory(cat.id); setOpenFaqIndex(null); }}
+                  className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                    activeFaqCategory === cat.id ? 'bg-blue-600 text-white' : 'bg-white text-body hover:text-ink'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            {filteredFaqs.length === 0 ? (
+              <div className="bg-white rounded-3xl text-center py-12 px-5">
+                <p className="text-[15px] text-body">No questions found matching your search.</p>
+                <button type="button" onClick={() => { setFaqSearchQuery(''); setActiveFaqCategory('all'); }} className="text-link mt-3">
                   Clear search and filters
                 </button>
               </div>
-            );
-          }
-
-          return (
-            <div className="space-y-3">
-              <div className="text-right text-[11px] font-bold text-slate-400">
-                Showing {filtered.length} of {faqsData.length} questions
-              </div>
-              {filtered.map((faq, idx) => (
-                <div
-                  key={idx}
-                  className="border border-slate-200/80 rounded-2xl overflow-hidden bg-slate-50/60 hover:bg-slate-50 transition-colors"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
-                    className="w-full p-5 text-left flex justify-between items-center text-sm font-bold text-slate-900 hover:text-blue-600 transition-colors cursor-pointer"
-                  >
-                    <span>{faq.question}</span>
-                    <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${openFaqIndex === idx ? 'rotate-180 text-blue-600' : ''}`} />
-                  </button>
-                  {openFaqIndex === idx && (
-                    <div className="px-5 pb-5 pt-1 text-xs text-slate-600 leading-relaxed font-medium border-t border-slate-200/60 bg-white">
-                      {faq.answer}
+            ) : (
+              <>
+                <div className="bg-white rounded-3xl px-5 sm:px-8 divide-y divide-line">
+                  {filteredFaqs.map((faq, idx) => (
+                    <div key={faq._id || faq.question}>
+                      <button
+                        type="button"
+                        aria-expanded={openFaqIndex === idx}
+                        onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
+                        className="w-full py-5 text-left flex justify-between items-center gap-5 text-base font-semibold hover:text-blue-700 transition-colors cursor-pointer"
+                      >
+                        <span>{faq.question}</span>
+                        <ChevronDown className={`h-5 w-5 shrink-0 text-body transition-transform ${openFaqIndex === idx ? 'rotate-180' : ''}`} />
+                      </button>
+                      {openFaqIndex === idx && (
+                        <p className="pb-6 -mt-1 pr-8 text-[15px] text-body leading-relaxed">{faq.answer}</p>
+                      )}
                     </div>
-                  )}
+                  ))}
                 </div>
-              ))}
-            </div>
-          );
-        })()}
+                <p className="text-sm text-body mt-4 px-1">
+                  Showing {filteredFaqs.length} of {faqsData.length} questions
+                </p>
+              </>
+            )}
+          </div>
+        </div>
       </section>
 
-      {/* Contact Support Section */}
-      <section id="contact" className="bg-slate-50 py-20 px-4 sm:px-6 border-t border-slate-200/60">
-        <div className="max-w-2xl mx-auto text-center space-y-4">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full border border-blue-200/80">
-            <Mail className="h-3.5 w-3.5" />
-            <span>Support & Medical Inquiries</span>
-          </span>
-          <h2 className="text-3xl font-black text-slate-900 tracking-tight">Need Assistance? Reach Our Team</h2>
-          <p className="text-sm text-slate-500 font-medium">
-            Have questions about Abbott sensor uploads, doctor video consultations, or lab tests? Our clinical support team is here to help.
-          </p>
+      {/* Contact */}
+      <section id="contact" className="section">
+        <div className="wrap grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-10 lg:gap-16 items-start">
+          <div className="min-w-0">
+            <h2 className="h-section">Need assistance? Reach our team</h2>
+            <p className="lead mt-4">
+              Have questions about Abbott sensor uploads, doctor video consultations, or lab tests? Our clinical support team is here to help.
+            </p>
+            <a href="mailto:support@mitoreboot.in" className="text-link !text-base mt-6">support@mitoreboot.in</a>
+          </div>
 
-          {formSuccess && (
-            <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-2xl flex items-center justify-center space-x-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              <span>Thank you! Your message has been received. Our team will contact you shortly.</span>
-            </div>
-          )}
-
-          <form onSubmit={handleContactSubmit} className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-soft text-left space-y-4 mt-6">
+          <form onSubmit={handleContactSubmit} className="card min-w-0 p-5 sm:p-8 space-y-5">
+            {formSuccess && (
+              <div role="status" className="p-4 bg-emerald-50 text-emerald-900 text-sm font-medium rounded-xl flex items-start gap-2.5">
+                <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+                <span>Thank you! Your message has been received. Our team will contact you shortly.</span>
+              </div>
+            )}
             <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Full Name</label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                  <User className="h-4 w-4" />
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={contactName}
-                  onChange={(e) => setContactName(e.target.value)}
-                  placeholder="e.g. Dr. Rajesh Kumar"
-                  className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                />
+              <label htmlFor="contact-name" className="block text-sm font-semibold mb-1.5">Full Name</label>
+              <input id="contact-name" type="text" required autoComplete="name" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="e.g. Dr. Rajesh Kumar" className="field" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label htmlFor="contact-email" className="block text-sm font-semibold mb-1.5">Email Address</label>
+                <input id="contact-email" type="email" required autoComplete="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="name@example.com" className="field" />
+              </div>
+              <div>
+                <label htmlFor="contact-mobile" className="block text-sm font-semibold mb-1.5">Mobile Number (Optional)</label>
+                <input id="contact-mobile" type="tel" autoComplete="tel" value={contactMobile} onChange={(e) => setContactMobile(e.target.value)} placeholder="+91 98765 43210" className="field" />
               </div>
             </div>
-
             <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Email Address</label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                  <Mail className="h-4 w-4" />
-                </span>
-                <input
-                  type="email"
-                  required
-                  value={contactEmail}
-                  onChange={(e) => setContactEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Mobile Number (Optional)</label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                  <Phone className="h-4 w-4" />
-                </span>
-                <input
-                  type="tel"
-                  value={contactMobile}
-                  onChange={(e) => setContactMobile(e.target.value)}
-                  placeholder="+91 98765 43210"
-                  className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Your Question or Inquiry</label>
+              <label htmlFor="contact-message" className="block text-sm font-semibold mb-1.5">Your Question or Inquiry</label>
               <textarea
+                id="contact-message"
                 required
                 value={contactMessage}
                 onChange={(e) => setContactMessage(e.target.value)}
                 placeholder="Ask about Abbott sensor uploads, doctor consults, cancer care protocols, or app features..."
-                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs h-28 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="field h-32 block"
               />
             </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 rounded-xl shadow-md flex items-center justify-center space-x-2 transition-all cursor-pointer"
-            >
-              <span>{submitting ? 'Submitting Inquiry...' : 'Send Inquiry to Support'}</span>
+            <button type="submit" disabled={submitting} className="btn btn-primary w-full disabled:opacity-60">
+              {submitting ? 'Submitting Inquiry...' : 'Send Inquiry to Support'}
             </button>
           </form>
         </div>
       </section>
 
-      {/* Desktop QR Code Install Modal */}
       <QRCodeModal isOpen={showQRModal} onClose={() => setShowQRModal(false)} appName={branding.appName} />
 
-      {/* Footer Legal & Trademark */}
-      <Footer onTabChange={setActiveTab} branding={branding} hasFounders={foundersData.length > 0} />
+      <Footer appVersion={appVersion} onTabChange={setActiveTab} branding={branding} hasFounders={foundersData.length > 0} />
     </div>
   );
 }
@@ -1852,128 +1059,202 @@ interface BrandingProp {
   appLogoUrl: string;
 }
 
-// STICKY HEADER COMPONENT
+interface NavItem {
+  href: string;
+  label: string;
+  desc: string;
+}
+
+const PRODUCT_LINKS: NavItem[] = [
+  { href: '#features', label: 'Features', desc: 'Everything the app tracks' },
+  { href: '#modules', label: 'Care Programs', desc: 'Plans for specific conditions' },
+  { href: '#breathwork', label: 'Breathwork', desc: 'Guided one-minute session' },
+  { href: '#environmental', label: 'Clean Living', desc: 'Cookware, air and water checks' },
+  { href: '#screenshots', label: 'Screenshots', desc: 'A look inside the app' },
+  { href: '#languages', label: 'Languages', desc: 'Available in five languages' }
+];
+
+// Sticky header: four entries on desktop, everything else lives in the Product and Company panels
 const Header: React.FC<{
   activeTab: string;
   onTabChange: (tab: any) => void;
   branding: BrandingProp;
   foundersCount: number;
-  onOpenApp?: (path?: string) => void;
+  onOpenApp: (path?: string) => void;
 }> = ({ activeTab, onTabChange, branding, foundersCount, onOpenApp }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openPanel, setOpenPanel] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+
+  const closeAll = () => {
+    setOpenPanel(null);
+    setMobileMenuOpen(false);
+  };
+  const follow = () => {
+    onTabChange('home');
+    closeAll();
+  };
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeAll(); };
+    const onPointer = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) closeAll();
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, []);
+
+  // The phone menu covers the screen, so the page behind it must not scroll
+  useEffect(() => {
+    document.documentElement.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    return () => { document.documentElement.style.overflow = ''; };
+  }, [mobileMenuOpen]);
+
+  // A phone rotated or a window widened past the menu's breakpoint would stay scroll-locked
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const onWide = () => { if (wide.matches) setMobileMenuOpen(false); };
+    wide.addEventListener('change', onWide);
+    return () => wide.removeEventListener('change', onWide);
+  }, []);
+
+  const companyLinks: NavItem[] = [
+    ...(foundersCount > 0 ? [{ href: '#founders', label: 'Founders', desc: 'The people behind it' }] : []),
+    { href: '#faqs', label: 'FAQ', desc: 'Answers to common questions' },
+    { href: '#contact', label: 'Contact', desc: 'Reach our support team' }
+  ];
+  const groups = [
+    { label: 'Product', links: PRODUCT_LINKS, panel: 'w-[560px] grid-cols-2' },
+    { label: 'Company', links: companyLinks, panel: 'w-[280px] grid-cols-1' }
+  ];
+  const directLinks = [
+    { href: '#specialists', label: 'Doctors' },
+    { href: '#store', label: 'Store' }
+  ];
+  const mobilePrimary: NavItem[] = [
+    PRODUCT_LINKS[0],
+    { href: '#specialists', label: 'Doctors', desc: 'Video consults with specialists' },
+    PRODUCT_LINKS[1],
+    { href: '#store', label: 'Store', desc: 'Verified clean living products' }
+  ];
+  const mobileSecondary = [...PRODUCT_LINKS.slice(2), ...companyLinks];
+  const navItem = 'h-10 px-4 rounded-full inline-flex items-center gap-1 text-[15px] font-medium text-ink hover:bg-ink/5 transition-colors cursor-pointer';
+
+  const renderGroup = (group: (typeof groups)[number]) => {
+    const isOpen = openPanel === group.label;
+    return (
+      <div key={group.label} className="relative">
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          onClick={() => setOpenPanel(isOpen ? null : group.label)}
+          className={`${navItem} ${isOpen ? 'bg-ink/5' : ''}`}
+        >
+          {group.label}
+          <ChevronDown className={`h-4 w-4 text-body transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        </button>
+        {isOpen && (
+          <div className={`absolute top-full left-1/2 -translate-x-1/2 mt-3 p-2.5 grid gap-1 bg-white rounded-3xl shadow-[0_30px_70px_-20px_rgba(15,27,45,0.28),0_0_0_1px_rgba(15,27,45,0.05)] ${group.panel}`}>
+            {group.links.map((link) => (
+              <a key={link.href} href={link.href} onClick={follow} className="px-4 py-3 rounded-2xl hover:bg-mist transition-colors">
+                <span className="block text-[15px] font-semibold">{link.label}</span>
+                <span className="block text-sm text-body mt-0.5">{link.desc}</span>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const onHero = activeTab === 'home' && !scrolled && !mobileMenuOpen;
 
   return (
-    <header className="glass-panel border-b border-slate-200/80 py-3.5 px-4 sm:px-6 sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto flex justify-between items-center">
-        {/* Brand Logo & Name with TM */}
+    <header ref={headerRef} className={`sticky top-0 z-50 transition-colors duration-200 ${onHero ? 'bg-sky' : 'bg-white shadow-[0_1px_0_#E3EBF6]'}`}>
+      <div className="wrap h-[68px] flex lg:grid lg:grid-cols-[1fr_auto_1fr] justify-between items-center gap-4 max-[359px]:gap-2">
         <a
           href="/"
-          onClick={(e) => { e.preventDefault(); onTabChange('home'); setMobileMenuOpen(false); }}
+          onClick={(e) => { e.preventDefault(); follow(); }}
           aria-label="Mito Reboot home"
-          className="flex items-center space-x-2.5 cursor-pointer select-none"
+          title={branding.appTagline}
+          className="flex items-center gap-2.5 select-none shrink-0 justify-self-start"
         >
-          <img src={branding.appLogoUrl || '/favicon-64.png'} alt="Logo" width={28} height={28} className="h-7 w-7 object-contain rounded-lg shadow-2xs" />
-          <div className="flex flex-col text-left">
-            <BrandName
-              appName={branding.appName}
-              className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-none"
-            />
-            {branding.appTagline && (
-              <span className="text-[9px] text-slate-500 font-bold leading-none mt-0.5 hidden sm:block">
-                {branding.appTagline}
-              </span>
-            )}
-          </div>
+          <img src={branding.appLogoUrl || '/favicon-64.png'} alt="Logo" width={32} height={32} className="h-8 w-8 object-contain rounded-lg" />
+          <BrandName appName={branding.appName} className="text-xl max-[359px]:text-base font-bold tracking-tight leading-none" />
         </a>
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center space-x-6 text-xs font-bold text-slate-600">
-          <a href="#features" onClick={() => onTabChange('home')} className="hover:text-blue-600 transition-colors">Features</a>
-          <a href="#specialists" onClick={() => onTabChange('home')} className="hover:text-blue-600 transition-colors">Doctors</a>
-          <a href="#breathwork" onClick={() => onTabChange('home')} className="hover:text-blue-600 transition-colors">Breathwork</a>
-          <a href="#modules" onClick={() => onTabChange('home')} className="hover:text-blue-600 transition-colors">Care Programs</a>
-          <a href="#environmental" onClick={() => onTabChange('home')} className="hover:text-blue-600 transition-colors">Clean Living</a>
-          <a href="#store" onClick={() => onTabChange('home')} className="hover:text-blue-600 transition-colors">Store</a>
-          <a href="#languages" onClick={() => onTabChange('home')} className="hover:text-blue-600 transition-colors">Languages</a>
-          {foundersCount > 0 && (
-            <a href="#founders" onClick={() => onTabChange('home')} className="hover:text-blue-600 transition-colors">Founders</a>
-          )}
-          <a href="#faqs" onClick={() => onTabChange('home')} className="hover:text-blue-600 transition-colors">FAQ</a>
-          <a href="#contact" onClick={() => onTabChange('home')} className="hover:text-blue-600 transition-colors">Contact</a>
+        <nav aria-label="Main" className="hidden lg:flex items-center gap-1">
+          {renderGroup(groups[0])}
+          {directLinks.map((link) => (
+            <a key={link.href} href={link.href} onClick={follow} className={navItem}>{link.label}</a>
+          ))}
+          {renderGroup(groups[1])}
         </nav>
 
-        {/* Action Button & Tab Return */}
-        <div className="flex items-center space-x-2.5">
+        <div className="flex items-center gap-1.5 justify-self-end">
           {activeTab !== 'home' ? (
-            <button
-              type="button"
-              onClick={() => onTabChange('home')}
-              className="text-xs font-extrabold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3.5 py-2 rounded-xl transition-all cursor-pointer"
-            >
-              ← Back to Home
+            <button type="button" onClick={() => onTabChange('home')} className="btn h-10 px-4 text-sm bg-sky text-blue-700 hover:bg-blue-100">
+              Back to Home
             </button>
           ) : (
             <button
               type="button"
-              onClick={() => (onOpenApp ? onOpenApp() : window.open('https://play.google.com/store/apps/details?id=com.mitoreboot.app', '_blank'))}
-              className="hidden sm:inline-flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl shadow-sm transition-all cursor-pointer"
+              onClick={() => onOpenApp()}
+              className={`btn btn-primary h-10 px-5 max-[359px]:px-3 text-sm ${mobileMenuOpen ? 'invisible' : ''} ${onHero ? 'max-sm:hidden' : ''}`}
               title="Opens Mito Reboot app directly if installed on your phone"
             >
-              <Smartphone className="h-3.5 w-3.5" />
-              <span>Try in App</span>
+              Try in App
             </button>
           )}
-
-          {/* Mobile hamburger menu toggle */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer"
+            className="lg:hidden p-2.5 -mr-2.5 rounded-full hover:bg-ink/5 cursor-pointer"
             title="Toggle Menu"
+            aria-label="Menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-4 space-y-3 text-left font-bold text-sm text-slate-700">
-          <a href="#features" onClick={() => { onTabChange('home'); setMobileMenuOpen(false); }} className="block py-1 hover:text-blue-600">Features</a>
-          <a href="#specialists" onClick={() => { onTabChange('home'); setMobileMenuOpen(false); }} className="block py-1 hover:text-blue-600">Doctors</a>
-          <a href="#breathwork" onClick={() => { onTabChange('home'); setMobileMenuOpen(false); }} className="block py-1 hover:text-blue-600">Breathwork</a>
-          <a href="#modules" onClick={() => { onTabChange('home'); setMobileMenuOpen(false); }} className="block py-1 hover:text-blue-600">Care Programs</a>
-          <a href="#environmental" onClick={() => { onTabChange('home'); setMobileMenuOpen(false); }} className="block py-1 hover:text-blue-600">Clean Living</a>
-          <a href="#store" onClick={() => { onTabChange('home'); setMobileMenuOpen(false); }} className="block py-1 hover:text-blue-600">Store</a>
-          <a href="#languages" onClick={() => { onTabChange('home'); setMobileMenuOpen(false); }} className="block py-1 hover:text-blue-600">Languages</a>
-          <a href="#screenshots" onClick={() => { onTabChange('home'); setMobileMenuOpen(false); }} className="block py-1 hover:text-blue-600">Screenshots</a>
-          <a href="#faqs" onClick={() => { onTabChange('home'); setMobileMenuOpen(false); }} className="block py-1 hover:text-blue-600">FAQ</a>
-          <a href="#contact" onClick={() => { onTabChange('home'); setMobileMenuOpen(false); }} className="block py-1 hover:text-blue-600">Contact Us</a>
-          <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={() => { setMobileMenuOpen(false); if (onOpenApp) onOpenApp(); }}
-              className="w-full text-center py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-600 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Smartphone className="h-4 w-4" />
-              <span>Try in App (Open Mobile App)</span>
+        <div className="lg:hidden absolute inset-x-0 top-full h-[calc(100dvh-68px)] bg-white flex flex-col menu-in">
+          <nav aria-label="Main" className="wrap flex-1 min-h-0 overflow-y-auto pt-3 pb-6">
+            {mobilePrimary.map((link) => (
+              <a key={link.href} href={link.href} onClick={follow} className="flex items-center justify-between gap-4 py-[15px] border-b border-line active:text-blue-700">
+                <span>
+                  <span className="block text-[25px] font-bold tracking-[-0.03em] leading-tight">{link.label}</span>
+                  <span className="block text-sm text-body mt-1">{link.desc}</span>
+                </span>
+                <ArrowRight className="h-5 w-5 text-blue-600 shrink-0" />
+              </a>
+            ))}
+            <div className="flex flex-wrap gap-2 pt-6">
+              {mobileSecondary.map((link) => (
+                <a key={link.href} href={link.href} onClick={follow} className="h-11 px-4 rounded-full bg-mist inline-flex items-center text-[15px] font-semibold active:bg-sky active:text-blue-700">{link.label}</a>
+              ))}
+            </div>
+          </nav>
+          <div className="wrap shrink-0 pt-3 pb-[calc(env(safe-area-inset-bottom)+20px)]">
+            <button type="button" onClick={() => { closeAll(); onOpenApp(); }} className="btn btn-primary w-full !h-[52px] text-base">
+              <Smartphone className="h-[18px] w-[18px]" />
+              Try in App
             </button>
-            <a
-              href="https://apps.apple.com/in/app/mito-reboot/id6783705985"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full text-center py-2 bg-slate-900 text-white rounded-xl text-xs font-bold"
-            >
-              Download on iOS App Store
-            </a>
-            <a
-              href="https://play.google.com/store/apps/details?id=com.mitoreboot.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full text-center py-2 bg-slate-100 text-slate-800 rounded-xl text-xs font-bold hover:bg-slate-200"
-            >
-              Download on Google Play
-            </a>
+            <p className="flex justify-center gap-7 pt-4 text-sm font-semibold text-body">
+              <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className="py-1">App Store</a>
+              <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="py-1">Google Play</a>
+            </p>
           </div>
         </div>
       )}
@@ -1981,96 +1262,74 @@ const Header: React.FC<{
   );
 };
 
-// FOOTER COMPONENT
+// Footer
 const Footer: React.FC<{
   onTabChange: (tab: any) => void;
   branding: BrandingProp;
   hasFounders: boolean;
-}> = ({ onTabChange, branding, hasFounders }) => {
+  appVersion: string;
+}> = ({ appVersion, onTabChange, branding, hasFounders }) => {
+  const linkClass = 'block py-1 hover:text-ink transition-colors';
+  const goHome = () => onTabChange('home');
   return (
-    <footer className="bg-slate-950 text-slate-400 py-14 px-4 sm:px-6 text-xs border-t border-slate-800">
-      <div className="max-w-7xl mx-auto space-y-10">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
-          <div className="space-y-3 max-w-md text-left">
-            <div className="flex items-center space-x-2.5">
-              <img src={branding.appLogoUrl || '/favicon-64.png'} alt="Logo" width={28} height={28} loading="lazy" className="h-7 w-7 object-contain rounded-lg" />
-              <BrandName
-                appName={branding.appName}
-                className="text-white text-lg font-black tracking-tight"
-                supClassName="text-[0.6em] font-extrabold text-blue-400 ml-0.5 -top-1.5 relative"
-              />
+    <footer className="bg-mist text-body text-sm overflow-hidden">
+      <div className="wrap pt-14 sm:pt-[72px]">
+        <div className="grid grid-cols-2 lg:grid-cols-[1.9fr_1fr_1fr_1.2fr] gap-x-5 gap-y-9 lg:gap-12 pb-11">
+          <div className="col-span-2 lg:col-span-1 max-w-[400px]">
+            <div className="flex items-center gap-2.5 text-ink">
+              <img src={branding.appLogoUrl || '/favicon-64.png'} alt="Logo" width={30} height={30} loading="lazy" className="h-[30px] w-[30px] object-contain rounded-lg" />
+              <BrandName appName={branding.appName} className="text-lg font-bold tracking-tight" />
             </div>
-            <p className="text-slate-400 text-xs leading-relaxed font-medium">
+            {branding.appTagline && <p className="mt-3 font-semibold text-ink">{branding.appTagline}</p>}
+            <p className="mt-4 leading-relaxed">
               A science-informed preventive health and lifestyle platform. Empowering individuals with continuous glucose telemetry, vagus breathwork, verified doctor video consults, and environmental carcinogen auditing.
             </p>
-            {/* Trademark Legal Notice & Corporate Registered Address */}
-            <p className="text-[11px] text-slate-500 font-bold">
-              © 2026 <BrandName appName={branding.appName} className="text-slate-300" supClassName="text-[0.6em] text-blue-400 -top-1 relative" />. All rights reserved. Mito Reboot™ is a registered trademark.
-            </p>
-            <div className="pt-2 text-[11px] text-slate-400 border-t border-slate-900/80 space-y-0.5">
-              <span className="block font-black text-slate-300">MITOREBOOT PRIVATE LIMITED</span>
-              <p>No 11/7, Krishna Residency, Flat No B-1, Basavanagudi, Bangalore South, Bangalore- 560004, Karnataka</p>
-              <p className="text-slate-500 text-[10px]">CIN / Registered Healthcare &amp; Wellness Platform &bull; support@mitoreboot.in</p>
+            <div className="mt-5 text-[13px] leading-relaxed">
+              <span className="block font-semibold text-ink">MITOREBOOT PRIVATE LIMITED</span>
+              No 11/7, Krishna Residency, Flat No B-1, Basavanagudi, Bangalore South, Bangalore- 560004, Karnataka
+              <span className="block mt-1">CIN / Registered Healthcare &amp; Wellness Platform</span>
+              <a href="mailto:support@mitoreboot.in" className="hover:text-ink">support@mitoreboot.in</a>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-8 text-left font-semibold">
-            <div className="space-y-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-200 block">Product</span>
-              <ul className="space-y-1.5 text-slate-400">
-                <li><a href="#features" onClick={() => onTabChange('home')} className="hover:text-white transition-colors">Features</a></li>
-                <li><a href="#specialists" onClick={() => onTabChange('home')} className="hover:text-white transition-colors">Specialist Doctors</a></li>
-                <li><a href="#breathwork" onClick={() => onTabChange('home')} className="hover:text-white transition-colors">Vagus Breathwork</a></li>
-                <li><a href="#modules" onClick={() => onTabChange('home')} className="hover:text-white transition-colors">Active Cancer Care</a></li>
-                <li><a href="#languages" onClick={() => onTabChange('home')} className="hover:text-white transition-colors">5 Regional Languages</a></li>
-                <li><a href="#store" onClick={() => onTabChange('home')} className="hover:text-white transition-colors">Clean Living Store</a></li>
-                {hasFounders && (
-                  <li><a href="#founders" onClick={() => onTabChange('home')} className="hover:text-white transition-colors">Founders</a></li>
-                )}
-              </ul>
-            </div>
+          <div>
+            <h3 className="font-semibold text-ink mb-2.5">Product</h3>
+            <a href="#features" onClick={goHome} className={linkClass}>Features</a>
+            <a href="#specialists" onClick={goHome} className={linkClass}>Specialist Doctors</a>
+            <a href="#breathwork" onClick={goHome} className={linkClass}>Vagus Breathwork</a>
+            <a href="#modules" onClick={goHome} className={linkClass}>Active Cancer Care</a>
+            <a href="#languages" onClick={goHome} className={linkClass}>5 Regional Languages</a>
+            <a href="#store" onClick={goHome} className={linkClass}>Clean Living Store</a>
+            {hasFounders && <a href="#founders" onClick={goHome} className={linkClass}>Founders</a>}
+          </div>
 
-            <div className="space-y-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-200 block">Legal & Privacy</span>
-              <ul className="space-y-1.5 text-slate-400">
-                <li><a href="/privacy-policy.html" onClick={(e) => { e.preventDefault(); onTabChange('privacy-policy'); }} className="hover:text-white transition-colors cursor-pointer">Privacy Policy</a></li>
-                <li><a href="/terms-and-conditions.html" onClick={(e) => { e.preventDefault(); onTabChange('terms-and-conditions'); }} className="hover:text-white transition-colors cursor-pointer">Terms of Service</a></li>
-                <li><a href="#contact" onClick={() => onTabChange('home')} className="hover:text-white transition-colors">Contact Support</a></li>
-              </ul>
-            </div>
+          <div>
+            <h3 className="font-semibold text-ink mb-2.5">Legal &amp; Privacy</h3>
+            <a href="/privacy-policy.html" onClick={(e) => { e.preventDefault(); onTabChange('privacy-policy'); }} className={linkClass}>Privacy Policy</a>
+            <a href="/terms-and-conditions.html" onClick={(e) => { e.preventDefault(); onTabChange('terms-and-conditions'); }} className={linkClass}>Terms of Service</a>
+            <a href="#contact" onClick={goHome} className={linkClass}>Contact Support</a>
+          </div>
 
-            <div className="space-y-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-200 block">Download App</span>
-              <div className="flex flex-col gap-2 pt-1">
-                <a
-                  href="https://apps.apple.com/in/app/mito-reboot/id6783705985"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold border border-slate-700 flex items-center gap-1.5"
-                >
-                  <Smartphone className="h-3.5 w-3.5" />
-                  <span>iOS App Store ({CURRENT_APP_VERSION})</span>
-                </a>
-                <a
-                  href="https://play.google.com/store/apps/details?id=com.mitoreboot.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold border border-slate-700 flex items-center gap-1.5"
-                >
-                  <Play className="h-3.5 w-3.5 fill-white" />
-                  <span>Google Play Store ({CURRENT_APP_VERSION})</span>
-                </a>
-              </div>
-            </div>
+          <div className="col-span-2 lg:col-span-1">
+            <h3 className="font-semibold text-ink mb-2.5">Download App</h3>
+            <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>iOS App Store ({appVersion})</a>
+            <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>Google Play Store ({appVersion})</a>
           </div>
         </div>
 
-        {/* Bottom Medical Disclaimer */}
-        <div className="pt-6 border-t border-slate-900 text-[10px] text-slate-500 text-center sm:text-left leading-relaxed">
+        <div className="pt-6 border-t border-[#DDE7F4] text-xs leading-relaxed">
           <p>
-            <strong>Medical Disclaimer:</strong> <BrandName appName={branding.appName} supClassName="text-[0.6em] text-slate-400 -top-1 relative" /> is a mobile lifestyle, metabolic tracking, and wellness application. The content, protocols, and suggestions provided are for informational and educational purposes only, and are not intended as a substitute for clinical diagnosis, oncology counsel, or professional medical advice. Always consult your oncologist or healthcare provider before undertaking intensive dietary modifications or experimental fasting.
+            <strong className="text-ink">Medical Disclaimer:</strong> <BrandName appName={branding.appName} /> is a mobile lifestyle, metabolic tracking, and wellness application. The content, protocols, and suggestions provided are for informational and educational purposes only, and are not intended as a substitute for clinical diagnosis, oncology counsel, or professional medical advice. Always consult your oncologist or healthcare provider before undertaking intensive dietary modifications or experimental fasting.
+          </p>
+          <p className="mt-3">
+            © 2026 <BrandName appName={branding.appName} />. All rights reserved. Mito Reboot™ is a registered trademark.
           </p>
         </div>
+      </div>
+
+      {/* Big brand wordmark */}
+      <div aria-hidden="true" className="mt-7 pb-[0.12em] select-none pointer-events-none text-center leading-none font-extrabold tracking-[-0.06em] whitespace-nowrap text-[15.5vw] bg-gradient-to-b from-[#BCD3FA] to-[#E3EDFD] bg-clip-text text-transparent">
+        {branding.appName || 'Mito_Reboot'}
       </div>
     </footer>
   );

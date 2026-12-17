@@ -8,83 +8,94 @@
   }
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    @apply bg-slate-50 text-slate-900 antialiased selection:bg-blue-600 selection:text-white;
+    @apply bg-white text-ink antialiased selection:bg-blue-600 selection:text-white;
+  }
+  /* Anchored sections stop clear of the sticky header */
+  section[id] {
+    scroll-margin-top: 68px;
+  }
+  a:focus-visible,
+  button:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-blue-600;
   }
 }
 
-/* Glassmorphism & Modern Soft Shadows */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-.glass-panel-dark {
-  background: rgba(15, 23, 42, 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-.shadow-soft {
-  box-shadow: 0 4px 24px -2px rgba(15, 23, 42, 0.05), 0 2px 8px -2px rgba(15, 23, 42, 0.02);
-}
-
-.shadow-card {
-  box-shadow: 0 12px 32px -4px rgba(37, 99, 235, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
-}
-
-.shadow-glow-blue {
-  box-shadow: 0 0 50px -5px rgba(37, 99, 235, 0.28);
-}
-
-.shadow-glow-emerald {
-  box-shadow: 0 0 50px -5px rgba(16, 185, 129, 0.28);
-}
-
-.shadow-glow-purple {
-  box-shadow: 0 0 50px -5px rgba(168, 85, 247, 0.25);
-}
-
-/* Micro-animations */
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px);
+@layer components {
+  .wrap {
+    @apply w-full max-w-[1200px] mx-auto px-5 sm:px-6;
   }
-  50% {
-    transform: translateY(-8px);
+  .section {
+    @apply py-16 sm:py-24;
   }
-}
 
-.animate-float {
-  animation: floatSlow 5s ease-in-out infinite;
-}
-
-@keyframes pulseSubtle {
-  0%, 100% {
-    opacity: 0.25;
-    transform: scale(1);
+  .h-section {
+    @apply text-[30px] sm:text-[42px] font-bold text-ink leading-[1.12] tracking-[-0.032em];
+    text-wrap: balance;
   }
-  50% {
-    opacity: 0.45;
-    transform: scale(1.04);
+  .lead {
+    @apply text-base sm:text-[17px] text-body leading-relaxed;
+    text-wrap: pretty;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full text-[15px] font-semibold whitespace-nowrap transition-colors cursor-pointer;
+  }
+  .btn-primary {
+    @apply bg-blue-600 hover:bg-blue-700 text-white;
+  }
+  .btn-dark {
+    @apply bg-ink hover:bg-slate-700 text-white;
+  }
+  .btn-light {
+    @apply bg-white hover:bg-mist text-ink border border-line;
+  }
+  .text-link {
+    @apply inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer;
+  }
+
+  .card {
+    @apply bg-white border border-line rounded-3xl;
+  }
+  .seg {
+    @apply inline-flex bg-[#EEF3FA] rounded-xl p-1;
+  }
+  .seg-item {
+    @apply px-4 py-2 rounded-lg text-sm font-semibold text-body hover:text-ink transition-colors cursor-pointer;
+  }
+  .seg-item[aria-pressed='true'] {
+    @apply bg-white text-ink shadow-sm;
+  }
+  .field {
+    @apply w-full px-4 py-3 bg-white border border-[#CFDAE9] rounded-xl text-[15px] text-ink placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors;
   }
 }
 
-.animate-pulse-subtle {
-  animation: pulseSubtle 6s ease-in-out infinite;
+/* Horizontal strips on phones scroll inside themselves, without a visible bar */
+.no-bar {
+  scrollbar-width: none;
+}
+.no-bar::-webkit-scrollbar {
+  display: none;
 }
 
-/* Custom Scrollbar for Sleek Feel */
-::-webkit-scrollbar {
-  width: 8px;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-in {
+    animation: menu-in 0.22s ease-out;
+  }
+  @keyframes menu-in {
+    from { opacity: 0; transform: translateY(-8px); }
+  }
 }
