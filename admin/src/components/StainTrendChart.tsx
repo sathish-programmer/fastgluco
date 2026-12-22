@@ -49,7 +49,7 @@ export const StainTrendChart: React.FC<{ patientId: string }> = ({ patientId }) 
 
   return (
     <div className="bg-white rounded-3xl border border-slate-200 shadow-soft p-5">
-      <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">Score Discoloration Trend</span>
+      <span className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">Score Discoloration Trend</span>
       <div className="h-40 mt-3">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data}>

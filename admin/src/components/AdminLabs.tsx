@@ -438,7 +438,7 @@ export const AdminLabs: React.FC<AdminLabsProps> = ({ apiUrl, token }) => {
                         <p className="text-sm font-bold text-slate-800">{staff.name}</p>
                         <p className="text-xs text-slate-500">{staff.email} • {staff.role}</p>
                       </div>
-                      <span className={`text-[10px] font-black uppercase px-2 py-1 rounded-md ${staff.isActive ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-500'}`}>
+                      <span className={`text-[11px] font-black uppercase px-2 py-1 rounded-md ${staff.isActive ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-500'}`}>
                         {staff.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </div>

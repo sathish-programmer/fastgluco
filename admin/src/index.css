@@ -4,16 +4,18 @@
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-800 font-sans antialiased;
+    @apply bg-slate-50 text-slate-700 font-sans antialiased;
+    font-size: 13px;
   }
 }
 
+/* Cards: a 1px border carries the edge; shadows stay barely there. */
 .shadow-soft {
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
 }
 
 .shadow-card {
-  box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.03), 0 4px 6px -2px rgba(37, 99, 235, 0.02);
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
 }
 
 /* Hide default scrollbars */
@@ -23,4 +25,47 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Console-wide consistency layer (scoped to the admin shell's <main>).
+   Every screen shares one table look without touching each page's markup.
+   Class + element selectors outrank single Tailwind utilities on purpose.
+   --------------------------------------------------------------------------- */
+.admin-main table thead th {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #64748b; /* slate-500 */
+  white-space: nowrap;
+}
+.admin-main table thead tr {
+  background-color: #f8fafc; /* slate-50 */
+}
+.admin-main table tbody tr {
+  transition: background-color 120ms ease;
+}
+.admin-main table tbody tr:hover {
+  background-color: #f8fbff;
+}
+/* Uppercase micro-labels: keep the case, drop the wide tracking. */
+.admin-main .tracking-wider,
+.admin-main .tracking-widest {
+  letter-spacing: 0.03em;
+}
+
+/* Thin, quiet scrollbars inside the shell */
+.admin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.admin-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 8px; }
+.admin-scroll::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+
+/* Shared form controls (use via className="ui-input" / "ui-label") */
+@layer components {
+  .ui-input {
+    @apply h-8 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-800 placeholder-slate-400 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15;
+  }
+  .ui-label {
+    @apply mb-1 block text-xs font-medium text-slate-600;
+  }
 }

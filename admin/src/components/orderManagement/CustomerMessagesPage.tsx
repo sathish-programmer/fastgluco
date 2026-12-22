@@ -213,7 +213,7 @@ export const CustomerMessagesPage: React.FC<CustomerMessagesPageProps> = ({
           <form onSubmit={handleSendMessage} className="space-y-4 text-xs">
             {/* Template Selector */}
             <div>
-              <label className="font-bold text-slate-700 block mb-1 uppercase tracking-wider text-[10px]">
+              <label className="font-bold text-slate-700 block mb-1 uppercase tracking-wider text-[11px]">
                 Predefined Order Notification Template
               </label>
               <select
@@ -235,7 +235,7 @@ export const CustomerMessagesPage: React.FC<CustomerMessagesPageProps> = ({
             {/* Recipient Coordinates */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Customer Name</label>
+                <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Customer Name</label>
                 <input
                   type="text"
                   value={customerName}
@@ -247,7 +247,7 @@ export const CustomerMessagesPage: React.FC<CustomerMessagesPageProps> = ({
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Order # / Reference</label>
+                <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Order # / Reference</label>
                 <input
                   type="text"
                   value={orderId}
@@ -259,7 +259,7 @@ export const CustomerMessagesPage: React.FC<CustomerMessagesPageProps> = ({
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Customer Email</label>
+                <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Customer Email</label>
                 <input
                   type="email"
                   value={customerEmail}
@@ -270,7 +270,7 @@ export const CustomerMessagesPage: React.FC<CustomerMessagesPageProps> = ({
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Customer Mobile (10-Digit)</label>
+                <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Customer Mobile (10-Digit)</label>
                 <input
                   type="text"
                   value={customerPhone}
@@ -281,7 +281,7 @@ export const CustomerMessagesPage: React.FC<CustomerMessagesPageProps> = ({
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Amount (₹)</label>
+                <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Amount (₹)</label>
                 <input
                   type="text"
                   value={amount}
@@ -292,7 +292,7 @@ export const CustomerMessagesPage: React.FC<CustomerMessagesPageProps> = ({
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Courier Partner</label>
+                <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Courier Partner</label>
                 <input
                   type="text"
                   value={courierName}
@@ -303,7 +303,7 @@ export const CustomerMessagesPage: React.FC<CustomerMessagesPageProps> = ({
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Tracking ID / AWB</label>
+                <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Tracking ID / AWB</label>
                 <input
                   type="text"
                   value={trackingId}
@@ -316,7 +316,7 @@ export const CustomerMessagesPage: React.FC<CustomerMessagesPageProps> = ({
 
             {/* Delivery Channels Checklist */}
             <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                 Delivery Channels
               </span>
               <div className="flex flex-wrap gap-4 text-xs font-bold text-slate-700">
@@ -367,7 +367,7 @@ export const CustomerMessagesPage: React.FC<CustomerMessagesPageProps> = ({
             <div>
               <div className="flex justify-between items-center mb-1">
                 <label className="font-bold text-slate-700">Message Content</label>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[11px] text-slate-400">
                   Dynamic tags: &#123;&#123;customerName&#125;&#125;, &#123;&#123;orderId&#125;&#125;, &#123;&#123;trackingId&#125;&#125;
                 </span>
               </div>
@@ -407,31 +407,31 @@ export const CustomerMessagesPage: React.FC<CustomerMessagesPageProps> = ({
 
         {/* Right Column: Live Customer Preview */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="bg-slate-900 text-white rounded-3xl p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="bg-white border border-slate-200 text-slate-900 rounded-3xl p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <Eye className="h-3.5 w-3.5 text-primary" /> Live Customer Preview
               </span>
-              <span className="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-400 font-mono">
+              <span className="text-[11px] bg-slate-800 px-2 py-0.5 rounded text-slate-400 font-mono">
                 {channels.email && 'Email'} {channels.in_app && '• In-App'}
               </span>
             </div>
 
             {/* Mock Notification Card */}
-            <div className="bg-slate-800/80 rounded-2xl p-4 border border-slate-700/60 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
+            <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-600">
                 <Bell className="h-3.5 w-3.5" /> Mito Reboot Notification
               </div>
-              <h4 className="text-sm font-bold text-white">{subject || 'Notification Subject'}</h4>
-              <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap">
+              <h4 className="text-sm font-bold text-slate-900">{subject || 'Notification Subject'}</h4>
+              <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-wrap">
                 {getCompiledMessage(messageBody) || 'Type your message on the left to see live preview...'}
               </p>
             </div>
 
-            <div className="text-[11px] text-slate-400 space-y-1 pt-2 border-t border-slate-800">
-              <div><strong className="text-slate-300">Recipient Email:</strong> {customerEmail || 'None'}</div>
-              <div><strong className="text-slate-300">Recipient Phone:</strong> {customerPhone || 'None'}</div>
-              <div><strong className="text-slate-300">Order Ref:</strong> {orderId || 'None'}</div>
+            <div className="text-[11px] text-slate-400 space-y-1 pt-2 border-t border-slate-200">
+              <div><strong className="text-slate-600">Recipient Email:</strong> {customerEmail || 'None'}</div>
+              <div><strong className="text-slate-600">Recipient Phone:</strong> {customerPhone || 'None'}</div>
+              <div><strong className="text-slate-600">Order Ref:</strong> {orderId || 'None'}</div>
             </div>
           </div>
         </div>

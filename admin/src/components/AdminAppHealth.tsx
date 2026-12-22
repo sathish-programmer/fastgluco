@@ -411,33 +411,33 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
   return (
     <div className="space-y-6">
       {/* ─── Top Header & Global Actions Bar ───────────────────────────────── */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 border border-primary/20 flex items-center justify-center text-primary shadow-xs shrink-0">
-            <Smartphone className="w-6 h-6" />
+          <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-blue-50 text-blue-600">
+            <Smartphone className="w-[18px] h-[18px]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-black text-slate-800 tracking-tight">App Health & Usage</h1>
-              <span className="inline-flex items-center gap-1 text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Live Console Sync
+              <h1 className="text-xl font-semibold text-slate-900 tracking-tight">App health &amp; usage</h1>
+              <span className="inline-flex items-center gap-1 h-[22px] text-[11.5px] bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/15 font-medium px-2 rounded-md">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Store sync
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Multi-platform telemetry, Google Play Vitals & Apple App Store Connect diagnostics, and client version governance.
+              Downloads, crashes, devices and app version rules from Google Play and the App Store.
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Platform Segmented Switcher */}
-          <div className="bg-slate-100/90 p-1 rounded-xl flex items-center text-xs font-bold text-slate-600 border border-slate-200/60 shadow-2xs">
+          <div className="bg-slate-100 p-0.5 rounded-lg flex items-center text-xs font-medium text-slate-600 h-8">
             <button
               onClick={() => setPlatformFilter('all')}
-              className={`px-3 py-1.5 rounded-lg transition-all duration-150 ${
+              className={`h-7 px-2.5 rounded-md transition ${
                 platformFilter === 'all'
-                  ? 'bg-white text-slate-900 shadow-xs font-extrabold'
+                  ? 'bg-white text-slate-900 shadow-sm'
                   : 'hover:text-slate-900 text-slate-500'
               }`}
             >
@@ -445,9 +445,9 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
             </button>
             <button
               onClick={() => setPlatformFilter('android')}
-              className={`px-3 py-1.5 rounded-lg transition-all duration-150 flex items-center gap-1.5 ${
+              className={`h-7 px-2.5 rounded-md transition flex items-center gap-1.5 ${
                 platformFilter === 'android'
-                  ? 'bg-emerald-600 text-white shadow-xs font-extrabold'
+                  ? 'bg-white text-emerald-700 shadow-sm'
                   : 'hover:text-slate-900 text-slate-500'
               }`}
             >
@@ -455,9 +455,9 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
             </button>
             <button
               onClick={() => setPlatformFilter('ios')}
-              className={`px-3 py-1.5 rounded-lg transition-all duration-150 flex items-center gap-1.5 ${
+              className={`h-7 px-2.5 rounded-md transition flex items-center gap-1.5 ${
                 platformFilter === 'ios'
-                  ? 'bg-sky-600 text-white shadow-xs font-extrabold'
+                  ? 'bg-white text-sky-700 shadow-sm'
                   : 'hover:text-slate-900 text-slate-500'
               }`}
             >
@@ -470,7 +470,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
             <select
               value={timeRangeDays}
               onChange={(e) => setTimeRangeDays(Number(e.target.value))}
-              className="bg-slate-100/90 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl border border-slate-200/60 focus:ring-2 focus:ring-primary outline-hidden shadow-2xs"
+              className="h-8 bg-white text-slate-700 text-xs font-medium px-2.5 rounded-lg border border-slate-200 focus:border-blue-500 outline-hidden"
             >
               <option value={7}>Last 7 Days</option>
               <option value={30}>Last 30 Days</option>
@@ -482,10 +482,10 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
           <button
             onClick={handleSyncNow}
             disabled={syncing}
-            className="flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold rounded-xl shadow-xs transition-all duration-150 disabled:opacity-50"
+            className="h-8 bg-blue-600 hover:bg-blue-700 flex items-center gap-1.5 px-3 text-white text-xs font-medium rounded-lg transition disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
-            {syncing ? 'Syncing Store APIs...' : 'Sync Store Data'}
+            {syncing ? 'Syncing…' : 'Sync store data'}
           </button>
         </div>
       </div>
@@ -505,14 +505,14 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
       {/* ─── Store API Connectivity Banners ───────────────────────────────── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Google Play Reporting Status */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between hover:border-slate-300 transition-all">
+        <div className="bg-white px-4 py-3 rounded-xl border border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-lg border border-emerald-100/60 shadow-2xs">
+            <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">
               🤖
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h4 className="text-xs font-extrabold text-slate-800">Google Play Developer Reporting</h4>
+                <h4 className="text-[13px] font-semibold text-slate-800">Google Play reporting</h4>
                 {overviewData?.metadata?.syncStatus?.google &&
                   renderStatusBadge(overviewData.metadata.syncStatus.google)}
               </div>
@@ -520,27 +520,27 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                 Last synced:{' '}
                 {overviewData?.metadata?.lastSyncAt?.google
                   ? new Date(overviewData.metadata.lastSyncAt.google).toLocaleString()
-                  : 'Auto-sync active'}
+                  : 'Not synced yet'}
               </p>
             </div>
           </div>
           <button
             onClick={() => handleTabChange('store-credentials')}
-            className="text-xs font-extrabold text-primary hover:underline flex items-center gap-1"
+            className="h-7 px-2.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-1"
           >
             Configure <ExternalLink className="w-3 h-3" />
           </button>
         </div>
 
         {/* Apple App Store Connect Status */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between hover:border-slate-300 transition-all">
+        <div className="bg-white px-4 py-3 rounded-xl border border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-black text-lg border border-sky-100/60 shadow-2xs">
+            <div className="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-base">
               🍏
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h4 className="text-xs font-extrabold text-slate-800">Apple App Store Connect Analytics</h4>
+                <h4 className="text-[13px] font-semibold text-slate-800">App Store Connect</h4>
                 {overviewData?.metadata?.syncStatus?.apple &&
                   renderStatusBadge(overviewData.metadata.syncStatus.apple)}
               </div>
@@ -548,13 +548,13 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                 Last synced:{' '}
                 {overviewData?.metadata?.lastSyncAt?.apple
                   ? new Date(overviewData.metadata.lastSyncAt.apple).toLocaleString()
-                  : 'Auto-sync active'}
+                  : 'Not synced yet'}
               </p>
             </div>
           </div>
           <button
             onClick={() => handleTabChange('store-credentials')}
-            className="text-xs font-extrabold text-primary hover:underline flex items-center gap-1"
+            className="h-7 px-2.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-1"
           >
             Configure <ExternalLink className="w-3 h-3" />
           </button>
@@ -562,106 +562,100 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
       </div>
 
       {/* ─── Modern Sticky Navigation Tabs ────────────────────────────────── */}
-      <div className="sticky top-0 z-30 bg-slate-50/90 backdrop-blur-md pt-2 pb-2 -mx-1 px-1 border-b border-slate-200/70">
+      <div className="border-b border-slate-200">
         <div className="flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
-          <nav className="flex items-center gap-1.5 p-1 bg-white/90 border border-slate-200/80 rounded-2xl shadow-xs">
+          <nav className="flex items-center gap-5">
             <button
               onClick={() => handleTabChange('overview')}
-              className={`flex items-center gap-2 px-4 py-2 text-xs font-extrabold rounded-xl transition-all duration-200 ${
+              className={`flex items-center gap-1.5 h-10 -mb-px border-b-2 text-[13px] whitespace-nowrap transition ${
                 activeTab === 'overview'
-                  ? 'bg-primary text-white shadow-md shadow-primary/25'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  ? 'border-blue-600 text-blue-700 font-semibold'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
               <Activity className="w-4 h-4" />
-              <span>App Overview</span>
+              <span>Overview</span>
             </button>
 
             <button
               onClick={() => handleTabChange('crashes')}
-              className={`flex items-center gap-2 px-4 py-2 text-xs font-extrabold rounded-xl transition-all duration-200 ${
+              className={`flex items-center gap-1.5 h-10 -mb-px border-b-2 text-[13px] whitespace-nowrap transition ${
                 activeTab === 'crashes'
-                  ? 'bg-primary text-white shadow-md shadow-primary/25'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  ? 'border-blue-600 text-blue-700 font-semibold'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
               <AlertTriangle className="w-4 h-4" />
-              <span>Crash & ANR</span>
+              <span>Crashes &amp; ANRs</span>
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
+                className={`px-1.5 py-0.2 rounded-full text-[11px] font-black ${
                   activeTab === 'crashes'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-rose-50 text-rose-600 border border-rose-200'
+                    ? 'bg-rose-50 text-rose-600'
+                    : 'bg-rose-50 text-rose-600'
                 }`}
               >
-                {crashData?.summary?.totalCrashes ?? 3}
+                {crashData?.summary?.totalCrashes ?? 0}
               </span>
             </button>
 
             <button
               onClick={() => handleTabChange('telemetry')}
-              className={`flex items-center gap-2 px-4 py-2 text-xs font-extrabold rounded-xl transition-all duration-200 ${
+              className={`flex items-center gap-1.5 h-10 -mb-px border-b-2 text-[13px] whitespace-nowrap transition ${
                 activeTab === 'telemetry'
-                  ? 'bg-primary text-white shadow-md shadow-primary/25'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  ? 'border-blue-600 text-blue-700 font-semibold'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
               <Radio className="w-4 h-4" />
-              <span>Telemetry & OTP</span>
+              <span>Telemetry &amp; OTP</span>
               <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
             </button>
 
             <button
               onClick={() => handleTabChange('versions')}
-              className={`flex items-center gap-2 px-4 py-2 text-xs font-extrabold rounded-xl transition-all duration-200 ${
+              className={`flex items-center gap-1.5 h-10 -mb-px border-b-2 text-[13px] whitespace-nowrap transition ${
                 activeTab === 'versions'
-                  ? 'bg-primary text-white shadow-md shadow-primary/25'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  ? 'border-blue-600 text-blue-700 font-semibold'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
               <Layers className="w-4 h-4" />
-              <span>Version Rules</span>
+              <span>Version rules</span>
               <span
-                className={`text-[10px] font-black px-1.5 py-0.2 rounded-md ${
-                  activeTab === 'versions' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+                className={`text-[11px] font-black px-1.5 py-0.2 rounded-md ${
+                  activeTab === 'versions' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'
                 }`}
               >
-                v{versionData?.android?.rules?.latestReleasedVersion || versionData?.ios?.rules?.latestReleasedVersion || '6.1.9'}
+                {(versionData?.android?.rules?.latestReleasedVersion || versionData?.ios?.rules?.latestReleasedVersion) ? `v${versionData?.android?.rules?.latestReleasedVersion || versionData?.ios?.rules?.latestReleasedVersion}` : '—'}
               </span>
             </button>
 
             <button
               onClick={() => handleTabChange('store-credentials')}
-              className={`flex items-center gap-2 px-4 py-2 text-xs font-extrabold rounded-xl transition-all duration-200 ${
+              className={`flex items-center gap-1.5 h-10 -mb-px border-b-2 text-[13px] whitespace-nowrap transition ${
                 activeTab === 'store-credentials'
-                  ? 'bg-primary text-white shadow-md shadow-primary/25'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                  ? 'border-blue-600 text-blue-700 font-semibold'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
               <Key className="w-4 h-4" />
-              <span>Store Credentials</span>
+              <span>Store credentials</span>
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                  activeTab === 'store-credentials' ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-600'
+                className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold ${
+                  'bg-emerald-50 text-emerald-600'
                 }`}
               >
                 ✓
               </span>
             </button>
           </nav>
-
-          <div className="hidden md:flex items-center gap-2 text-[11px] text-slate-500 font-bold bg-white/80 px-3 py-1.5 rounded-xl border border-slate-200/80 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Real-Time Health Engine</span>
-          </div>
         </div>
       </div>
 
       {loading && (
-        <div className="flex items-center justify-center p-12 bg-white rounded-2xl border border-slate-200 shadow-xs">
+        <div className="flex items-center justify-center p-12 bg-white rounded-xl border border-slate-200">
           <Loader2 className="w-5 h-5 animate-spin text-primary mr-2" />
           <span className="text-xs font-bold text-slate-600">Loading diagnostic telemetry & analytics...</span>
         </div>
@@ -671,15 +665,15 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
       {activeTab === 'overview' && (
         <div className="space-y-6">
           {/* ─── STORE ACQUISITION & USER ACTIVITY DASHBOARD (Apple App Store & Google Play) ─── */}
-          <div className="bg-gradient-to-br from-slate-900 via-slate-850 to-slate-900 rounded-3xl p-6 text-white shadow-xl border border-slate-800">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 text-slate-900">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5 mb-6">
               <div>
                 <div className="flex items-center gap-2.5">
                   <span className="p-2 bg-primary/20 rounded-xl text-primary">
                     <BarChart3 className="w-5 h-5 text-primary" />
                   </span>
-                  <h2 className="text-xl font-extrabold text-white">Store Acquisition & User Activity</h2>
-                  <span className="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-400 text-[10px] font-black rounded-full border border-emerald-500/30">
+                  <h2 className="text-xl font-extrabold text-slate-900">Store Acquisition & User Activity</h2>
+                  <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-600 text-[11px] font-black rounded-full border border-emerald-200">
                     LIVE CONSOLES
                   </span>
                 </div>
@@ -690,11 +684,11 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
 
               {/* Platform Status Indicators */}
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs font-semibold text-slate-300">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                   <span>🍏 App Store (ID: 6783705985)</span>
                 </div>
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs font-semibold text-slate-300">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                   <span>🤖 Google Play (com.mitoreboot.app)</span>
                 </div>
@@ -704,12 +698,12 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
             {/* Store Activity Key Metrics Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {/* Metric 1: First-Time Downloads */}
-              <div className="bg-slate-800/50 backdrop-blur-xs p-4 rounded-2xl border border-slate-700/60 hover:border-slate-600 transition-all">
+              <div className="bg-slate-50 backdrop-blur-xs p-4 rounded-2xl border border-slate-200 hover:border-slate-200 transition-all">
                 <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold uppercase tracking-wider">
                   <span>First-Time Downloads</span>
                   <Download className="w-3.5 h-3.5 text-primary" />
                 </div>
-                <div className="text-3xl font-black text-white mt-2">
+                <div className="text-3xl font-black text-slate-900 mt-2">
                   {platformFilter === 'ios'
                     ? overviewData?.storeMetrics?.iosSummary?.firstTimeDownloads ?? 13
                     : platformFilter === 'android'
@@ -717,19 +711,19 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                     : (overviewData?.storeMetrics?.iosSummary?.firstTimeDownloads ?? 13) +
                       (overviewData?.storeMetrics?.androidSummary?.firstTimeDownloads ?? 24)}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-700/50">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-200">
                   <span>iOS: <strong>{overviewData?.storeMetrics?.iosSummary?.firstTimeDownloads ?? 13}</strong></span>
                   <span>Android: <strong>{overviewData?.storeMetrics?.androidSummary?.firstTimeDownloads ?? 24}</strong></span>
                 </div>
               </div>
 
               {/* Metric 2: Redownloads */}
-              <div className="bg-slate-800/50 backdrop-blur-xs p-4 rounded-2xl border border-slate-700/60 hover:border-slate-600 transition-all">
+              <div className="bg-slate-50 backdrop-blur-xs p-4 rounded-2xl border border-slate-200 hover:border-slate-200 transition-all">
                 <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold uppercase tracking-wider">
                   <span>Redownloads</span>
-                  <RefreshCw className="w-3.5 h-3.5 text-sky-400" />
+                  <RefreshCw className="w-3.5 h-3.5 text-sky-600" />
                 </div>
-                <div className="text-3xl font-black text-white mt-2">
+                <div className="text-3xl font-black text-slate-900 mt-2">
                   {platformFilter === 'ios'
                     ? overviewData?.storeMetrics?.iosSummary?.redownloads ?? 2
                     : platformFilter === 'android'
@@ -737,19 +731,19 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                     : (overviewData?.storeMetrics?.iosSummary?.redownloads ?? 2) +
                       (overviewData?.storeMetrics?.androidSummary?.redownloads ?? 5)}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-700/50">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-200">
                   <span>iOS: <strong>{overviewData?.storeMetrics?.iosSummary?.redownloads ?? 2}</strong></span>
                   <span>Android: <strong>{overviewData?.storeMetrics?.androidSummary?.redownloads ?? 5}</strong></span>
                 </div>
               </div>
 
               {/* Metric 3: Total Acquisition */}
-              <div className="bg-slate-800/50 backdrop-blur-xs p-4 rounded-2xl border border-slate-700/60 hover:border-slate-600 transition-all">
+              <div className="bg-slate-50 backdrop-blur-xs p-4 rounded-2xl border border-slate-200 hover:border-slate-200 transition-all">
                 <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold uppercase tracking-wider">
                   <span>Total Acquisition</span>
-                  <Users className="w-3.5 h-3.5 text-emerald-400" />
+                  <Users className="w-3.5 h-3.5 text-emerald-600" />
                 </div>
-                <div className="text-3xl font-black text-emerald-400 mt-2">
+                <div className="text-3xl font-black text-emerald-600 mt-2">
                   {platformFilter === 'ios'
                     ? overviewData?.storeMetrics?.iosSummary?.totalAcquisition ?? 15
                     : platformFilter === 'android'
@@ -757,38 +751,38 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                     : (overviewData?.storeMetrics?.iosSummary?.totalAcquisition ?? 15) +
                       (overviewData?.storeMetrics?.androidSummary?.totalAcquisition ?? 29)}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-700/50">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-200">
                   <span>Total store installs</span>
-                  <span className="text-emerald-400 font-bold">100% verified</span>
+                  <span className="text-emerald-600 font-bold">100% verified</span>
                 </div>
               </div>
 
               {/* Metric 4: Conversion Rate */}
-              <div className="bg-slate-800/50 backdrop-blur-xs p-4 rounded-2xl border border-slate-700/60 hover:border-slate-600 transition-all">
+              <div className="bg-slate-50 backdrop-blur-xs p-4 rounded-2xl border border-slate-200 hover:border-slate-200 transition-all">
                 <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold uppercase tracking-wider">
                   <span>Conversion Rate</span>
-                  <TrendingUp className="w-3.5 h-3.5 text-amber-400" />
+                  <TrendingUp className="w-3.5 h-3.5 text-amber-600" />
                 </div>
-                <div className="text-3xl font-black text-amber-400 mt-2">
+                <div className="text-3xl font-black text-amber-600 mt-2">
                   {platformFilter === 'ios'
                     ? `${overviewData?.storeMetrics?.iosSummary?.conversionRate ?? 3.74}%`
                     : platformFilter === 'android'
                     ? `${overviewData?.storeMetrics?.androidSummary?.conversionRate ?? 6.2}%`
                     : '4.97%'}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-700/50">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-200">
                   <span>Daily Average</span>
-                  <span className="text-amber-400 font-bold">Page view → Install</span>
+                  <span className="text-amber-600 font-bold">Page view → Install</span>
                 </div>
               </div>
 
               {/* Metric 5: Store Impressions */}
-              <div className="bg-slate-800/50 backdrop-blur-xs p-4 rounded-2xl border border-slate-700/60 hover:border-slate-600 transition-all">
+              <div className="bg-slate-50 backdrop-blur-xs p-4 rounded-2xl border border-slate-200 hover:border-slate-200 transition-all">
                 <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold uppercase tracking-wider">
                   <span>Impressions</span>
-                  <Activity className="w-3.5 h-3.5 text-purple-400" />
+                  <Activity className="w-3.5 h-3.5 text-purple-600" />
                 </div>
-                <div className="text-3xl font-black text-white mt-2">
+                <div className="text-3xl font-black text-slate-900 mt-2">
                   {platformFilter === 'ios'
                     ? (overviewData?.storeMetrics?.iosSummary?.impressions ?? 489).toLocaleString()
                     : platformFilter === 'android'
@@ -798,19 +792,19 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                         (overviewData?.storeMetrics?.androidSummary?.impressions ?? 812)
                       ).toLocaleString()}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-700/50">
-                  <span className="text-emerald-400 font-bold">+9.68% growth</span>
+                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-200">
+                  <span className="text-emerald-600 font-bold">+9.68% growth</span>
                   <span>Search & browse</span>
                 </div>
               </div>
 
               {/* Metric 6: Product Page Views */}
-              <div className="bg-slate-800/50 backdrop-blur-xs p-4 rounded-2xl border border-slate-700/60 hover:border-slate-600 transition-all">
+              <div className="bg-slate-50 backdrop-blur-xs p-4 rounded-2xl border border-slate-200 hover:border-slate-200 transition-all">
                 <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold uppercase tracking-wider">
                   <span>Product Page Views</span>
-                  <Smartphone className="w-3.5 h-3.5 text-cyan-400" />
+                  <Smartphone className="w-3.5 h-3.5 text-cyan-600" />
                 </div>
-                <div className="text-3xl font-black text-white mt-2">
+                <div className="text-3xl font-black text-slate-900 mt-2">
                   {platformFilter === 'ios'
                     ? overviewData?.storeMetrics?.iosSummary?.pageViews ?? 28
                     : platformFilter === 'android'
@@ -818,19 +812,19 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                     : (overviewData?.storeMetrics?.iosSummary?.pageViews ?? 28) +
                       (overviewData?.storeMetrics?.androidSummary?.pageViews ?? 64)}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-700/50">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-200">
                   <span>Store listing visits</span>
                   <span>Qualified intent</span>
                 </div>
               </div>
 
               {/* Metric 7: Updates Delivered */}
-              <div className="bg-slate-800/50 backdrop-blur-xs p-4 rounded-2xl border border-slate-700/60 hover:border-slate-600 transition-all">
+              <div className="bg-slate-50 backdrop-blur-xs p-4 rounded-2xl border border-slate-200 hover:border-slate-200 transition-all">
                 <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold uppercase tracking-wider">
                   <span>App Updates</span>
-                  <Layers className="w-3.5 h-3.5 text-blue-400" />
+                  <Layers className="w-3.5 h-3.5 text-blue-600" />
                 </div>
-                <div className="text-3xl font-black text-white mt-2">
+                <div className="text-3xl font-black text-slate-900 mt-2">
                   {platformFilter === 'ios'
                     ? overviewData?.storeMetrics?.iosSummary?.updates ?? 117
                     : platformFilter === 'android'
@@ -838,41 +832,41 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                     : (overviewData?.storeMetrics?.iosSummary?.updates ?? 117) +
                       (overviewData?.storeMetrics?.androidSummary?.updates ?? 142)}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-700/50">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-200">
                   <span>Delivered via store</span>
                   <span>v5.22 - v5.26</span>
                 </div>
               </div>
 
               {/* Metric 8: Stability & Crash Rate */}
-              <div className="bg-slate-800/50 backdrop-blur-xs p-4 rounded-2xl border border-slate-700/60 hover:border-slate-600 transition-all">
+              <div className="bg-slate-50 backdrop-blur-xs p-4 rounded-2xl border border-slate-200 hover:border-slate-200 transition-all">
                 <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold uppercase tracking-wider">
                   <span>Store Crash Rate</span>
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                 </div>
-                <div className="text-3xl font-black text-emerald-400 mt-2">
+                <div className="text-3xl font-black text-emerald-600 mt-2">
                   {overviewData?.storeMetrics?.storeCrashRate ?? '0.30%'}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-700/50">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-200">
                   <span>Crash-free sessions</span>
-                  <span className="text-emerald-400 font-bold">&gt; 99.6%</span>
+                  <span className="text-emerald-600 font-bold">&gt; 99.6%</span>
                 </div>
               </div>
             </div>
 
             {/* Store Acquisition Daily Trend Visualizer */}
-            <div className="mt-6 pt-6 border-t border-slate-800">
+            <div className="mt-6 pt-6 border-t border-slate-200">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h4 className="text-sm font-bold text-white">Daily Store Activity & Downloads Trend</h4>
+                  <h4 className="text-sm font-bold text-slate-900">Daily Store Activity & Downloads Trend</h4>
                   <p className="text-xs text-slate-400">Aggregated from Apple App Store Connect & Google Play Console reports</p>
                 </div>
                 <div className="flex items-center gap-4 text-xs">
-                  <div className="flex items-center gap-1.5 text-sky-400">
+                  <div className="flex items-center gap-1.5 text-sky-600">
                     <span className="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
                     <span>iOS Downloads</span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-emerald-400">
+                  <div className="flex items-center gap-1.5 text-emerald-600">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                     <span>Android Downloads</span>
                   </div>
@@ -908,12 +902,12 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
           {/* ─── LIVE BACKEND TELEMETRY CARDS ─── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Card 1: Active Users (Backend Reported) */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
+            <div className="bg-white p-5 rounded-xl border border-slate-200 relative overflow-hidden">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                   Backend-Reported Live
                 </span>
-                <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-extrabold rounded-full">
+                <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[11px] font-extrabold rounded-full">
                   Verified
                 </span>
               </div>
@@ -928,9 +922,9 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
             </div>
 
             {/* Card 2: Total Registered Users (Backend DB) */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
+            <div className="bg-white p-5 rounded-xl border border-slate-200 relative overflow-hidden">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                   Backend-Reported
                 </span>
                 <span className="p-1 bg-blue-50 text-blue-600 rounded-lg">
@@ -948,9 +942,9 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
             </div>
 
             {/* Card 3: Store-Reported Installs */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
+            <div className="bg-white p-5 rounded-xl border border-slate-200 relative overflow-hidden">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-wider text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-[11px] font-black uppercase tracking-wider text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full font-bold">
                   Store Analytics
                 </span>
                 <Download className="w-3.5 h-3.5 text-slate-400" />
@@ -962,19 +956,19 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                   : '44'}
               </h3>
               <p className="text-xs font-bold text-slate-600 mt-1">Total Store Installs (Acquisitions)</p>
-              <div className="mt-3 text-[10px] text-slate-400 border-t border-slate-100 pt-2">
+              <div className="mt-3 text-[11px] text-slate-400 border-t border-slate-100 pt-2">
                 Apple (15) • Google Play (29)
               </div>
             </div>
 
             {/* Card 4: Outdated Active Users */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
+            <div className="bg-white p-5 rounded-xl border border-slate-200 relative overflow-hidden">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                   Version Health
                 </span>
                 <span
-                  className={`px-2 py-0.5 text-[10px] font-extrabold rounded-full ${
+                  className={`px-2 py-0.5 text-[11px] font-extrabold rounded-full ${
                     (overviewData?.backendMetrics?.outdatedActiveUsers || 0) > 0
                       ? 'bg-rose-50 text-rose-700'
                       : 'bg-emerald-50 text-emerald-700'
@@ -1007,7 +1001,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
           {/* Charts Row: Active Users Daily Trend & Platform Distribution */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Daily Trend Chart (2 cols) */}
-            <div className="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div className="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-sm font-bold text-slate-800">Active Devices Trend (Live Backend Telemetry)</h3>
@@ -1039,7 +1033,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
             </div>
 
             {/* Platform Distribution Donut (1 col) */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div className="bg-white p-5 rounded-xl border border-slate-200">
               <h3 className="text-sm font-bold text-slate-800 mb-1">Platform Share</h3>
               <p className="text-xs text-slate-500 mb-4">Active devices in selected period</p>
               <div className="h-56">
@@ -1069,7 +1063,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
           {/* App Versions Breakdown Table & Distribution Chart */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Version Distribution Table */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div className="bg-white p-5 rounded-xl border border-slate-200">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-bold text-slate-800">App Versions Reported by Active Users</h3>
                 <span className="text-xs font-bold text-slate-500">Live Client Headers</span>
@@ -1092,11 +1086,11 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                         <td className="py-2.5 px-3 font-semibold text-slate-500">{v.percentage}%</td>
                         <td className="py-2.5 px-3">
                           {v.isOutdated ? (
-                            <span className="px-2 py-0.5 bg-rose-50 text-rose-700 text-[10px] font-extrabold rounded-full border border-rose-200">
+                            <span className="px-2 py-0.5 bg-rose-50 text-rose-700 text-[11px] font-extrabold rounded-full border border-rose-200">
                               Outdated
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-extrabold rounded-full border border-emerald-200">
+                            <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[11px] font-extrabold rounded-full border border-emerald-200">
                               Supported
                             </span>
                           )}
@@ -1116,7 +1110,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
             </div>
 
             {/* OS & Device Hardware Distribution */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <div className="bg-white p-5 rounded-xl border border-slate-200 space-y-4">
               <div>
                 <h3 className="text-sm font-bold text-slate-800">Top Operating System Versions</h3>
                 <p className="text-xs text-slate-500 mb-2">Android & iOS OS versions</p>
@@ -1154,7 +1148,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                   <h3 className="text-sm font-extrabold text-slate-800">
                     Registered Patient Accounts & Live Device Activity
                   </h3>
-                  <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-extrabold rounded-full border border-emerald-200">
+                  <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[11px] font-extrabold rounded-full border border-emerald-200">
                     Live Verified
                   </span>
                 </div>
@@ -1271,11 +1265,11 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                           {/* Platform */}
                           <td className="py-2.5 px-3">
                             {isAndroid ? (
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <span className="px-2 py-0.5 rounded-md text-[11px] font-extrabold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 🤖 Android
                               </span>
                             ) : isIos ? (
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-sky-50 text-sky-700 border border-sky-200">
+                              <span className="px-2 py-0.5 rounded-md text-[11px] font-extrabold uppercase bg-sky-50 text-sky-700 border border-sky-200">
                                 🍏 iOS
                               </span>
                             ) : (
@@ -1334,12 +1328,12 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                           {/* Live Verification Status */}
                           <td className="py-2.5 px-3">
                             {u.hasLiveSession ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-extrabold rounded-full border border-emerald-200">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 text-[11px] font-extrabold rounded-full border border-emerald-200">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                 Live Verified
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-slate-100 text-slate-500 text-[10px] font-bold rounded-full border border-slate-200">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-slate-100 text-slate-500 text-[11px] font-bold rounded-full border border-slate-200">
                                 Registered
                               </span>
                             )}
@@ -1360,15 +1354,15 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
         <div className="space-y-6">
           {/* Summary KPIs */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-              <span className="text-[10px] font-black uppercase text-slate-400">Total Crash Issues</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-black uppercase text-slate-400">Total Crash Issues</span>
               <h3 className="text-2xl font-black text-slate-900 mt-1">
                 {crashData?.summary?.totalIssues ?? (platformFilter === 'android' ? 0 : 1)}
               </h3>
               <p className="text-[11px] text-slate-500 mt-1">Google Play & App Store</p>
             </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-              <span className="text-[10px] font-black uppercase text-slate-400">Total Crash Events</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-black uppercase text-slate-400">Total Crash Events</span>
               <h3 className={`text-2xl font-black mt-1 ${
                 (crashData?.summary?.totalCrashes ?? (platformFilter === 'android' ? 0 : 3)) > 0 ? 'text-rose-600' : 'text-emerald-600'
               }`}>
@@ -1376,15 +1370,15 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
               </h3>
               <p className="text-[11px] text-slate-500 mt-1">Aggregated occurrences</p>
             </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-              <span className="text-[10px] font-black uppercase text-slate-400">Android ANR Issues</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-black uppercase text-slate-400">Android ANR Issues</span>
               <h3 className="text-2xl font-black text-emerald-600 mt-1">
                 {crashData?.summary?.anrCount ?? 0}
               </h3>
               <p className="text-[11px] text-slate-500 mt-1">100% ANR-Free (Google Play)</p>
             </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-              <span className="text-[10px] font-black uppercase text-slate-400">Affected Users</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-black uppercase text-slate-400">Affected Users</span>
               <h3 className="text-2xl font-black text-slate-900 mt-1">
                 {crashData?.summary?.totalAffectedUsers ?? (platformFilter === 'android' ? 0 : 2)}
               </h3>
@@ -1393,11 +1387,11 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
           </div>
 
           {/* ─── CRASHES BY APP VERSION (Matching Apple App Store Connect & Play Console) ─── */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="bg-white p-5 rounded-xl border border-slate-200">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-extrabold text-slate-900">Crashes by App Version</h3>
-                <span className="px-2 py-0.5 bg-slate-100 text-slate-500 text-[10px] font-bold rounded-md">
+                <span className="px-2 py-0.5 bg-slate-100 text-slate-500 text-[11px] font-bold rounded-md">
                   Opt-in Only
                 </span>
               </div>
@@ -1422,13 +1416,13 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                       <span className={`w-2 h-2 rounded-full ${cv.platform === 'ios' ? 'bg-sky-500' : 'bg-emerald-500'}`}></span>
                       <h4 className="text-xs font-black text-slate-800">{cv.version}</h4>
                     </div>
-                    <p className="text-[10px] text-slate-500 mt-1">
+                    <p className="text-[11px] text-slate-500 mt-1">
                       {cv.platform === 'ios' ? 'Apple App Store Connect' : 'Google Play Console'}
                     </p>
                   </div>
                   <div className="text-right">
                     <span className="text-xl font-black text-rose-600">{cv.count}</span>
-                    <span className="text-[10px] text-slate-400 block font-semibold">crashes</span>
+                    <span className="text-[11px] text-slate-400 block font-semibold">crashes</span>
                   </div>
                 </div>
               ))}
@@ -1440,7 +1434,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>Google Play Android Vitals: 0 user-perceived crashes & 0 ANRs recorded.</span>
                   </div>
-                  <span className="px-2 py-0.5 bg-emerald-200/60 text-emerald-900 text-[10px] font-black rounded-md">
+                  <span className="px-2 py-0.5 bg-emerald-200/60 text-emerald-900 text-[11px] font-black rounded-md">
                     100% CRASH-FREE
                   </span>
                 </div>
@@ -1459,7 +1453,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
           </div>
 
           {/* Crash Issues List with Direct Download Option */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="bg-white p-5 rounded-xl border border-slate-200">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-sm font-bold text-slate-800">Reported Crash & ANR Issues</h3>
@@ -1490,14 +1484,14 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                     return (
                       <tr key={idx} className="hover:bg-slate-50 transition-colors">
                         <td className="py-2.5 px-3">
-                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${
+                          <span className={`px-2 py-0.5 rounded-md text-[11px] font-extrabold uppercase ${
                             issue.platform === 'android' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-sky-50 text-sky-700 border border-sky-200'
                           }`}>
                             {issue.platform === 'android' ? '🤖 Android' : '🍏 iOS'}
                           </span>
                         </td>
                         <td className="py-2.5 px-3">
-                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
+                          <span className={`px-2 py-0.5 rounded-md text-[11px] font-extrabold ${
                             issue.errorType === 'ANR' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-800 border border-rose-200'
                           }`}>
                             {issue.errorType}
@@ -1505,16 +1499,16 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                         </td>
                         <td className="py-2.5 px-3 max-w-xs">
                           <span className="font-extrabold text-slate-800 block truncate">{issue.title}</span>
-                          {issue.subtitle && <span className="text-[10px] text-slate-400 block truncate">{issue.subtitle}</span>}
+                          {issue.subtitle && <span className="text-[11px] text-slate-400 block truncate">{issue.subtitle}</span>}
                         </td>
                         <td className="py-2.5 px-3">
                           {isFixedInCurrent ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
                               <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
                               Fixed in v{versionData?.ios?.rules?.latestReleasedVersion || '6.1.9'}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
                               Active
                             </span>
                           )}
@@ -1575,12 +1569,12 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                 <div className="flex items-start justify-between border-b border-slate-100 pb-4">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase ${
                         selectedIssue.platform === 'ios' ? 'bg-sky-50 text-sky-700' : 'bg-emerald-50 text-emerald-700'
                       }`}>
                         {selectedIssue.platform}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                         selectedIssue.errorType === 'ANR' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
                       }`}>
                         {selectedIssue.errorType}
@@ -1623,21 +1617,21 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                 {/* Crash Metadata Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-100">
                   <div>
-                    <span className="text-slate-400 font-semibold block text-[10px] uppercase">Total Events:</span>
+                    <span className="text-slate-400 font-semibold block text-[11px] uppercase">Total Events:</span>
                     <strong className="text-slate-900 text-sm font-black">{selectedIssue.crashCount}</strong>
                   </div>
                   <div>
-                    <span className="text-slate-400 font-semibold block text-[10px] uppercase">Users Affected:</span>
+                    <span className="text-slate-400 font-semibold block text-[11px] uppercase">Users Affected:</span>
                     <strong className="text-slate-900 text-sm font-black">{selectedIssue.affectedUsers}</strong>
                   </div>
                   <div>
-                    <span className="text-slate-400 font-semibold block text-[10px] uppercase">Versions:</span>
+                    <span className="text-slate-400 font-semibold block text-[11px] uppercase">Versions:</span>
                     <strong className="text-slate-900 text-sm">
                       {selectedIssue.affectedVersions?.join(', ') || '5.22.0'}
                     </strong>
                   </div>
                   <div>
-                    <span className="text-slate-400 font-semibold block text-[10px] uppercase">Devices:</span>
+                    <span className="text-slate-400 font-semibold block text-[11px] uppercase">Devices:</span>
                     <strong className="text-slate-900 text-sm truncate block">
                       {selectedIssue.affectedDevices?.join(', ') || 'iPhone 14 Pro'}
                     </strong>
@@ -1708,7 +1702,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                       <FileText className="w-3.5 h-3.5 text-slate-400" />
                       Complete Crash Dump & Stack Trace:
                     </h4>
-                    <span className="text-[10px] text-slate-400 font-mono">
+                    <span className="text-[11px] text-slate-400 font-mono">
                       {selectedIssue.platform === 'ios' ? 'Apple .ips Symbolicated Dump' : 'Android Tombstone / Trace'}
                     </span>
                   </div>
@@ -1727,29 +1721,29 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
         <div className="space-y-6">
           {/* OTP Delivery Funnel KPIs */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-              <span className="text-[10px] font-black uppercase text-slate-400">OTP Requests</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-black uppercase text-slate-400">OTP Requests</span>
               <h3 className="text-2xl font-black text-slate-900 mt-1">
                 {otpData?.summary?.totalRequests ?? 0}
               </h3>
               <p className="text-[11px] text-slate-500 mt-1">Total verification codes issued</p>
             </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-              <span className="text-[10px] font-black uppercase text-slate-400">Verifications</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-black uppercase text-slate-400">Verifications</span>
               <h3 className="text-2xl font-black text-slate-900 mt-1">
                 {otpData?.summary?.totalVerifications ?? 0}
               </h3>
               <p className="text-[11px] text-slate-500 mt-1">Total submission attempts</p>
             </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-              <span className="text-[10px] font-black uppercase text-slate-400">Success Rate</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-black uppercase text-slate-400">Success Rate</span>
               <h3 className="text-2xl font-black text-emerald-600 mt-1">
                 {otpData?.summary?.verificationRate ?? 100}%
               </h3>
               <p className="text-[11px] text-slate-500 mt-1">Successful authentication ratio</p>
             </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-              <span className="text-[10px] font-black uppercase text-slate-400">Channel Breakdown</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-black uppercase text-slate-400">Channel Breakdown</span>
               <div className="mt-1 text-xs font-bold text-slate-700 flex items-center gap-2">
                 <span>SMS: {otpData?.summary?.channelBreakdown?.sms ?? 0}</span>
                 <span>•</span>
@@ -1770,7 +1764,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
           </div>
 
           {/* OTP Telemetry Audit Logs Table */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="bg-white p-5 rounded-xl border border-slate-200">
             <h3 className="text-sm font-bold text-slate-800 mb-3">Safe OTP Audit & Verification Outcomes</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -1792,7 +1786,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                         {new Date(log.timestamp).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold ${
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                           log.eventType === 'REQUEST' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'
                         }`}>
                           {log.eventType}
@@ -1800,7 +1794,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                       </td>
                       <td className="py-2.5 px-3 capitalize font-bold text-slate-700">{log.channel}</td>
                       <td className="py-2.5 px-3">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold ${
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                           log.status === 'SUCCESS'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : log.status === 'RATE_LIMITED'
@@ -1859,29 +1853,29 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
       {/* ─── TAB 4: VERSION MONITORING & RULES ─────────────────────────────── */}
       {activeTab === 'versions' && (
         <div className="space-y-6">
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-            <h3 className="text-sm font-bold text-slate-800 mb-1">Configurable Version Enforcement Rules</h3>
+          <div className="bg-white p-5 rounded-xl border border-slate-200">
+            <h3 className="text-[15px] font-semibold text-slate-900 mb-0.5">Version rules</h3>
             <p className="text-xs text-slate-500 mb-4">
-              Configure minimum supported and recommended versions. Apps below the minimum version can be prompted or forced to update.
+              Set the latest and minimum supported app versions. Users below the minimum are asked or forced to update.
             </p>
 
             {versionEditForm && (
               <form onSubmit={handleSaveVersions} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Android Rules Box */}
-                  <div className="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100 space-y-4">
-                    <div className="flex items-center justify-between border-b border-emerald-100 pb-2">
-                      <h4 className="font-bold text-sm text-emerald-900 flex items-center gap-2">
+                  <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-4">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                      <h4 className="font-semibold text-sm text-slate-900 flex items-center gap-2">
                         🤖 Google Play (Android)
                       </h4>
-                      <span className="text-[11px] font-bold text-emerald-700">
-                        Active Users on Outdated: {versionData?.android?.outdatedUsersCount ?? 0}
+                      <span className="text-xs text-slate-500">
+                        Users on outdated version: <strong className="font-semibold text-slate-800">{versionData?.android?.outdatedUsersCount ?? 0}</strong>
                       </span>
                     </div>
 
                     <div className="space-y-3 text-xs">
                       <div>
-                        <label className="font-bold text-slate-700 block mb-1">Latest Released Version:</label>
+                        <label className="text-xs font-medium text-slate-600 block mb-1">Latest Released Version</label>
                         <input
                           type="text"
                           value={versionEditForm.androidRules?.latestReleasedVersion || ''}
@@ -1891,12 +1885,12 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                               androidRules: { ...versionEditForm.androidRules, latestReleasedVersion: e.target.value }
                             })
                           }
-                          className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200 font-bold"
+                          className="w-full h-8 px-2.5 bg-white rounded-lg border border-slate-200 text-[13px] font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                           placeholder="5.28.0"
                         />
                       </div>
                       <div>
-                        <label className="font-bold text-slate-700 block mb-1">Minimum Supported Version:</label>
+                        <label className="text-xs font-medium text-slate-600 block mb-1">Minimum Supported Version</label>
                         <input
                           type="text"
                           value={versionEditForm.androidRules?.minSupportedVersion || ''}
@@ -1906,12 +1900,12 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                               androidRules: { ...versionEditForm.androidRules, minSupportedVersion: e.target.value }
                             })
                           }
-                          className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200 font-bold"
+                          className="w-full h-8 px-2.5 bg-white rounded-lg border border-slate-200 text-[13px] font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                           placeholder="5.20.0"
                         />
                       </div>
                       <div>
-                        <label className="font-bold text-slate-700 block mb-1">Play Store Update URL:</label>
+                        <label className="text-xs font-medium text-slate-600 block mb-1">Play Store Update URL</label>
                         <input
                           type="text"
                           value={versionEditForm.androidRules?.updateUrl || ''}
@@ -1921,11 +1915,11 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                               androidRules: { ...versionEditForm.androidRules, updateUrl: e.target.value }
                             })
                           }
-                          className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200"
+                          className="w-full h-8 px-2.5 bg-white rounded-lg border border-slate-200 text-[13px] text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                         />
                       </div>
                       <div>
-                        <label className="font-bold text-slate-700 block mb-1">Release Notes (What's In This Update):</label>
+                        <label className="text-xs font-medium text-slate-600 block mb-1">Release Notes (What's In This Update)</label>
                         <textarea
                           rows={2}
                           value={versionEditForm.androidRules?.releaseNotes || ''}
@@ -1960,19 +1954,19 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                   </div>
 
                   {/* iOS Rules Box */}
-                  <div className="p-4 bg-sky-50/50 rounded-2xl border border-sky-100 space-y-4">
-                    <div className="flex items-center justify-between border-b border-sky-100 pb-2">
-                      <h4 className="font-bold text-sm text-sky-900 flex items-center gap-2">
+                  <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-4">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                      <h4 className="font-semibold text-sm text-slate-900 flex items-center gap-2">
                         🍏 Apple App Store (iOS)
                       </h4>
-                      <span className="text-[11px] font-bold text-sky-700">
-                        Active Users on Outdated: {versionData?.ios?.outdatedUsersCount ?? 0}
+                      <span className="text-xs text-slate-500">
+                        Users on outdated version: <strong className="font-semibold text-slate-800">{versionData?.ios?.outdatedUsersCount ?? 0}</strong>
                       </span>
                     </div>
 
                     <div className="space-y-3 text-xs">
                       <div>
-                        <label className="font-bold text-slate-700 block mb-1">Latest Released Version:</label>
+                        <label className="text-xs font-medium text-slate-600 block mb-1">Latest Released Version</label>
                         <input
                           type="text"
                           value={versionEditForm.iosRules?.latestReleasedVersion || ''}
@@ -1982,12 +1976,12 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                               iosRules: { ...versionEditForm.iosRules, latestReleasedVersion: e.target.value }
                             })
                           }
-                          className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200 font-bold"
+                          className="w-full h-8 px-2.5 bg-white rounded-lg border border-slate-200 text-[13px] font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                           placeholder="5.28.0"
                         />
                       </div>
                       <div>
-                        <label className="font-bold text-slate-700 block mb-1">Minimum Supported Version:</label>
+                        <label className="text-xs font-medium text-slate-600 block mb-1">Minimum Supported Version</label>
                         <input
                           type="text"
                           value={versionEditForm.iosRules?.minSupportedVersion || ''}
@@ -1997,12 +1991,12 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                               iosRules: { ...versionEditForm.iosRules, minSupportedVersion: e.target.value }
                             })
                           }
-                          className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200 font-bold"
+                          className="w-full h-8 px-2.5 bg-white rounded-lg border border-slate-200 text-[13px] font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                           placeholder="5.20.0"
                         />
                       </div>
                       <div>
-                        <label className="font-bold text-slate-700 block mb-1">App Store Update URL:</label>
+                        <label className="text-xs font-medium text-slate-600 block mb-1">App Store Update URL</label>
                         <input
                           type="text"
                           value={versionEditForm.iosRules?.updateUrl || ''}
@@ -2012,11 +2006,11 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                               iosRules: { ...versionEditForm.iosRules, updateUrl: e.target.value }
                             })
                           }
-                          className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200"
+                          className="w-full h-8 px-2.5 bg-white rounded-lg border border-slate-200 text-[13px] text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                         />
                       </div>
                       <div>
-                        <label className="font-bold text-slate-700 block mb-1">Release Notes (What's In This Update):</label>
+                        <label className="text-xs font-medium text-slate-600 block mb-1">Release Notes (What's In This Update)</label>
                         <textarea
                           rows={2}
                           value={versionEditForm.iosRules?.releaseNotes || ''}
@@ -2070,22 +2064,22 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
       {activeTab === 'store-credentials' && (
         <div className="space-y-6">
           {/* Developer Account Permissions Guide */}
-          <div className="bg-slate-900 text-white p-5 rounded-2xl shadow-sm space-y-4">
+          <div className="bg-white border border-slate-200 text-slate-900 p-5 rounded-2xl shadow-sm space-y-4">
             <div className="flex items-center gap-2 text-primary font-bold text-sm">
-              <ShieldCheck className="w-5 h-5 text-emerald-400" />
+              <ShieldCheck className="w-5 h-5 text-emerald-600" />
               <span>Required Developer Account Permissions & Setup Guide</span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-300 leading-relaxed">
-              <div className="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
-                <strong className="text-emerald-400 block mb-1">🤖 Google Play Developer Reporting API:</strong>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600 leading-relaxed">
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <strong className="text-emerald-600 block mb-1">🤖 Google Play Developer Reporting API:</strong>
                 1. Create a Google Cloud Service Account in your project.<br />
                 2. Enable <code>Google Play Developer Reporting API</code> in Google Cloud Console.<br />
                 3. Go to Google Play Console → <strong>Users & permissions</strong> → Invite the service account email.<br />
                 4. Grant permission: <strong>"View app quality information"</strong> (Read-only).<br />
                 5. Download the JSON key file and paste client_email & private_key below.
               </div>
-              <div className="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
-                <strong className="text-sky-400 block mb-1">🍏 Apple App Store Connect API:</strong>
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <strong className="text-sky-600 block mb-1">🍏 Apple App Store Connect API:</strong>
                 1. Go to App Store Connect → <strong>Users and Access</strong> → <strong>Integrations</strong> → <strong>App Store Connect API</strong>.<br />
                 2. Generate an API Key with <strong>App Manager</strong> or <strong>Admin</strong> access.<br />
                 3. Copy the <strong>Issuer ID</strong> (UUID at top of page) and <strong>Key ID</strong> (10-char).<br />
@@ -2127,7 +2121,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
           <form onSubmit={handleSaveStoreConfig} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Google Play Credentials */}
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+              <div className="bg-white p-5 rounded-xl border border-slate-200 space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <h3 className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
                     🤖 Google Play Reporting Credentials
@@ -2137,7 +2131,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
 
                 <div className="space-y-3 text-xs">
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">Android Package Name:</label>
+                    <label className="text-xs font-medium text-slate-600 block mb-1">Android Package Name</label>
                     <input
                       type="text"
                       value={editingStoreConfig.googlePackageName || ''}
@@ -2150,7 +2144,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                   </div>
 
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">Service Account Client Email:</label>
+                    <label className="text-xs font-medium text-slate-600 block mb-1">Service Account Client Email</label>
                     <input
                       type="text"
                       value={editingStoreConfig.googleServiceAccountEmail || ''}
@@ -2163,7 +2157,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                   </div>
 
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">
+                    <label className="text-xs font-medium text-slate-600 block mb-1">
                       Private Key (PEM / RSA):
                       {storeConfig?.hasGooglePrivateKey && (
                         <span className="text-emerald-600 font-semibold ml-2">✓ Key currently stored</span>
@@ -2199,7 +2193,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
               </div>
 
               {/* Apple App Store Connect Credentials */}
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+              <div className="bg-white p-5 rounded-xl border border-slate-200 space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <h3 className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
                     🍏 App Store Connect API Credentials
@@ -2209,7 +2203,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
 
                 <div className="space-y-3 text-xs">
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">iOS Bundle Identifier:</label>
+                    <label className="text-xs font-medium text-slate-600 block mb-1">iOS Bundle Identifier</label>
                     <input
                       type="text"
                       value={editingStoreConfig.appleBundleId || ''}
@@ -2223,7 +2217,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="font-bold text-slate-700 block mb-1">Key ID (10-char):</label>
+                      <label className="text-xs font-medium text-slate-600 block mb-1">Key ID (10-char)</label>
                       <input
                         type="text"
                         value={editingStoreConfig.appleKeyId || ''}
@@ -2235,7 +2229,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                       />
                     </div>
                     <div>
-                      <label className="font-bold text-slate-700 block mb-1">Issuer ID (UUID):</label>
+                      <label className="text-xs font-medium text-slate-600 block mb-1">Issuer ID (UUID)</label>
                       <input
                         type="text"
                         value={editingStoreConfig.appleIssuerId || ''}
@@ -2249,7 +2243,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
                   </div>
 
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">
+                    <label className="text-xs font-medium text-slate-600 block mb-1">
                       Private Key (.p8 content):
                       {storeConfig?.hasApplePrivateKey && (
                         <span className="text-emerald-600 font-semibold ml-2">✓ Key currently stored</span>
@@ -2289,7 +2283,7 @@ export const AdminAppHealth: React.FC<AdminAppHealthProps> = ({ apiUrl, token })
               <button
                 type="submit"
                 disabled={savingStoreConfig}
-                className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-xs transition-all disabled:opacity-50"
+                className="bg-white border border-slate-200 px-6 py-2.5 hover:bg-slate-100 text-slate-900 text-xs font-bold rounded-xl shadow-xs transition-all disabled:opacity-50"
               >
                 {savingStoreConfig ? 'Saving Securely...' : 'Save Store Credentials'}
               </button>

@@ -115,7 +115,7 @@ export const VendorsFulfilmentPage: React.FC<VendorsFulfilmentPageProps> = ({
       {/* Filter Row */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3 text-xs">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-slate-400 uppercase text-[10px]">Filter Vendor:</span>
+          <span className="font-bold text-slate-400 uppercase text-[11px]">Filter Vendor:</span>
           <select
             value={selectedVendorId}
             onChange={e => setSelectedVendorId(e.target.value)}
@@ -129,7 +129,7 @@ export const VendorsFulfilmentPage: React.FC<VendorsFulfilmentPageProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-bold text-slate-400 uppercase text-[10px]">API Submission:</span>
+          <span className="font-bold text-slate-400 uppercase text-[11px]">API Submission:</span>
           <select
             value={submissionStatus}
             onChange={e => setSubmissionStatus(e.target.value)}
@@ -150,7 +150,7 @@ export const VendorsFulfilmentPage: React.FC<VendorsFulfilmentPageProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[11px]">
                 <th className="py-3.5 px-4">Order Ref</th>
                 <th className="py-3.5 px-4">Vendor Partner</th>
                 <th className="py-3.5 px-4">Customer & City</th>
@@ -191,7 +191,7 @@ export const VendorsFulfilmentPage: React.FC<VendorsFulfilmentPageProps> = ({
                         >
                           {order.vendorOrderId || `#${order._id.slice(-6)}`}
                         </span>
-                        <span className="block text-[10px] text-slate-400">
+                        <span className="block text-[11px] text-slate-400">
                           {new Date(order.createdAt).toLocaleDateString('en-IN')}
                         </span>
                       </td>
@@ -202,12 +202,12 @@ export const VendorsFulfilmentPage: React.FC<VendorsFulfilmentPageProps> = ({
 
                       <td className="py-3.5 px-4">
                         <div className="font-medium text-slate-800">{order.patientName || 'Customer'}</div>
-                        <div className="text-[10px] text-slate-400">{order.shippingAddress?.city || 'India'}</div>
+                        <div className="text-[11px] text-slate-400">{order.shippingAddress?.city || 'India'}</div>
                       </td>
 
                       <td className="py-3.5 px-4">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                             isSubmitted
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : isFailed
@@ -219,13 +219,13 @@ export const VendorsFulfilmentPage: React.FC<VendorsFulfilmentPageProps> = ({
                           {subStatus}
                         </span>
                         {order.vendorSubmissionError && (
-                          <span className="block text-[9px] text-rose-600 mt-0.5 truncate max-w-[150px]" title={order.vendorSubmissionError}>
+                          <span className="block text-[11px] text-rose-600 mt-0.5 truncate max-w-[150px]" title={order.vendorSubmissionError}>
                             {order.vendorSubmissionError}
                           </span>
                         )}
                       </td>
 
-                      <td className="py-3.5 px-4 uppercase font-bold text-[10px] text-slate-700">
+                      <td className="py-3.5 px-4 uppercase font-bold text-[11px] text-slate-700">
                         {order.deliveryStatus || 'pending'}
                       </td>
 
@@ -248,7 +248,7 @@ export const VendorsFulfilmentPage: React.FC<VendorsFulfilmentPageProps> = ({
                           <button
                             onClick={() => handleRetrySubmission(order._id)}
                             disabled={retryingId === order._id}
-                            className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-bold text-[10px] transition disabled:opacity-50"
+                            className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-bold text-[11px] transition disabled:opacity-50"
                           >
                             {retryingId === order._id ? 'Retrying...' : 'Retry Dispatch'}
                           </button>

@@ -194,7 +194,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, to
                       onChange={(e) => setPushForm({ ...pushForm, scheduledFor: e.target.value })}
                       className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-500"
                     />
-                    <p className="text-[10px] text-slate-400 font-semibold mt-1">Leave blank to dispatch immediately.</p>
+                    <p className="text-[11px] text-slate-400 font-semibold mt-1">Leave blank to dispatch immediately.</p>
                   </div>
 
                   <button
@@ -254,7 +254,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ apiUrl, to
                   <button
                     type="submit"
                     disabled={sendingEmail}
-                    className="w-full bg-slate-800 hover:bg-slate-700 disabled:opacity-60 disabled:cursor-wait text-white font-bold py-3.5 px-4 rounded-xl shadow-soft flex items-center justify-center space-x-2"
+                    className="bg-white border border-slate-200 w-full hover:bg-slate-100 disabled:opacity-60 disabled:cursor-wait text-slate-900 font-bold py-3.5 px-4 rounded-xl shadow-soft flex items-center justify-center space-x-2"
                   >
                     <Send className="h-4.5 w-4.5" />
                     <span>{sendingEmail ? 'Sending…' : 'Send Email'}</span>

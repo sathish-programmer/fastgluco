@@ -238,7 +238,7 @@ export const OrderOverviewPage: React.FC<OrderOverviewPageProps> = ({
         <div>
           <h2 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-2">
             Order & Fulfilment Overview
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               Live Database Metrics
             </span>
@@ -278,7 +278,7 @@ export const OrderOverviewPage: React.FC<OrderOverviewPageProps> = ({
               className={`bg-white rounded-2xl p-4 border border-slate-200 shadow-sm transition-all cursor-pointer hover:shadow-md ${c.hover} group`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate max-w-[130px]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate max-w-[130px]">
                   {card.title}
                 </span>
                 <span className={`p-1.5 rounded-lg ${c.bg} ${c.text}`}>
@@ -288,7 +288,7 @@ export const OrderOverviewPage: React.FC<OrderOverviewPageProps> = ({
               <div className="text-lg font-black text-slate-800 tracking-tight group-hover:text-primary transition-colors">
                 {card.value}
               </div>
-              <div className="mt-1 flex items-center justify-between text-[10px] text-slate-400">
+              <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
                 <span className="font-semibold">{card.badge}</span>
                 <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
               </div>
@@ -333,7 +333,7 @@ export const OrderOverviewPage: React.FC<OrderOverviewPageProps> = ({
                   <div className="text-[11px] text-slate-500 font-medium truncate mt-0.5">
                     {ord.patientName || 'Customer'}
                   </div>
-                  <div className="mt-2 text-[10px] font-bold text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded inline-block">
+                  <div className="mt-2 text-[11px] font-bold text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded inline-block">
                     {reason}
                   </div>
                 </div>
@@ -454,7 +454,7 @@ export const OrderOverviewPage: React.FC<OrderOverviewPageProps> = ({
                     <span className="text-xs font-black text-slate-400 w-5">#{idx + 1}</span>
                     <div>
                       <h4 className="text-xs font-bold text-slate-800">{prod.name}</h4>
-                      <p className="text-[10px] text-slate-400">{prod.qty} units fulfilled</p>
+                      <p className="text-[11px] text-slate-400">{prod.qty} units fulfilled</p>
                     </div>
                   </div>
                   <span className="text-xs font-black text-emerald-600">
@@ -490,7 +490,7 @@ export const OrderOverviewPage: React.FC<OrderOverviewPageProps> = ({
                     <span className="text-xs font-black text-slate-400 w-5">#{idx + 1}</span>
                     <div>
                       <h4 className="text-xs font-bold text-slate-800">{v.name}</h4>
-                      <p className="text-[10px] text-slate-400">{v.totalOrders} total • {v.deliveredOrders} delivered</p>
+                      <p className="text-[11px] text-slate-400">{v.totalOrders} total • {v.deliveredOrders} delivered</p>
                     </div>
                   </div>
                   <span className="text-xs font-black text-slate-800">
@@ -527,12 +527,12 @@ export const OrderOverviewPage: React.FC<OrderOverviewPageProps> = ({
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-mono font-bold text-slate-800">{o.vendorOrderId || `#${o._id.slice(-6)}`}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${
+                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${
                       o.status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
                     }`}>
                       {o.status === 'completed' ? 'Paid' : o.status}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 text-slate-600">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
                       {o.deliveryStatus || 'pending'}
                     </span>
                   </div>
@@ -542,7 +542,7 @@ export const OrderOverviewPage: React.FC<OrderOverviewPageProps> = ({
                 </div>
                 <div className="text-right">
                   <div className="text-xs font-black text-slate-800">₹{o.totalAmount}</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">{new Date(o.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{new Date(o.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}</div>
                 </div>
               </div>
             ))}
@@ -573,14 +573,14 @@ export const OrderOverviewPage: React.FC<OrderOverviewPageProps> = ({
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold text-slate-800">{t.name}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
+                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                       t.status === 'Open' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'
                     }`}>
                       {t.status}
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 line-clamp-1 font-medium">{t.question}</p>
-                  <div className="text-[10px] text-slate-400 mt-1 flex items-center justify-between">
+                  <div className="text-[11px] text-slate-400 mt-1 flex items-center justify-between">
                     <span>{t.email}</span>
                     <span>{new Date(t.createdAt).toLocaleDateString('en-IN')}</span>
                   </div>

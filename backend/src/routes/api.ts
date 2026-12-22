@@ -47,6 +47,7 @@ import { OrderManagementController } from '../controllers/orderManagementControl
 import { MotivationController } from '../controllers/motivationController';
 import * as EducationalVideoController from '../controllers/educationalVideoController';
 import { RevenueAnalyticsController } from '../controllers/revenueAnalyticsController';
+import { AdminAlertsController } from '../controllers/adminAlertsController';
 import { cacheService } from '../services/cacheService';
 import { requireDoctorOwnsAppointment, requireDoctorOwnsPatient } from '../middlewares/doctorOwnership';
 
@@ -331,6 +332,9 @@ router.get('/subscriptions/plans', SubscriptionController.listActivePlans);
 
 // Invoice download (accessible by both the patient/User and Administrators/Doctors)
 router.get('/subscriptions/invoices/:id/download', authenticateToken, requireRole(['User', 'SuperAdmin', 'Admin', 'Editor', 'Doctor']), SubscriptionController.downloadInvoicePdf);
+// Admin alerts bell: new appointments, questions, website enquiries, orders, feedback (who + when)
+router.get('/admin/alerts', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), AdminAlertsController.list);
+router.post('/admin/alerts/seen', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), AdminAlertsController.markSeen);
 router.get('/admin/invoices/:id/download', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor', 'Doctor']), SubscriptionController.downloadInvoicePdf);
 
 // User-protected subscription routes

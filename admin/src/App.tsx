@@ -42,7 +42,6 @@ import {
   History,
   Smartphone,
   Stethoscope,
-  RefreshCw,
   Package,
   Crown,
   Clock,
@@ -52,7 +51,6 @@ import {
   Filter,
   Download,
   Receipt,
-  TrendingUp,
   Layers,
   ArrowUpRight,
   RotateCcw,
@@ -62,8 +60,7 @@ import {
 } from 'lucide-react';
 import {
   BarChart, Bar, PieChart, Pie, Cell,
-  XAxis, YAxis, Tooltip, ResponsiveContainer,
-  AreaChart, Area
+  XAxis, YAxis, Tooltip, ResponsiveContainer
 } from 'recharts';
 
 // Code-split heavy admin sub-portals to dramatically speed up dashboard initialization
@@ -104,6 +101,9 @@ const PlansView = React.lazy(() => import('./views/PlansView').then(m => ({ defa
 const FoundersView = React.lazy(() => import('./views/FoundersView').then(m => ({ default: m.FoundersView })));
 const AiCoachSettingsView = React.lazy(() => import('./views/AiCoachSettingsView').then(m => ({ default: m.AiCoachSettingsView })));
 import { AdminSidebar } from './components/AdminSidebar';
+import { AdminNotificationBell } from './components/AdminNotificationBell';
+import { brandName } from './components/ui/kit';
+import { DashboardView } from './views/DashboardView';
 
 
 
@@ -172,7 +172,7 @@ const AdminPanelContent: React.FC = () => {
       return { baseView: 'payments' };
     }
     if (rawBase === 'invoices') {
-      return { baseView: 'revenue-transactions' };
+      return { baseView: 'revenue-invoices' };
     }
     if (rawBase === 'database-backup') {
       return { baseView: 'app-health', subPath: 'telemetry' };
@@ -226,8 +226,15 @@ const AdminPanelContent: React.FC = () => {
 
   // Active view: 'dashboard' | 'users' | 'foods' | 'videos' | 'guides' | 'notifications' | 'app-health'
   const [activeView, setActiveView] = useState<string>(() => getInitialAdminView());
-  const [pendingEdits, setPendingEdits] = useState<any[]>([]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // Below laptop width the sidebar folds to icons so content never scrolls sideways
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const apply = () => setSidebarCollapsed(mq.matches);
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
   const [openGroups, setOpenGroups] = useState<{ [key: string]: boolean }>({
     dashboard: true,
     users: true,
@@ -242,8 +249,8 @@ const AdminPanelContent: React.FC = () => {
     settings: true
   });
 
-  const toggleGroup = (group: string) => {
-    setOpenGroups(prev => ({ ...prev, [group]: !prev[group] }));
+  const toggleGroup = (group: string, currentlyOpen?: boolean) => {
+    setOpenGroups(prev => ({ ...prev, [group]: !(prev[group] ?? currentlyOpen ?? false) }));
   };
 
   const [allAppointments, setAllAppointments] = useState<any[]>([]);
@@ -331,7 +338,6 @@ const AdminPanelContent: React.FC = () => {
   const [globalSearchLoading, setGlobalSearchLoading] = useState(false);
   const [showGlobalSearchModal, setShowGlobalSearchModal] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
-  const [showNotificationCenter, setShowNotificationCenter] = useState(false);
   const [globalSearchCategory, setGlobalSearchCategory] = useState<'all' | 'pages' | 'patients' | 'doctors' | 'products' | 'orders' | 'appointments'>('all');
 
   const matchedNavPages = useMemo(() => {
@@ -702,7 +708,6 @@ const AdminPanelContent: React.FC = () => {
     if (isAuthenticated && admin && admin.role !== 'Doctor' && admin.role !== 'Vendor' && admin.role !== 'LabPartner') {
       if (activeView === 'dashboard') { fetchStats(); fetchPaymentStats(); }
       if (activeView === 'users') fetchUsers(1);
-      if (activeView === 'pendingEdits') fetchPendingEdits();
       if (activeView === 'tickets') fetchTickets(1);
       if (activeView === 'payments') {
         fetchPaymentConfig();
@@ -1278,58 +1283,7 @@ const AdminPanelContent: React.FC = () => {
     fetchUsers(1, limit, filter, q);
   };
 
-  const fetchPendingEdits = async () => {
-    try {
-      const res = await fetch(`${apiUrl}/admin/profile-edits`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (!res.ok) await reportApiError(res, 'Failed to load pending profile edits');
-      if (res.ok) {
-        const data = await res.json();
-        setPendingEdits(data);
-      }
-    } catch (e) {
-      reportNetworkError(e, 'Failed to load pending profile edits');
-    }
-  };
 
-  const handleApproveEdit = async (userId: string) => {
-    if (!confirm('Are you sure you want to approve these changes? They will overwrite the user\'s current profile.')) return;
-    try {
-      const response = await fetch(`${apiUrl}/admin/profile-edits/${userId}/approve`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (response.ok) {
-        alert('Edits approved successfully.');
-        fetchPendingEdits();
-      } else {
-        const err = await response.json();
-        alert(err.message || 'Error approving edits.');
-      }
-    } catch (e) {
-      reportNetworkError(e, 'Error approving edits');
-    }
-  };
-
-  const handleRejectEdit = async (userId: string) => {
-    if (!confirm('Are you sure you want to reject these changes? The user will be notified via email.')) return;
-    try {
-      const response = await fetch(`${apiUrl}/admin/profile-edits/${userId}/reject`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (response.ok) {
-        alert('Edits rejected successfully.');
-        fetchPendingEdits();
-      } else {
-        const err = await response.json();
-        alert(err.message || 'Error rejecting edits.');
-      }
-    } catch (e) {
-      reportNetworkError(e, 'Error rejecting edits');
-    }
-  };
 
   const fetchUserActivity = async (userId: string, defaultTab: 'feed' | 'overview' | 'food' | 'glucose' | 'reports' | 'coaching' | 'notify' | 'habits' | 'subscription' | 'appointments' | 'orders' | 'telemetry' | 'support' = 'feed') => {
     try {
@@ -1888,25 +1842,25 @@ const AdminPanelContent: React.FC = () => {
 
           {!isRegistering && !path.includes('/doctor') && !path.includes('/lab') && !path.includes('/vendor') && (
             <div className="mt-5 p-3 bg-slate-50 rounded-2xl border border-slate-100 space-y-2">
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Who can log in here?</p>
+              <p className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Who can log in here?</p>
               <div className="grid grid-cols-3 gap-2">
                 <div className="bg-white rounded-xl p-2 border border-slate-100 text-center">
                   <span className="text-base">🛡️</span>
-                  <p className="text-[10px] font-bold text-slate-600 mt-0.5">Admin</p>
-                  <p className="text-[9px] text-slate-400">Full access</p>
+                  <p className="text-[11px] font-bold text-slate-600 mt-0.5">Admin</p>
+                  <p className="text-[11px] text-slate-400">Full access</p>
                 </div>
                 <div className="bg-white rounded-xl p-2 border border-slate-100 text-center">
                   <span className="text-base">🩺</span>
-                  <p className="text-[10px] font-bold text-slate-600 mt-0.5">Doctor</p>
-                  <p className="text-[9px] text-slate-400">Doctor portal</p>
+                  <p className="text-[11px] font-bold text-slate-600 mt-0.5">Doctor</p>
+                  <p className="text-[11px] text-slate-400">Doctor portal</p>
                 </div>
                 <div className="bg-white rounded-xl p-2 border border-slate-100 text-center">
                   <span className="text-base">📦</span>
-                  <p className="text-[10px] font-bold text-slate-600 mt-0.5">Vendor</p>
-                  <p className="text-[9px] text-slate-400">Order management</p>
+                  <p className="text-[11px] font-bold text-slate-600 mt-0.5">Vendor</p>
+                  <p className="text-[11px] text-slate-400">Order management</p>
                 </div>
               </div>
-              <p className="text-[9px] text-slate-400 text-center mt-2 font-medium">
+              <p className="text-[11px] text-slate-400 text-center mt-2 font-medium">
                 Vendors & Doctors: use the credentials created for you by the Admin.
               </p>
             </div>
@@ -1971,791 +1925,104 @@ const AdminPanelContent: React.FC = () => {
         token={token}
         setActiveDoctors={setActiveDoctors}
         setSelectedPatient={setSelectedPatient}
-        pendingEditsCount={pendingEdits.length}
       />
 
       {/* 2. MAIN ADMIN VIEW AREA (Independent scroll, never affects sidebar height) */}
-      <main className="flex-1 min-w-0 h-screen overflow-y-auto px-4 sm:px-8 py-6">
-        <Suspense fallback={
-          <div className="p-8 space-y-4 animate-pulse">
-            <div className="h-16 bg-slate-100 rounded-3xl w-full" />
-            <div className="h-64 bg-slate-100 rounded-3xl w-full" />
-          </div>
-        }>
+      <main className="admin-main admin-scroll flex-1 min-w-0 h-screen overflow-y-auto">
+          {/* Top bar: where you are, search, live sync, alerts, profile */}
+          <header className="sticky top-0 z-40 h-14 bg-white/95 backdrop-blur border-b border-slate-200 flex items-center gap-3 px-4 sm:px-6">
+            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px] text-slate-500">
+              {['Admin', ...(activeView === 'dashboard' ? ['Dashboard'] : activeView === 'users' ? ['Users', 'Patients'] : activeView === 'doctors-management' ? ['Users', 'Doctors'] : activeView === 'vendors-management' ? ['Users', 'Vendors'] : activeView.startsWith('appointments-') ? ['Appointments', activeView.replace('appointments-', '')] : activeView === 'screening-tests' ? ['Appointments', 'Screening Tests'] : activeView === 'partner-labs' ? ['Appointments', 'Partner Labs'] : activeView === 'store-products' ? ['Health Store', 'Products'] : activeView === 'store-orders' ? ['Health Store', 'Orders Routing'] : activeView === 'store-reports' ? ['Health Store', 'Sales Reports'] : activeView.startsWith('order-mgmt-') ? ['Order & Support Management', activeView.replace('order-mgmt-', '').replace('-', ' ')] : activeView.startsWith('revenue-') ? ['Revenue & Billing', activeView.replace('revenue-', '').replace('-', ' ')] : activeView === 'payments' ? ['System Settings', 'Payments & Gateway'] : activeView === 'plans' ? ['Revenue & Billing', 'Subscription Plans'] : activeView === 'coupons' ? ['Revenue & Billing', 'Coupons'] : activeView.startsWith('app-health') ? ['Telemetry & Health', 'App Health Engine'] : activeView === 'reports-analytics' ? ['Telemetry & Health', 'Reports Analytics'] : activeView === 'daily-workflows' ? ['System Settings', 'Daily Workflows'] : activeView === 'ask-mito-workflows' ? ['System Settings', 'Ask Mito AI'] : activeView === 'aicoach' ? ['System Settings', 'AI Coach'] : activeView === 'legal' ? ['System Settings', 'Legal Documents'] : activeView === 'founders' ? ['System Settings', 'Founders Section'] : activeView === 'app-user-terms' ? ['System Settings', 'App User Terms'] : [activeView])].map((part, idx, arr) => (
+                <React.Fragment key={idx}>
+                  {idx > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300" />}
+                  <span className={`truncate capitalize ${idx === arr.length - 1 ? 'text-slate-900 font-semibold' : idx === 0 ? 'hidden sm:inline' : ''}`}>{part}</span>
+                </React.Fragment>
+              ))}
+            </nav>
 
-          {/* Modern SaaS Header */}
-          <header className="mb-6 bg-white border border-slate-200 p-4 rounded-3xl flex justify-between items-center shadow-soft relative">
-            {/* Left: Breadcrumbs & Recently Used */}
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
-                {['Admin', ...(activeView === 'dashboard' ? ['Dashboard'] : activeView === 'users' ? ['Users', 'Patients'] : activeView === 'pendingEdits' ? ['Users', 'Profile Edits'] : activeView === 'doctors-management' ? ['Users', 'Doctors'] : activeView === 'vendors-management' ? ['Users', 'Vendors'] : activeView.startsWith('appointments-') ? ['Appointments', activeView.replace('appointments-', '')] : activeView === 'screening-tests' ? ['Appointments', 'Screening Tests'] : activeView === 'partner-labs' ? ['Appointments', 'Partner Labs'] : activeView === 'store-products' ? ['Health Store', 'Products'] : activeView === 'store-orders' ? ['Health Store', 'Orders Routing'] : activeView === 'store-reports' ? ['Health Store', 'Sales Reports'] : activeView.startsWith('order-mgmt-') ? ['Order & Support Management', activeView.replace('order-mgmt-', '').replace('-', ' ')] : activeView.startsWith('revenue-') ? ['Revenue & Billing', activeView.replace('revenue-', '').replace('-', ' ')] : activeView === 'payments' ? ['System Settings', 'Payments & Gateway'] : activeView === 'plans' ? ['Revenue & Billing', 'Subscription Plans'] : activeView === 'coupons' ? ['Revenue & Billing', 'Coupons'] : activeView.startsWith('app-health') ? ['Telemetry & Health', 'App Health Engine'] : activeView === 'reports-analytics' ? ['Telemetry & Health', 'Reports Analytics'] : activeView === 'daily-workflows' ? ['System Settings', 'Daily Workflows'] : activeView === 'ask-mito-workflows' ? ['System Settings', 'Ask Mito AI'] : activeView === 'aicoach' ? ['System Settings', 'AI Coach'] : activeView === 'legal' ? ['System Settings', 'Legal Documents'] : activeView === 'founders' ? ['System Settings', 'Founders Section'] : activeView === 'app-user-terms' ? ['System Settings', 'App User Terms'] : [activeView])].map((part, idx, arr) => (
-                  <React.Fragment key={idx}>
-                    {idx > 0 && <span className="text-[10px]">/</span>}
-                    <span className={idx === arr.length - 1 ? 'text-slate-800 font-extrabold' : ''}>{part}</span>
-                  </React.Fragment>
-                ))}
-              </div>
-              {/* Quick Recently Used Tags */}
-              <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
-                <span>Recent:</span>
-                <button onClick={() => setActiveView('order-mgmt-overview')} className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-slate-655 transition-all">Order & Support</button>
-                <button onClick={() => setActiveView('store-products')} className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-slate-655 transition-all">Products</button>
-                <button onClick={() => setActiveView('doctors-management')} className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-slate-655 transition-all">Doctors</button>
-              </div>
-            </div>
-
-            {/* Center/Right: Global Search, Quick Actions, Profile, Notifications */}
-            <div className="flex items-center gap-3">
-
-              {/* Live Telemetry & Auto-Refresh Switch */}
-              <button
-                onClick={() => setIsLiveSyncEnabled(prev => !prev)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer shadow-2xs ${isLiveSyncEnabled
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                  : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
-                  }`}
-                title={isLiveSyncEnabled ? 'Live Auto-Sync Active (every 30s) — click to pause' : 'Live Auto-Sync Paused — click to resume'}
-              >
-                <span className={`w-2 h-2 rounded-full ${isLiveSyncEnabled ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
-                <span className="hidden sm:inline">{isLiveSyncEnabled ? 'Live 30s' : 'Paused'}</span>
-              </button>
-
-              {/* Search Trigger */}
+            <div className="ml-auto flex items-center gap-2">
+              {/* Global search (Ctrl+K) */}
               <button
                 onClick={() => setShowGlobalSearchModal(true)}
-                className="flex items-center gap-3 px-3 py-1.5 border border-slate-200 rounded-xl text-xs text-slate-400 hover:bg-slate-50 transition-all bg-white w-48 md:w-64"
+                className="hidden md:flex h-8 items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 text-[13px] text-slate-400 transition hover:border-slate-300 hover:bg-slate-50 w-56 lg:w-72"
               >
-                <Search className="h-3.5 w-3.5 text-slate-400" />
-                <span className="flex-1 text-left text-slate-400 font-semibold">Search (Ctrl+K)</span>
+                <Search className="h-3.5 w-3.5" />
+                <span className="flex-1 truncate whitespace-nowrap text-left">Search anything…</span>
+                <kbd className="rounded border border-slate-200 px-1 font-mono text-[11px] text-slate-400">Ctrl K</kbd>
               </button>
-
-              {/* Quick Actions Dropdown */}
-              <div className="relative">
-                <button
-                  onClick={() => { setActiveView('store-products'); setSearchQuery(''); }}
-                  className="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-xl shadow-soft hover:bg-primary/95 transition-all"
-                >
-                  + Add Product
-                </button>
-              </div>
-
-              {/* Analytics Quick Link */}
               <button
-                onClick={() => { setActiveView('reports-analytics'); setSearchQuery(''); }}
-                title="Reports & Analytics"
-                className="p-2 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all flex items-center gap-1.5 px-3 text-xs font-bold text-slate-600"
+                onClick={() => setShowGlobalSearchModal(true)}
+                className="md:hidden flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+                aria-label="Search"
               >
-                <Activity className="h-4 w-4" />
-                <span className="hidden md:inline">Analytics</span>
+                <Search className="h-4 w-4" />
               </button>
 
-              {/* Notifications Button */}
-              <div className="relative">
-                <button
-                  onClick={() => {
-                    setShowNotificationCenter(!showNotificationCenter);
-                    // Ensure real data is loaded when opening notifications
-                    if (!stats) fetchStats();
-                  }}
-                  className="p-2 bg-slate-100 hover:bg-slate-200 rounded-xl relative transition-all"
-                >
-                  <Bell className="h-4 w-4 text-slate-600" />
-                  {/* Only show red dot when real alerts exist */}
-                  {(stats?.pendingOrders > 0 || stats?.lowStockProducts > 0) && (
-                    <span className="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full animate-pulse" />
-                  )}
-                </button>
+              {/* Live auto-refresh switch */}
+              <button
+                onClick={() => setIsLiveSyncEnabled(prev => !prev)}
+                className={`flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition ${isLiveSyncEnabled
+                  ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                  : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                  }`}
+                title={isLiveSyncEnabled ? 'Live auto-sync on (every 30s). Click to pause.' : 'Live auto-sync paused. Click to resume.'}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${isLiveSyncEnabled ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
+                <span className="hidden sm:inline">{isLiveSyncEnabled ? 'Live · 30s' : 'Paused'}</span>
+              </button>
 
-                {/* Notification Drawer */}
-                {showNotificationCenter && (
-                  <div className="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-3xl shadow-xl z-50 p-4 space-y-3">
-                    <div className="flex justify-between items-center pb-2 border-b border-slate-100">
-                      <span className="text-xs font-extrabold text-slate-800">Notifications</span>
-                      <button onClick={() => setShowNotificationCenter(false)} className="text-[10px] text-primary font-bold hover:underline">Mark all read</button>
-                    </div>
-                    <div className="space-y-2 text-xs divide-y divide-slate-50">
-                      {/* Real notification: latest registered doctor */}
-                      {stats?.recentDoctor ? (
-                        <div className="pt-2">
-                          <span className="font-bold text-slate-700 block text-left">🩺 New Doctor Registered</span>
-                          <span className="text-[10px] text-slate-400 block text-left">
-                            Dr. {stats.recentDoctor.name} ({stats.recentDoctor.specialty}) has joined the clinical directory.
-                          </span>
-                        </div>
-                      ) : (
-                        <div className="pt-2 text-slate-400 italic text-[10px]">No recent doctor registrations.</div>
-                      )}
-                      {/* Real notification: pending orders count from DB */}
-                      {stats?.pendingOrders > 0 ? (
-                        <div className="pt-2">
-                          <span className="font-bold text-slate-700 block text-left">📦 Pending Orders Alert</span>
-                          <span className="text-[10px] text-slate-400 block text-left">
-                            {stats.pendingOrders} order{stats.pendingOrders !== 1 ? 's are' : ' is'} waiting for vendor routing.
-                          </span>
-                        </div>
-                      ) : (
-                        <div className="pt-2">
-                          <span className="font-bold text-slate-700 block text-left">✅ All Orders Fulfilled</span>
-                          <span className="text-[10px] text-slate-400 block text-left">No pending pharmacy orders at this time.</span>
-                        </div>
-                      )}
-                      {/* Low stock alert */}
-                      {stats?.lowStockProducts > 0 && (
-                        <div className="pt-2">
-                          <span className="font-bold text-amber-600 block text-left">⚠️ Low Stock Warning</span>
-                          <span className="text-[10px] text-slate-400 block text-left">
-                            {stats.lowStockProducts} product{stats.lowStockProducts !== 1 ? 's have' : ' has'} stock ≤ 5 units.
-                          </span>
-                        </div>
-                      )}
-                      {!stats && (
-                        <div className="pt-2 text-center text-slate-400 text-[10px] italic py-4">Loading notifications...</div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
+              {/* Alerts: who raised what, and when */}
+              <AdminNotificationBell
+                apiUrl={apiUrl}
+                token={token}
+                stats={stats}
+                onNavigate={(view: string) => { setActiveView(view); setSearchQuery(''); }}
+              />
 
-              {/* Profile Dropdown */}
+              {/* Profile */}
               <div className="relative">
                 <button
                   onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-                  className="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold text-xs shadow-md border border-indigo-200"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-700 ring-offset-2 transition hover:ring-2 hover:ring-blue-200"
+                  aria-label="Account menu"
                 >
-                  {admin?.name?.charAt(0).toUpperCase()}
+                  {brandName(admin?.name).charAt(0).toUpperCase()}
                 </button>
 
                 {showProfileDropdown && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 p-2 space-y-1">
-                    <div className="px-3 py-2 border-b border-slate-100">
-                      <span className="block text-xs font-bold text-slate-800 truncate text-left">{admin?.name}</span>
-                      <span className="block text-[10px] text-slate-400 truncate text-left">{admin?.email}</span>
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setShowProfileDropdown(false)} />
+                    <div className="absolute right-0 z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+                      <div className="border-b border-slate-100 px-3 py-2">
+                        <span className="block truncate text-[13px] font-semibold text-slate-900">{brandName(admin?.name)}</span>
+                        <span className="block truncate text-xs text-slate-500">{admin?.email}</span>
+                      </div>
+                      <button onClick={() => { setActiveView('legal'); setShowProfileDropdown(false); }} className="mt-1 w-full rounded-md px-3 py-1.5 text-left text-[13px] text-slate-700 hover:bg-slate-50">Legal documents</button>
+                      <button onClick={logout} className="w-full rounded-md px-3 py-1.5 text-left text-[13px] font-medium text-rose-600 hover:bg-rose-50">Sign out</button>
                     </div>
-                    <button onClick={() => { setActiveView('legal'); setShowProfileDropdown(false); }} className="w-full text-left px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 font-semibold text-slate-700">Legal Docs</button>
-                    <button onClick={logout} className="w-full text-left px-3 py-1.5 rounded-lg text-xs hover:bg-rose-50 text-rose-600 font-bold">Sign Out</button>
-                  </div>
+                  </>
                 )}
               </div>
-
             </div>
           </header>
 
-          {/* VIEW 1: MODERN EXECUTIVE DASHBOARD */}
+        <div className="mx-auto w-full max-w-[1680px] px-4 py-5 sm:px-6 sm:py-6">
+        <Suspense fallback={
+          <div className="space-y-4 animate-pulse">
+            <div className="h-12 bg-slate-100 rounded-xl w-full" />
+            <div className="h-64 bg-slate-100 rounded-xl w-full" />
+          </div>
+        }>
+
+          {/* VIEW 1: DASHBOARD */}
           {activeView === 'dashboard' && (
-            <div className="space-y-6">
-              {/* Header / Command Center Banner */}
-              <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-blue-50/60 via-indigo-50/30 to-transparent pointer-events-none rounded-full blur-2xl -mr-20 -mt-20" />
-                <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        Live Platform Operational
-                      </span>
-                      <span className="text-xs text-slate-400 font-medium hidden sm:inline">•</span>
-                      <span className="text-xs text-slate-500 font-medium hidden sm:inline">
-                        {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
-                      </span>
-                    </div>
-                    <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-1.5 flex items-center gap-2">
-                      Executive Command Center
-                    </h1>
-                    <p className="text-xs text-slate-500 mt-1 max-w-2xl">
-                      Real-time clinical metrics, subscription revenue performance, store fulfillment, and live patient data streams across Mito Reboot.
-                    </p>
-                  </div>
-
-                  {/* Quick Action Navigation Buttons */}
-                  <div className="flex flex-wrap items-center gap-2 pt-2 lg:pt-0">
-                    <button
-                      onClick={() => { fetchStats(); fetchPaymentStats(); }}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer shadow-xs"
-                      title="Refresh Live Metrics"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      <span>Refresh</span>
-                    </button>
-                    <button
-                      onClick={() => { setActiveView('revenue-overview'); setSearchQuery(''); }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all cursor-pointer shadow-xs"
-                    >
-                      <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>Revenue Analytics</span>
-                    </button>
-                    <button
-                      onClick={() => { setActiveView('users'); setSearchQuery(''); }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-all cursor-pointer shadow-xs"
-                    >
-                      <Users className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Patients</span>
-                    </button>
-                    <button
-                      onClick={() => { setActiveView('doctors'); setSearchQuery(''); }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-all cursor-pointer shadow-xs"
-                    >
-                      <Stethoscope className="w-3.5 h-3.5 text-indigo-600" />
-                      <span>Doctors</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* 5-Card Modern Executive KPI Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                {/* CARD 1: TOTAL REVENUE & COLLECTIONS */}
-                <div
-                  onClick={() => { setActiveView('revenue-overview'); setSearchQuery(''); }}
-                  className="group relative bg-gradient-to-br from-emerald-50/70 via-white to-emerald-50/30 p-5 rounded-2xl border border-emerald-200/90 hover:border-emerald-400 shadow-soft hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="w-9 h-9 rounded-xl bg-emerald-100/80 text-emerald-700 flex items-center justify-center shadow-xs">
-                        <TrendingUp className="w-4 h-4" />
-                      </div>
-                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200/60">
-                        Real-Time
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-3">
-                      Total Revenue
-                    </span>
-                    <div className="text-2xl font-black text-slate-900 mt-1 tracking-tight flex items-baseline gap-1">
-                      <span>₹{Number(stats?.totalGrossRevenue || stats?.revenue || 0).toLocaleString('en-IN')}</span>
-                    </div>
-                  </div>
-
-                  <div className="mt-3 pt-3 border-t border-emerald-100/80 space-y-1">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Collected:</span>
-                      <span className="font-bold text-emerald-700">₹{Number(stats?.totalAmountCollected || paymentStats?.totalRevenue || 0).toLocaleString('en-IN')}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Settled:</span>
-                      <span className="font-bold text-slate-700">₹{Number(stats?.settledToBank || 0).toLocaleString('en-IN')}</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 group-hover:underline pt-1">
-                      <span>Analytics Ledger</span>
-                      <ArrowUpRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* CARD 2: ACTIVE PAID MEMBERS */}
-                <div
-                  onClick={() => { setActiveView('revenue-subscriptions'); setSearchQuery(''); }}
-                  className="group relative bg-gradient-to-br from-indigo-50/70 via-white to-indigo-50/30 p-5 rounded-2xl border border-indigo-200/90 hover:border-indigo-400 shadow-soft hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="w-9 h-9 rounded-xl bg-indigo-100/80 text-indigo-700 flex items-center justify-center shadow-xs">
-                        <Crown className="w-4 h-4" />
-                      </div>
-                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200/60">
-                        Premium
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-3">
-                      Active Subscribers
-                    </span>
-                    <div className="text-2xl font-black text-slate-900 mt-1 tracking-tight">
-                      {stats?.activePaidSubscribers ?? paymentStats?.activeSubscribers ?? 0}
-                    </div>
-                  </div>
-
-                  <div className="mt-3 pt-3 border-t border-indigo-100/80 space-y-1">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Paying Users:</span>
-                      <span className="font-bold text-indigo-700">{stats?.totalPayingUsers ?? 1}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Sub Revenue:</span>
-                      <span className="font-bold text-slate-700">₹{Number(stats?.subscriptionRevenue || stats?.totalAmountCollected || 0).toLocaleString('en-IN')}</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-[11px] font-bold text-indigo-700 group-hover:underline pt-1">
-                      <span>Manage Plans</span>
-                      <ArrowUpRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* CARD 3: TOTAL PATIENTS & ENGAGEMENT */}
-                <div
-                  onClick={() => { setActiveView('users'); setSearchQuery(''); }}
-                  className="group relative bg-gradient-to-br from-blue-50/70 via-white to-blue-50/30 p-5 rounded-2xl border border-blue-200/90 hover:border-blue-400 shadow-soft hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="w-9 h-9 rounded-xl bg-blue-100/80 text-blue-700 flex items-center justify-center shadow-xs">
-                        <Users className="w-4 h-4" />
-                      </div>
-                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200/60">
-                        {stats?.activeUsers || 0} Active (7d)
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-3">
-                      Total Patients
-                    </span>
-                    <div className="text-2xl font-black text-slate-900 mt-1 tracking-tight">
-                      {stats?.totalPatients || stats?.totalUsers || 0}
-                    </div>
-                  </div>
-
-                  <div className="mt-3 pt-3 border-t border-blue-100/80 space-y-1">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">7d Active:</span>
-                      <span className="font-bold text-blue-700">{stats?.activeUsers || 0} patients</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Engagement:</span>
-                      <span className="font-bold text-slate-700">
-                        {Math.round(((stats?.activeUsers || 0) / Math.max(1, stats?.totalPatients || stats?.totalUsers || 1)) * 100)}%
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1 text-[11px] font-bold text-blue-700 group-hover:underline pt-1">
-                      <span>Patient Directory</span>
-                      <ArrowUpRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* CARD 4: CLINICAL NETWORK & VISITS */}
-                <div
-                  onClick={() => { setActiveView('doctors'); setSearchQuery(''); }}
-                  className="group relative bg-gradient-to-br from-cyan-50/70 via-white to-cyan-50/30 p-5 rounded-2xl border border-cyan-200/90 hover:border-cyan-400 shadow-soft hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="w-9 h-9 rounded-xl bg-cyan-100/80 text-cyan-700 flex items-center justify-center shadow-xs">
-                        <Stethoscope className="w-4 h-4" />
-                      </div>
-                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 border border-cyan-200/60">
-                        {stats?.totalDoctors || 0} Doctors
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-3">
-                      Today's Visits
-                    </span>
-                    <div className="text-2xl font-black text-slate-900 mt-1 tracking-tight">
-                      {stats?.todayAppointments || 0}
-                    </div>
-                  </div>
-
-                  <div className="mt-3 pt-3 border-t border-cyan-100/80 space-y-1">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Doctors:</span>
-                      <span className="font-bold text-cyan-700">{stats?.totalDoctors || 0} active</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] truncate">
-                      <span className="text-slate-500 font-medium">Recent:</span>
-                      <span className="font-bold text-slate-700 truncate max-w-[100px]" title={stats?.recentDoctor?.name || 'Verified'}>
-                        {stats?.recentDoctor?.name || 'Dr. Active'}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1 text-[11px] font-bold text-cyan-700 group-hover:underline pt-1">
-                      <span>Clinical Network</span>
-                      <ArrowUpRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* CARD 5: STORE ORDERS & INVENTORY */}
-                <div
-                  onClick={() => { setActiveView('store-orders'); setSearchQuery(''); }}
-                  className="group relative bg-gradient-to-br from-amber-50/70 via-white to-amber-50/30 p-5 rounded-2xl border border-amber-200/90 hover:border-amber-400 shadow-soft hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="w-9 h-9 rounded-xl bg-amber-100/80 text-amber-700 flex items-center justify-center shadow-xs">
-                        <Package className="w-4 h-4" />
-                      </div>
-                      <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${(stats?.lowStockProducts || 0) > 0
-                        ? 'bg-rose-100 text-rose-800 border-rose-200/60'
-                        : 'bg-amber-100 text-amber-800 border-amber-200/60'
-                        }`}>
-                        {(stats?.lowStockProducts || 0) > 0 ? `${stats.lowStockProducts} Low Stock` : 'Stock OK'}
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-3">
-                      Pending Orders
-                    </span>
-                    <div className="text-2xl font-black text-slate-900 mt-1 tracking-tight">
-                      {stats?.pendingOrders || 0}
-                    </div>
-                  </div>
-
-                  <div className="mt-3 pt-3 border-t border-amber-100/80 space-y-1">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Delivered:</span>
-                      <span className="font-bold text-amber-700">{stats?.deliveredOrders || 0} fulfilled</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Vendors:</span>
-                      <span className="font-bold text-slate-700">{stats?.activeVendors || 0} active</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-[11px] font-bold text-amber-700 group-hover:underline pt-1">
-                      <span>Manage Orders</span>
-                      <ArrowUpRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* VISUAL ANALYTICS ROW 1: REVENUE TIMELINE & DATABASE LOG TOTALS */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                {/* Financial & Ingestion Stream (7 cols) */}
-                <div className="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-soft flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
-                            <TrendingUp className="w-4 h-4" />
-                          </span>
-                          <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-                            Revenue & Collections Velocity
-                          </h3>
-                        </div>
-                        <p className="text-xs text-slate-500 mt-1">
-                          Consolidated billing across Subscriptions, E-Commerce, and Consultations.
-                        </p>
-                      </div>
-
-                      <button
-                        onClick={() => { setActiveView('revenue-overview'); setSearchQuery(''); }}
-                        className="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-all cursor-pointer"
-                      >
-                        Full Report →
-                      </button>
-                    </div>
-
-                    {/* Summary Bar */}
-                    <div className="grid grid-cols-3 gap-3 my-5">
-                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Gross</span>
-                        <span className="text-base font-black text-slate-800 mt-0.5 block">
-                          ₹{Number(stats?.totalGrossRevenue || stats?.revenue || 0).toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                      <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100">
-                        <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block">Collected</span>
-                        <span className="text-base font-black text-emerald-700 mt-0.5 block">
-                          ₹{Number(stats?.totalAmountCollected || 0).toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                      <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
-                        <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider block">Settled to Bank</span>
-                        <span className="text-base font-black text-blue-700 mt-0.5 block">
-                          ₹{Number(stats?.settledToBank || 0).toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Chart */}
-                    <div className="h-60 w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart
-                          data={
-                            stats?.revenueTimeline && stats.revenueTimeline.length > 0
-                              ? stats.revenueTimeline.map((item: any) => ({
-                                date: item.date ? item.date.slice(5) : '',
-                                gross: item.gross || 0,
-                                net: item.net || 0
-                              }))
-                              : [
-                                { date: 'Week 1', gross: Number(stats?.totalGrossRevenue || 0) * 0.2, net: Number(stats?.totalAmountCollected || 0) * 0.2 },
-                                { date: 'Week 2', gross: Number(stats?.totalGrossRevenue || 0) * 0.5, net: Number(stats?.totalAmountCollected || 0) * 0.5 },
-                                { date: 'Week 3', gross: Number(stats?.totalGrossRevenue || 0) * 0.8, net: Number(stats?.totalAmountCollected || 0) * 0.8 },
-                                { date: 'This Month', gross: Number(stats?.totalGrossRevenue || 0), net: Number(stats?.totalAmountCollected || 0) }
-                              ]
-                          }
-                          margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                        >
-                          <defs>
-                            <linearGradient id="colorGross" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#10B981" stopOpacity={0.4} />
-                              <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
-                            </linearGradient>
-                            <linearGradient id="colorNet" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.3} />
-                              <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
-                            </linearGradient>
-                          </defs>
-                          <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#94A3B8', fontWeight: 600 }} axisLine={false} tickLine={false} />
-                          <YAxis tick={{ fontSize: 11, fill: '#94A3B8', fontWeight: 600 }} axisLine={false} tickLine={false} tickFormatter={(v) => `₹${v}`} />
-                          <Tooltip
-                            contentStyle={{
-                              backgroundColor: '#0F172A',
-                              borderRadius: '12px',
-                              border: '1px solid #334155',
-                              padding: '8px 12px',
-                              boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.4)'
-                            }}
-                            itemStyle={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: '12px' }}
-                            labelStyle={{ color: '#94A3B8', fontWeight: 'bold', fontSize: '12px', marginBottom: '2px' }}
-                            formatter={(value: any, name: any) => [`₹${Number(value).toLocaleString('en-IN')}`, name === 'gross' ? 'Gross Billing' : name === 'net' ? 'Net Collected' : name]}
-                          />
-                          <Area type="monotone" dataKey="gross" stroke="#10B981" strokeWidth={2.5} fillOpacity={1} fill="url(#colorGross)" name="Gross Billing" />
-                          <Area type="monotone" dataKey="net" stroke="#3B82F6" strokeWidth={2} fillOpacity={1} fill="url(#colorNet)" name="Net Collected" />
-                        </AreaChart>
-                      </ResponsiveContainer>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <div className="flex items-center gap-4">
-                      <span className="flex items-center gap-1.5 font-semibold">
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Gross Billing
-                      </span>
-                      <span className="flex items-center gap-1.5 font-semibold">
-                        <span className="w-2.5 h-2.5 rounded-full bg-blue-500" /> Collected Payments
-                      </span>
-                    </div>
-                    <span className="font-bold text-slate-600">
-                      {stats?.totalTransactions || 0} Transactions Recorded
-                    </span>
-                  </div>
-                </div>
-
-                {/* Health Data & Activity Totals (5 cols) */}
-                <div className="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-soft flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="p-1.5 rounded-lg bg-blue-50 text-blue-600">
-                          <Activity className="w-4 h-4" />
-                        </span>
-                        <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-                          Clinical Ingestion Totals
-                        </h3>
-                      </div>
-                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                        Live Telemetry
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Continuous glucose monitoring records, food logs, and patient records stored.
-                    </p>
-
-                    <div className="h-60 mt-5">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart
-                          data={[
-                            { name: 'CGM Reports', count: stats?.reportsUploaded || 0, fill: '#3B82F6' },
-                            { name: 'Meal Logs', count: stats?.foodLogs || 0, fill: '#10B981' },
-                            { name: 'Patients', count: stats?.totalPatients || stats?.totalUsers || 0, fill: '#6366F1' }
-                          ]}
-                          margin={{ top: 15, right: 10, left: -20, bottom: 0 }}
-                        >
-                          <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B', fontWeight: 600 }} axisLine={false} tickLine={false} />
-                          <YAxis tick={{ fontSize: 11, fill: '#64748B', fontWeight: 600 }} axisLine={false} tickLine={false} />
-                          <Tooltip
-                            contentStyle={{
-                              backgroundColor: '#0F172A',
-                              borderRadius: '12px',
-                              border: '1px solid #334155',
-                              padding: '8px 12px',
-                              boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.4)'
-                            }}
-                            itemStyle={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: '12px' }}
-                            labelStyle={{ color: '#F8FAFC', fontWeight: 'bold', fontSize: '12px' }}
-                            formatter={(value: any, name: any) => [`${value} meals logged`, `${name}`]}
-                          />
-                          <Bar dataKey="count" radius={[10, 10, 0, 0]}>
-                            <Cell fill="#3B82F6" />
-                            <Cell fill="#10B981" />
-                            <Cell fill="#6366F1" />
-                          </Bar>
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
-                    <div className="p-2 rounded-xl bg-slate-50">
-                      <span className="text-[10px] font-bold text-slate-400 block uppercase">Reports</span>
-                      <span className="text-sm font-black text-blue-600">{stats?.reportsUploaded || 0}</span>
-                    </div>
-                    <div className="p-2 rounded-xl bg-slate-50">
-                      <span className="text-[10px] font-bold text-slate-400 block uppercase">Food Logs</span>
-                      <span className="text-sm font-black text-emerald-600">{stats?.foodLogs || 0}</span>
-                    </div>
-                    <div className="p-2 rounded-xl bg-slate-50">
-                      <span className="text-[10px] font-bold text-slate-400 block uppercase">Patients</span>
-                      <span className="text-sm font-black text-indigo-600">{stats?.totalPatients || stats?.totalUsers || 0}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* VISUAL ANALYTICS ROW 2: NUTRITION DISTRIBUTION & SYSTEM HEALTH */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                {/* Category distribution Pie chart (6 cols) */}
-                <div className="lg:col-span-6 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-soft">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="p-1.5 rounded-lg bg-amber-50 text-amber-600">
-                        <Utensils className="w-4 h-4" />
-                      </span>
-                      <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-                        Meal Nutrition Category Distribution
-                      </h3>
-                    </div>
-                    <span className="text-xs font-bold text-slate-500">
-                      {stats?.foodLogs || 0} Total Logs
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 mb-4">
-                    Dietary breakdown of foods logged by active patients across the application.
-                  </p>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-                    <div className="sm:col-span-6 h-56 flex justify-center items-center">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie
-                            data={stats?.categoryBreakdown || []}
-                            dataKey="count"
-                            nameKey="_id"
-                            cx="50%"
-                            cy="50%"
-                            innerRadius={55}
-                            outerRadius={80}
-                            paddingAngle={3}
-                          >
-                            {(stats?.categoryBreakdown || []).map((_: any, index: number) => (
-                              <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-                            ))}
-                          </Pie>
-                          <Tooltip
-                            contentStyle={{
-                              backgroundColor: '#0F172A',
-                              borderRadius: '12px',
-                              border: '1px solid #334155',
-                              padding: '8px 12px',
-                              boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.4)'
-                            }}
-                            itemStyle={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: '12px' }}
-                            labelStyle={{ color: '#F8FAFC', fontWeight: 'bold', fontSize: '12px' }}
-                            formatter={(value: any, name: any) => [`${value} meals logged`, `${name}`]}
-                          />
-                        </PieChart>
-                      </ResponsiveContainer>
-                    </div>
-
-                    {/* Clean side legend */}
-                    <div className="sm:col-span-6 space-y-2 max-h-56 overflow-y-auto pr-1">
-                      {(stats?.categoryBreakdown || []).map((item: any, idx: number) => {
-                        const totalMeals = (stats?.categoryBreakdown || []).reduce((acc: number, curr: any) => acc + (curr.count || 0), 0);
-                        const percent = totalMeals > 0 ? Math.round(((item.count || 0) / totalMeals) * 100) : 0;
-                        return (
-                          <div key={item._id || idx} className="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                            <div className="flex items-center gap-2 truncate">
-                              <span
-                                className="w-3 h-3 rounded-full shrink-0"
-                                style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
-                              />
-                              <span className="font-semibold text-slate-700 truncate" title={item._id}>
-                                {item._id || 'General'}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-bold text-slate-900">{item.count}</span>
-                              <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">
-                                {percent}%
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                {/* System Infrastructure & Operational Status (6 cols) */}
-                <div className="lg:col-span-6 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-soft flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
-                          <CheckCircle className="w-4 h-4" />
-                        </span>
-                        <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-                          Platform Infrastructure & Services
-                        </h3>
-                      </div>
-                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        All Operational
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-500 mb-4">
-                      Active gateway connectivity, database indexes, and background communication relays.
-                    </p>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-xs font-bold text-slate-800">MongoDB Core</span>
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        </div>
-                        <p className="text-[11px] text-slate-500">FastGluco primary cluster connected with 3 active workflows.</p>
-                      </div>
-
-                      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-xs font-bold text-slate-800">Brevo SMTP Relay</span>
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        </div>
-                        <p className="text-[11px] text-slate-500">support@mitoreboot.in email dispatch operational.</p>
-                      </div>
-
-                      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-xs font-bold text-slate-800">Razorpay Gateway</span>
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        </div>
-                        <p className="text-[11px] text-slate-500">Subscription and checkout webhooks verified and capturing.</p>
-                      </div>
-
-                      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-xs font-bold text-slate-800">Firebase Auth</span>
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        </div>
-                        <p className="text-[11px] text-slate-500">Service account initialized for mobile phone verification.</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Quick module links */}
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-600">Quick Navigation:</span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => { setActiveView('patient-activity'); setSearchQuery(''); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-all cursor-pointer"
-                      >
-                        Patient Activity
-                      </button>
-                      <button
-                        onClick={() => { setActiveView('otp-telemetry'); setSearchQuery(''); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 transition-all cursor-pointer"
-                      >
-                        OTP Logs
-                      </button>
-                      <button
-                        onClick={() => { setActiveView('revenue-transactions'); setSearchQuery(''); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-all cursor-pointer"
-                      >
-                        Transactions Ledger
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <DashboardView
+              stats={stats}
+              paymentStats={paymentStats}
+              onNavigate={(v: string) => { setActiveView(v); setSearchQuery(''); }}
+              onRefresh={() => { fetchStats(); fetchPaymentStats(); }}
+            />
           )}
-
           {/* VIEW: PATIENT ACTIVITY TIMELINE */}
           {activeView === 'patient-activity' && (
             <div className="space-y-6">
@@ -2803,13 +2070,13 @@ const AdminPanelContent: React.FC = () => {
                       <table className="min-w-full divide-y divide-slate-200">
                         <thead className="bg-slate-50">
                           <tr>
-                            <th className="px-6 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Patient Name</th>
-                            <th className="px-6 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Patient ID</th>
-                            <th className="px-6 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Last Active</th>
-                            <th className="px-6 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Logs</th>
-                            <th className="px-6 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tobacco Staining</th>
-                            <th className="px-6 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Overall Status</th>
-                            <th className="px-6 py-3.5 text-right text-[10px] font-bold text-slate-400 uppercase tracking-wider">Action</th>
+                            <th className="px-6 py-3.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">Patient Name</th>
+                            <th className="px-6 py-3.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">Patient ID</th>
+                            <th className="px-6 py-3.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">Last Active</th>
+                            <th className="px-6 py-3.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Logs</th>
+                            <th className="px-6 py-3.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">Tobacco Staining</th>
+                            <th className="px-6 py-3.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">Overall Status</th>
+                            <th className="px-6 py-3.5 text-right text-[11px] font-bold text-slate-400 uppercase tracking-wider">Action</th>
                           </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-slate-200">
@@ -2818,7 +2085,7 @@ const AdminPanelContent: React.FC = () => {
                               <tr key={p._id} className="hover:bg-slate-50/50 transition-colors">
                                 <td className="px-6 py-4 whitespace-nowrap">
                                   <div className="text-sm font-bold text-slate-800">{p.name || 'Anonymous'}</div>
-                                  <div className="text-[10px] text-slate-400">{p.email || 'No Email'}</div>
+                                  <div className="text-[11px] text-slate-400">{p.email || 'No Email'}</div>
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-xs font-mono text-slate-500">{p._id}</td>
                                 <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-600">
@@ -2826,12 +2093,12 @@ const AdminPanelContent: React.FC = () => {
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-xs font-semibold text-slate-800">{p.totalLogs} logs</td>
                                 <td className="px-6 py-4 whitespace-nowrap">
-                                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${p.tobaccoStatus === 'Yes' ? 'bg-amber-50 text-amber-600 border-amber-200' : p.tobaccoStatus === 'No' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-slate-50 text-slate-400 border-slate-200'}`}>
+                                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${p.tobaccoStatus === 'Yes' ? 'bg-amber-50 text-amber-600 border-amber-200' : p.tobaccoStatus === 'No' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-slate-50 text-slate-400 border-slate-200'}`}>
                                     {p.tobaccoStatus === 'Yes' ? 'Stained' : p.tobaccoStatus === 'No' ? 'Clear' : 'No Info'}
                                   </span>
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap">
-                                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${p.overallStatus === 'Pending Review' ? 'bg-amber-100 text-amber-800 border-amber-250' : p.overallStatus === 'Active' ? 'bg-emerald-100 text-emerald-800 border-emerald-250' : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+                                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${p.overallStatus === 'Pending Review' ? 'bg-amber-100 text-amber-800 border-amber-250' : p.overallStatus === 'Active' ? 'bg-emerald-100 text-emerald-800 border-emerald-250' : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                                     {p.overallStatus}
                                   </span>
                                 </td>
@@ -2874,7 +2141,7 @@ const AdminPanelContent: React.FC = () => {
                   <div className="bg-white rounded-3xl border border-slate-200 shadow-soft p-5">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-5 border-b border-slate-100">
                       <div>
-                        <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase">Patient Profile</span>
+                        <span className="text-[11px] font-bold text-slate-400 tracking-widest uppercase">Patient Profile</span>
                         <h2 className="text-2xl font-bold text-slate-800 mt-1">{selectedPatient.name || 'Anonymous'}</h2>
                         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 mt-1">
                           <span><strong>ID:</strong> {selectedPatient._id}</span>
@@ -2890,23 +2157,23 @@ const AdminPanelContent: React.FC = () => {
                     {/* Summary Metric Cards */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
                       <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/50">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Status</span>
+                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Status</span>
                         <p className="text-sm font-bold text-slate-800">
                           {patientTimeline.filter(t => t.type === 'TOBACCO_STAIN' && !t.reviewed).length > 0 ? 'Pending Review' : 'Reviewed / Up to Date'}
                         </p>
                       </div>
                       <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/50">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Total Logs</span>
+                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Total Logs</span>
                         <p className="text-sm font-bold text-slate-800">{patientTimeline.filter(t => t.type !== 'ACCOUNT_CREATED').length} entries</p>
                       </div>
                       <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/50">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Latest Stain Score</span>
+                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Latest Stain Score</span>
                         <p className="text-sm font-bold text-slate-800">
                           {patientTimeline.find(t => t.type === 'TOBACCO_STAIN')?.score || 'N/A'}
                         </p>
                       </div>
                       <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/50">
-                        <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase block mb-1">Recommendations</span>
+                        <span className="text-[11px] font-bold text-slate-400 tracking-wider uppercase block mb-1">Recommendations</span>
                         <p className="text-sm font-bold text-slate-800">
                           {patientTimeline.filter(t => t.type === 'DOCTOR_RECOMMENDATION').length} sent
                         </p>
@@ -2936,7 +2203,7 @@ const AdminPanelContent: React.FC = () => {
 
                             {/* Timeline details */}
                             <div>
-                              <span className="text-[10px] font-bold text-slate-400">
+                              <span className="text-[11px] font-bold text-slate-400">
                                 {new Date(item.date).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                               </span>
                               <h4 className="text-sm font-bold text-slate-800 mt-0.5">{item.title}</h4>
@@ -2973,15 +2240,15 @@ const AdminPanelContent: React.FC = () => {
                                   <div>
                                     <div className="flex items-center gap-2">
                                       <span className="text-[11px] font-bold text-slate-700">Discoloration Level: {item.score}/100</span>
-                                      <span className="text-[9px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">{item.category}</span>
+                                      <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">{item.category}</span>
                                     </div>
-                                    <p className="text-[10px] text-slate-500 mt-1">Click the photo thumbnail to review the full details and submit clinical advice.</p>
+                                    <p className="text-[11px] text-slate-500 mt-1">Click the photo thumbnail to review the full details and submit clinical advice.</p>
                                     <div className="mt-2 flex flex-wrap items-center gap-3">
-                                      <span className="text-[9px] font-bold text-slate-400">Assign Doctor:</span>
+                                      <span className="text-[11px] font-bold text-slate-400">Assign Doctor:</span>
                                       <select
                                         value={item.assignedDoctor?._id || item.assignedDoctor || ''}
                                         onChange={(e) => assignDoctorToReview(item.logId, e.target.value)}
-                                        className="text-[10px] bg-white border border-slate-200 rounded p-0.5 font-semibold text-slate-700 focus:outline-none"
+                                        className="text-[11px] bg-white border border-slate-200 rounded p-0.5 font-semibold text-slate-700 focus:outline-none"
                                       >
                                         <option value="">-- Unassigned --</option>
                                         {activeDoctors.map((doc: any) => (
@@ -2992,7 +2259,7 @@ const AdminPanelContent: React.FC = () => {
                                       </select>
 
                                       {item.reviewed ? (
-                                        <span className="text-[9px] font-extrabold text-emerald-600">✓ Reviewed by Clinician</span>
+                                        <span className="text-[11px] font-extrabold text-emerald-600">✓ Reviewed by Clinician</span>
                                       ) : (
                                         <button
                                           onClick={() => {
@@ -3008,7 +2275,7 @@ const AdminPanelContent: React.FC = () => {
                                               }
                                             });
                                           }}
-                                          className="text-[10px] text-primary font-bold hover:underline"
+                                          className="text-[11px] text-primary font-bold hover:underline"
                                         >
                                           Review & Advise
                                         </button>
@@ -3016,7 +2283,7 @@ const AdminPanelContent: React.FC = () => {
                                     </div>
 
                                     {item.doctorNotes && (
-                                      <div className="mt-2 p-2 bg-emerald-50 border border-emerald-100 rounded-lg text-[10px]">
+                                      <div className="mt-2 p-2 bg-emerald-50 border border-emerald-100 rounded-lg text-[11px]">
                                         <span className="font-extrabold text-emerald-700 block uppercase">Clinician Notes:</span>
                                         <p className="text-slate-700 font-semibold">{item.doctorNotes}</p>
                                       </div>
@@ -3029,7 +2296,7 @@ const AdminPanelContent: React.FC = () => {
                               {item.type === 'LAB_REPORT' && (
                                 <div className="mt-3 p-3 bg-slate-50/50 rounded-xl border border-slate-200/50 space-y-2">
                                   <div className="flex flex-wrap items-center gap-3">
-                                    <span className="text-[9px] font-bold text-slate-400">Assign Onboard Lab:</span>
+                                    <span className="text-[11px] font-bold text-slate-400">Assign Onboard Lab:</span>
                                     <select
                                       value={item.assignedLab?._id || item.assignedLab || ''}
                                       onChange={async (e) => {
@@ -3059,7 +2326,7 @@ const AdminPanelContent: React.FC = () => {
                                           console.error(err);
                                         }
                                       }}
-                                      className="text-[10px] bg-white border border-slate-200 rounded p-0.5 font-semibold text-slate-700 focus:outline-none"
+                                      className="text-[11px] bg-white border border-slate-200 rounded p-0.5 font-semibold text-slate-700 focus:outline-none"
                                     >
                                       <option value="">-- Unassigned --</option>
                                       {labs.map((lab: any) => (
@@ -3071,7 +2338,7 @@ const AdminPanelContent: React.FC = () => {
                                   </div>
 
                                   {item.doctorNotes && (
-                                    <div className="p-2 bg-emerald-50 border border-emerald-100 rounded-lg text-[10px]">
+                                    <div className="p-2 bg-emerald-50 border border-emerald-100 rounded-lg text-[11px]">
                                       <span className="font-extrabold text-emerald-700 block uppercase">Clinician Notes / Remarks:</span>
                                       <p className="text-slate-700 font-semibold">{item.doctorNotes}</p>
                                     </div>
@@ -3088,7 +2355,7 @@ const AdminPanelContent: React.FC = () => {
                                     return (
                                       <span
                                         key={channel}
-                                        className={`text-[9px] font-extrabold px-2 py-0.5 rounded border ${isDelivered ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-rose-50 text-rose-700 border-rose-100'}`}
+                                        className={`text-[11px] font-extrabold px-2 py-0.5 rounded border ${isDelivered ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-rose-50 text-rose-700 border-rose-100'}`}
                                         title={chData?.error || ''}
                                       >
                                         {channel.toUpperCase()}: {isDelivered ? 'Delivered' : `Failed (${chData?.error || 'unconfigured'})`}
@@ -3150,13 +2417,13 @@ const AdminPanelContent: React.FC = () => {
                   <table className="min-w-full divide-y divide-slate-200">
                     <thead className="bg-slate-50">
                       <tr>
-                        <th className="px-6 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Patient</th>
-                        <th className="px-6 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date Submitted</th>
-                        <th className="px-6 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Score</th>
-                        <th className="px-6 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Category</th>
-                        <th className="px-6 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Review Status</th>
-                        <th className="px-6 py-3.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assigned Doctor</th>
-                        <th className="px-6 py-3.5 text-right text-[10px] font-bold text-slate-400 uppercase tracking-wider">Action</th>
+                        <th className="px-6 py-3.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">Patient</th>
+                        <th className="px-6 py-3.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">Date Submitted</th>
+                        <th className="px-6 py-3.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">Score</th>
+                        <th className="px-6 py-3.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">Category</th>
+                        <th className="px-6 py-3.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">Review Status</th>
+                        <th className="px-6 py-3.5 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">Assigned Doctor</th>
+                        <th className="px-6 py-3.5 text-right text-[11px] font-bold text-slate-400 uppercase tracking-wider">Action</th>
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-slate-200">
@@ -3173,19 +2440,19 @@ const AdminPanelContent: React.FC = () => {
                             <tr key={review._id} className="hover:bg-slate-55 hover:bg-slate-50/50 transition-colors">
                               <td className="px-6 py-4 whitespace-nowrap">
                                 <div className="text-sm font-bold text-slate-800">{patientName}</div>
-                                <div className="text-[10px] text-slate-400">{patientEmail}</div>
+                                <div className="text-[11px] text-slate-400">{patientEmail}</div>
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-600">
                                 {new Date(review.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-xs font-bold text-slate-800">{review.value.score} / 100</td>
                               <td className="px-6 py-4 whitespace-nowrap">
-                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${getCategoryStyle(review.value.score)}`}>
+                                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${getCategoryStyle(review.value.score)}`}>
                                   {review.value.category}
                                 </span>
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap">
-                                <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${review.reviewed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200 animate-pulse'}`}>
+                                <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${review.reviewed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200 animate-pulse'}`}>
                                   {review.reviewed ? 'Reviewed' : 'Pending Review'}
                                 </span>
                               </td>
@@ -3240,17 +2507,17 @@ const AdminPanelContent: React.FC = () => {
                   <div className="bg-white rounded-3xl border border-slate-200 shadow-soft p-5">
                     <div className="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
                       <div>
-                        <span className="text-[9px] font-bold text-slate-400 tracking-wider uppercase">Patient Detail</span>
+                        <span className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">Patient Detail</span>
                         <h3 className="text-lg font-bold text-slate-800 mt-0.5">{selectedStainReview.userId?.name || 'Anonymous'}</h3>
                       </div>
                       <div className="text-right">
-                        <span className="text-[9px] font-bold text-slate-400 block">Uploaded On</span>
+                        <span className="text-[11px] font-bold text-slate-400 block">Uploaded On</span>
                         <span className="text-xs font-semibold text-slate-700">{new Date(selectedStainReview.timestamp).toLocaleString()}</span>
                       </div>
                     </div>
 
                     {/* Visual Image Viewer with absolute markers */}
-                    <div className="flex justify-center bg-slate-900 rounded-2xl overflow-hidden relative border border-slate-200">
+                    <div className="bg-white border border-slate-200 flex justify-center rounded-2xl overflow-hidden relative border-slate-200">
                       <div className="relative inline-block max-w-full">
                         <img
                           src={selectedStainReview.value.imageUrl.startsWith('http')
@@ -3262,7 +2529,7 @@ const AdminPanelContent: React.FC = () => {
                         />
                         {selectedStainReview.value.enamelPoint && (
                           <div
-                            className="absolute w-6 h-6 border-2 border-emerald-500 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 bg-emerald-500/30 text-[10px] font-extrabold text-emerald-800 shadow-lg"
+                            className="absolute w-6 h-6 border-2 border-emerald-500 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 bg-emerald-50 text-[11px] font-extrabold text-emerald-800 shadow-lg"
                             style={{
                               left: `${(selectedStainReview.value.enamelPoint.x / (selectedStainReview.value.canvasWidth || 300)) * 100}%`,
                               top: `${(selectedStainReview.value.enamelPoint.y / (selectedStainReview.value.canvasHeight || 300)) * 100}%`
@@ -3273,7 +2540,7 @@ const AdminPanelContent: React.FC = () => {
                         )}
                         {selectedStainReview.value.stainPoint && (
                           <div
-                            className="absolute w-6 h-6 border-2 border-amber-600 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 bg-amber-650/30 bg-amber-600/30 text-[10px] font-extrabold text-amber-800 shadow-lg"
+                            className="absolute w-6 h-6 border-2 border-amber-600 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 bg-amber-650/30 bg-amber-50 text-[11px] font-extrabold text-amber-800 shadow-lg"
                             style={{
                               left: `${(selectedStainReview.value.stainPoint.x / (selectedStainReview.value.canvasWidth || 300)) * 100}%`,
                               top: `${(selectedStainReview.value.stainPoint.y / (selectedStainReview.value.canvasHeight || 300)) * 100}%`
@@ -3288,13 +2555,13 @@ const AdminPanelContent: React.FC = () => {
                     {/* Color details */}
                     <div className="flex gap-4 justify-center mt-4">
                       {selectedStainReview.value.enamelColor && (
-                        <div className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-200 shadow-sm text-[10px] font-bold text-slate-600">
+                        <div className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-200 shadow-sm text-[11px] font-bold text-slate-600">
                           <span className="w-3.5 h-3.5 rounded-full border border-slate-350 shadow-inner" style={{ backgroundColor: `rgb(${selectedStainReview.value.enamelColor.r}, ${selectedStainReview.value.enamelColor.g}, ${selectedStainReview.value.enamelColor.b})` }} />
                           Enamel Color Reference
                         </div>
                       )}
                       {selectedStainReview.value.stainColor && (
-                        <div className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-200 shadow-sm text-[10px] font-bold text-slate-600">
+                        <div className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-200 shadow-sm text-[11px] font-bold text-slate-600">
                           <span className="w-3.5 h-3.5 rounded-full border border-slate-350 shadow-inner" style={{ backgroundColor: `rgb(${selectedStainReview.value.stainColor.r}, ${selectedStainReview.value.stainColor.g}, ${selectedStainReview.value.stainColor.b})` }} />
                           Stained Color Reference
                         </div>
@@ -3306,10 +2573,10 @@ const AdminPanelContent: React.FC = () => {
                 {/* Right Column: Recommendation Form and Trend Analytics */}
                 <div className="lg:col-span-5 space-y-6">
                   <div className="bg-white rounded-3xl border border-slate-200 shadow-soft p-5">
-                    <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">Score Placement</span>
+                    <span className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">Score Placement</span>
                     <div className="flex items-center gap-3 mt-1.5 mb-4">
                       <span className="text-3xl font-bold text-slate-800">{selectedStainReview.value.score} / 100</span>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${getCategoryStyle(selectedStainReview.value.score)}`}>
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${getCategoryStyle(selectedStainReview.value.score)}`}>
                         {selectedStainReview.value.category}
                       </span>
                     </div>
@@ -3346,7 +2613,7 @@ const AdminPanelContent: React.FC = () => {
                     ) : (
                       <div className="space-y-4">
                         <div>
-                          <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Clinical Advice / Notes</label>
+                          <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Clinical Advice / Notes</label>
                           <textarea
                             rows={4}
                             value={recommendationText}
@@ -3358,7 +2625,7 @@ const AdminPanelContent: React.FC = () => {
 
                         {/* Delivery Notification options */}
                         <div>
-                          <label className="text-[10px] font-bold text-slate-400 uppercase block mb-2">Delivery Channels</label>
+                          <label className="text-[11px] font-bold text-slate-400 uppercase block mb-2">Delivery Channels</label>
                           <div className="flex flex-col gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                             <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                               <input
@@ -3417,12 +2684,12 @@ const AdminPanelContent: React.FC = () => {
           {activeView === 'users' && (
             <div className="space-y-4">
               {/* Top Toolbar: Title, Total Badge, Search, Subscription Filter & Page Size */}
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-soft">
+              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                 <div className="flex items-center gap-3 flex-wrap">
-                  <h2 className="text-xl font-bold text-slate-800">Patient Directory</h2>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-2xs">
-                    <Users className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Total: {pagination.total} patients</span>
+                  <h2 className="text-xl font-semibold tracking-tight text-slate-900">Patient directory</h2>
+                  <span className="inline-flex items-center gap-1.5 px-2 h-[22px] rounded-md text-[11.5px] font-medium bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-600/10">
+                    <Users className="w-3.5 h-3.5" />
+                    <span>{pagination.total.toLocaleString('en-IN')} patients</span>
                   </span>
                   {usersLoading && (
                     <span className="inline-flex items-center gap-1 text-xs text-slate-400 font-semibold animate-pulse">
@@ -3434,9 +2701,9 @@ const AdminPanelContent: React.FC = () => {
 
                 <div className="flex flex-wrap items-center gap-2.5">
                   {/* Subscription Status Filter */}
-                  <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                  <div className="flex h-8 items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5">
                     <Filter className="w-3.5 h-3.5 text-slate-400" />
-                    <span className="text-[11px] font-bold text-slate-500 uppercase">Sub:</span>
+                    <span className="text-xs text-slate-500">Plan</span>
                     <select
                       value={userSubFilter}
                       onChange={(e) => {
@@ -3444,7 +2711,7 @@ const AdminPanelContent: React.FC = () => {
                         setUserSubFilter(newFilter);
                         fetchUsers(1, userPageSize, newFilter, searchQuery);
                       }}
-                      className="bg-transparent text-xs font-bold text-slate-700 focus:outline-none cursor-pointer"
+                      className="bg-transparent text-[12.5px] font-medium text-slate-800 focus:outline-none cursor-pointer"
                     >
                       <option value="all">All Subscriptions</option>
                       <option value="active">👑 Active Paid</option>
@@ -3457,8 +2724,8 @@ const AdminPanelContent: React.FC = () => {
                   </div>
 
                   {/* Page Size Selector */}
-                  <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                    <span className="text-[11px] font-bold text-slate-500 uppercase">Rows:</span>
+                  <div className="flex h-8 items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5">
+                    <span className="text-xs text-slate-500">Rows</span>
                     <select
                       value={userPageSize}
                       onChange={(e) => {
@@ -3466,7 +2733,7 @@ const AdminPanelContent: React.FC = () => {
                         setUserPageSize(newSize);
                         fetchUsers(1, newSize, userSubFilter, searchQuery);
                       }}
-                      className="bg-transparent text-xs font-bold text-slate-700 focus:outline-none cursor-pointer"
+                      className="bg-transparent text-[12.5px] font-medium text-slate-800 focus:outline-none cursor-pointer"
                     >
                       <option value={10}>10 / page</option>
                       <option value={25}>25 / page</option>
@@ -3476,9 +2743,9 @@ const AdminPanelContent: React.FC = () => {
                   </div>
 
                   {/* Search Bar */}
-                  <div className="relative w-full sm:w-64 flex items-center">
-                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
-                      <Search className="h-4 w-4" />
+                  <div className="relative w-full sm:w-56 flex items-center">
+                    <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400 pointer-events-none">
+                      <Search className="h-3.5 w-3.5" />
                     </span>
                     <input
                       type="text"
@@ -3486,7 +2753,7 @@ const AdminPanelContent: React.FC = () => {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSearchUsers(searchQuery, userSubFilter, userPageSize)}
                       placeholder="Search by name/email/phone..."
-                      className="w-full pl-9 pr-8 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-xs font-medium bg-slate-50 focus:bg-white transition-all"
+                      className="w-full h-8 pl-8 pr-8 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 text-[13px] bg-white transition"
                     />
                     {searchQuery && (
                       <button
@@ -3511,7 +2778,7 @@ const AdminPanelContent: React.FC = () => {
                       if (userSubFilter && userSubFilter !== 'all') params.set('subStatus', userSubFilter);
                       exportCsvFromServer('patients', `/admin/patients/export.csv?${params.toString()}`, 'patients_directory.csv');
                     }}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0"
+                    className="flex h-8 items-center gap-1.5 px-3 bg-white hover:bg-slate-50 text-slate-700 text-[12.5px] font-medium rounded-lg border border-slate-200 transition cursor-pointer active:scale-95 shrink-0"
                     title="Export all patients matching the current search & filter to CSV"
                   >
                     {csvExporting === 'patients' ? <Loader2 className="w-3.5 h-3.5 text-slate-600 animate-spin" /> : <Download className="w-3.5 h-3.5 text-slate-600" />}
@@ -3520,7 +2787,7 @@ const AdminPanelContent: React.FC = () => {
 
                   <button
                     onClick={() => handleSearchUsers(searchQuery, userSubFilter, userPageSize)}
-                    className="px-3.5 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-bold transition-all shadow-xs"
+                    className="h-8 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[12.5px] font-medium transition"
                   >
                     Search
                   </button>
@@ -3528,18 +2795,18 @@ const AdminPanelContent: React.FC = () => {
               </div>
 
               {/* Modernized Patient Directory Table */}
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-x-auto">
+              <div className="admin-scroll bg-white rounded-xl border border-slate-200 overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200">
-                  <thead className="bg-slate-50 text-slate-400 text-xs font-bold uppercase tracking-wider text-left">
+                  <thead className="bg-slate-50 text-left">
                     <tr>
-                      <th className="px-5 py-3.5">Patient &amp; Device</th>
-                      <th className="px-5 py-3.5">Status &amp; Subscription</th>
-                      <th className="px-5 py-3.5">Live Activity &amp; Telemetry</th>
-                      <th className="px-5 py-3.5">Health Target</th>
-                      <th className="px-5 py-3.5 text-center">Actions</th>
+                      <th className="px-4 py-2.5">Patient</th>
+                      <th className="px-4 py-2.5">Account &amp; plan</th>
+                      <th className="px-4 py-2.5">Activity</th>
+                      <th className="px-4 py-2.5">Health target</th>
+                      <th className="px-4 py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs font-semibold text-slate-700">
+                  <tbody className="divide-y divide-slate-100 text-[13px] text-slate-700">
                     {users.length === 0 ? (
                       <tr>
                         <td colSpan={5} className="text-center py-12 text-slate-400">
@@ -3554,25 +2821,25 @@ const AdminPanelContent: React.FC = () => {
                         const act = u.activitySummary || { mealsCount: 0, habitsCount: 0, appointmentsCount: 0, ordersCount: 0, totalLogsCount: 0 };
                         return (
                           <tr key={u._id} className="hover:bg-slate-50/70 transition-colors">
-                            <td className="px-5 py-3.5">
+                            <td className="px-4 py-3 align-top">
                               <div className="flex items-center gap-3">
-                                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-primary/10 border border-indigo-200/50 text-indigo-700 font-black text-sm flex items-center justify-center shrink-0 shadow-2xs">
+                                <div className="h-8 w-8 rounded-full bg-blue-50 text-blue-700 font-semibold text-xs flex items-center justify-center shrink-0">
                                   {(u.name || 'U').charAt(0).toUpperCase()}
                                 </div>
                                 <div>
                                   <button
                                     onClick={() => fetchUserActivity(u._id, 'feed')}
-                                    className="hover:underline hover:text-primary text-left font-bold text-slate-900 block"
+                                    className="hover:underline hover:text-blue-700 text-left font-semibold text-slate-900 block"
                                   >
                                     {u.name || 'Unnamed Patient'}
                                   </button>
-                                  <span className="text-[11px] text-slate-400 block font-normal">{u.email}</span>
+                                  <span className="text-xs text-slate-500 block">{u.email}</span>
                                   <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                                     {(u.mobileNumber || u.phoneNumber) && (
-                                      <span className="text-[10px] text-slate-400 font-mono">{u.mobileNumber || u.phoneNumber}</span>
+                                      <span className="text-[11px] text-slate-400 font-mono">{u.mobileNumber || u.phoneNumber}</span>
                                     )}
                                     {act.platform && (
-                                      <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-600 border border-slate-200/80">
+                                      <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200/80">
                                         <Smartphone className="w-2.5 h-2.5 text-slate-500" />
                                         <span>{act.platform === 'android' ? 'Android' : act.platform === 'ios' ? 'iOS' : 'Web'}{act.appVersion ? ` v${act.appVersion}` : ''}</span>
                                       </span>
@@ -3581,90 +2848,90 @@ const AdminPanelContent: React.FC = () => {
                                 </div>
                               </div>
                             </td>
-                            <td className="px-5 py-3.5">
+                            <td className="px-4 py-3 align-top">
                               <div className="flex flex-col items-start gap-1">
                                 {u.isDeleted ? (
-                                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200">
+                                  <span className="px-2 h-[22px] inline-flex items-center whitespace-nowrap rounded-md text-[11.5px] font-medium bg-rose-50 text-rose-700 border border-rose-200">
                                     Deleted ({Math.max(0, Math.ceil((new Date(u.deletionScheduledFor || Date.now()).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))}d grace)
                                   </span>
                                 ) : u.isBlocked ? (
-                                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-50 text-danger border border-rose-100">
+                                  <span className="px-2 h-[22px] inline-flex items-center whitespace-nowrap rounded-md text-[11.5px] font-medium bg-rose-50 text-danger border border-rose-100">
                                     Blocked
                                   </span>
                                 ) : (
-                                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-success border border-emerald-100">
+                                  <span className="px-2 h-[22px] inline-flex items-center whitespace-nowrap rounded-md text-[11.5px] font-medium bg-emerald-50 text-success border border-emerald-100">
                                     Active Account
                                   </span>
                                 )}
 
                                 {subSummary.status === 'active' ? (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <span className="inline-flex items-center gap-1 px-2 h-[22px] whitespace-nowrap rounded-md text-[11.5px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     <Crown className="w-3 h-3 text-amber-500 fill-amber-400" />
                                     <span>Active Paid ({subSummary.remainingText || 'Annual'})</span>
                                   </span>
                                 ) : subSummary.status === 'trialing' ? (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-800 border border-amber-200">
+                                  <span className="inline-flex items-center gap-1 px-2 h-[22px] whitespace-nowrap rounded-md text-[11.5px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
                                     <Sparkles className="w-3 h-3 text-amber-500" />
                                     <span>Free Trial ({subSummary.remainingText || '48h'})</span>
                                   </span>
                                 ) : subSummary.status === 'trial_expired' ? (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200">
+                                  <span className="inline-flex items-center gap-1 px-2 h-[22px] whitespace-nowrap rounded-md text-[11.5px] font-medium bg-orange-50 text-orange-700 border border-orange-200">
                                     <Clock className="w-3 h-3 text-orange-500" />
                                     <span>Trial Expired</span>
                                   </span>
                                 ) : subSummary.status === 'cancelled_active' || subSummary.status === 'cancelled' ? (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200">
+                                  <span className="inline-flex items-center gap-1 px-2 h-[22px] whitespace-nowrap rounded-md text-[11.5px] font-medium bg-rose-50 text-rose-700 border border-rose-200">
                                     <AlertTriangle className="w-3 h-3 text-rose-500" />
                                     <span>Cancelled</span>
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                                  <span className="inline-flex items-center gap-1 px-2 h-[22px] whitespace-nowrap rounded-md text-[11.5px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
                                     Free User
                                   </span>
                                 )}
                               </div>
                             </td>
-                            <td className="px-5 py-3.5">
+                            <td className="px-4 py-3 align-top">
                               <div className="space-y-1.5">
-                                <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-                                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                                  <span className={`h-1.5 w-1.5 rounded-full ${act.lastActiveAt && Date.now() - new Date(act.lastActiveAt).getTime() < 86400000 ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>
                                   <span>Last Active: {act.lastActiveAt ? new Date(act.lastActiveAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never'}</span>
                                 </div>
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200/80" title="Meals Logged">
-                                    <Utensils className="w-2.5 h-2.5 text-orange-600" />
+                                <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-xs text-slate-600">
+                                  <span className="inline-flex items-center gap-1" title="Meals Logged">
+                                    <Utensils className="w-3 h-3 text-slate-400" />
                                     <span>{act.mealsCount || 0} meals</span>
                                   </span>
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80" title="Habits Logged">
-                                    <Activity className="w-2.5 h-2.5 text-emerald-600" />
+                                  <span className="inline-flex items-center gap-1" title="Habits Logged">
+                                    <Activity className="w-3 h-3 text-slate-400" />
                                     <span>{act.habitsCount || 0} habits</span>
                                   </span>
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200/80" title="Doctor Appointments">
-                                    <Stethoscope className="w-2.5 h-2.5 text-blue-600" />
+                                  <span className="inline-flex items-center gap-1" title="Doctor Appointments">
+                                    <Stethoscope className="w-3 h-3 text-slate-400" />
                                     <span>{act.appointmentsCount || 0} doctor</span>
                                   </span>
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200/80" title="Shop Orders">
-                                    <ShoppingCart className="w-2.5 h-2.5 text-purple-600" />
+                                  <span className="inline-flex items-center gap-1" title="Shop Orders">
+                                    <ShoppingCart className="w-3 h-3 text-slate-400" />
                                     <span>{act.ordersCount || 0} orders</span>
                                   </span>
                                 </div>
                               </div>
                             </td>
-                            <td className="px-5 py-3.5">
+                            <td className="px-4 py-3 align-top">
                               <div className="space-y-0.5 text-xs text-slate-600">
-                                <div><span className="text-[10px] uppercase font-bold text-slate-400">Target:</span> {u.dailyCalorieTarget ? `${u.dailyCalorieTarget} kcal` : '--'}</div>
-                                <div className="text-[11px] font-semibold text-slate-500 capitalize">{u.goal ? u.goal.replace('-', ' ') : 'General Health'}</div>
+                                <div className="text-slate-800">{u.dailyCalorieTarget ? `${Number(u.dailyCalorieTarget).toLocaleString('en-IN')} kcal / day` : '—'}</div>
+                                <div className="text-xs text-slate-500 capitalize">{u.goal ? u.goal.replace('-', ' ') : 'General Health'}</div>
                               </div>
                             </td>
-                            <td className="px-5 py-3.5 text-center">
-                              <div className="flex justify-center items-center gap-1.5 flex-wrap">
+                            <td className="px-4 py-3 align-top text-right">
+                              <div className="flex justify-end items-center gap-1.5">
                                 <button
                                   onClick={() => fetchUserActivity(u._id, 'feed')}
-                                  className="px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-primary to-indigo-600 hover:from-primary-dark hover:to-indigo-700 text-white shadow-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                                  className="h-7 px-2.5 rounded-lg text-xs font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                                   title="View Live User Activity Timeline & Logs"
                                 >
                                   <Activity className="h-3.5 w-3.5" />
-                                  <span>Activity Logs</span>
+                                  <span>Activity</span>
                                 </button>
                                 {canManageSensitive && (
                                 <button
@@ -3678,18 +2945,18 @@ const AdminPanelContent: React.FC = () => {
                                     setSubCancelReason('');
                                     if (plans.length === 0) fetchPlans();
                                   }}
-                                  className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 transition-all flex items-center space-x-1"
+                                  className="h-7 px-2.5 rounded-lg text-xs font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition flex items-center gap-1.5 whitespace-nowrap"
                                   title="Manage or Grant Subscription"
                                 >
-                                  <CreditCard className="h-3.5 w-3.5 text-indigo-600" />
-                                  <span>Sub</span>
+                                  <CreditCard className="h-3.5 w-3.5 text-slate-400" />
+                                  <span>Plan</span>
                                 </button>
                                 )}
                                 <button
                                   onClick={() => handleToggleUserBlock(u._id, u.isBlocked)}
-                                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1 ${u.isBlocked
-                                    ? 'bg-green-50 hover:bg-green-100 text-success border border-green-200'
-                                    : 'bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200'
+                                  className={`h-7 px-2.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 whitespace-nowrap border ${u.isBlocked
+                                    ? 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : 'bg-white hover:bg-amber-50 text-amber-700 border-slate-200'
                                     }`}
                                 >
                                   {u.isBlocked ? (
@@ -3707,7 +2974,7 @@ const AdminPanelContent: React.FC = () => {
                                 {u.isDeleted && canManageSensitive && (
                                   <button
                                     onClick={() => handleRestoreUser(u._id, u.name || u.email)}
-                                    className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all flex items-center space-x-1"
+                                    className="h-7 px-2.5 rounded-lg text-xs font-medium bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 transition flex items-center gap-1.5 whitespace-nowrap"
                                     title="Revoke Deletion & Restore Patient Account"
                                   >
                                     <RotateCcw className="h-3.5 w-3.5" />
@@ -3717,7 +2984,7 @@ const AdminPanelContent: React.FC = () => {
                                 {canManageSensitive && (
                                   <button
                                     onClick={() => handleDeleteUser(u._id)}
-                                    className="p-1.5 rounded-xl text-xs font-bold transition-all text-red-600 hover:bg-red-50"
+                                    className="h-7 w-7 flex items-center justify-center rounded-lg transition text-slate-400 hover:text-rose-600 hover:bg-rose-50"
                                     title="Delete User"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
@@ -3734,13 +3001,13 @@ const AdminPanelContent: React.FC = () => {
               </div>
 
               {/* Comprehensive Pagination Controls */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-soft flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div className="text-xs font-bold text-slate-500">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-1">
+                <div className="text-xs text-slate-500">
                   {pagination.total > 0 ? (
                     <span>
                       Showing <span className="text-slate-800">{(pagination.page - 1) * pagination.limit + 1}</span> to{' '}
                       <span className="text-slate-800">{Math.min(pagination.page * pagination.limit, pagination.total)}</span> of{' '}
-                      <span className="text-primary font-black">{pagination.total}</span> patients
+                      <span className="text-slate-800 font-medium">{pagination.total.toLocaleString('en-IN')}</span> patients
                     </span>
                   ) : (
                     <span>Total: 0 patients</span>
@@ -3791,50 +3058,6 @@ const AdminPanelContent: React.FC = () => {
           )}
 
           {/* PENDING EDITS VIEW */}
-          {activeView === 'pendingEdits' && (
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-800">Pending Profile Edits</h2>
-              {pendingEdits.length === 0 ? (
-                <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500 font-semibold shadow-soft">
-                  No pending profile edits to review.
-                </div>
-              ) : (
-                <div className="grid gap-4">
-                  {pendingEdits.map((u) => (
-                    <div key={u._id} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-soft">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <h3 className="font-bold text-lg text-slate-800">{u.name}</h3>
-                          <p className="text-sm text-slate-500 mb-4">{u.email}</p>
-
-                          <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
-                            <h4 className="text-xs font-bold uppercase text-slate-400 mb-2">Requested Changes:</h4>
-                            <pre className="text-xs text-slate-700 whitespace-pre-wrap font-mono">
-                              {JSON.stringify(u.pendingProfileEdits, null, 2)}
-                            </pre>
-                          </div>
-                        </div>
-                        <div className="flex space-x-2">
-                          <button
-                            onClick={() => handleApproveEdit(u._id)}
-                            className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-bold rounded-lg text-sm transition-colors"
-                          >
-                            Approve
-                          </button>
-                          <button
-                            onClick={() => handleRejectEdit(u._id)}
-                            className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-bold rounded-lg text-sm transition-colors"
-                          >
-                            Reject
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
 
           {/* DOCTORS MANAGEMENT VIEW */}
           {activeView === 'doctors-management' && (
@@ -3895,7 +3118,7 @@ const AdminPanelContent: React.FC = () => {
 
                   {/* Warehouse Origin Location Settings */}
                   <div className="border-t border-slate-100 pt-4 space-y-3">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600">Store / Warehouse Origin Location (For Distance Calculations)</span>
+                    <span className="text-[11px] font-black uppercase tracking-wider text-indigo-600">Store / Warehouse Origin Location (For Distance Calculations)</span>
                     <div className="grid grid-cols-4 gap-4">
                       <div className="col-span-2">
                         <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Warehouse Address</label>
@@ -3956,7 +3179,7 @@ const AdminPanelContent: React.FC = () => {
                     {/* Global Distance Tier Configuration */}
                     <div className="border-t border-slate-100 pt-3 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600">Global Default Distance Tiers (Inherited by all pincodes without custom tiers)</span>
+                        <span className="text-[11px] font-black uppercase tracking-wider text-indigo-600">Global Default Distance Tiers (Inherited by all pincodes without custom tiers)</span>
                         <button
                           type="button"
                           onClick={() => {
@@ -3973,7 +3196,7 @@ const AdminPanelContent: React.FC = () => {
                               globalDistanceRanges: [...current, { minDistanceKm: newMin, maxDistanceKm: newMax, shippingCharge: newFee, estimatedDeliveryTime: '2-4 Days' }]
                             });
                           }}
-                          className="text-[10px] font-bold text-indigo-600 hover:underline cursor-pointer"
+                          className="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer"
                         >
                           + Add Global Tier
                         </button>
@@ -4006,7 +3229,7 @@ const AdminPanelContent: React.FC = () => {
                                 }}
                                 className="w-full px-2 py-1 border border-slate-200 rounded-lg text-xs bg-white"
                               />
-                              <span className="text-[10px] text-slate-400">km</span>
+                              <span className="text-[11px] text-slate-400">km</span>
                             </div>
 
                             <div className="col-span-3">
@@ -4132,6 +3355,7 @@ const AdminPanelContent: React.FC = () => {
               initialSubmenu={
                 activeView === 'revenue-overview' ? 'overview' :
                   activeView === 'revenue-transactions' ? 'transactions' :
+                  activeView === 'revenue-invoices' ? 'invoices' :
                     activeView === 'revenue-subscriptions' ? 'subscriptions' :
                       activeView === 'revenue-user-payments' ? 'user-payments' :
                         activeView === 'revenue-ask-mito' ? 'ask-mito' :
@@ -4220,7 +3444,7 @@ const AdminPanelContent: React.FC = () => {
                   <button
                     disabled={csvExporting === 'appointments'}
                     onClick={() => exportCsvFromServer('appointments', '/admin/appointments/export.csv', 'appointments_calendar.csv')}
-                    className="px-3 py-1.5 bg-slate-900 text-white rounded-xl text-xs font-bold transition-all shadow-sm hover:bg-slate-800"
+                    className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium transition hover:bg-blue-700"
                   >
                     {csvExporting === 'appointments' ? 'Exporting...' : 'Export CSV'}
                   </button>
@@ -4251,7 +3475,7 @@ const AdminPanelContent: React.FC = () => {
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span className={`text-[10px] font-black ${isToday ? 'text-primary' : 'text-slate-400'}`}>
+                            <span className={`text-[11px] font-black ${isToday ? 'text-primary' : 'text-slate-400'}`}>
                               {cell.dayNum}
                             </span>
                             {isToday && (
@@ -4264,7 +3488,7 @@ const AdminPanelContent: React.FC = () => {
                             {dayAppts.map(appt => (
                               <div
                                 key={appt._id}
-                                className={`p-1 rounded text-[9px] font-bold text-left truncate leading-tight ${appt.status === 'confirmed' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
+                                className={`p-1 rounded text-[11px] font-bold text-left truncate leading-tight ${appt.status === 'confirmed' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
                                   appt.status === 'completed' ? 'bg-blue-50 text-blue-600 border border-blue-100' :
                                     appt.status === 'cancelled' ? 'bg-rose-50 text-rose-600 border-rose-100' :
                                       'bg-amber-50 text-amber-600 border border-amber-100'
@@ -4295,13 +3519,13 @@ const AdminPanelContent: React.FC = () => {
                       >
                         <div className="flex flex-col items-center pb-2 border-b border-slate-100">
                           <span className={`text-xs font-bold ${col.isToday ? 'text-primary' : 'text-slate-800'}`}>{col.label}</span>
-                          {col.isToday && <span className="text-[9px] text-primary font-bold">Today</span>}
+                          {col.isToday && <span className="text-[11px] text-primary font-bold">Today</span>}
                         </div>
                         <div className="flex-1 space-y-2 overflow-y-auto max-h-[250px] scrollbar-none">
                           {dayAppts.map(appt => (
                             <div
                               key={appt._id}
-                              className={`p-2 rounded-xl text-[10px] font-bold border flex flex-col gap-1 ${appt.status === 'confirmed' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
+                              className={`p-2 rounded-xl text-[11px] font-bold border flex flex-col gap-1 ${appt.status === 'confirmed' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
                                 appt.status === 'completed' ? 'bg-blue-50 text-blue-600 border border-blue-100' :
                                   appt.status === 'cancelled' ? 'bg-rose-50 text-rose-600 border-rose-100' :
                                     'bg-amber-50 text-amber-600 border border-amber-100'
@@ -4311,7 +3535,7 @@ const AdminPanelContent: React.FC = () => {
                               <span className="truncate">{appt.userId?.name}</span>
                             </div>
                           ))}
-                          {dayAppts.length === 0 && <span className="text-[10px] text-slate-400 italic block text-center mt-10">No visits</span>}
+                          {dayAppts.length === 0 && <span className="text-[11px] text-slate-400 italic block text-center mt-10">No visits</span>}
                         </div>
                       </div>
                     );
@@ -4339,7 +3563,7 @@ const AdminPanelContent: React.FC = () => {
                                 }`}
                             >
                               <span>{appt.userId?.name} (Dr. {appt.doctorId?.name})</span>
-                              <span className="text-[10px] text-slate-400">Reason: {appt.reason}</span>
+                              <span className="text-[11px] text-slate-400">Reason: {appt.reason}</span>
                             </div>
                           ))}
                           {hourAppts.length === 0 && <span className="text-xs text-slate-400 italic">No bookings scheduled for this hour</span>}
@@ -4400,7 +3624,7 @@ const AdminPanelContent: React.FC = () => {
                               {appt.date} at {appt.time}
                             </td>
                             <td className="px-6 py-4">
-                              <span className={`text-[9px] font-bold px-2 py-0.5 rounded border uppercase ${appt.status === 'confirmed' ? 'bg-emerald-555/10 text-emerald-600 border-emerald-100' :
+                              <span className={`text-[11px] font-bold px-2 py-0.5 rounded border uppercase ${appt.status === 'confirmed' ? 'bg-emerald-555/10 text-emerald-600 border-emerald-100' :
                                 appt.status === 'completed' ? 'bg-blue-50 text-blue-600 border-blue-100' :
                                   appt.status === 'cancelled' ? 'bg-rose-50 text-rose-600 border-rose-100' :
                                     'bg-amber-50 text-amber-600 border-amber-100'
@@ -4498,7 +3722,7 @@ const AdminPanelContent: React.FC = () => {
                         <h4 className="text-sm font-bold text-slate-800">{t.name} <span className="text-slate-400 font-medium text-xs">({t.email})</span></h4>
                         <p className="text-xs text-slate-500 mt-1">{new Date(t.createdAt).toLocaleString()}</p>
                       </div>
-                      <span className={`px-2 py-1 rounded text-[10px] font-bold ${t.status === 'Open' ? 'bg-orange-50 text-orange-600' : 'bg-green-50 text-success'}`}>{t.status}</span>
+                      <span className={`px-2 py-1 rounded text-[11px] font-bold ${t.status === 'Open' ? 'bg-orange-50 text-orange-600' : 'bg-green-50 text-success'}`}>{t.status}</span>
                     </div>
                     <div className="bg-slate-50 p-3 rounded-xl mt-2">
                       <p className="text-sm font-semibold text-slate-700">Q: {t.question}</p>
@@ -4618,7 +3842,7 @@ const AdminPanelContent: React.FC = () => {
                               />
                               <span>Enforce Subscription Wall globally</span>
                             </label>
-                            <p className="text-[10px] text-slate-400 font-semibold mt-1">If unchecked, all app premium sections are available freely.</p>
+                            <p className="text-[11px] text-slate-400 font-semibold mt-1">If unchecked, all app premium sections are available freely.</p>
                           </div>
 
                           <div>
@@ -4631,7 +3855,7 @@ const AdminPanelContent: React.FC = () => {
                               />
                               <span>Enable Twilio SMS OTP</span>
                             </label>
-                            <p className="text-[10px] text-slate-400 font-semibold mt-1">If unchecked, OTPs will be sent via Email instead of SMS.</p>
+                            <p className="text-[11px] text-slate-400 font-semibold mt-1">If unchecked, OTPs will be sent via Email instead of SMS.</p>
                           </div>
 
                           <div>
@@ -4646,7 +3870,7 @@ const AdminPanelContent: React.FC = () => {
                               />
                               <span>Enable Live Razorpay checkout</span>
                             </label>
-                            <p className="text-[10px] text-slate-400 font-semibold mt-1">If unchecked, checkout runs mock success modes.</p>
+                            <p className="text-[11px] text-slate-400 font-semibold mt-1">If unchecked, checkout runs mock success modes.</p>
                           </div>
 
                           <div>
@@ -4661,7 +3885,7 @@ const AdminPanelContent: React.FC = () => {
                               />
                               <span>Production Live Gateway Mode</span>
                             </label>
-                            <p className="text-[10px] text-slate-400 font-semibold mt-1">Sandbox toggle for API client runs.</p>
+                            <p className="text-[11px] text-slate-400 font-semibold mt-1">Sandbox toggle for API client runs.</p>
                           </div>
 
                           <div>
@@ -4674,7 +3898,7 @@ const AdminPanelContent: React.FC = () => {
                               />
                               <span>Enable External Payments (Shop)</span>
                             </label>
-                            <p className="text-[10px] text-slate-400 font-semibold mt-1">Enable external payments and checkout flow.</p>
+                            <p className="text-[11px] text-slate-400 font-semibold mt-1">Enable external payments and checkout flow.</p>
                           </div>
 
                           <div>
@@ -4687,7 +3911,7 @@ const AdminPanelContent: React.FC = () => {
                               />
                               <span>Enable iOS External Payments (Razorpay/Promo)</span>
                             </label>
-                            <p className="text-[10px] text-slate-400 font-semibold mt-1">If unchecked, iOS App hides Razorpay and Promo Code to comply with Apple Guideline 3.1.1.</p>
+                            <p className="text-[11px] text-slate-400 font-semibold mt-1">If unchecked, iOS App hides Razorpay and Promo Code to comply with Apple Guideline 3.1.1.</p>
                           </div>
                         </div>
 
@@ -4702,7 +3926,7 @@ const AdminPanelContent: React.FC = () => {
                               />
                               <span>Enable Subscription Coupon Code Section</span>
                             </label>
-                            <p className="text-[10px] text-slate-400 font-semibold mt-1">If unchecked, the promo code section in subscriptions is hidden.</p>
+                            <p className="text-[11px] text-slate-400 font-semibold mt-1">If unchecked, the promo code section in subscriptions is hidden.</p>
                           </div>
 
                           <div>
@@ -4715,7 +3939,7 @@ const AdminPanelContent: React.FC = () => {
                               />
                               <span>Enable Safer Food (Non-Cancer) Coupon Section</span>
                             </label>
-                            <p className="text-[10px] text-slate-400 font-semibold mt-1">If unchecked, the promo code section in shop basket is hidden.</p>
+                            <p className="text-[11px] text-slate-400 font-semibold mt-1">If unchecked, the promo code section in shop basket is hidden.</p>
                           </div>
                         </div>
 
@@ -4734,7 +3958,7 @@ const AdminPanelContent: React.FC = () => {
                               placeholder="18"
                               className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-white"
                             />
-                            <p className="text-[10px] text-slate-400 font-semibold mt-1">GST percentage rate applied to subscriptions (e.g., 0, 5, 12, 18).</p>
+                            <p className="text-[11px] text-slate-400 font-semibold mt-1">GST percentage rate applied to subscriptions (e.g., 0, 5, 12, 18).</p>
                           </div>
 
                           <div>
@@ -4750,7 +3974,7 @@ const AdminPanelContent: React.FC = () => {
                                 <span className="text-xs font-bold text-slate-800">GST Included in Plan Price</span>
                               </label>
                             </div>
-                            <p className="text-[10px] text-slate-500 font-semibold mt-1">
+                            <p className="text-[11px] text-slate-500 font-semibold mt-1">
                               {(paymentConfig.subscriptionGstInclusive ?? true)
                                 ? 'Inclusive: Customer pays exactly ₹1000 (tax is factored inside).'
                                 : 'Exclusive: Tax is added on top of ₹1000 at checkout.'}
@@ -4770,7 +3994,7 @@ const AdminPanelContent: React.FC = () => {
                               title={!canManageSensitive ? 'Only Admins can change the Ask Mito fee' : undefined}
                               className={`w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold ${!canManageSensitive ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : 'bg-white'}`}
                             />
-                            <p className="text-[10px] text-slate-400 font-semibold mt-1">Fee per question (Default ₹100).</p>
+                            <p className="text-[11px] text-slate-400 font-semibold mt-1">Fee per question (Default ₹100).</p>
                           </div>
                         </div>
 
@@ -4938,7 +4162,7 @@ const AdminPanelContent: React.FC = () => {
                             placeholder="90"
                             className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-white"
                           />
-                          <p className="text-[10px] text-slate-400 font-semibold mt-1">Blood sugar levels at or below this are marked as Safe.</p>
+                          <p className="text-[11px] text-slate-400 font-semibold mt-1">Blood sugar levels at or below this are marked as Safe.</p>
                         </div>
                         <div>
                           <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Moderate Glucose Limit (mg/dL)</label>
@@ -4952,7 +4176,7 @@ const AdminPanelContent: React.FC = () => {
                             placeholder="110"
                             className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-white"
                           />
-                          <p className="text-[10px] text-slate-400 font-semibold mt-1">Levels above this are Avoid; levels in between are Moderate.</p>
+                          <p className="text-[11px] text-slate-400 font-semibold mt-1">Levels above this are Avoid; levels in between are Moderate.</p>
                         </div>
                         <div>
                           <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Alert Min Interval (hours)</label>
@@ -4966,7 +4190,7 @@ const AdminPanelContent: React.FC = () => {
                             placeholder="2"
                             className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-white"
                           />
-                          <p className="text-[10px] text-slate-400 font-semibold mt-1">Prevents alert emails from spamming; consecutive alerts wait at least this long.</p>
+                          <p className="text-[11px] text-slate-400 font-semibold mt-1">Prevents alert emails from spamming; consecutive alerts wait at least this long.</p>
                         </div>
                       </div>
 
@@ -5006,7 +4230,7 @@ const AdminPanelContent: React.FC = () => {
                             placeholder="Mito_Reboot"
                             className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-white"
                           />
-                          <p className="text-[10px] text-slate-400 font-semibold mt-1">Displayed in headers, sidebars, emails, and notifications. Fallback is Mito_Reboot.</p>
+                          <p className="text-[11px] text-slate-400 font-semibold mt-1">Displayed in headers, sidebars, emails, and notifications. Fallback is Mito_Reboot.</p>
                         </div>
                         <div>
                           <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Application Tagline</label>
@@ -5018,7 +4242,7 @@ const AdminPanelContent: React.FC = () => {
                             placeholder="Preventive Lifestyle App"
                             className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-white"
                           />
-                          <p className="text-[10px] text-slate-400 font-semibold mt-1">Displayed in user app, website pages, and footer areas.</p>
+                          <p className="text-[11px] text-slate-400 font-semibold mt-1">Displayed in user app, website pages, and footer areas.</p>
                         </div>
                       </div>
 
@@ -5049,7 +4273,7 @@ const AdminPanelContent: React.FC = () => {
                               </label>
                             </div>
                           </div>
-                          <p className="text-[10px] text-slate-400 font-semibold mt-1">Enter a direct image link or upload a logo file. Leave blank to default to the red heart icon.</p>
+                          <p className="text-[11px] text-slate-400 font-semibold mt-1">Enter a direct image link or upload a logo file. Leave blank to default to the red heart icon.</p>
                         </div>
                       </div>
 
@@ -5073,7 +4297,7 @@ const AdminPanelContent: React.FC = () => {
                               placeholder="Enter Cancer Treatment Disclaimer..."
                             />
                           </div>
-                          <p className="text-[10px] text-slate-400 font-semibold mt-1.5">This disclaimer popup is shown to users during registration if they select "CANCER TREATMENT".</p>
+                          <p className="text-[11px] text-slate-400 font-semibold mt-1.5">This disclaimer popup is shown to users during registration if they select "CANCER TREATMENT".</p>
                         </div>
 
                         <div className="pt-4 border-t border-slate-100/50">
@@ -5086,7 +4310,7 @@ const AdminPanelContent: React.FC = () => {
                               placeholder="Enter Cancer Secondary Prevention Disclaimer..."
                             />
                           </div>
-                          <p className="text-[10px] text-slate-400 font-semibold mt-1.5">This disclaimer popup is shown to users during registration if they select "CANCER SECONDARY PREVENTION".</p>
+                          <p className="text-[11px] text-slate-400 font-semibold mt-1.5">This disclaimer popup is shown to users during registration if they select "CANCER SECONDARY PREVENTION".</p>
                         </div>
 
                         <div className="pt-4 border-t border-slate-100/50">
@@ -5099,13 +4323,13 @@ const AdminPanelContent: React.FC = () => {
                               placeholder="Enter General Public Disclaimer..."
                             />
                           </div>
-                          <p className="text-[10px] text-slate-400 font-semibold mt-1.5">This disclaimer popup is shown to users during registration if they select "CANCER PREVENTION [NO HISTORY OF CANCER]".</p>
+                          <p className="text-[11px] text-slate-400 font-semibold mt-1.5">This disclaimer popup is shown to users during registration if they select "CANCER PREVENTION [NO HISTORY OF CANCER]".</p>
                         </div>
 
                         <div className="pt-4 border-t border-slate-100/50">
                           <div className="flex items-center justify-between mb-2">
                             <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider">A Note from the Founder (Founder's Vision)</label>
-                            <span className="text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200/60 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                            <span className="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200/60 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                               <span>👑 App & Web Founder Note</span>
                             </span>
                           </div>
@@ -5117,7 +4341,7 @@ const AdminPanelContent: React.FC = () => {
                               placeholder="Enter Note from the Founder..."
                             />
                           </div>
-                          <p className="text-[10px] text-slate-400 font-semibold mt-1.5">
+                          <p className="text-[11px] text-slate-400 font-semibold mt-1.5">
                             Displayed under Help & Support → Founder Note and Profile in the mobile app, and on the public website.
                           </p>
                         </div>
@@ -5181,11 +4405,11 @@ const AdminPanelContent: React.FC = () => {
                             <tr key={tx._id} className="hover:bg-slate-50/50">
                               <td className="px-6 py-4">
                                 <span className="text-slate-800 font-bold block">{tx.userId?.name || 'Mito_Reboot Patient'}</span>
-                                <span className="text-[10px] text-slate-400 block">{tx.userId?.email || '--'}</span>
+                                <span className="text-[11px] text-slate-400 block">{tx.userId?.email || '--'}</span>
                               </td>
                               <td className="px-6 py-4">
                                 <span className="text-slate-800 uppercase font-bold block">{tx.planId?.name || '--'}</span>
-                                <span className="text-[10px] text-slate-400 capitalize block">{tx.billingCycle || 'monthly'}</span>
+                                <span className="text-[11px] text-slate-400 capitalize block">{tx.billingCycle || 'monthly'}</span>
                               </td>
                               <td className="px-6 py-4 text-slate-800 font-extrabold">₹{tx.amount}</td>
                               <td className="px-6 py-4 text-xs font-medium text-slate-400">
@@ -5193,7 +4417,7 @@ const AdminPanelContent: React.FC = () => {
                               </td>
                               <td className="px-6 py-4">
                                 <span className="text-xs text-slate-500 font-semibold block">Order: {tx.gatewayOrderId || '--'}</span>
-                                <span className="text-[9px] text-slate-400 font-semibold block">Pay ID: {tx.gatewayPaymentId || '--'}</span>
+                                <span className="text-[11px] text-slate-400 font-semibold block">Pay ID: {tx.gatewayPaymentId || '--'}</span>
                               </td>
                               <td className="px-6 py-4">
                                 <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${tx.status === 'success' ? 'bg-green-50 text-success border-green-100' :
@@ -5348,7 +4572,7 @@ const AdminPanelContent: React.FC = () => {
                       onChange={(e) => setRefundAmount(e.target.value)}
                       className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none"
                     />
-                    <p className="text-[10px] text-slate-400 font-semibold mt-1">
+                    <p className="text-[11px] text-slate-400 font-semibold mt-1">
                       Defaults to maximum amount: ₹{selectedTx.amount}. Will trigger automatic API SDK refunds if active.
                     </p>
                   </div>
@@ -5438,7 +4662,7 @@ const AdminPanelContent: React.FC = () => {
                   )}
 
                   {overrideForm.action === 'cancel' && (
-                    <div className="p-3 bg-red-50 border border-red-100 rounded-2xl flex items-start space-x-2 text-[10px] font-bold text-danger">
+                    <div className="p-3 bg-red-50 border border-red-100 rounded-2xl flex items-start space-x-2 text-[11px] font-bold text-danger">
                       <ShieldAlert className="h-4 w-4 shrink-0 text-danger mt-0.5" />
                       <span>Warning: Forcefully expiring a user subscription cuts off premium feature access immediately. An FCM notification will be sent.</span>
                     </div>
@@ -5506,36 +4730,36 @@ const AdminPanelContent: React.FC = () => {
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                              <span className="block text-[10px] uppercase font-bold text-slate-400 mb-1">Age</span>
+                              <span className="block text-[11px] uppercase font-bold text-slate-400 mb-1">Age</span>
                               <span className="text-slate-800 font-bold">{selectedUserActivity.user.age ?? '--'} yrs</span>
                             </div>
                             <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                              <span className="block text-[10px] uppercase font-bold text-slate-400 mb-1">Gender</span>
+                              <span className="block text-[11px] uppercase font-bold text-slate-400 mb-1">Gender</span>
                               <span className="text-slate-800 font-bold capitalize">{selectedUserActivity.user.gender ?? '--'}</span>
                             </div>
                             <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                              <span className="block text-[10px] uppercase font-bold text-slate-400 mb-1">Height / Weight</span>
+                              <span className="block text-[11px] uppercase font-bold text-slate-400 mb-1">Height / Weight</span>
                               <span className="text-slate-800 font-bold">
                                 {selectedUserActivity.user.height ? `${selectedUserActivity.user.height} cm` : '--'} / {selectedUserActivity.user.weight ? `${selectedUserActivity.user.weight} kg` : '--'}
                               </span>
                             </div>
                             <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                              <span className="block text-[10px] uppercase font-bold text-slate-400 mb-1">Activity Level</span>
+                              <span className="block text-[11px] uppercase font-bold text-slate-400 mb-1">Activity Level</span>
                               <span className="text-slate-800 font-bold capitalize">{selectedUserActivity.user.activityLevel?.replace('-', ' ') ?? '--'}</span>
                             </div>
                           </div>
 
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100 col-span-1">
-                              <span className="block text-[10px] uppercase font-bold text-slate-400 mb-1">Target Calories</span>
+                              <span className="block text-[11px] uppercase font-bold text-slate-400 mb-1">Target Calories</span>
                               <span className="text-slate-800 font-extrabold text-sm">{selectedUserActivity.user.dailyCalorieTarget ? `${selectedUserActivity.user.dailyCalorieTarget} kcal` : '--'}</span>
                             </div>
                             <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100 col-span-1">
-                              <span className="block text-[10px] uppercase font-bold text-slate-400 mb-1">Diabetes Goal</span>
+                              <span className="block text-[11px] uppercase font-bold text-slate-400 mb-1">Diabetes Goal</span>
                               <span className="text-slate-800 font-bold capitalize">{selectedUserActivity.user.goal?.replace('-', ' ') ?? '--'}</span>
                             </div>
                             <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100 col-span-1">
-                              <span className="block text-[10px] uppercase font-bold text-slate-400 mb-1">TDEE / BMR</span>
+                              <span className="block text-[11px] uppercase font-bold text-slate-400 mb-1">TDEE / BMR</span>
                               <span className="text-slate-800 font-bold">
                                 {selectedUserActivity.user.tdee ? `${Math.round(selectedUserActivity.user.tdee)} kcal` : '--'} / {selectedUserActivity.user.bmr ? `${Math.round(selectedUserActivity.user.bmr)} kcal` : '--'}
                               </span>
@@ -5543,7 +4767,7 @@ const AdminPanelContent: React.FC = () => {
                           </div>
 
                           <div className="bg-blue-50/30 border border-blue-100/50 p-4 rounded-3xl space-y-2">
-                            <h4 className="text-[10px] font-bold text-primary uppercase tracking-wider">Activity Summary</h4>
+                            <h4 className="text-[11px] font-bold text-primary uppercase tracking-wider">Activity Summary</h4>
                             <ul className="space-y-1 text-slate-600 font-medium text-[11px]">
                               <li>• Total Meals Logged: <strong className="text-slate-800">{selectedUserActivity.foodLogs?.length ?? 0}</strong></li>
                               <li>• Glucose Readings: <strong className="text-slate-800">{selectedUserActivity.glucoseReadings?.length ?? 0}</strong></li>
@@ -5589,7 +4813,7 @@ const AdminPanelContent: React.FC = () => {
                                     </td>
                                     <td className="px-4 py-3">
                                       {log.glucoseAnalysis ? (
-                                        <span className={`px-2 py-0.5 rounded font-bold uppercase text-[9px] ${log.glucoseAnalysis.status === 'Safe'
+                                        <span className={`px-2 py-0.5 rounded font-bold uppercase text-[11px] ${log.glucoseAnalysis.status === 'Safe'
                                           ? 'bg-green-50 text-success border border-green-100'
                                           : log.glucoseAnalysis.status === 'Moderate'
                                             ? 'bg-orange-50 text-warning border border-orange-100'
@@ -5598,17 +4822,17 @@ const AdminPanelContent: React.FC = () => {
                                           {log.glucoseAnalysis.status} ({log.glucoseAnalysis.peakGlucose} mg/dL)
                                         </span>
                                       ) : (
-                                        <span className="text-slate-400 text-[10px]">No reading overlap</span>
+                                        <span className="text-slate-400 text-[11px]">No reading overlap</span>
                                       )}
                                     </td>
                                     <td className="px-4 py-3">
                                       {log.feedback ? (
-                                        <span className={`px-2 py-0.5 rounded font-bold uppercase text-[9px] ${log.feedback.isAccurate ? 'bg-green-50 text-success' : 'bg-red-50 text-danger'
+                                        <span className={`px-2 py-0.5 rounded font-bold uppercase text-[11px] ${log.feedback.isAccurate ? 'bg-green-50 text-success' : 'bg-red-50 text-danger'
                                           }`}>
                                           {log.feedback.isAccurate ? 'Accurate' : 'Inaccurate'}
                                         </span>
                                       ) : (
-                                        <span className="text-slate-400 text-[10px]">-</span>
+                                        <span className="text-slate-400 text-[11px]">-</span>
                                       )}
                                     </td>
                                   </tr>
@@ -5703,11 +4927,11 @@ const AdminPanelContent: React.FC = () => {
                                     <span className="text-xs font-bold text-slate-800">
                                       Trigger: {session.foodName || session.foodLogId?.name || 'Unknown Food'}
                                     </span>
-                                    <span className="ml-2 px-2 py-0.5 rounded text-[10px] font-bold bg-red-50 text-red-600">
+                                    <span className="ml-2 px-2 py-0.5 rounded text-[11px] font-bold bg-red-50 text-red-600">
                                       Spike: {session.peakGlucose} mg/dL
                                     </span>
                                   </div>
-                                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${session.status === 'resolved' ? 'bg-green-50 text-success' : 'bg-amber-50 text-amber-600'
+                                  <span className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ${session.status === 'resolved' ? 'bg-green-50 text-success' : 'bg-amber-50 text-amber-600'
                                     }`}>
                                     {session.status}
                                   </span>
@@ -5719,7 +4943,7 @@ const AdminPanelContent: React.FC = () => {
                                         ? 'bg-primary text-white rounded-tr-sm'
                                         : 'bg-slate-50 text-slate-700 border border-slate-100 rounded-tl-sm'
                                         }`}>
-                                        <span className="block text-[9px] font-bold uppercase mb-1 opacity-70">
+                                        <span className="block text-[11px] font-bold uppercase mb-1 opacity-70">
                                           {msg.role === 'user' ? 'Patient' : 'AI Assistant'}
                                         </span>
                                         {msg.content}
@@ -5736,12 +4960,12 @@ const AdminPanelContent: React.FC = () => {
                       {/* TAB 6: SEND ALERT */}
                       {userModalTab === 'notify' && (
                         <form onSubmit={handleSendUserDirectNotification} className="space-y-4 max-w-md">
-                          <div className="bg-blue-50/30 border border-blue-100/50 p-3 rounded-2xl text-[10px] text-primary">
+                          <div className="bg-blue-50/30 border border-blue-100/50 p-3 rounded-2xl text-[11px] text-primary">
                             This alert will dispatch a real-time push notification directly to the user's mobile device via FCM to advise them on their food intake or glycemic spike management.
                           </div>
 
                           <div>
-                            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Alert Title</label>
+                            <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Alert Title</label>
                             <input
                               type="text"
                               required
@@ -5753,7 +4977,7 @@ const AdminPanelContent: React.FC = () => {
                           </div>
 
                           <div>
-                            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Message Content</label>
+                            <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Message Content</label>
                             <textarea
                               required
                               rows={3}
@@ -5835,26 +5059,26 @@ const AdminPanelContent: React.FC = () => {
               ) : (
               <>
                   {/* HERO PATIENT CARD */}
-                  <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-purple-600 to-primary rounded-3xl p-6 shadow-2xl text-white">
-                    <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 80% 20%, white 0%, transparent 60%)' }} />
+                  <div className="relative overflow-hidden bg-blue-50 border border-blue-100 rounded-xl p-5 text-slate-900">
+                    
                     <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                       <div className="flex items-center space-x-4">
-                        <div className="h-16 w-16 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-2xl font-black shadow-lg">
+                        <div className="h-14 w-14 rounded-full bg-blue-600 text-white flex items-center justify-center text-xl font-semibold">
                           {(selectedUserActivity.user.name || 'U').charAt(0).toUpperCase()}
                         </div>
                         <div>
                           <h3 className="text-xl font-black">{selectedUserActivity.user.name || 'Unknown Patient'}</h3>
-                          <p className="text-white/70 text-xs font-semibold">{selectedUserActivity.user.email}</p>
+                          <p className="text-slate-600 text-xs font-semibold">{selectedUserActivity.user.email}</p>
                           <div className="flex items-center space-x-2 mt-1.5">
-                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${selectedUserActivity.user.isDeleted ? 'bg-rose-500/40 text-rose-100 border border-rose-300/40' : selectedUserActivity.user.isBlocked ? 'bg-red-400/30 text-red-100' : 'bg-green-400/30 text-green-100'}`}>
+                            <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black ${selectedUserActivity.user.isDeleted ? 'bg-rose-50 text-rose-700 border border-rose-200' : selectedUserActivity.user.isBlocked ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>
                               {selectedUserActivity.user.isDeleted ? '🗑️ Deleted (30d Grace)' : selectedUserActivity.user.isBlocked ? '⛔ Blocked' : '✅ Active'}
                             </span>
                             {selectedUserActivity.user.isDeleted && selectedUserActivity.user.deletionScheduledFor && (
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500/30 text-rose-100">
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-50 text-rose-700">
                                 {Math.max(0, Math.ceil((new Date(selectedUserActivity.user.deletionScheduledFor).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))}d left
                               </span>
                             )}
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white">
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-white text-slate-600 border border-blue-100">
                               ID: {selectedUserActivity.user._id?.slice(-8)}
                             </span>
                           </div>
@@ -5867,9 +5091,9 @@ const AdminPanelContent: React.FC = () => {
                           { label: 'Height', value: selectedUserActivity.user.height ? `${selectedUserActivity.user.height} cm` : '--' },
                           { label: 'Goal', value: selectedUserActivity.user.goal?.replace('-', ' ') || '--' },
                         ].map((stat: any) => (
-                          <div key={stat.label} className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20 text-center">
-                            <span className="block text-[9px] font-bold uppercase text-white/60">{stat.label}</span>
-                            <span className="block text-sm font-black text-white capitalize">{stat.value}</span>
+                          <div key={stat.label} className="bg-white rounded-lg p-3 border border-blue-100 text-center">
+                            <span className="block text-[11px] font-bold uppercase text-slate-500">{stat.label}</span>
+                            <span className="block text-sm font-black text-slate-900 capitalize">{stat.value}</span>
                           </div>
                         ))}
                       </div>
@@ -5892,11 +5116,11 @@ const AdminPanelContent: React.FC = () => {
                         onClick={() => setUserModalTab(card.tab)}
                         className="bg-white rounded-2xl border border-slate-100 p-3.5 shadow-sm flex items-center space-x-3 text-left hover:border-primary/40 hover:shadow-md transition-all cursor-pointer group"
                       >
-                        <div className={`h-9 w-9 rounded-xl bg-gradient-to-br ${card.gradient} flex items-center justify-center text-white shadow-xs shrink-0 group-hover:scale-105 transition-transform`}>
+                        <div className={`h-9 w-9 rounded-lg bg-slate-50 ${card.text} flex items-center justify-center shrink-0 transition-transform`}>
                           {card.icon}
                         </div>
                         <div className="min-w-0">
-                          <span className="block text-[9px] font-bold uppercase text-slate-400 truncate">{card.label}</span>
+                          <span className="block text-[11px] font-bold uppercase text-slate-400 truncate">{card.label}</span>
                           <span className={`block text-xl font-black ${card.text}`}>{card.value}</span>
                         </div>
                       </button>
@@ -6049,17 +5273,17 @@ const AdminPanelContent: React.FC = () => {
                                               {item.category === 'meal' && item.data && (
                                                 <div className="flex items-center gap-2 mt-2 flex-wrap">
                                                   {item.data.calories !== undefined && (
-                                                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200/80">
+                                                    <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200/80">
                                                       🔥 {item.data.calories} kcal
                                                     </span>
                                                   )}
                                                   {item.data.protein !== undefined && (
-                                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                                                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80">
                                                       🥩 {item.data.protein}g protein
                                                     </span>
                                                   )}
                                                   {item.data.carbs !== undefined && (
-                                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200/80">
+                                                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200/80">
                                                       🌾 {item.data.carbs}g carbs
                                                     </span>
                                                   )}
@@ -6068,7 +5292,7 @@ const AdminPanelContent: React.FC = () => {
                                                       href={item.data.imageUrl}
                                                       target="_blank"
                                                       rel="noreferrer"
-                                                      className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-primary border border-slate-200 hover:underline flex items-center gap-1"
+                                                      className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-primary border border-slate-200 hover:underline flex items-center gap-1"
                                                     >
                                                       <Eye className="w-2.5 h-2.5" />
                                                       <span>View Photo</span>
@@ -6083,13 +5307,13 @@ const AdminPanelContent: React.FC = () => {
                                             <span className="text-[11px] font-mono font-bold text-slate-700">
                                               {eventDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                                             </span>
-                                            <span className="text-[10px] text-slate-400 font-mono">
+                                            <span className="text-[11px] text-slate-400 font-mono">
                                               {eventDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                                             </span>
                                             <button
                                               type="button"
                                               onClick={() => setExpandedLogId(isExpanded ? null : String(item.id || idx))}
-                                              className="text-[10px] text-primary hover:text-primary-dark font-bold underline mt-1 cursor-pointer"
+                                              className="text-[11px] text-primary hover:text-primary-dark font-bold underline mt-1 cursor-pointer"
                                             >
                                               {isExpanded ? 'Hide Details' : 'Inspect'}
                                             </button>
@@ -6116,7 +5340,7 @@ const AdminPanelContent: React.FC = () => {
                       {userModalTab === 'overview' && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div className="space-y-3">
-                            <h4 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Health Profile</h4>
+                            <h4 className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">Health Profile</h4>
                             <div className="bg-slate-50/70 rounded-2xl p-4 space-y-0">
                               {[
                                 { label: 'Gender', value: selectedUserActivity.user.gender || '--' },
@@ -6133,7 +5357,7 @@ const AdminPanelContent: React.FC = () => {
                             </div>
                           </div>
                           <div className="space-y-3">
-                            <h4 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Activity Summary</h4>
+                            <h4 className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">Activity Summary</h4>
                             <div className="bg-slate-50/70 rounded-2xl p-4 space-y-0">
                               {[
                                 { label: 'Total Meals Logged', value: `${selectedUserActivity.foodLogs?.length ?? 0} meals` },
@@ -6148,8 +5372,8 @@ const AdminPanelContent: React.FC = () => {
                                 </div>
                               ))}
                             </div>
-                            <div className="bg-gradient-to-r from-slate-800 to-slate-700 rounded-2xl p-4 text-white">
-                              <p className="text-[10px] font-bold uppercase text-white/50 mb-1">Member Since</p>
+                            <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 text-slate-900">
+                              <p className="text-[11px] font-bold uppercase text-slate-500 mb-1">Member Since</p>
                               <p className="text-sm font-black">{selectedUserActivity.user.createdAt ? new Date(selectedUserActivity.user.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }) : '--'}</p>
                             </div>
                           </div>
@@ -6159,7 +5383,7 @@ const AdminPanelContent: React.FC = () => {
                       {/* HABITS TAB */}
                       {userModalTab === 'habits' && (
                         <div className="space-y-3">
-                          <h4 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Habit Logs ({selectedUserActivity.habitLogs?.length ?? 0})</h4>
+                          <h4 className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">Habit Logs ({selectedUserActivity.habitLogs?.length ?? 0})</h4>
                           {!selectedUserActivity.habitLogs || selectedUserActivity.habitLogs.length === 0 ? (
                             <div className="text-center py-12 text-slate-400 font-semibold text-xs border-2 border-dashed border-slate-100 rounded-2xl">No habits logged yet.</div>
                           ) : (
@@ -6168,7 +5392,7 @@ const AdminPanelContent: React.FC = () => {
                                 <thead className="bg-slate-50">
                                   <tr>
                                     {['Habit', 'Value', 'Time'].map(h => (
-                                      <th key={h} className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase text-[10px]">{h}</th>
+                                      <th key={h} className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase text-[11px]">{h}</th>
                                     ))}
                                   </tr>
                                 </thead>
@@ -6212,7 +5436,7 @@ const AdminPanelContent: React.FC = () => {
                       {/* FOOD LOGS TAB */}
                       {userModalTab === 'food' && (
                         <div className="space-y-3">
-                          <h4 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Meal Logs ({selectedUserActivity.foodLogs?.length ?? 0})</h4>
+                          <h4 className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">Meal Logs ({selectedUserActivity.foodLogs?.length ?? 0})</h4>
                           {!selectedUserActivity.foodLogs || selectedUserActivity.foodLogs.length === 0 ? (
                             <div className="text-center py-12 text-slate-400 font-semibold text-xs border-2 border-dashed border-slate-100 rounded-2xl">No meal logs found.</div>
                           ) : (
@@ -6221,7 +5445,7 @@ const AdminPanelContent: React.FC = () => {
                                 <thead className="bg-slate-50">
                                   <tr>
                                     {['Food', 'Meal Type', 'Quantity', 'Calories', 'Carbs', 'Protein', 'Fat', 'Glucose Status', 'User Feedback', 'Logged At'].map(h => (
-                                      <th key={h} className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase text-[10px] whitespace-nowrap">{h}</th>
+                                      <th key={h} className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase text-[11px] whitespace-nowrap">{h}</th>
                                     ))}
                                   </tr>
                                 </thead>
@@ -6237,14 +5461,14 @@ const AdminPanelContent: React.FC = () => {
                                       <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{log.fat}g</td>
                                       <td className="px-4 py-3 whitespace-nowrap">
                                         {log.glucoseAnalysis ? (
-                                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${log.glucoseAnalysis.status === 'Safe' ? 'bg-green-50 text-green-700' : log.glucoseAnalysis.status === 'Moderate' ? 'bg-amber-50 text-amber-600' : 'bg-red-50 text-red-600'}`}>
+                                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${log.glucoseAnalysis.status === 'Safe' ? 'bg-green-50 text-green-700' : log.glucoseAnalysis.status === 'Moderate' ? 'bg-amber-50 text-amber-600' : 'bg-red-50 text-red-600'}`}>
                                             {log.glucoseAnalysis.status} ({log.glucoseAnalysis.peakGlucose} mg/dL)
                                           </span>
                                         ) : <span className="text-slate-300">—</span>}
                                       </td>
                                       <td className="px-4 py-3 whitespace-nowrap">
                                         {log.feedback ? (
-                                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${log.feedback.isAccurate ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}`}>
+                                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${log.feedback.isAccurate ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}`}>
                                             {log.feedback.isAccurate ? '👍 Accurate' : '👎 Inaccurate'}
                                           </span>
                                         ) : <span className="text-slate-300">—</span>}
@@ -6262,7 +5486,7 @@ const AdminPanelContent: React.FC = () => {
                       {/* 🩺 DOCTOR APPOINTMENTS TAB */}
                       {userModalTab === 'appointments' && (
                         <div className="space-y-3">
-                          <h4 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Clinical Consultations &amp; Appointments ({selectedUserActivity.appointments?.length ?? 0})</h4>
+                          <h4 className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">Clinical Consultations &amp; Appointments ({selectedUserActivity.appointments?.length ?? 0})</h4>
                           {!selectedUserActivity.appointments || selectedUserActivity.appointments.length === 0 ? (
                             <div className="text-center py-12 text-slate-400 font-semibold text-xs border-2 border-dashed border-slate-100 rounded-2xl">No doctor appointments booked by this patient yet.</div>
                           ) : (
@@ -6271,7 +5495,7 @@ const AdminPanelContent: React.FC = () => {
                                 <thead className="bg-slate-50">
                                   <tr>
                                     {['Doctor', 'Consultation Date', 'Mode & Reason', 'Status', 'Payment', 'Prescription / Notes'].map(h => (
-                                      <th key={h} className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase text-[10px] whitespace-nowrap">{h}</th>
+                                      <th key={h} className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase text-[11px] whitespace-nowrap">{h}</th>
                                     ))}
                                   </tr>
                                 </thead>
@@ -6280,20 +5504,20 @@ const AdminPanelContent: React.FC = () => {
                                     <tr key={appt._id} className="hover:bg-slate-50/60 transition-colors">
                                       <td className="px-4 py-3">
                                         <div className="font-bold text-slate-900">{appt.doctorId?.name ? `Dr. ${appt.doctorId.name}` : 'Assigned Doctor'}</div>
-                                        <div className="text-[10px] text-slate-400">{appt.doctorId?.specialty || appt.doctorId?.department || 'General Physician'}</div>
+                                        <div className="text-[11px] text-slate-400">{appt.doctorId?.specialty || appt.doctorId?.department || 'General Physician'}</div>
                                       </td>
                                       <td className="px-4 py-3 whitespace-nowrap">
                                         <div className="font-mono font-bold text-slate-800">{appt.date}</div>
-                                        <div className="text-[10px] text-slate-400 font-mono">{appt.time || '--:--'}</div>
+                                        <div className="text-[11px] text-slate-400 font-mono">{appt.time || '--:--'}</div>
                                       </td>
                                       <td className="px-4 py-3">
-                                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 mr-1.5 uppercase">
+                                        <span className="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 mr-1.5 uppercase">
                                           {appt.consultationMode || 'Video'}
                                         </span>
                                         <span className="text-slate-600 font-medium">{appt.reason || 'General Consultation'}</span>
                                       </td>
                                       <td className="px-4 py-3 whitespace-nowrap">
-                                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase ${
                                           appt.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
                                           appt.status === 'completed' ? 'bg-blue-100 text-blue-800 border border-blue-200' :
                                           appt.status === 'cancelled' ? 'bg-rose-100 text-rose-800 border border-rose-200' :
@@ -6303,7 +5527,7 @@ const AdminPanelContent: React.FC = () => {
                                         </span>
                                       </td>
                                       <td className="px-4 py-3 whitespace-nowrap">
-                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                        <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                                           appt.paymentStatus === 'paid' ? 'bg-green-50 text-green-700' :
                                           appt.paymentStatus === 'waived' ? 'bg-purple-50 text-purple-700' :
                                           'bg-amber-50 text-amber-700'
@@ -6326,7 +5550,7 @@ const AdminPanelContent: React.FC = () => {
                       {/* 🛍️ STORE ORDERS TAB */}
                       {userModalTab === 'orders' && (
                         <div className="space-y-3">
-                          <h4 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Store Purchases &amp; Orders ({selectedUserActivity.shopOrders?.length ?? 0})</h4>
+                          <h4 className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">Store Purchases &amp; Orders ({selectedUserActivity.shopOrders?.length ?? 0})</h4>
                           {!selectedUserActivity.shopOrders || selectedUserActivity.shopOrders.length === 0 ? (
                             <div className="text-center py-12 text-slate-400 font-semibold text-xs border-2 border-dashed border-slate-100 rounded-2xl">No store orders placed yet.</div>
                           ) : (
@@ -6335,7 +5559,7 @@ const AdminPanelContent: React.FC = () => {
                                 <thead className="bg-slate-50">
                                   <tr>
                                     {['Order ID', 'Date', 'Items & Products', 'Amount', 'Payment', 'Delivery Status'].map(h => (
-                                      <th key={h} className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase text-[10px] whitespace-nowrap">{h}</th>
+                                      <th key={h} className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase text-[11px] whitespace-nowrap">{h}</th>
                                     ))}
                                   </tr>
                                 </thead>
@@ -6357,12 +5581,12 @@ const AdminPanelContent: React.FC = () => {
                                         ₹{order.totalAmount}
                                       </td>
                                       <td className="px-4 py-3 whitespace-nowrap">
-                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${order.status === 'completed' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                                        <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${order.status === 'completed' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
                                           {order.status?.toUpperCase() || 'COMPLETED'}
                                         </span>
                                       </td>
                                       <td className="px-4 py-3 whitespace-nowrap">
-                                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase ${
                                           order.deliveryStatus === 'delivered' ? 'bg-emerald-100 text-emerald-800' :
                                           order.deliveryStatus === 'shipped' ? 'bg-blue-100 text-blue-800' :
                                           'bg-slate-100 text-slate-700'
@@ -6382,7 +5606,7 @@ const AdminPanelContent: React.FC = () => {
                       {/* 📱 DEVICE & TELEMETRY TAB */}
                       {userModalTab === 'telemetry' && (
                         <div className="space-y-3">
-                          <h4 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Device Logins &amp; Telemetry Sessions ({selectedUserActivity.telemetrySessions?.length ?? 0})</h4>
+                          <h4 className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">Device Logins &amp; Telemetry Sessions ({selectedUserActivity.telemetrySessions?.length ?? 0})</h4>
                           {!selectedUserActivity.telemetrySessions || selectedUserActivity.telemetrySessions.length === 0 ? (
                             <div className="text-center py-12 text-slate-400 font-semibold text-xs border-2 border-dashed border-slate-100 rounded-2xl">No device sessions recorded yet.</div>
                           ) : (
@@ -6391,7 +5615,7 @@ const AdminPanelContent: React.FC = () => {
                                 <thead className="bg-slate-50">
                                   <tr>
                                     {['Platform', 'Device Model', 'App Version', 'OS Version', 'API Activity Count', 'Last Active Time'].map(h => (
-                                      <th key={h} className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase text-[10px] whitespace-nowrap">{h}</th>
+                                      <th key={h} className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase text-[11px] whitespace-nowrap">{h}</th>
                                     ))}
                                   </tr>
                                 </thead>
@@ -6399,7 +5623,7 @@ const AdminPanelContent: React.FC = () => {
                                   {selectedUserActivity.telemetrySessions.map((s: any) => (
                                     <tr key={s._id} className="hover:bg-slate-50/60 transition-colors">
                                       <td className="px-4 py-3 whitespace-nowrap">
-                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-100 text-slate-800 border border-slate-200">
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-slate-100 text-slate-800 border border-slate-200">
                                           <Smartphone className="w-3 h-3 text-slate-500" />
                                           <span>{s.platform || 'MOBILE'}</span>
                                         </span>
@@ -6423,7 +5647,7 @@ const AdminPanelContent: React.FC = () => {
                       {/* GLUCOSE TAB */}
                       {userModalTab === 'glucose' && (
                         <div className="space-y-3">
-                          <h4 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Glucose Readings ({selectedUserActivity.glucoseReadings?.length ?? 0})</h4>
+                          <h4 className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">Glucose Readings ({selectedUserActivity.glucoseReadings?.length ?? 0})</h4>
                           {!selectedUserActivity.glucoseReadings || selectedUserActivity.glucoseReadings.length === 0 ? (
                             <div className="text-center py-12 text-slate-400 font-semibold text-xs border-2 border-dashed border-slate-100 rounded-2xl">No glucose readings found.</div>
                           ) : (
@@ -6432,7 +5656,7 @@ const AdminPanelContent: React.FC = () => {
                                 <thead className="bg-slate-50">
                                   <tr>
                                     {['Value', 'Status', 'Timestamp', 'Source'].map(h => (
-                                      <th key={h} className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase text-[10px]">{h}</th>
+                                      <th key={h} className="px-4 py-3 text-left font-extrabold text-slate-500 uppercase text-[11px]">{h}</th>
                                     ))}
                                   </tr>
                                 </thead>
@@ -6441,11 +5665,11 @@ const AdminPanelContent: React.FC = () => {
                                     <tr key={r._id} className="hover:bg-slate-50/60 transition-colors">
                                       <td className="px-4 py-3">
                                         <span className={`font-black text-sm ${r.value > 140 ? 'text-red-500' : r.value > 100 ? 'text-amber-500' : 'text-green-600'}`}>
-                                          {r.value} <span className="text-[10px] font-semibold text-slate-400">mg/dL</span>
+                                          {r.value} <span className="text-[11px] font-semibold text-slate-400">mg/dL</span>
                                         </span>
                                       </td>
                                       <td className="px-4 py-3">
-                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${r.value > 140 ? 'bg-red-50 text-red-600' : r.value > 100 ? 'bg-amber-50 text-amber-600' : 'bg-green-50 text-green-600'}`}>
+                                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${r.value > 140 ? 'bg-red-50 text-red-600' : r.value > 100 ? 'bg-amber-50 text-amber-600' : 'bg-green-50 text-green-600'}`}>
                                           {r.value > 140 ? 'High' : r.value > 100 ? 'Moderate' : 'Normal'}
                                         </span>
                                       </td>
@@ -6453,14 +5677,14 @@ const AdminPanelContent: React.FC = () => {
                                         {r.timestamp ? new Date(r.timestamp).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '--'}
                                       </td>
                                       <td className="px-4 py-3">
-                                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 capitalize">{r.source || 'cgm'}</span>
+                                        <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-600 capitalize">{r.source || 'cgm'}</span>
                                       </td>
                                     </tr>
                                   ))}
                                 </tbody>
                               </table>
                               {selectedUserActivity.glucoseReadings.length > 100 && (
-                                <p className="text-center text-[10px] text-slate-400 font-semibold py-3 border-t border-slate-100">
+                                <p className="text-center text-[11px] text-slate-400 font-semibold py-3 border-t border-slate-100">
                                   Showing latest 100 of {selectedUserActivity.glucoseReadings.length} readings.
                                 </p>
                               )}
@@ -6472,7 +5696,7 @@ const AdminPanelContent: React.FC = () => {
                       {/* CGM REPORTS TAB */}
                       {userModalTab === 'reports' && (
                         <div className="space-y-3">
-                          <h4 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">CGM Reports ({selectedUserActivity.cgmReports?.length ?? 0})</h4>
+                          <h4 className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">CGM Reports ({selectedUserActivity.cgmReports?.length ?? 0})</h4>
                           {!selectedUserActivity.cgmReports || selectedUserActivity.cgmReports.length === 0 ? (
                             <div className="text-center py-12 text-slate-400 font-semibold text-xs border-2 border-dashed border-slate-100 rounded-2xl">No CGM reports uploaded.</div>
                           ) : (
@@ -6484,10 +5708,10 @@ const AdminPanelContent: React.FC = () => {
                                       <FileText className="h-3.5 w-3.5 text-primary" />
                                       <span>{rep.fileName || 'CGM Report'}</span>
                                     </p>
-                                    <p className="text-[10px] text-slate-400 font-semibold">
+                                    <p className="text-[11px] text-slate-400 font-semibold">
                                       {rep.parsedReadingsCount ?? rep.readingsCount ?? '--'} readings · {rep.createdAt ? new Date(rep.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '--'}
                                     </p>
-                                    <span className={`mt-1.5 inline-block px-2 py-0.5 rounded-full text-[10px] font-black ${rep.status === 'Processed' ? 'bg-green-50 text-green-600' : rep.status === 'Processing' ? 'bg-amber-50 text-amber-600' : rep.status === 'Failed' ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-slate-600'}`}>
+                                    <span className={`mt-1.5 inline-block px-2 py-0.5 rounded-full text-[11px] font-black ${rep.status === 'Processed' ? 'bg-green-50 text-green-600' : rep.status === 'Processing' ? 'bg-amber-50 text-amber-600' : rep.status === 'Failed' ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-slate-600'}`}>
                                       {rep.status || 'pending'}
                                     </span>
                                   </div>
@@ -6524,12 +5748,12 @@ const AdminPanelContent: React.FC = () => {
                       {/* AI COACHING TAB */}
                       {userModalTab === 'coaching' && (
                         <div className="space-y-4">
-                          <h4 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">AI Coaching Sessions ({coachingSessions.length})</h4>
+                          <h4 className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">AI Coaching Sessions ({coachingSessions.length})</h4>
                           {coachingSessions.length === 0 ? (
                             <div className="text-center py-12 text-slate-400 font-semibold text-xs border-2 border-dashed border-slate-100 rounded-2xl">No AI coaching sessions triggered yet.</div>
                           ) : (
                             coachingSessions.map((session: any) => (
-                              <div key={session._id} className="bg-gradient-to-br from-slate-50 to-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+                              <div key={session._id} className="bg-white rounded-xl border border-slate-200 p-5">
                                 <div className="flex justify-between items-start mb-4 pb-3 border-b border-slate-100">
                                   <div>
                                     <div className="flex items-center space-x-2">
@@ -6539,15 +5763,15 @@ const AdminPanelContent: React.FC = () => {
                                       </span>
                                     </div>
                                     <div className="flex items-center space-x-2 mt-1.5">
-                                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-50 text-red-600">
+                                      <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-red-50 text-red-600">
                                         Spike: {session.peakGlucose} mg/dL
                                       </span>
-                                      <span className="text-[10px] text-slate-400 font-semibold">
+                                      <span className="text-[11px] text-slate-400 font-semibold">
                                         {session.createdAt ? new Date(session.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
                                       </span>
                                     </div>
                                   </div>
-                                  <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase ${session.status === 'resolved' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                                  <span className={`px-3 py-1 rounded-full text-[11px] font-black uppercase ${session.status === 'resolved' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
                                     {session.status}
                                   </span>
                                 </div>
@@ -6555,7 +5779,7 @@ const AdminPanelContent: React.FC = () => {
                                   {session.messages.map((msg: any, i: number) => (
                                     <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                                       <div className={`max-w-[85%] px-4 py-2.5 rounded-2xl text-[11px] font-medium shadow-sm ${msg.role === 'user'
-                                        ? 'bg-gradient-to-r from-primary to-indigo-600 text-white rounded-br-sm'
+                                        ? 'bg-blue-600 text-white rounded-br-sm'
                                         : 'bg-white border border-slate-100 text-slate-700 rounded-bl-sm'
                                         }`}>
                                         <span className="block text-[8px] font-black uppercase mb-0.5 opacity-60">{msg.role === 'user' ? '👤 Patient' : '🤖 AI Assistant'}</span>
@@ -6573,7 +5797,7 @@ const AdminPanelContent: React.FC = () => {
                       {/* TAB: SEND ALERT */}
                       {userModalTab === 'notify' && (
                         <div className="space-y-6">
-                          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 p-5 rounded-2xl flex items-start gap-3.5">
+                          <div className="bg-blue-50 border border-blue-100 p-5 rounded-2xl flex items-start gap-3.5">
                             <div className="p-2.5 rounded-xl bg-white border border-blue-200 text-primary shadow-xs">
                               <Bell className="w-5 h-5 text-primary" />
                             </div>
@@ -6587,7 +5811,7 @@ const AdminPanelContent: React.FC = () => {
 
                           {/* Quick Presets */}
                           <div className="bg-slate-50 border border-slate-200/80 p-4 rounded-2xl space-y-2">
-                            <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider block">
+                            <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider block">
                               Quick Notification Presets
                             </span>
                             <div className="flex flex-wrap gap-2">
@@ -6675,7 +5899,7 @@ const AdminPanelContent: React.FC = () => {
                       {/* SUBSCRIPTION & BILLING TAB */}
                       {userModalTab === 'subscription' && (
                         <div className="space-y-6">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100 p-4 rounded-2xl">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-blue-50 border border-blue-100 p-4 rounded-2xl">
                             <div>
                               <h4 className="text-sm font-black text-slate-800 flex items-center gap-2">
                                 <CreditCard className="w-4 h-4 text-primary" />
@@ -6731,7 +5955,8 @@ const AdminPanelContent: React.FC = () => {
                             (s.status === 'trialing' && s.trialEndDate && new Date(s.trialEndDate) > now) ||
                             (s.status === 'cancelled' && new Date(s.endDate) > now)
                           );
-                          const latestTx = transactions[0];
+                          // Latest payment that actually went through; pending / failed attempts collected nothing
+                          const latestTx = transactions.find((t: any) => t.status === 'success' || t.status === 'refunded');
                           const latestInv = invoices[0];
                           const couponCode = activeSub?.couponCode || latestTx?.couponCode || latestInv?.couponCode;
 
@@ -6739,13 +5964,13 @@ const AdminPanelContent: React.FC = () => {
                             <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-4">
                               <div className="flex items-start justify-between gap-3">
                                 <div>
-                                  <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                                  <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">
                                     Current Plan
                                   </span>
                                   <h3 className="text-lg font-black text-slate-900 mt-0.5 flex items-center gap-2">
                                     {activeSub ? (activeSub.planId?.name || 'Annual Plan') : 'No Active Subscription'}
                                     {activeSub && (
-                                      <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border ${
+                                      <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full border ${
                                         activeSub.status === 'active'
                                           ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                                           : activeSub.status === 'trialing'
@@ -6776,19 +6001,19 @@ const AdminPanelContent: React.FC = () => {
                               {activeSub ? (
                                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-200 text-xs">
                                   <div className="bg-white p-3 rounded-xl border border-slate-100">
-                                    <span className="text-[10px] font-extrabold text-slate-400 block uppercase">Start Date</span>
+                                    <span className="text-[11px] font-extrabold text-slate-400 block uppercase">Start Date</span>
                                     <span className="font-bold text-slate-800">{new Date(activeSub.startDate).toLocaleDateString()}</span>
                                   </div>
                                   <div className="bg-white p-3 rounded-xl border border-slate-100">
-                                    <span className="text-[10px] font-extrabold text-slate-400 block uppercase">Expiry Date</span>
+                                    <span className="text-[11px] font-extrabold text-slate-400 block uppercase">Expiry Date</span>
                                     <span className="font-bold text-slate-800">{new Date(activeSub.endDate).toLocaleDateString()}</span>
                                   </div>
                                   <div className="bg-white p-3 rounded-xl border border-slate-100">
-                                    <span className="text-[10px] font-extrabold text-slate-400 block uppercase">Billing Cycle</span>
+                                    <span className="text-[11px] font-extrabold text-slate-400 block uppercase">Billing Cycle</span>
                                     <span className="font-bold text-slate-800 capitalize">{activeSub.billingCycle || 'Yearly'}</span>
                                   </div>
                                   <div className="bg-white p-3 rounded-xl border border-slate-100">
-                                    <span className="text-[10px] font-extrabold text-slate-400 block uppercase">Payment Method</span>
+                                    <span className="text-[11px] font-extrabold text-slate-400 block uppercase">Payment Method</span>
                                     <span className="font-bold text-slate-800">
                                       {latestTx?.gateway === 'razorpay'
                                         ? '💳 Razorpay Gateway'
@@ -6798,10 +6023,10 @@ const AdminPanelContent: React.FC = () => {
                                     </span>
                                   </div>
                                   <div className="bg-white p-3 rounded-xl border border-slate-100">
-                                    <span className="text-[10px] font-extrabold text-slate-400 block uppercase">Promo Coupon</span>
+                                    <span className="text-[11px] font-extrabold text-slate-400 block uppercase">Promo Coupon</span>
                                     <span className="font-bold text-emerald-600">
                                       {couponCode ? (
-                                        <span className="px-2 py-0.5 bg-emerald-50 border border-emerald-200 rounded-md font-mono text-[10px] uppercase font-black">
+                                        <span className="px-2 py-0.5 bg-emerald-50 border border-emerald-200 rounded-md font-mono text-[11px] uppercase font-black">
                                           {couponCode}
                                         </span>
                                       ) : (
@@ -6810,9 +6035,9 @@ const AdminPanelContent: React.FC = () => {
                                     </span>
                                   </div>
                                   <div className="bg-white p-3 rounded-xl border border-slate-100">
-                                    <span className="text-[10px] font-extrabold text-slate-400 block uppercase">Net Paid</span>
+                                    <span className="text-[11px] font-extrabold text-slate-400 block uppercase">Net Paid</span>
                                     <span className="font-black text-slate-900">
-                                      ₹{latestTx ? latestTx.amount.toFixed(2) : (latestInv ? latestInv.totalAmount.toFixed(2) : (activeSub.status === 'trialing' ? '0.00' : '1000.00'))}
+                                      ₹{latestTx ? latestTx.amount.toFixed(2) : (latestInv ? latestInv.totalAmount.toFixed(2) : '0.00')}
                                     </span>
                                   </div>
                                 </div>
@@ -6829,25 +6054,26 @@ const AdminPanelContent: React.FC = () => {
                         {(() => {
                           const transactions = selectedUserActivity.paymentTransactions || [];
                           const invoices = selectedUserActivity.invoices || [];
-                          const latestTx = transactions[0];
+                          // Latest payment that actually went through; pending / failed attempts collected nothing
+                          const latestTx = transactions.find((t: any) => t.status === 'success' || t.status === 'refunded');
                           const latestInv = invoices[0];
                           if (!latestTx && !latestInv) return null;
 
-                          const orig = latestTx?.originalAmount ?? latestInv?.originalAmount ?? 1000;
-                          const disc = latestTx?.discountAmount ?? latestInv?.discountAmount ?? 0;
                           const total = latestTx?.amount ?? latestInv?.totalAmount ?? 0;
+                          const orig = latestTx?.originalAmount ?? latestInv?.originalAmount ?? total;
+                          const disc = latestTx?.discountAmount ?? latestInv?.discountAmount ?? 0;
                           const coupon = latestTx?.couponCode || latestInv?.couponCode;
 
                           return (
-                            <div className="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-sm space-y-4">
-                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
+                            <div className="bg-white border border-slate-200 text-slate-900 rounded-xl p-5 space-y-4">
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                                 <div className="flex items-center gap-2.5">
-                                  <div className="p-2 rounded-xl bg-white/10 text-emerald-400">
+                                  <div className="p-2 rounded-xl bg-slate-50 text-emerald-600">
                                     <Receipt className="w-5 h-5" />
                                   </div>
                                   <div>
                                     <h4 className="text-sm font-black">Latest Payment &amp; Invoice Breakdown</h4>
-                                    <p className="text-xs text-white/60">
+                                    <p className="text-xs text-slate-500">
                                       Detailed financial record of how this patient paid for their membership.
                                     </p>
                                   </div>
@@ -6865,22 +6091,31 @@ const AdminPanelContent: React.FC = () => {
                               </div>
 
                               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
-                                <div className="bg-white/5 border border-white/10 p-3 rounded-xl">
-                                  <span className="text-[10px] text-white/50 uppercase font-extrabold block">Original Plan Price</span>
-                                  <span className="text-base font-bold text-white">₹{orig.toFixed(2)}</span>
+                                <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl">
+                                  <span className="text-[11px] text-slate-500 uppercase font-extrabold block">Original Plan Price</span>
+                                  <span className="text-base font-bold text-slate-900">₹{orig.toFixed(2)}</span>
                                 </div>
-                                <div className="bg-white/5 border border-white/10 p-3 rounded-xl">
-                                  <span className="text-[10px] text-emerald-400 uppercase font-extrabold block">Coupon Discount Applied</span>
-                                  <span className="text-base font-bold text-emerald-400">
+                                <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl">
+                                  <span className="text-[11px] text-emerald-600 uppercase font-extrabold block">Coupon Discount Applied</span>
+                                  <span className="text-base font-bold text-emerald-600">
                                     -₹{disc.toFixed(2)} {coupon ? `(${coupon})` : ''}
                                   </span>
                                 </div>
-                                <div className="bg-white/5 border border-white/10 p-3 rounded-xl">
-                                  <span className="text-[10px] text-white/50 uppercase font-extrabold block">GST (18% Included)</span>
-                                  <span className="text-base font-bold text-white">₹{(total * 0.18 / 1.18).toFixed(2)}</span>
+                                <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl">
+                                  {(() => {
+                                    // GST actually on the invoice; otherwise the rate set in Tax Settings
+                                    const rate = Number(paymentConfig?.gstPercentage ?? 18);
+                                    const gst = latestInv && latestInv.taxAmount != null ? Number(latestInv.taxAmount) : (total * rate) / (100 + rate);
+                                    return (
+                                      <>
+                                        <span className="text-[11px] text-slate-500 uppercase font-extrabold block">GST ({rate}% Included)</span>
+                                        <span className="text-base font-bold text-slate-900">₹{gst.toFixed(2)}</span>
+                                      </>
+                                    );
+                                  })()}
                                 </div>
                                 <div className="bg-white/10 border border-white/20 p-3 rounded-xl">
-                                  <span className="text-[10px] text-emerald-300 uppercase font-extrabold block">Net Paid by Patient</span>
+                                  <span className="text-[11px] text-emerald-300 uppercase font-extrabold block">Net Paid by Patient</span>
                                   <span className="text-lg font-black text-emerald-300">₹{total.toFixed(2)}</span>
                                 </div>
                               </div>
@@ -6936,7 +6171,7 @@ const AdminPanelContent: React.FC = () => {
                                     <tr key={tx._id} className="hover:bg-slate-50/50">
                                       <td className="px-4 py-3 text-slate-500">
                                         {new Date(tx.createdAt).toLocaleDateString([], { dateStyle: 'short' })}
-                                        <span className="block text-[10px] text-slate-400">
+                                        <span className="block text-[11px] text-slate-400">
                                           {new Date(tx.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                         </span>
                                       </td>
@@ -6944,11 +6179,11 @@ const AdminPanelContent: React.FC = () => {
                                         {tx.planId?.name || 'Annual Plan'}
                                       </td>
                                       <td className="px-4 py-3 font-semibold text-slate-500">
-                                        ₹{(tx.originalAmount ?? 1000).toFixed(2)}
+                                        ₹{(tx.originalAmount ?? tx.amount ?? 0).toFixed(2)}
                                       </td>
                                       <td className="px-4 py-3">
                                         {tx.couponCode ? (
-                                          <span className="px-2 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded font-mono font-bold text-[10px]">
+                                          <span className="px-2 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded font-mono font-bold text-[11px]">
                                             {tx.couponCode}
                                           </span>
                                         ) : (
@@ -6965,12 +6200,12 @@ const AdminPanelContent: React.FC = () => {
                                         <span className="font-semibold text-slate-700 capitalize block">
                                           {tx.gateway} {tx.amount === 0 ? '(Free Bypass)' : ''}
                                         </span>
-                                        <span className="font-mono text-[9px] text-slate-400 block truncate max-w-[140px]" title={tx.gatewayPaymentId || tx.gatewayOrderId}>
+                                        <span className="font-mono text-[11px] text-slate-400 block truncate max-w-[140px]" title={tx.gatewayPaymentId || tx.gatewayOrderId}>
                                           {tx.gatewayPaymentId || tx.gatewayOrderId || '--'}
                                         </span>
                                       </td>
                                       <td className="px-4 py-3">
-                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                                           tx.status === 'success'
                                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                             : tx.status === 'pending'
@@ -7089,7 +6324,7 @@ const AdminPanelContent: React.FC = () => {
                                     <tr key={sub._id} className="hover:bg-slate-50/50">
                                       <td className="px-4 py-3 font-bold text-slate-800">{sub.planId?.name || 'Annual Plan'}</td>
                                       <td className="px-4 py-3">
-                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                                           sub.status === 'active'
                                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                             : sub.status === 'trialing'
@@ -7126,19 +6361,19 @@ const AdminPanelContent: React.FC = () => {
         {/* Futuristic Global Search & Command Palette Modal */}
         {showGlobalSearchModal && (
           <div 
-            className="fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 flex items-start justify-center p-3 sm:p-4 pt-12 sm:pt-20 animate-fadeIn"
+            className="fixed inset-0 bg-white/30 z-50 flex items-start justify-center p-3 sm:p-4 pt-12 sm:pt-20 animate-fadeIn"
             onClick={() => { setShowGlobalSearchModal(false); setGlobalSearchQuery(''); }}
           >
             <div 
-              className="relative bg-slate-900 border border-slate-700/80 rounded-3xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh] text-slate-100 ring-1 ring-white/10"
+              className="relative bg-white border border-slate-200 rounded-xl w-full max-w-2xl overflow-hidden shadow-xl flex flex-col max-h-[85vh] text-slate-800 ring-1 ring-black/5"
               onClick={e => e.stopPropagation()}
             >
               {/* Top Ambient Glow */}
-              <div className="absolute -top-28 left-1/2 -translate-x-1/2 w-96 h-36 bg-primary/25 blur-3xl pointer-events-none rounded-full" />
+              
 
               {/* Search Input Bar */}
-              <div className="relative p-4 sm:p-5 border-b border-slate-800 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center shrink-0 text-primary shadow-sm shadow-primary/20">
+              <div className="relative p-4 sm:p-5 border-b border-slate-100 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 text-primary shadow-sm ">
                   <Search className="h-4.5 w-4.5" />
                 </div>
                 <input 
@@ -7147,23 +6382,23 @@ const AdminPanelContent: React.FC = () => {
                   placeholder="Search pages, patients, doctors, orders, revenue, app health..."
                   value={globalSearchQuery}
                   onChange={e => setGlobalSearchQuery(e.target.value)}
-                  className="flex-1 focus:outline-none text-sm sm:text-base font-bold text-white placeholder-slate-400 bg-transparent"
+                  className="flex-1 focus:outline-none text-sm sm:text-base font-medium text-slate-900 placeholder-slate-400 bg-transparent"
                 />
                 {globalSearchQuery && (
                   <button
                     onClick={() => setGlobalSearchQuery('')}
-                    className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-xs transition-colors"
+                    className="p-1 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 text-xs transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-400">
+                  <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-mono text-slate-400">
                     Ctrl+K
                   </span>
                   <button 
                     onClick={() => { setShowGlobalSearchModal(false); setGlobalSearchQuery(''); }}
-                    className="text-[11px] font-bold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                    className="text-[11px] font-bold text-slate-400 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                   >
                     ESC
                   </button>
@@ -7171,7 +6406,7 @@ const AdminPanelContent: React.FC = () => {
               </div>
 
               {/* Category Filter Chips */}
-              <div className="px-4 py-2 bg-slate-900/90 border-b border-slate-800/80 flex items-center gap-1.5 overflow-x-auto text-xs no-scrollbar">
+              <div className="px-4 py-2 bg-white border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto text-xs no-scrollbar">
                 {[
                   { id: 'all', label: 'All Results' },
                   { id: 'pages', label: 'Pages & Menus' },
@@ -7186,8 +6421,8 @@ const AdminPanelContent: React.FC = () => {
                     onClick={() => setGlobalSearchCategory(cat.id as any)}
                     className={`px-3 py-1 rounded-xl text-[11px] font-bold transition-all shrink-0 cursor-pointer ${
                       globalSearchCategory === cat.id
-                        ? 'bg-primary text-white shadow-sm shadow-primary/40'
-                        : 'bg-slate-800/60 text-slate-400 hover:text-white hover:bg-slate-800'
+                        ? 'bg-primary text-white shadow-sm '
+                        : 'bg-slate-50 text-slate-400 hover:text-slate-900 hover:bg-slate-100'
                     }`}
                   >
                     {cat.label}
@@ -7205,7 +6440,7 @@ const AdminPanelContent: React.FC = () => {
                         <Sparkles className="w-3.5 h-3.5 text-primary" />
                         Quick Jump & Core Portals
                       </span>
-                      <span className="text-[10px] text-slate-500 font-medium">Instant 0ms Jump</span>
+                      <span className="text-[11px] text-slate-500 font-medium">Instant 0ms Jump</span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -7213,18 +6448,18 @@ const AdminPanelContent: React.FC = () => {
                         <div
                           key={page.id}
                           onClick={() => handleSelectNavPage(page)}
-                          className="p-3 bg-slate-800/40 hover:bg-slate-800 border border-slate-700/60 hover:border-primary/50 rounded-2xl cursor-pointer transition-all flex items-start gap-3 group"
+                          className="p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-primary/50 rounded-2xl cursor-pointer transition-all flex items-start gap-3 group"
                         >
-                          <div className="p-2 rounded-xl bg-slate-800 border border-slate-700 text-primary group-hover:bg-primary group-hover:text-white transition-all shrink-0">
+                          <div className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-primary group-hover:bg-primary group-hover:text-slate-900 transition-all shrink-0">
                             {renderSearchNavIcon(page.icon, 'w-4 h-4')}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-1">
-                              <span className="text-xs font-bold text-white truncate group-hover:text-primary transition-colors">
+                              <span className="text-xs font-bold text-slate-900 truncate group-hover:text-primary transition-colors">
                                 {page.title}
                               </span>
                               {page.badge && (
-                                <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-primary/20 text-primary border border-primary/30 shrink-0">
+                                <span className="text-[11px] font-black px-1.5 py-0.2 rounded bg-blue-50 text-primary border border-blue-100 shrink-0">
                                   {page.badge}
                                 </span>
                               )}
@@ -7251,7 +6486,7 @@ const AdminPanelContent: React.FC = () => {
                 {matchedNavPages.length > 0 && (globalSearchCategory === 'all' || globalSearchCategory === 'pages') && (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
+                      <span className="text-[11px] font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
                         <Layers className="w-3.5 h-3.5" />
                         System Pages & Menus ({matchedNavPages.length})
                       </span>
@@ -7261,22 +6496,22 @@ const AdminPanelContent: React.FC = () => {
                         <div
                           key={page.id}
                           onClick={() => handleSelectNavPage(page)}
-                          className="p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/60 hover:border-primary/60 rounded-2xl cursor-pointer transition-all flex items-center justify-between group"
+                          className="p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-primary/60 rounded-2xl cursor-pointer transition-all flex items-center justify-between group"
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1 pr-3">
-                            <div className="p-2 rounded-xl bg-slate-800 text-primary border border-slate-700 group-hover:bg-primary group-hover:text-white transition-all shrink-0">
+                            <div className="p-2 rounded-xl bg-slate-100 text-primary border border-slate-200 group-hover:bg-primary group-hover:text-slate-900 transition-all shrink-0">
                               {renderSearchNavIcon(page.icon, 'w-4 h-4')}
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-xs font-bold text-white group-hover:text-primary transition-colors">
+                                <span className="text-xs font-bold text-slate-900 group-hover:text-primary transition-colors">
                                   {page.title}
                                 </span>
-                                <span className="text-[9px] font-semibold px-2 py-0.2 rounded-full bg-slate-700/80 text-slate-300 border border-slate-600">
+                                <span className="text-[11px] font-semibold px-2 py-0.2 rounded-full bg-slate-100 text-slate-600 border border-slate-300">
                                   {page.category}
                                 </span>
                                 {page.badge && (
-                                  <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-primary/20 text-primary border border-primary/30">
+                                  <span className="text-[11px] font-black px-1.5 py-0.2 rounded bg-blue-50 text-primary border border-blue-100">
                                     {page.badge}
                                   </span>
                                 )}
@@ -7286,7 +6521,7 @@ const AdminPanelContent: React.FC = () => {
                               </p>
                             </div>
                           </div>
-                          <span className="text-[10px] font-bold text-slate-400 group-hover:text-white px-2 py-1 rounded-lg bg-slate-800 group-hover:bg-primary transition-all flex items-center gap-1 shrink-0">
+                          <span className="text-[11px] font-bold text-slate-400 group-hover:text-slate-900 px-2 py-1 rounded-lg bg-slate-100 group-hover:bg-primary transition-all flex items-center gap-1 shrink-0">
                             Jump <ArrowUpRight className="w-3 h-3" />
                           </span>
                         </div>
@@ -7298,7 +6533,7 @@ const AdminPanelContent: React.FC = () => {
                 {/* 2. Matched Patients */}
                 {globalSearchResults?.patients?.length > 0 && (globalSearchCategory === 'all' || globalSearchCategory === 'patients') && (
                   <div className="space-y-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
                       <Users className="w-3.5 h-3.5" />
                       Patients & Users ({globalSearchResults.patients.length})
                     </span>
@@ -7309,7 +6544,7 @@ const AdminPanelContent: React.FC = () => {
                           <div 
                             key={p._id} 
                             onClick={() => handleSelectPatientFromSearch(p)}
-                            className="p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/60 hover:border-emerald-500/50 rounded-2xl cursor-pointer flex items-center justify-between text-xs font-bold transition-all group"
+                            className="p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-emerald-500/50 rounded-2xl cursor-pointer flex items-center justify-between text-xs font-bold transition-all group"
                           >
                             <div className="flex items-center gap-3 min-w-0 flex-1 pr-3">
                               <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-black text-xs shrink-0">
@@ -7317,15 +6552,15 @@ const AdminPanelContent: React.FC = () => {
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-white group-hover:text-emerald-400 transition-colors">
+                                  <span className="text-slate-900 group-hover:text-emerald-400 transition-colors">
                                     {p.name || 'Unnamed User'}
                                   </span>
                                   {isSubscribed ? (
-                                    <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                    <span className="text-[11px] font-black px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
                                       PREMIUM
                                     </span>
                                   ) : (
-                                    <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-slate-700 text-slate-400">
+                                    <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded bg-slate-200 text-slate-400">
                                       FREE
                                     </span>
                                   )}
@@ -7335,7 +6570,7 @@ const AdminPanelContent: React.FC = () => {
                                   {(p.mobileNumber || p.mobile) && (
                                     <>
                                       <span>&bull;</span>
-                                      <span className="font-mono text-slate-300">{p.mobileNumber || p.mobile}</span>
+                                      <span className="font-mono text-slate-600">{p.mobileNumber || p.mobile}</span>
                                     </>
                                   )}
                                 </div>
@@ -7345,11 +6580,11 @@ const AdminPanelContent: React.FC = () => {
                               <button
                                 onClick={(e) => handleFilterPatientInUsersTable(p, e)}
                                 title="Filter in Users Table"
-                                className="px-2 py-1 text-[10px] font-bold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
+                                className="px-2 py-1 text-[11px] font-bold text-slate-400 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
                               >
                                 Filter Table ↗
                               </button>
-                              <span className="px-2.5 py-1 text-[10px] font-black text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-all flex items-center gap-1 shadow-sm shadow-emerald-600/30">
+                              <span className="px-2.5 py-1 text-[11px] font-black text-slate-900 bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-all flex items-center gap-1 shadow-sm shadow-emerald-600/30">
                                 Health Dossier →
                               </span>
                             </div>
@@ -7363,7 +6598,7 @@ const AdminPanelContent: React.FC = () => {
                 {/* 3. Matched Doctors */}
                 {globalSearchResults?.doctors?.length > 0 && (globalSearchCategory === 'all' || globalSearchCategory === 'doctors') && (
                   <div className="space-y-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
                       <Stethoscope className="w-3.5 h-3.5" />
                       Doctors & Specialists ({globalSearchResults.doctors.length})
                     </span>
@@ -7372,18 +6607,18 @@ const AdminPanelContent: React.FC = () => {
                         <div 
                           key={d._id} 
                           onClick={() => handleSelectDoctorFromSearch(d)}
-                          className="p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/60 hover:border-indigo-500/50 rounded-2xl cursor-pointer flex justify-between items-center text-xs font-bold transition-all group"
+                          className="p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-indigo-500/50 rounded-2xl cursor-pointer flex justify-between items-center text-xs font-bold transition-all group"
                         >
                           <div className="flex items-center gap-2.5">
                             <div className="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xs shrink-0">
                               🩺
                             </div>
                             <div>
-                              <span className="text-white group-hover:text-indigo-400 transition-colors">Dr. {d.name}</span>
+                              <span className="text-slate-900 group-hover:text-indigo-400 transition-colors">Dr. {d.name}</span>
                               <p className="text-[11px] text-slate-400">{d.email}</p>
                             </div>
                           </div>
-                          <span className="text-[10px] font-bold text-indigo-300 px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/30">
+                          <span className="text-[11px] font-bold text-indigo-300 px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/30">
                             {d.specialty || 'Specialist'}
                           </span>
                         </div>
@@ -7395,7 +6630,7 @@ const AdminPanelContent: React.FC = () => {
                 {/* 4. Matched Products */}
                 {globalSearchResults?.products?.length > 0 && (globalSearchCategory === 'all' || globalSearchCategory === 'products') && (
                   <div className="space-y-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                       <Package className="w-3.5 h-3.5" />
                       Health Store Products ({globalSearchResults.products.length})
                     </span>
@@ -7404,18 +6639,18 @@ const AdminPanelContent: React.FC = () => {
                         <div 
                           key={pr._id} 
                           onClick={() => handleSelectProductFromSearch(pr)}
-                          className="p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/60 hover:border-amber-500/50 rounded-2xl cursor-pointer flex justify-between items-center text-xs font-bold transition-all group"
+                          className="p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-amber-500/50 rounded-2xl cursor-pointer flex justify-between items-center text-xs font-bold transition-all group"
                         >
                           <div className="flex items-center gap-2.5">
                             <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
                               <Package className="w-4 h-4" />
                             </div>
                             <div>
-                              <span className="text-white group-hover:text-amber-400 transition-colors">{pr.name}</span>
+                              <span className="text-slate-900 group-hover:text-amber-400 transition-colors">{pr.name}</span>
                               <p className="text-[11px] text-slate-400">{pr.category || 'Health Store'}</p>
                             </div>
                           </div>
-                          <span className="text-[10px] text-amber-300 font-mono font-black px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/30">
+                          <span className="text-[11px] text-amber-300 font-mono font-black px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/30">
                             ₹{pr.basePrice || pr.price || 0}
                           </span>
                         </div>
@@ -7427,7 +6662,7 @@ const AdminPanelContent: React.FC = () => {
                 {/* 5. Matched Orders */}
                 {globalSearchResults?.orders?.length > 0 && (globalSearchCategory === 'all' || globalSearchCategory === 'orders') && (
                   <div className="space-y-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
                       <ShoppingCart className="w-3.5 h-3.5" />
                       Store Orders ({globalSearchResults.orders.length})
                     </span>
@@ -7436,13 +6671,13 @@ const AdminPanelContent: React.FC = () => {
                         <div 
                           key={o._id} 
                           onClick={() => handleSelectOrderFromSearch(o)}
-                          className="p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/60 hover:border-cyan-500/50 rounded-2xl cursor-pointer flex justify-between items-center text-xs font-bold transition-all group"
+                          className="p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-cyan-500/50 rounded-2xl cursor-pointer flex justify-between items-center text-xs font-bold transition-all group"
                         >
                           <div>
-                            <span className="text-white group-hover:text-cyan-400 transition-colors">Order #{o.orderId}</span>
+                            <span className="text-slate-900 group-hover:text-cyan-400 transition-colors">Order #{o.orderId}</span>
                             <p className="text-[11px] text-slate-400">Total: ₹{o.totalAmount || 0}</p>
                           </div>
-                          <span className={`text-[9px] px-2.5 py-1 rounded-lg uppercase font-black border ${
+                          <span className={`text-[11px] px-2.5 py-1 rounded-lg uppercase font-black border ${
                             o.status === 'delivered' 
                               ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' 
                               : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
@@ -7458,7 +6693,7 @@ const AdminPanelContent: React.FC = () => {
                 {/* 6. Matched Appointments */}
                 {globalSearchResults?.appointments?.length > 0 && (globalSearchCategory === 'all' || globalSearchCategory === 'appointments') && (
                   <div className="space-y-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5" />
                       Appointments ({globalSearchResults.appointments.length})
                     </span>
@@ -7467,15 +6702,15 @@ const AdminPanelContent: React.FC = () => {
                         <div 
                           key={ap._id} 
                           onClick={() => handleSelectAppointmentFromSearch(ap)}
-                          className="p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/60 hover:border-rose-500/50 rounded-2xl cursor-pointer flex justify-between items-center text-xs font-bold transition-all group"
+                          className="p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-rose-500/50 rounded-2xl cursor-pointer flex justify-between items-center text-xs font-bold transition-all group"
                         >
                           <div>
-                            <span className="text-white group-hover:text-rose-400 transition-colors">
+                            <span className="text-slate-900 group-hover:text-rose-400 transition-colors">
                               {ap.userId?.name || 'Patient'} with Dr. {ap.doctorId?.name || 'Specialist'}
                             </span>
                             <p className="text-[11px] text-slate-400">{ap.reason || 'Consultation'}</p>
                           </div>
-                          <span className="text-[10px] text-rose-300 font-mono px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-500/30">
+                          <span className="text-[11px] text-rose-300 font-mono px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-500/30">
                             {ap.date}
                           </span>
                         </div>
@@ -7497,7 +6732,7 @@ const AdminPanelContent: React.FC = () => {
                  )) && (
                   <div className="text-center py-12 space-y-2">
                     <Compass className="w-8 h-8 text-slate-600 mx-auto" />
-                    <p className="text-xs font-bold text-slate-300">
+                    <p className="text-xs font-bold text-slate-600">
                       No matches found for "{globalSearchQuery}"
                     </p>
                     <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
@@ -7508,18 +6743,18 @@ const AdminPanelContent: React.FC = () => {
               </div>
 
               {/* Futuristic Footer Bar */}
-              <div className="p-3 bg-slate-950/90 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between flex-wrap gap-2 px-5">
+              <div className="p-3 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between flex-wrap gap-2 px-5">
                 <div className="flex items-center gap-3">
                   <span className="flex items-center gap-1">
-                    <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[9px] border border-slate-700">↵</span> Select
+                    <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[11px] border border-slate-200">↵</span> Select
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[9px] border border-slate-700">ESC</span> Close
+                    <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[11px] border border-slate-200">ESC</span> Close
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-primary text-[10px] font-bold">
+                <div className="flex items-center gap-1.5 text-primary text-[11px] font-bold">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Mito Reboot Platform Command Intelligence
+                  Mito_Reboot command search
                 </div>
               </div>
             </div>
@@ -7550,7 +6785,7 @@ const AdminPanelContent: React.FC = () => {
 
               {/* Current Subscription Status Overview */}
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5">
-                <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider block mb-1">
+                <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider block mb-1">
                   Current Subscription Status
                 </span>
                 <div className="flex items-center justify-between">
@@ -7726,7 +6961,7 @@ const AdminPanelContent: React.FC = () => {
                         min={new Date().toISOString().slice(0, 16)}
                         className="w-full px-3 py-2 border border-indigo-200 rounded-lg text-xs font-bold bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       />
-                      <p className="text-[10px] text-indigo-600 font-semibold">
+                      <p className="text-[11px] text-indigo-600 font-semibold">
                         User subscription will remain active until this exact local timestamp.
                       </p>
                     </div>
@@ -7778,7 +7013,7 @@ const AdminPanelContent: React.FC = () => {
                         Delivers directly to <strong>{subModalUser.email}</strong> via Brevo/Titan SMTP.
                       </p>
                     </div>
-                    <span className="text-[10px] font-black uppercase bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-md">
+                    <span className="text-[11px] font-black uppercase bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-md">
                       1-Time Use
                     </span>
                   </div>
@@ -8017,6 +7252,7 @@ const AdminPanelContent: React.FC = () => {
           </div>
         )}
         </Suspense>
+        </div>
       </main>
     </div>
   );

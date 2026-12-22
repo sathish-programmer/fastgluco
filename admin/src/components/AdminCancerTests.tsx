@@ -344,7 +344,7 @@ export const AdminCancerTests: React.FC<AdminCancerTestsProps> = ({ apiUrl, toke
               <Play className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
               <span>Live Patient App Preview</span>
             </h4>
-            <div className="max-w-xl mx-auto rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 aspect-video shadow-md">
+            <div className="bg-white border border-slate-200 max-w-xl mx-auto rounded-2xl overflow-hidden border-slate-200 aspect-video">
               <iframe
                 src={getYouTubeEmbedUrl(videoConfig.youtubeUrl)}
                 title="Preview"

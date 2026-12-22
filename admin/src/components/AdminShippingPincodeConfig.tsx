@@ -254,7 +254,7 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-medium text-slate-700">
-            <thead className="bg-slate-50 text-slate-400 uppercase text-[10px] font-black border-y border-slate-100">
+            <thead className="bg-slate-50 text-slate-400 uppercase text-[11px] font-black border-y border-slate-100">
               <tr>
                 <th className="px-4 py-3">Pincode</th>
                 <th className="px-4 py-3">Locality / City</th>
@@ -271,15 +271,15 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
                   </td>
                   <td className="px-4 py-3">
                     <p className="font-bold text-slate-800">{rule.localityName}</p>
-                    <p className="text-[10px] text-slate-400">{rule.city}, {rule.state}</p>
+                    <p className="text-[11px] text-slate-400">{rule.city}, {rule.state}</p>
                   </td>
                   <td className="px-4 py-3">
                     {rule.isServiceable ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                         <CheckCircle className="h-3 w-3" /> Serviceable
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
                         <XCircle className="h-3 w-3" /> Non-Serviceable
                       </span>
                     )}
@@ -288,12 +288,12 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
                     <div className="flex flex-wrap gap-1">
                       {rule.distanceRanges && rule.distanceRanges.length > 0 ? (
                         rule.distanceRanges.map((r, i) => (
-                          <span key={i} className="text-[9px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200">
+                          <span key={i} className="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200">
                             {r.minDistanceKm}-{r.maxDistanceKm}km: ₹{r.shippingCharge} ({r.estimatedDeliveryTime})
                           </span>
                         ))
                       ) : (
-                        <span className="text-[10px] font-bold text-slate-400">Base Fee: ₹{rule.baseShippingFee || 0}</span>
+                        <span className="text-[11px] font-bold text-slate-400">Base Fee: ₹{rule.baseShippingFee || 0}</span>
                       )}
                     </div>
                   </td>
@@ -342,7 +342,7 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
             <form onSubmit={handleSaveRule} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1">
                     Pincode (6 digits) *
                   </label>
                   <input
@@ -355,7 +355,7 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1">
                     Locality / Area Name *
                   </label>
                   <input
@@ -371,7 +371,7 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">City</label>
+                  <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1">City</label>
                   <input
                     type="text"
                     value={city}
@@ -380,7 +380,7 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">State</label>
+                  <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1">State</label>
                   <input
                     type="text"
                     value={state}
@@ -389,7 +389,7 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">Serviceable Status</label>
+                  <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1">Serviceable Status</label>
                   <select
                     value={isServiceable ? 'true' : 'false'}
                     onChange={(e) => setIsServiceable(e.target.value === 'true')}
@@ -403,7 +403,7 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1">
                     Center Latitude (Optional)
                   </label>
                   <input
@@ -416,7 +416,7 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1">
                     Center Longitude (Optional)
                   </label>
                   <input
@@ -434,7 +434,7 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
               <div className="space-y-3 border-t border-slate-100 pt-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <label className="block text-[10px] font-black uppercase text-indigo-600 tracking-wider">
+                    <label className="block text-[11px] font-black uppercase text-indigo-600 tracking-wider">
                       Distance Tier Configuration Mode
                     </label>
                     <p className="text-[11px] text-slate-500">
@@ -454,11 +454,11 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
                 {useCustomTiers && (
                   <div className="space-y-2 border-t border-dashed border-slate-200 pt-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-black uppercase text-slate-500">Custom Distance Tiers</span>
+                      <span className="text-[11px] font-black uppercase text-slate-500">Custom Distance Tiers</span>
                       <button
                         type="button"
                         onClick={handleAddRangeTier}
-                        className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700 cursor-pointer flex items-center gap-1"
+                        className="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 cursor-pointer flex items-center gap-1"
                       >
                         <Plus className="h-3 w-3" /> Add Custom Tier Range
                       </button>
@@ -468,7 +468,7 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
                   {distanceRanges.map((range, index) => (
                     <div key={index} className="bg-slate-50 border border-slate-200 p-2.5 rounded-xl grid grid-cols-12 gap-2 items-center text-xs font-semibold">
                       <div className="col-span-3">
-                        <span className="text-[9px] font-black text-slate-400 uppercase block">Min - Max (Km)</span>
+                        <span className="text-[11px] font-black text-slate-400 uppercase block">Min - Max (Km)</span>
                         <div className="flex items-center gap-1 mt-0.5">
                           <input
                             type="number"
@@ -489,7 +489,7 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
                       </div>
 
                       <div className="col-span-3">
-                        <span className="text-[9px] font-black text-slate-400 uppercase block">Charge (₹)</span>
+                        <span className="text-[11px] font-black text-slate-400 uppercase block">Charge (₹)</span>
                         <input
                           type="number"
                           min="0"
@@ -500,7 +500,7 @@ export const AdminShippingPincodeConfig: React.FC<AdminShippingPincodeConfigProp
                       </div>
 
                       <div className="col-span-5">
-                        <span className="text-[9px] font-black text-slate-400 uppercase block">Estimated Delivery Time</span>
+                        <span className="text-[11px] font-black text-slate-400 uppercase block">Estimated Delivery Time</span>
                         <input
                           type="text"
                           placeholder="e.g. Same Day (2-4 hrs)"

@@ -220,15 +220,15 @@ export const AdminDailyLoggingWorkflows: React.FC<AdminDailyLoggingWorkflowsProp
                 <div className="flex items-center gap-2">
                   <h3 className="text-base font-extrabold text-slate-800">{wf.name}</h3>
                   {wf.isActive ? (
-                    <span className="bg-emerald-100 text-emerald-700 text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+                    <span className="bg-emerald-100 text-emerald-700 text-[11px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
                       <Check className="h-3 w-3" /> Active
                     </span>
                   ) : (
-                    <span className="bg-slate-100 text-slate-500 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                    <span className="bg-slate-100 text-slate-500 text-[11px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                       Inactive
                     </span>
                   )}
-                  <span className="bg-blue-50 text-blue-600 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="bg-blue-50 text-blue-600 text-[11px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                     {wf.targetMode}
                   </span>
                 </div>
@@ -237,7 +237,7 @@ export const AdminDailyLoggingWorkflows: React.FC<AdminDailyLoggingWorkflowsProp
                 </p>
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {wf.steps.map((st, i) => (
-                    <span key={i} className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
+                    <span key={i} className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
                       {i + 1}. {st.title}
                     </span>
                   ))}
@@ -372,7 +372,7 @@ export const AdminDailyLoggingWorkflows: React.FC<AdminDailyLoggingWorkflowsProp
                       <button
                         type="button"
                         onClick={() => updateStep(idx, 'isEnabled', !step.isEnabled)}
-                        className={`text-[10px] font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wider ${
+                        className={`text-[11px] font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wider ${
                           step.isEnabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
                         }`}
                       >
@@ -390,7 +390,7 @@ export const AdminDailyLoggingWorkflows: React.FC<AdminDailyLoggingWorkflowsProp
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div className="md:col-span-2">
-                      <label className="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">AI Chat Prompt Question</label>
+                      <label className="block text-[11px] font-bold uppercase text-slate-400 mb-0.5">AI Chat Prompt Question</label>
                       <textarea
                         rows={2}
                         value={step.questionPrompt}
@@ -400,7 +400,7 @@ export const AdminDailyLoggingWorkflows: React.FC<AdminDailyLoggingWorkflowsProp
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Input Response Type</label>
+                      <label className="block text-[11px] font-bold uppercase text-slate-400 mb-0.5">Input Response Type</label>
                       <select
                         value={step.inputType}
                         onChange={(e: any) => updateStep(idx, 'inputType', e.target.value)}

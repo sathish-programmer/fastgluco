@@ -114,89 +114,89 @@ export const ReportsAnalyticsPage: React.FC<ReportsAnalyticsPageProps> = ({ apiU
           {/* Financial KPI Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                 Gross Order Value
               </span>
               <p className="text-2xl font-black text-slate-800 mt-1">
                 ₹{(kpis.grossOrderValue || 0).toLocaleString('en-IN')}
               </p>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">
+              <span className="text-[11px] text-slate-400 mt-0.5 block">
                 {kpis.successfulPayments || 0} paid orders
               </span>
             </div>
 
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                 Net Sales After Refunds
               </span>
               <p className="text-2xl font-black text-emerald-600 mt-1">
                 ₹{(kpis.netSalesAfterRefunds || 0).toLocaleString('en-IN')}
               </p>
-              <span className="text-[10px] text-emerald-700/80 mt-0.5 block">
+              <span className="text-[11px] text-emerald-700/80 mt-0.5 block">
                 After ₹{kpis.totalRefunds || 0} refunds
               </span>
             </div>
 
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                 Taxes Collected (GST)
               </span>
               <p className="text-2xl font-black text-blue-600 mt-1">
                 ₹{(kpis.totalTaxes || 0).toLocaleString('en-IN')}
               </p>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">Verified collected</span>
+              <span className="text-[11px] text-slate-400 mt-0.5 block">Verified collected</span>
             </div>
 
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                 Average Order Value (AOV)
               </span>
               <p className="text-2xl font-black text-purple-600 mt-1">
                 ₹{(kpis.aov || 0).toLocaleString('en-IN')}
               </p>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">Per paid basket</span>
+              <span className="text-[11px] text-slate-400 mt-0.5 block">Per paid basket</span>
             </div>
 
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                 Discounts Given
               </span>
               <p className="text-2xl font-black text-amber-600 mt-1">
                 ₹{(kpis.totalDiscounts || 0).toLocaleString('en-IN')}
               </p>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">Coupons & offers</span>
+              <span className="text-[11px] text-slate-400 mt-0.5 block">Coupons & offers</span>
             </div>
 
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                 Cancellation Rate
               </span>
               <p className="text-2xl font-black text-rose-600 mt-1">
                 {kpis.cancellationRate || 0}%
               </p>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">Of total bookings</span>
+              <span className="text-[11px] text-slate-400 mt-0.5 block">Of total bookings</span>
             </div>
 
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                 Repeat Customer Rate
               </span>
               <p className="text-2xl font-black text-teal-600 mt-1">
                 {kpis.repeatCustomerRate || 0}%
               </p>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">
+              <span className="text-[11px] text-slate-400 mt-0.5 block">
                 {kpis.repeatCustomers || 0} repeat buyers
               </span>
             </div>
 
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                 Support Tickets
               </span>
               <p className="text-2xl font-black text-indigo-600 mt-1">
                 {kpis.supportTicketVolume || 0}
               </p>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">
+              <span className="text-[11px] text-slate-400 mt-0.5 block">
                 {kpis.resolvedTicketsCount || 0} resolved • {kpis.otpSupportIssues || 0} OTP issues
               </span>
             </div>

@@ -155,23 +155,20 @@ export const AdminUserFeedback: React.FC<AdminUserFeedbackProps> = ({ token, api
     <div className="space-y-6 font-sans text-slate-800 pb-12">
       
       {/* Premium Hero Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800 relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        
-        {/* Glow accent decoration */}
-        <div className="absolute -right-12 -top-12 w-56 h-56 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="bg-white border border-slate-200 text-slate-900 rounded-3xl p-6 sm:p-8 relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         
         <div className="flex items-center gap-4 relative z-10">
-          <div className="w-14 h-14 rounded-2xl bg-amber-400/20 border border-amber-400/30 text-amber-300 flex items-center justify-center shadow-inner">
-            <Star className="h-7 w-7 fill-amber-400 text-amber-400" />
+          <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shadow-inner">
+            <Star className="h-7 w-7 fill-amber-400 text-amber-600" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="bg-amber-400/15 text-amber-300 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border border-amber-400/20 tracking-wider">
+              <span className="bg-amber-50 text-amber-700 text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full border border-amber-200 tracking-wider">
                 Patient Feedback Hub
               </span>
             </div>
-            <h1 className="text-2xl font-black text-white mt-1">User Ratings & App Feedback</h1>
-            <p className="text-xs text-indigo-200 font-medium mt-0.5 max-w-xl">
+            <h1 className="text-2xl font-black text-slate-900 mt-1">User Ratings & App Feedback</h1>
+            <p className="text-xs text-slate-500 font-medium mt-0.5 max-w-xl">
               Monitor app experience reviews, metabolic results testimonials, and feature requests submitted directly from users.
             </p>
           </div>
@@ -179,7 +176,7 @@ export const AdminUserFeedback: React.FC<AdminUserFeedbackProps> = ({ token, api
 
         <button
           onClick={fetchFeedbacks}
-          className="relative z-10 px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-2xl border border-white/20 backdrop-blur-md transition-all flex items-center gap-2 cursor-pointer shadow-sm hover:shadow-md shrink-0"
+          className="relative z-10 px-5 py-2.5 bg-white hover:bg-white text-slate-900 text-xs font-bold rounded-2xl border border-slate-200 backdrop-blur-md transition-all flex items-center gap-2 cursor-pointer shadow-sm hover:shadow-md shrink-0"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Ratings</span>
@@ -191,7 +188,7 @@ export const AdminUserFeedback: React.FC<AdminUserFeedbackProps> = ({ token, api
         
         {/* Average Rating Widget */}
         <div className="bg-white border border-slate-200/90 rounded-3xl p-5 shadow-xs hover:shadow-md transition-all space-y-3">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Overall Satisfaction Score</span>
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Overall Satisfaction Score</span>
           <div className="flex items-baseline gap-2">
             <span className="text-4xl font-black text-slate-900">{stats.avgRating}</span>
             <span className="text-xs font-bold text-slate-400">out of 5.0</span>
@@ -205,7 +202,7 @@ export const AdminUserFeedback: React.FC<AdminUserFeedbackProps> = ({ token, api
 
         {/* Total Reviews Count */}
         <div className="bg-white border border-slate-200/90 rounded-3xl p-5 shadow-xs hover:shadow-md transition-all space-y-3">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Total Ratings Submitted</span>
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Total Ratings Submitted</span>
           <div className="flex items-baseline gap-2">
             <span className="text-4xl font-black text-indigo-600">{stats.totalFeedbacks}</span>
             <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">Reviews</span>
@@ -215,7 +212,7 @@ export const AdminUserFeedback: React.FC<AdminUserFeedbackProps> = ({ token, api
 
         {/* 5-Star Reviews Count */}
         <div className="bg-white border border-slate-200/90 rounded-3xl p-5 shadow-xs hover:shadow-md transition-all space-y-3">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">5-Star Testimonials</span>
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">5-Star Testimonials</span>
           <div className="flex items-baseline gap-2">
             <span className="text-4xl font-black text-emerald-600">{stats.distribution[5] || 0}</span>
             <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
@@ -227,7 +224,7 @@ export const AdminUserFeedback: React.FC<AdminUserFeedbackProps> = ({ token, api
 
         {/* Critical Ratings (1-2 Stars) */}
         <div className="bg-white border border-slate-200/90 rounded-3xl p-5 shadow-xs hover:shadow-md transition-all space-y-3">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Needs Follow-Up (1-2 Stars)</span>
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Needs Follow-Up (1-2 Stars)</span>
           <div className="flex items-baseline gap-2">
             <span className="text-4xl font-black text-rose-600">
               {(stats.distribution[1] || 0) + (stats.distribution[2] || 0)}
@@ -323,16 +320,16 @@ export const AdminUserFeedback: React.FC<AdminUserFeedbackProps> = ({ token, api
                   {/* Top user avatar info & status badge */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm">
+                      <div className="w-9 h-9 rounded-2xl font-black text-sm flex items-center justify-center shrink-0 bg-indigo-50 text-indigo-600">
                         {fb.userName ? fb.userName.charAt(0).toUpperCase() : 'U'}
                       </div>
                       <div className="min-w-0">
                         <h4 className="font-bold text-xs text-slate-900 truncate">{fb.userName}</h4>
-                        <span className="text-[10px] text-slate-400 font-semibold truncate block">{fb.userEmail}</span>
+                        <span className="text-[11px] text-slate-400 font-semibold truncate block">{fb.userEmail}</span>
                       </div>
                     </div>
 
-                    <span className={`text-[9px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0 border ${
+                    <span className={`text-[11px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0 border ${
                       fb.status === 'Featured' ? 'bg-amber-50 text-amber-700 border-amber-200' :
                       fb.status === 'Reviewed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                       fb.status === 'Archived' ? 'bg-slate-100 text-slate-600 border-slate-200' :
@@ -349,7 +346,7 @@ export const AdminUserFeedback: React.FC<AdminUserFeedbackProps> = ({ token, api
                         <Star key={s} className={`h-4 w-4 ${s <= fb.rating ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-transparent'}`} />
                       ))}
                     </div>
-                    <span className="text-[9px] font-extrabold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200/80">
+                    <span className="text-[11px] font-extrabold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200/80">
                       {fb.category}
                     </span>
                   </div>
@@ -362,7 +359,7 @@ export const AdminUserFeedback: React.FC<AdminUserFeedbackProps> = ({ token, api
                   {/* Internal Admin Notes */}
                   {fb.adminNotes && (
                     <div className="bg-indigo-50 border border-indigo-200/80 p-3 rounded-2xl text-[11px] text-indigo-950 space-y-0.5">
-                      <span className="font-extrabold block text-[9px] uppercase tracking-wider text-indigo-700">Team Reply (Visible to User):</span>
+                      <span className="font-extrabold block text-[11px] uppercase tracking-wider text-indigo-700">Team Reply (Visible to User):</span>
                       <p className="font-semibold text-slate-800">{fb.adminNotes}</p>
                     </div>
                   )}
@@ -370,14 +367,14 @@ export const AdminUserFeedback: React.FC<AdminUserFeedbackProps> = ({ token, api
 
                 {/* Footer Controls & Date */}
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold text-slate-400">
+                  <span className="text-[11px] font-bold text-slate-400">
                     {new Date(fb.createdAt).toLocaleDateString()}
                   </span>
 
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => { setEditingItem(fb); setAdminNotes(fb.adminNotes || ''); }}
-                      className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-[10px] font-extrabold transition-all cursor-pointer border border-indigo-200 flex items-center gap-1"
+                      className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer border border-indigo-200 flex items-center gap-1"
                       title="Reply to Patient"
                     >
                       <Edit3 className="h-3 w-3" />
@@ -387,7 +384,7 @@ export const AdminUserFeedback: React.FC<AdminUserFeedbackProps> = ({ token, api
                     {fb.status !== 'Reviewed' && (
                       <button
                         onClick={() => handleUpdateStatus(fb._id, 'Reviewed')}
-                        className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-[10px] font-extrabold transition-all cursor-pointer"
+                        className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer"
                       >
                         Approve
                       </button>
@@ -396,7 +393,7 @@ export const AdminUserFeedback: React.FC<AdminUserFeedbackProps> = ({ token, api
                     {fb.status !== 'Featured' && (
                       <button
                         onClick={() => handleUpdateStatus(fb._id, 'Featured')}
-                        className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl text-[10px] font-extrabold transition-all cursor-pointer"
+                        className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer"
                       >
                         Feature
                       </button>

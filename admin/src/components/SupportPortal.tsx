@@ -123,9 +123,9 @@ export const SupportPortal: React.FC = () => {
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="font-bold text-slate-800">{ticket.name}</h3>
                     <span className="text-xs font-semibold text-slate-400">&lt;{ticket.email}&gt;</span>
-                    {ticket.type === 'PRODUCT' && <span className="bg-blue-100 text-blue-700 text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><Package className="h-3 w-3"/> Product</span>}
-                    {ticket.type === 'LAB_TEST' && <span className="bg-emerald-100 text-emerald-700 text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><Beaker className="h-3 w-3"/> Lab Test</span>}
-                    {ticket.type === 'GENERAL' && <span className="bg-slate-200 text-slate-700 text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><Info className="h-3 w-3"/> General</span>}
+                    {ticket.type === 'PRODUCT' && <span className="bg-blue-100 text-blue-700 text-[11px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><Package className="h-3 w-3"/> Product</span>}
+                    {ticket.type === 'LAB_TEST' && <span className="bg-emerald-100 text-emerald-700 text-[11px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><Beaker className="h-3 w-3"/> Lab Test</span>}
+                    {ticket.type === 'GENERAL' && <span className="bg-slate-200 text-slate-700 text-[11px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><Info className="h-3 w-3"/> General</span>}
                   </div>
                   <div className="text-xs font-semibold text-slate-500 flex items-center gap-1">
                     <Clock className="h-3 w-3" />
@@ -145,7 +145,7 @@ export const SupportPortal: React.FC = () => {
                   <div className="mt-4 bg-slate-50 border border-slate-100 p-4 rounded-xl">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Admin Reply</div>
                     <p className="text-slate-700 text-sm whitespace-pre-wrap">{ticket.answer}</p>
-                    <div className="text-[10px] text-slate-400 mt-2 font-semibold flex items-center gap-1">
+                    <div className="text-[11px] text-slate-400 mt-2 font-semibold flex items-center gap-1">
                       <Clock className="h-3 w-3" /> Replied on {new Date(ticket.answeredAt).toLocaleString()}
                     </div>
                   </div>

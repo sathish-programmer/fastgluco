@@ -442,7 +442,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                                 {doc.qualification}
                               </p>
                             )}
-                            <p className="text-[10px] text-slate-400 font-normal">{doc.email}</p>
+                            <p className="text-[11px] text-slate-400 font-normal">{doc.email}</p>
                           </div>
                         </div>
                       </td>
@@ -450,7 +450,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                         <div className="space-y-0.5">
                           <span className="text-xs font-bold text-indigo-600 block">{doc.specialty}</span>
                           {doc.experience ? (
-                            <span className="inline-block text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">
+                            <span className="inline-block text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">
                               {doc.experience} yrs exp
                             </span>
                           ) : null}
@@ -459,10 +459,10 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                       <td className="px-5 py-4">
                         <div className="space-y-0.5">
                           <span className="text-xs font-extrabold text-slate-900 block">
-                            ₹{doc.onlineConsultationFee || doc.consultationFee || 750} <span className="text-[10px] text-slate-400 font-normal">/ {doc.slotDuration || 30}m</span>
+                            ₹{doc.onlineConsultationFee || doc.consultationFee || 750} <span className="text-[11px] text-slate-400 font-normal">/ {doc.slotDuration || 30}m</span>
                           </span>
                           {(doc.feePolicy || doc.extraFeePer15Min) && (
-                            <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200/60 px-1.5 py-0.5 rounded block max-w-[180px] truncate" title={doc.feePolicy || `+₹${doc.extraFeePer15Min}/15m`}>
+                            <span className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/60 px-1.5 py-0.5 rounded block max-w-[180px] truncate" title={doc.feePolicy || `+₹${doc.extraFeePer15Min}/15m`}>
                               ⏱️ {doc.feePolicy || `+₹${doc.extraFeePer15Min}/15m`}
                             </span>
                           )}
@@ -484,19 +484,19 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                               ))}
                               <span className="text-xs font-bold text-slate-700 ml-1">{doc.avgRating}</span>
                             </div>
-                            <span className="text-[10px] text-slate-400">{doc.ratingCount} review{doc.ratingCount !== 1 ? 's' : ''}</span>
+                            <span className="text-[11px] text-slate-400">{doc.ratingCount} review{doc.ratingCount !== 1 ? 's' : ''}</span>
                           </div>
                         ) : (
-                          <span className="text-[10px] text-slate-350 italic">No ratings yet</span>
+                          <span className="text-[11px] text-slate-350 italic">No ratings yet</span>
                         )}
                       </td>
                       <td className="px-5 py-4">
                         {doc.isActive ? (
-                          <span className="bg-green-50 text-success text-[10px] font-bold px-2 py-0.5 rounded-full border border-green-100 flex items-center gap-1 w-max">
+                          <span className="bg-green-50 text-success text-[11px] font-bold px-2 py-0.5 rounded-full border border-green-100 flex items-center gap-1 w-max">
                             <UserCheck className="w-3.5 h-3.5" /> Active
                           </span>
                         ) : (
-                          <span className="bg-red-50 text-danger text-[10px] font-bold px-2 py-0.5 rounded-full border border-red-100 flex items-center gap-1 w-max">
+                          <span className="bg-red-50 text-danger text-[11px] font-bold px-2 py-0.5 rounded-full border border-red-100 flex items-center gap-1 w-max">
                             <UserX className="w-3.5 h-3.5" /> Suspended
                           </span>
                         )}
@@ -595,33 +595,33 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                   <h3 className="font-bold text-slate-800 text-sm mb-3">Real Availability Configuration</h3>
                   <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-slate-600">
                     <div>
-                      <span className="block text-[10px] text-slate-400 uppercase">Available Days</span>
+                      <span className="block text-[11px] text-slate-400 uppercase">Available Days</span>
                       <span>{(() => {
                         const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
                         return (doctorAvailability.availableDays || []).map((d: number) => dayNames[d]).join(', ') || 'Not configured';
                       })()}</span>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-slate-400 uppercase">Time Slots</span>
+                      <span className="block text-[11px] text-slate-400 uppercase">Time Slots</span>
                       <span>{(doctorAvailability.availableTimeSlots || []).map((s: any) => `${s.start} – ${s.end}`).join(', ') || 'Not configured'}</span>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-slate-400 uppercase">Slot Duration</span>
+                      <span className="block text-[11px] text-slate-400 uppercase">Slot Duration</span>
                       <span>{doctorAvailability.slotDuration || 30} minutes</span>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-slate-400 uppercase">Max Per Slot</span>
+                      <span className="block text-[11px] text-slate-400 uppercase">Max Per Slot</span>
                       <span>{doctorAvailability.maxAppointmentsPerSlot || 1} patient(s)</span>
                     </div>
                     {(doctorAvailability.holidays || []).length > 0 && (
                       <div className="col-span-2">
-                        <span className="block text-[10px] text-slate-400 uppercase">Holidays</span>
+                        <span className="block text-[11px] text-slate-400 uppercase">Holidays</span>
                         <span>{(doctorAvailability.holidays as string[]).map(h => formatDate(h)).join(', ')}</span>
                       </div>
                     )}
                     {(doctorAvailability.leaves || []).length > 0 && (
                       <div className="col-span-2">
-                        <span className="block text-[10px] text-slate-400 uppercase">Leaves</span>
+                        <span className="block text-[11px] text-slate-400 uppercase">Leaves</span>
                         <span>{(doctorAvailability.leaves as string[]).map(l => formatDate(l)).join(', ')}</span>
                       </div>
                     )}
@@ -678,11 +678,11 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                     </td>
                     <td className="px-6 py-4">
                       {v.isActive ? (
-                        <span className="bg-green-50 text-success text-[10px] font-bold px-2 py-0.5 rounded-full border border-green-100 flex items-center gap-1 w-max">
+                        <span className="bg-green-50 text-success text-[11px] font-bold px-2 py-0.5 rounded-full border border-green-100 flex items-center gap-1 w-max">
                           <UserCheck className="w-3.5 h-3.5" /> Active
                         </span>
                       ) : (
-                        <span className="bg-red-50 text-danger text-[10px] font-bold px-2 py-0.5 rounded-full border border-red-100 flex items-center gap-1 w-max">
+                        <span className="bg-red-50 text-danger text-[11px] font-bold px-2 py-0.5 rounded-full border border-red-100 flex items-center gap-1 w-max">
                           <UserX className="w-3.5 h-3.5" /> Suspended
                         </span>
                       )}
@@ -733,7 +733,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                   <tr key={o._id}>
                     <td className="px-6 py-4">
                       <h4 className="font-mono text-slate-800 text-xs">{o._id}</h4>
-                      <p className="text-[10px] text-slate-400 font-normal">{formatDate(o.createdAt, true)}</p>
+                      <p className="text-[11px] text-slate-400 font-normal">{formatDate(o.createdAt, true)}</p>
                     </td>
                     <td className="px-6 py-4 font-bold text-slate-800">
                       {o.currency === 'USD' ? '$' : '₹'}{o.totalAmount.toFixed(2)}
@@ -741,7 +741,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                     <td className="px-6 py-4 text-xs font-bold text-indigo-600">
                       {o.vendorId?.name || <span className="text-amber-500">Unassigned</span>}
                     </td>
-                    <td className="px-6 py-4 uppercase text-[10px] font-bold">
+                    <td className="px-6 py-4 uppercase text-[11px] font-bold">
                       {o.deliveryStatus || 'pending'}
                     </td>
                     <td className="px-6 py-4 text-right">
@@ -769,15 +769,15 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
         <div className="space-y-6">
           <div className="grid grid-cols-3 gap-4">
             <div className="bg-white border border-slate-200 shadow-sm rounded-3xl p-5">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Total Sales Revenue</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Total Sales Revenue</span>
               <h2 className="text-3xl font-black text-slate-800">₹{salesReport.totalSales.toFixed(2)}</h2>
             </div>
             <div className="bg-white border border-slate-200 shadow-sm rounded-3xl p-5">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Completed Orders</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Completed Orders</span>
               <h2 className="text-3xl font-black text-slate-800">{salesReport.totalOrders}</h2>
             </div>
             <div className="bg-white border border-slate-200 shadow-sm rounded-3xl p-5">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Average Order Value</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Average Order Value</span>
               <h2 className="text-3xl font-black text-slate-800">₹{salesReport.averageValue.toFixed(2)}</h2>
             </div>
           </div>
@@ -895,7 +895,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
               {/* Basic Credentials */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block font-black text-slate-600 uppercase tracking-wider text-[10px] mb-1">Doctor Name *</label>
+                  <label className="block font-black text-slate-600 uppercase tracking-wider text-[11px] mb-1">Doctor Name *</label>
                   <input
                     required
                     value={docForm.name}
@@ -905,7 +905,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                   />
                 </div>
                 <div>
-                  <label className="block font-black text-slate-600 uppercase tracking-wider text-[10px] mb-1">Email Address *</label>
+                  <label className="block font-black text-slate-600 uppercase tracking-wider text-[11px] mb-1">Email Address *</label>
                   <input
                     required
                     type="email"
@@ -918,7 +918,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
               </div>
 
               <div>
-                <label className="block font-black text-slate-600 uppercase tracking-wider text-[10px] mb-1">
+                <label className="block font-black text-slate-600 uppercase tracking-wider text-[11px] mb-1">
                   {editingDocId ? 'Reset Doctor Portal Password (optional, leave blank to keep unchanged)' : 'Doctor Portal Password *'}
                 </label>
                 <input
@@ -934,7 +934,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
               {/* Specialty & Qualifications */}
               <div className="space-y-3.5">
                 <div>
-                  <label className="block font-black text-slate-600 uppercase tracking-wider text-[10px] mb-1">Specialty / Title *</label>
+                  <label className="block font-black text-slate-600 uppercase tracking-wider text-[11px] mb-1">Specialty / Title *</label>
                   <input
                     required
                     value={docForm.specialty}
@@ -945,7 +945,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                 </div>
 
                 <div>
-                  <label className="block font-black text-slate-600 uppercase tracking-wider text-[10px] mb-1">Qualifications / Degrees</label>
+                  <label className="block font-black text-slate-600 uppercase tracking-wider text-[11px] mb-1">Qualifications / Degrees</label>
                   <input
                     value={docForm.qualification}
                     onChange={e => setDocForm({ ...docForm, qualification: e.target.value })}
@@ -956,7 +956,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block font-black text-slate-600 uppercase tracking-wider text-[10px] mb-1">Total Experience (Years)</label>
+                    <label className="block font-black text-slate-600 uppercase tracking-wider text-[11px] mb-1">Total Experience (Years)</label>
                     <input
                       type="number"
                       min="0"
@@ -967,7 +967,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                     />
                   </div>
                   <div>
-                    <label className="block font-black text-slate-600 uppercase tracking-wider text-[10px] mb-1">Languages Spoken</label>
+                    <label className="block font-black text-slate-600 uppercase tracking-wider text-[11px] mb-1">Languages Spoken</label>
                     <input
                       value={Array.isArray(docForm.languagesKnown) ? docForm.languagesKnown.join(', ') : docForm.languagesKnown || ''}
                       onChange={e => setDocForm({ ...docForm, languagesKnown: e.target.value as any })}
@@ -980,12 +980,12 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
 
               {/* Consultation Pricing & Overtime Policy */}
               <div className="p-3.5 bg-indigo-50/50 rounded-2xl border border-indigo-100/80 space-y-3">
-                <span className="font-black text-indigo-950 uppercase tracking-wider text-[10px] block">
+                <span className="font-black text-indigo-950 uppercase tracking-wider text-[11px] block">
                   Consultation Pricing & Overtime Policy
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block font-bold text-slate-600 text-[10px] mb-1">Consultation Fee (₹)</label>
+                    <label className="block font-bold text-slate-600 text-[11px] mb-1">Consultation Fee (₹)</label>
                     <input
                       type="number"
                       min="0"
@@ -999,7 +999,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-600 text-[10px] mb-1">Slot Duration (Mins)</label>
+                    <label className="block font-bold text-slate-600 text-[11px] mb-1">Slot Duration (Mins)</label>
                     <input
                       type="number"
                       min="5"
@@ -1011,7 +1011,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-600 text-[10px] mb-1">Extra Fee / 15m (₹)</label>
+                    <label className="block font-bold text-slate-600 text-[11px] mb-1">Extra Fee / 15m (₹)</label>
                     <input
                       type="number"
                       min="0"
@@ -1024,7 +1024,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-600 text-[10px] mb-1">Overtime Policy Note (Shown to Patient)</label>
+                  <label className="block font-bold text-slate-600 text-[11px] mb-1">Overtime Policy Note (Shown to Patient)</label>
                   <input
                     value={docForm.feePolicy}
                     onChange={e => setDocForm({ ...docForm, feePolicy: e.target.value })}
@@ -1038,7 +1038,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
               <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block font-black text-slate-700 uppercase tracking-wider text-[10px] mb-1">
+                    <label className="block font-black text-slate-700 uppercase tracking-wider text-[11px] mb-1">
                       🎯 Focus Badge Title
                     </label>
                     <input
@@ -1050,7 +1050,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block font-black text-slate-700 uppercase tracking-wider text-[10px] mb-1">
+                    <label className="block font-black text-slate-700 uppercase tracking-wider text-[11px] mb-1">
                       💡 Focus Explanation Note (1-2 lines)
                     </label>
                     <input
@@ -1064,7 +1064,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                 </div>
 
                 <div>
-                  <label className="block font-black text-slate-600 uppercase tracking-wider text-[10px] mb-1">Full Profile Description / Bio</label>
+                  <label className="block font-black text-slate-600 uppercase tracking-wider text-[11px] mb-1">Full Profile Description / Bio</label>
                   <textarea
                     value={docForm.description}
                     onChange={e => setDocForm({ ...docForm, description: e.target.value })}
@@ -1078,7 +1078,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
               {/* Commission Settings */}
               <div className="grid grid-cols-2 gap-3.5 bg-slate-50 p-3 rounded-2xl border border-slate-100">
                 <div>
-                  <label className="block font-black text-slate-600 text-[10px] mb-1">Commission Type</label>
+                  <label className="block font-black text-slate-600 text-[11px] mb-1">Commission Type</label>
                   <select
                     value={docForm.commissionType}
                     onChange={e => setDocForm({ ...docForm, commissionType: e.target.value as any })}
@@ -1089,7 +1089,7 @@ export const AdminExtDashboard: React.FC<AdminExtDashboardProps & { defaultTab?:
                   </select>
                 </div>
                 <div>
-                  <label className="block font-black text-slate-600 text-[10px] mb-1">Commission Rate / Amount</label>
+                  <label className="block font-black text-slate-600 text-[11px] mb-1">Commission Rate / Amount</label>
                   <input
                     type="number"
                     min="0"

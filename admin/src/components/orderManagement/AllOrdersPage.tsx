@@ -300,7 +300,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 pt-3 border-t border-slate-100 text-xs">
           {/* Date Presets */}
           <div>
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Timeframe</label>
+            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Timeframe</label>
             <select
               value={dateRange}
               onChange={e => setDateRange(e.target.value)}
@@ -319,7 +319,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
 
           {/* Payment Status */}
           <div>
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Payment</label>
+            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Payment</label>
             <select
               value={paymentStatus}
               onChange={e => setPaymentStatus(e.target.value)}
@@ -334,7 +334,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
 
           {/* Fulfilment Status */}
           <div>
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Fulfilment</label>
+            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Fulfilment</label>
             <select
               value={deliveryStatus}
               onChange={e => setDeliveryStatus(e.target.value)}
@@ -355,7 +355,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
 
           {/* Vendor */}
           <div>
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Vendor</label>
+            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Vendor</label>
             <select
               value={vendorId}
               onChange={e => setVendorId(e.target.value)}
@@ -370,7 +370,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
 
           {/* Refund Status */}
           <div>
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Refund Status</label>
+            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Refund Status</label>
             <select
               value={refundStatus}
               onChange={e => setRefundStatus(e.target.value)}
@@ -410,7 +410,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+              <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[11px]">
                 <th className="py-3.5 px-4">Order ID & Date</th>
                 <th className="py-3.5 px-4">Customer Details</th>
                 <th className="py-3.5 px-4">Products</th>
@@ -460,7 +460,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                             <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" title="Cancellation Requested" />
                           )}
                         </div>
-                        <div className="text-[10px] text-slate-400 mt-0.5 flex items-center gap-1">
+                        <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {new Date(order.createdAt).toLocaleDateString('en-IN', {
                             day: '2-digit',
@@ -475,11 +475,11 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                         <div className="font-bold text-slate-800 truncate">
                           {order.patientName || (order.userId as any)?.name || 'Customer'}
                         </div>
-                        <div className="text-[10px] text-slate-400 truncate">
+                        <div className="text-[11px] text-slate-400 truncate">
                           {order.patientEmail || (order.userId as any)?.email || ''}
                         </div>
                         {order.patientPhone && (
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-[11px] text-slate-400 font-mono">
                             {order.patientPhone}
                           </div>
                         )}
@@ -490,7 +490,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                         <div className="font-medium text-slate-700 truncate">
                           {(order.products || []).map((p: any) => p.name).join(', ')}
                         </div>
-                        <div className="text-[10px] text-slate-400 font-bold">
+                        <div className="text-[11px] text-slate-400 font-bold">
                           {(order.products || []).reduce((acc: number, p: any) => acc + (p.qty || 1), 0)} unit(s)
                         </div>
                       </td>
@@ -508,7 +508,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                           ₹{order.totalAmount}
                         </div>
                         {hasRefund && (
-                          <span className="text-[9px] font-bold text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded">
+                          <span className="text-[11px] font-bold text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded">
                             Refunded ₹{order.totalRefundedAmount || order.cancellationRequest?.refundAmount}
                           </span>
                         )}
@@ -517,12 +517,12 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                       {/* Payment */}
                       <td className="py-3.5 px-4">
                         {order.totalRefundedAmount >= order.totalAmount && order.totalAmount > 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-purple-50 text-purple-700 border border-purple-200">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase bg-purple-50 text-purple-700 border border-purple-200">
                             <RotateCcw className="h-3 w-3" /> Refunded
                           </span>
                         ) : (
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase ${
                               isPaid
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 : order.status === 'failed'
@@ -534,7 +534,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                             {isPaid ? 'Paid' : order.status}
                           </span>
                         )}
-                        <div className="text-[9px] text-slate-400 mt-0.5">
+                        <div className="text-[11px] text-slate-400 mt-0.5">
                           {order.paymentMethod || 'Razorpay'}
                         </div>
                       </td>
@@ -542,7 +542,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                       {/* Fulfilment */}
                       <td className="py-3.5 px-4">
                         <span
-                          className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${
+                          className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold uppercase ${
                             deliveryStat === 'delivered'
                               ? 'bg-teal-50 text-teal-700 border border-teal-200'
                               : deliveryStat === 'shipped' || deliveryStat === 'out_for_delivery'
@@ -563,7 +563,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                             <span className="font-mono font-semibold text-slate-700 block truncate max-w-[120px]">
                               {order.trackingDetails.trackingId}
                             </span>
-                            <span className="text-[10px] text-slate-400">
+                            <span className="text-[11px] text-slate-400">
                               {order.trackingDetails.courierName || 'Courier'}
                             </span>
                           </div>
@@ -698,10 +698,10 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                     Order Details: {selectedOrder.vendorOrderId || `#${selectedOrder._id}`}
                   </h3>
                   {drawerLoading && (
-                    <span className="text-[10px] text-slate-400 font-medium">Syncing...</span>
+                    <span className="text-[11px] text-slate-400 font-medium">Syncing...</span>
                   )}
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${
                       selectedOrder.totalRefundedAmount >= selectedOrder.totalAmount && selectedOrder.totalAmount > 0
                         ? 'bg-purple-100 text-purple-800 border border-purple-200'
                         : selectedOrder.status === 'completed'
@@ -770,31 +770,31 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                 </h4>
                 <div className="grid grid-cols-2 gap-3 text-slate-600">
                   <div>
-                    <span className="text-[10px] text-slate-400 font-bold block">Patient / Customer Name</span>
+                    <span className="text-[11px] text-slate-400 font-bold block">Patient / Customer Name</span>
                     <span className="font-bold text-slate-800">
                       {selectedOrder.patientName || (selectedOrder.userId as any)?.name || 'Guest / Unregistered'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 font-bold block">Email</span>
+                    <span className="text-[11px] text-slate-400 font-bold block">Email</span>
                     <span className="font-medium">
                       {selectedOrder.patientEmail || (selectedOrder.userId as any)?.email || 'Not Provided'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 font-bold block">Phone</span>
+                    <span className="text-[11px] text-slate-400 font-bold block">Phone</span>
                     <span className="font-mono">
                       {selectedOrder.patientPhone || (selectedOrder.userId as any)?.mobileNumber || (selectedOrder.userId as any)?.mobile || 'Not Provided'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 font-bold block">Vendor Assigned</span>
+                    <span className="text-[11px] text-slate-400 font-bold block">Vendor Assigned</span>
                     <span className="font-bold text-emerald-700">
                       {(selectedOrder.vendorId as any)?.businessName || (selectedOrder.vendorId as any)?.name || 'Direct (Mito Reboot)'}
                     </span>
                   </div>
                   <div className="col-span-2">
-                    <span className="text-[10px] text-slate-400 font-bold block">Delivery Address</span>
+                    <span className="text-[11px] text-slate-400 font-bold block">Delivery Address</span>
                     <span className="font-medium text-slate-700">
                       {selectedOrder.shippingAddress && (selectedOrder.shippingAddress.line1 || selectedOrder.shippingAddress.city) ? (
                         `${[selectedOrder.shippingAddress.line1, selectedOrder.shippingAddress.city, selectedOrder.shippingAddress.state].filter(Boolean).join(', ')}${selectedOrder.shippingAddress.postalCode ? ` - ${selectedOrder.shippingAddress.postalCode}` : ''}${selectedOrder.shippingAddress.country ? `, ${selectedOrder.shippingAddress.country}` : ''}`
@@ -816,7 +816,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                     <div key={idx} className="p-3.5 flex items-center justify-between">
                       <div>
                         <span className="font-bold text-slate-800 text-xs block">{p.name}</span>
-                        {p.variantName && <span className="text-[10px] text-slate-400 font-medium">Variant: {p.variantName}</span>}
+                        {p.variantName && <span className="text-[11px] text-slate-400 font-medium">Variant: {p.variantName}</span>}
                         <span className="text-[11px] text-slate-500 font-medium block">
                           ₹{p.price} × {p.qty}
                         </span>
@@ -862,15 +862,15 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                 </h4>
                 <div className="grid grid-cols-2 gap-3 text-slate-600">
                   <div>
-                    <span className="text-[10px] text-slate-400 font-bold block">Gateway / Method</span>
+                    <span className="text-[11px] text-slate-400 font-bold block">Gateway / Method</span>
                     <span className="font-semibold text-slate-800">{selectedOrder.paymentMethod || 'Razorpay'}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 font-bold block">Razorpay Order ID</span>
+                    <span className="text-[11px] text-slate-400 font-bold block">Razorpay Order ID</span>
                     <span className="font-mono text-xs">{selectedOrder.razorpayOrderId || 'N/A'}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 font-bold block">Razorpay Payment ID</span>
+                    <span className="text-[11px] text-slate-400 font-bold block">Razorpay Payment ID</span>
                     <span className="font-mono text-xs text-primary">{selectedOrder.razorpayPaymentId || 'N/A'}</span>
                   </div>
                   {(() => {
@@ -879,7 +879,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                       : Math.max(0, (selectedOrder.totalAmount || 0) - (selectedOrder.totalRefundedAmount || 0));
                     return (
                       <div>
-                        <span className="text-[10px] text-slate-400 font-bold block">Refundable Balance</span>
+                        <span className="text-[11px] text-slate-400 font-bold block">Refundable Balance</span>
                         <span className={`font-black ${remaining > 0 ? 'text-emerald-600' : 'text-slate-400'}`}>
                           ₹{remaining} {remaining <= 0 && '(Fully Refunded)'}
                         </span>
@@ -930,7 +930,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Fulfilment Status</label>
+                    <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Fulfilment Status</label>
                     <select
                       value={statusUpdateForm.deliveryStatus}
                       onChange={e => setStatusUpdateForm(prev => ({ ...prev, deliveryStatus: e.target.value }))}
@@ -949,7 +949,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Courier Partner</label>
+                    <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Courier Partner</label>
                     <input
                       type="text"
                       value={statusUpdateForm.courierName}
@@ -960,7 +960,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                   </div>
 
                   <div className="col-span-2">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Tracking ID</label>
+                    <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Tracking ID</label>
                     <input
                       type="text"
                       value={statusUpdateForm.trackingId}
@@ -971,7 +971,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                   </div>
 
                   <div className="col-span-2">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Status Note / Reason</label>
+                    <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Status Note / Reason</label>
                     <input
                       type="text"
                       value={statusUpdateForm.adminNotes}
@@ -1017,7 +1017,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                   <button
                     onClick={handleSaveInternalNote}
                     disabled={savingNote || !internalNoteText.trim()}
-                    className="px-3 py-1.5 bg-slate-800 text-white font-bold rounded-xl text-xs hover:bg-slate-900 transition disabled:opacity-50"
+                    className="bg-white border border-slate-200 px-3 py-1.5 text-slate-900 font-bold rounded-xl text-xs hover:bg-slate-900 transition disabled:opacity-50"
                   >
                     Add Note
                   </button>
@@ -1035,7 +1035,7 @@ export const AllOrdersPage: React.FC<AllOrdersPageProps> = ({
                       <div className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-primary" />
                       <div className="text-xs font-bold text-slate-800 uppercase">{tl.status}</div>
                       <div className="text-[11px] text-slate-600 font-medium">{tl.comment}</div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[11px] text-slate-400">
                         {new Date(tl.timestamp).toLocaleString('en-IN')}
                       </div>
                     </div>

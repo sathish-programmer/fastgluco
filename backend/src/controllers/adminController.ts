@@ -429,21 +429,24 @@ export class AdminController {
       ]);
 
       // NEW DASHBOARD CARDS CALCULATIONS
-      const totalPatients = totalUsers;
+      // Patients = accounts that still exist (deleted / scheduled-for-deletion accounts are not patients)
+      const totalPatients = await User.countDocuments({ isDeleted: { $ne: true } });
       const totalDoctors = await Doctor.countDocuments({ isDeleted: false });
       
-      // Today's Date String: YYYY-MM-DD in local time
-      const today = new Date();
-      const year = today.getFullYear();
-      const month = String(today.getMonth() + 1).padStart(2, '0');
-      const day = String(today.getDate()).padStart(2, '0');
-      const todayString = `${year}-${month}-${day}`;
+      // Today's date (YYYY-MM-DD) in India time: the server runs in UTC, which is still "yesterday" before 5:30 am IST
+      const todayString = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
       
       const todayAppointments = await Appointment.countDocuments({ date: todayString, status: { $ne: 'cancelled' } });
       
-      const pendingOrders = await ShopOrder.countDocuments({ 
-        deliveryStatus: { $in: ['pending', 'assigned', 'accepted', 'packed', 'shipped'] } 
+      // Real orders only: paid online, or cash on delivery (abandoned checkouts are not orders)
+      const placedOrderFilter = { $or: [{ status: 'completed' }, { paymentMethod: { $regex: /^cod$|cash/i } }] };
+      // Open = placed but not yet delivered or cancelled
+      const pendingOrders = await ShopOrder.countDocuments({
+        ...placedOrderFilter,
+        deliveryStatus: { $in: ['pending', 'assigned', 'accepted', 'processing', 'packed', 'shipped', 'out_for_delivery'] }
       });
+      // Not yet handed to a vendor
+      const awaitingRoutingOrders = await ShopOrder.countDocuments({ ...placedOrderFilter, deliveryStatus: 'pending' });
 
       // Comprehensive Revenue Calculation (Harmonized with Revenue & Business Analytics Module)
       let revenueKpis: any = null;
@@ -485,8 +488,9 @@ export class AdminController {
       const totalGross = revenueKpis?.totalRevenue !== undefined && revenueKpis?.totalRevenue !== null ? revenueKpis.totalRevenue : allTimeGross;
       const totalCollected = revenueKpis?.totalAmountCollected !== undefined && revenueKpis?.totalAmountCollected !== null ? revenueKpis.totalAmountCollected : allTimeCollected;
       const netRevenue = revenueKpis?.netRevenue !== undefined && revenueKpis?.netRevenue !== null ? revenueKpis.netRevenue : totalCollected;
-      const settledToBank = revenueKpis?.actualSettledToBank !== undefined && revenueKpis?.actualSettledToBank !== null ? revenueKpis.actualSettledToBank : Math.round(totalCollected * 0.9764 * 100) / 100;
-      const pendingSettlements = revenueKpis?.pendingSettlements !== undefined && revenueKpis?.pendingSettlements !== null ? revenueKpis.pendingSettlements : Math.round(totalCollected * 0.15 * 100) / 100;
+      // Settlement figures come only from the revenue module; no invented percentages when it is unavailable
+      const settledToBank = revenueKpis?.actualSettledToBank !== undefined && revenueKpis?.actualSettledToBank !== null ? revenueKpis.actualSettledToBank : null;
+      const pendingSettlements = revenueKpis?.pendingSettlements !== undefined && revenueKpis?.pendingSettlements !== null ? revenueKpis.pendingSettlements : null;
       const activePaidSubscribers = revenueKpis?.activePaidSubscribers ?? (await UserSubscription.countDocuments({ status: 'active', endDate: { $gte: new Date() } }));
       const totalPayingUsers = revenueKpis?.totalPayingUsers ?? (await PaymentTransaction.distinct('userId', { status: 'success' })).length;
       const totalTransactions = revenueKpis?.totalTransactions ?? ((allTxAgg[0]?.count || 0) + (allShopAgg[0]?.count || 0) + (allApptAgg[0]?.count || 0));
@@ -494,6 +498,7 @@ export class AdminController {
       const revenue = totalGross || totalCollected || 0;
 
       const lowStockProducts = await ShopProduct.countDocuments({
+        isActive: { $ne: false },
         $or: [
           { stock: { $lte: 5 } },
           { 'variants.stock': { $lte: 5 } }
@@ -531,7 +536,10 @@ export class AdminController {
         activePaidSubscribers,
         totalPayingUsers,
         totalTransactions,
+        // Which period the revenue / collected / settled figures cover
+        revenuePeriod: revenueKpis ? 'this_month' : 'all_time',
         revenueTimeline,
+        awaitingRoutingOrders,
         subscriptionRevenue: subCollectedAll,
         shopRevenue: shopAll,
         appointmentRevenue: apptAll,

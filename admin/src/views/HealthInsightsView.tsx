@@ -128,7 +128,7 @@ export const HealthInsightsView: React.FC<HealthInsightsViewProps> = ({ apiUrl, 
                           }`}
                       >
                         <div className="flex justify-between items-start mb-2">
-                          <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${insight.isActive ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-100 text-slate-500'
+                          <span className={`text-[11px] font-black uppercase px-2 py-0.5 rounded-full ${insight.isActive ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-100 text-slate-500'
                             }`}>
                             {insight.isActive ? 'Active Now' : insight.isTemplate ? 'Template' : 'Custom'}
                           </span>
@@ -138,7 +138,7 @@ export const HealthInsightsView: React.FC<HealthInsightsViewProps> = ({ apiUrl, 
                                 e.stopPropagation();
                                 handleSetInsightActive(insight._id);
                               }}
-                              className="text-[9px] font-extrabold text-primary hover:underline"
+                              className="text-[11px] font-extrabold text-primary hover:underline"
                             >
                               Set Active
                             </button>

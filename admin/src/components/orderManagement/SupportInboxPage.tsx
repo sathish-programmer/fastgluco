@@ -262,7 +262,7 @@ export const SupportInboxPage: React.FC<SupportInboxPageProps> = ({
         <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
           <div className="p-3.5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center text-xs font-bold text-slate-700">
             <span>Conversations ({tickets.length})</span>
-            <span className="text-[10px] text-slate-400 font-semibold">{counts.open} Awaiting reply</span>
+            <span className="text-[11px] text-slate-400 font-semibold">{counts.open} Awaiting reply</span>
           </div>
 
           <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
@@ -289,7 +289,7 @@ export const SupportInboxPage: React.FC<SupportInboxPageProps> = ({
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-bold text-slate-800 truncate max-w-[160px]">{t.name}</span>
                       <span
-                        className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full uppercase ${
                           isOpen ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'
                         }`}
                       >
@@ -301,7 +301,7 @@ export const SupportInboxPage: React.FC<SupportInboxPageProps> = ({
                       {t.subject || t.question}
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <div className="flex items-center justify-between text-[11px] text-slate-400">
                       <span className="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-semibold">
                         {t.category || t.type || 'General'}
                       </span>
@@ -309,7 +309,7 @@ export const SupportInboxPage: React.FC<SupportInboxPageProps> = ({
                     </div>
 
                     {t.relatedId && (
-                      <div className="mt-1 text-[9px] font-mono text-primary font-bold">
+                      <div className="mt-1 text-[11px] font-mono text-primary font-bold">
                         Ref: {t.relatedId}
                       </div>
                     )}
@@ -336,7 +336,7 @@ export const SupportInboxPage: React.FC<SupportInboxPageProps> = ({
                       <h3 className="text-sm font-bold text-slate-800">
                         {activeTicket.subject || `Inquiry from ${activeTicket.name}`}
                       </h3>
-                      <span className="text-[10px] font-mono text-slate-400">
+                      <span className="text-[11px] font-mono text-slate-400">
                         #{activeTicket.ticketId || activeTicket._id.slice(-6).toUpperCase()}
                       </span>
                     </div>
@@ -348,7 +348,7 @@ export const SupportInboxPage: React.FC<SupportInboxPageProps> = ({
                   {activeTicket.relatedId && onNavigateToOrder && (
                     <button
                       onClick={() => onNavigateToOrder(activeTicket.relatedId)}
-                      className="px-2.5 py-1 bg-white border border-primary text-primary hover:bg-primary hover:text-white rounded-xl text-[10px] font-bold transition flex items-center gap-1 shadow-sm"
+                      className="px-2.5 py-1 bg-white border border-primary text-primary hover:bg-primary hover:text-white rounded-xl text-[11px] font-bold transition flex items-center gap-1 shadow-sm"
                     >
                       <LinkIcon className="h-3 w-3" />
                       View Order {activeTicket.relatedId}
@@ -359,7 +359,7 @@ export const SupportInboxPage: React.FC<SupportInboxPageProps> = ({
                 {/* Metadata Pills Toolbar */}
                 <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/60 text-xs">
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] text-slate-400 font-bold uppercase">Status:</span>
+                    <span className="text-[11px] text-slate-400 font-bold uppercase">Status:</span>
                     <select
                       value={statusDraft}
                       onChange={e => setStatusDraft(e.target.value)}
@@ -376,7 +376,7 @@ export const SupportInboxPage: React.FC<SupportInboxPageProps> = ({
                   </div>
 
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] text-slate-400 font-bold uppercase">Priority:</span>
+                    <span className="text-[11px] text-slate-400 font-bold uppercase">Priority:</span>
                     <select
                       value={priorityDraft}
                       onChange={e => setPriorityDraft(e.target.value)}
@@ -391,7 +391,7 @@ export const SupportInboxPage: React.FC<SupportInboxPageProps> = ({
                   </div>
 
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] text-slate-400 font-bold uppercase">Category:</span>
+                    <span className="text-[11px] text-slate-400 font-bold uppercase">Category:</span>
                     <select
                       value={categoryDraft}
                       onChange={e => setCategoryDraft(e.target.value)}
@@ -432,7 +432,7 @@ export const SupportInboxPage: React.FC<SupportInboxPageProps> = ({
                   <div className="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 space-y-1">
                     <div className="flex items-center justify-between text-[11px] text-blue-700 font-bold mb-1">
                       <span>Administrator Reply</span>
-                      <span className="font-normal text-[10px]">
+                      <span className="font-normal text-[11px]">
                         {activeTicket.answeredAt ? new Date(activeTicket.answeredAt).toLocaleString('en-IN') : 'Resolved'}
                       </span>
                     </div>
@@ -456,7 +456,7 @@ export const SupportInboxPage: React.FC<SupportInboxPageProps> = ({
                           : 'bg-white border-slate-200'
                       }`}
                     >
-                      <div className="flex items-center justify-between text-[10px] font-bold mb-1">
+                      <div className="flex items-center justify-between text-[11px] font-bold mb-1">
                         <span className={isNote ? 'text-amber-800 flex items-center gap-1' : isAdmin ? 'text-primary' : 'text-slate-700'}>
                           {isNote && <Lock className="h-3 w-3" />}
                           {msg.senderName || (isAdmin ? 'Admin' : 'Customer')}
@@ -497,7 +497,7 @@ export const SupportInboxPage: React.FC<SupportInboxPageProps> = ({
                       <Lock className="h-3 w-3" /> Private Internal Note
                     </button>
                   </div>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[11px] text-slate-400">
                     {isInternalNote ? 'Visible only to administrators' : `Email will be dispatched to ${activeTicket.email}`}
                   </span>
                 </div>

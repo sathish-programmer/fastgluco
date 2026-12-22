@@ -397,10 +397,10 @@ export const AdminAskMitoTopics: React.FC<AdminAskMitoTopicsProps> = ({ apiUrl, 
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
                     <div>
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+                        <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
                           {q.category || 'General'}
                         </span>
-                        <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-md border flex items-center gap-1 ${
+                        <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-md border flex items-center gap-1 ${
                           isPending
                             ? (isOverdue ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200')
                             : 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -409,11 +409,11 @@ export const AdminAskMitoTopics: React.FC<AdminAskMitoTopicsProps> = ({ apiUrl, 
                           <span>{isPending ? (isOverdue ? `Overdue (${elapsedHours}h)` : `Pending (${elapsedHours}h ago)`) : 'Answered'}</span>
                         </span>
                         {q.isFreeQuotaUsed ? (
-                          <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-1">
+                          <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-1">
                             <span>✨ Free Sub Quota</span>
                           </span>
                         ) : (
-                          <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
+                          <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
                             <span>💳 ₹{q.amountPaid || 100} Paid</span>
                           </span>
                         )}
@@ -557,7 +557,7 @@ export const AdminAskMitoTopics: React.FC<AdminAskMitoTopicsProps> = ({ apiUrl, 
             <div className="p-5 overflow-y-auto space-y-4 flex-1">
               {/* Question summary banner */}
               <div className="bg-blue-50/60 border border-blue-100 rounded-xl p-3.5">
-                <span className="text-[10px] font-black uppercase text-blue-600 tracking-wider">
+                <span className="text-[11px] font-black uppercase text-blue-600 tracking-wider">
                   Category: {activeQueryForReply.category}
                 </span>
                 <h4 className="font-bold text-xs text-slate-900 mt-1">{activeQueryForReply.subject}</h4>
@@ -578,7 +578,7 @@ export const AdminAskMitoTopics: React.FC<AdminAskMitoTopicsProps> = ({ apiUrl, 
                       className="text-left p-2.5 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 rounded-xl text-[11px] text-slate-700 transition-colors cursor-pointer"
                     >
                       <span className="font-bold text-slate-900 block">{tmpl.label}</span>
-                      <span className="text-slate-500 line-clamp-2 mt-0.5 text-[10px]">{tmpl.text}</span>
+                      <span className="text-slate-500 line-clamp-2 mt-0.5 text-[11px]">{tmpl.text}</span>
                     </button>
                   ))}
                 </div>
@@ -649,7 +649,7 @@ export const AdminAskMitoTopics: React.FC<AdminAskMitoTopicsProps> = ({ apiUrl, 
                 <button
                   type="button"
                   onClick={() => setViewingFullImage(null)}
-                  className="p-1.5 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
+                  className="bg-white border border-slate-200 p-1.5 text-slate-400 hover:text-white hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
                   title="Close Viewer"
                 >
                   <X className="h-5 w-5" />
@@ -658,7 +658,7 @@ export const AdminAskMitoTopics: React.FC<AdminAskMitoTopicsProps> = ({ apiUrl, 
             </div>
 
             {/* Image Viewport */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-2 overflow-hidden shadow-2xl flex items-center justify-center max-h-[82vh] w-full">
+            <div className="bg-white border border-slate-200 rounded-2xl p-2 overflow-hidden flex items-center justify-center max-h-[82vh] w-full">
               <img 
                 src={viewingFullImage} 
                 alt="Patient Diagnostic Full View" 

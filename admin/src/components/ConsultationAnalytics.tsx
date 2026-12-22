@@ -78,7 +78,7 @@ export const ConsultationAnalytics: React.FC<ConsultationAnalyticsProps> = ({ ap
           { label: 'Completed', value: data.funnel.totalCompleted, color: 'text-emerald-600', bg: 'bg-emerald-50' }
         ].map((stat, i) => (
           <div key={i} className={`${stat.bg} p-4 rounded-2xl border border-slate-100`}>
-            <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">{stat.label}</span>
+            <span className="block text-[11px] font-bold text-slate-400 uppercase mb-1">{stat.label}</span>
             <span className={`text-2xl font-black ${stat.color}`}>{stat.value}</span>
           </div>
         ))}
@@ -110,7 +110,7 @@ export const ConsultationAnalytics: React.FC<ConsultationAnalyticsProps> = ({ ap
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="text-[10px] text-slate-400 uppercase font-bold border-b border-slate-100">
+              <thead className="text-[11px] text-slate-400 uppercase font-bold border-b border-slate-100">
                 <tr>
                   <th className="pb-3">Module</th>
                   <th className="pb-3 text-right">Generated</th>

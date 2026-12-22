@@ -193,7 +193,7 @@ export const FoodLibraryView: React.FC<FoodLibraryViewProps> = ({ apiUrl, token,
                           <td className="px-6 py-4 text-slate-500">{f.fat}g</td>
                           <td className="px-6 py-4 text-emerald-600">{f.fiber || 0}g</td>
                           <td className="px-6 py-4 text-slate-500">
-                            {f.isActive ? <span className="bg-green-50 text-success px-2 py-0.5 rounded text-[10px] font-bold border border-green-100">Active</span> : <span className="bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[10px] font-bold border border-slate-200">Inactive</span>}
+                            {f.isActive ? <span className="bg-green-50 text-success px-2 py-0.5 rounded text-[11px] font-bold border border-green-100">Active</span> : <span className="bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[11px] font-bold border border-slate-200">Inactive</span>}
                           </td>
                           <td className="px-6 py-4">
                             <div className="flex justify-center space-x-2">
@@ -296,7 +296,7 @@ export const FoodLibraryView: React.FC<FoodLibraryViewProps> = ({ apiUrl, token,
 
                       <div className="grid grid-cols-3 gap-2">
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Carbs (g)</label>
+                          <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Carbs (g)</label>
                           <input
                             type="number"
                             required
@@ -306,7 +306,7 @@ export const FoodLibraryView: React.FC<FoodLibraryViewProps> = ({ apiUrl, token,
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Protein (g)</label>
+                          <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Protein (g)</label>
                           <input
                             type="number"
                             required
@@ -316,7 +316,7 @@ export const FoodLibraryView: React.FC<FoodLibraryViewProps> = ({ apiUrl, token,
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Fat (g)</label>
+                          <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Fat (g)</label>
                           <input
                             type="number"
                             required
@@ -326,7 +326,7 @@ export const FoodLibraryView: React.FC<FoodLibraryViewProps> = ({ apiUrl, token,
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Fiber (g)</label>
+                          <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Fiber (g)</label>
                           <input
                             type="number"
                             required

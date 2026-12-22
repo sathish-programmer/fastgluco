@@ -161,7 +161,7 @@ export const RecommendedFoodsView: React.FC<RecommendedFoodsViewProps> = ({ apiU
                           <td className="px-6 py-4"><span className="bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded text-xs font-bold border border-emerald-100">{f.category}</span></td>
                           <td className="px-6 py-4 text-xs text-slate-500 max-w-[200px] truncate">{f.pesticideInfo || '--'}</td>
                           <td className="px-6 py-4 text-slate-500">
-                            {f.status === 'active' ? <span className="bg-green-50 text-success px-2 py-0.5 rounded text-[10px] font-bold border border-green-100">Active</span> : <span className="bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[10px] font-bold border border-slate-200">Inactive</span>}
+                            {f.status === 'active' ? <span className="bg-green-50 text-success px-2 py-0.5 rounded text-[11px] font-bold border border-green-100">Active</span> : <span className="bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[11px] font-bold border border-slate-200">Inactive</span>}
                           </td>
                           <td className="px-6 py-4">
                             <div className="flex justify-center space-x-2">

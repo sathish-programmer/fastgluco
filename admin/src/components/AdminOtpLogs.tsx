@@ -375,7 +375,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
   const getVerifiedViaBadge = (via?: string | null, fallbackReason?: string | null) => {
     if (via === 'FIREBASE_PHONE') {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
           <Smartphone className="w-3 h-3 text-emerald-600" />
           via Firebase Native
         </span>
@@ -383,7 +383,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
     }
     if (via === 'FAST2SMS_FALLBACK' || fallbackReason) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-bold">
           <Zap className="w-3 h-3 text-purple-600" />
           via Fast2SMS Fallback
         </span>
@@ -391,14 +391,14 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
     }
     if (via === 'EMAIL_OTP') {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold">
           <Mail className="w-3 h-3 text-blue-600" />
           via Email OTP
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold">
         <Check className="w-3 h-3 text-slate-600" />
         via Backend OTP
       </span>
@@ -453,7 +453,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
           <button
             onClick={() => fetchLogs()}
             disabled={loading}
-            className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-2 shadow-xs transition-all disabled:opacity-50"
+            className="bg-white border border-slate-200 px-3.5 py-2 rounded-xl hover:bg-slate-100 text-slate-900 text-xs font-bold flex items-center gap-2 shadow-xs transition-all disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -473,7 +473,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
       {/* KPI Funnel Overview Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Total Dispatched</span>
+          <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Total Dispatched</span>
           <h3 className="text-2xl font-black text-slate-900 mt-1">
             {data?.kpis?.totalRequests ?? 0}
           </h3>
@@ -481,7 +481,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-blue-200 shadow-xs bg-gradient-to-br from-white to-blue-50/30">
-          <span className="text-[10px] font-black uppercase text-blue-600 tracking-wider">Email Delivered</span>
+          <span className="text-[11px] font-black uppercase text-blue-600 tracking-wider">Email Delivered</span>
           <h3 className="text-2xl font-black text-blue-900 mt-1">
             {data?.kpis?.emailDeliveryCount ?? 0}
           </h3>
@@ -489,7 +489,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-purple-200 shadow-xs bg-gradient-to-br from-white to-purple-50/30">
-          <span className="text-[10px] font-black uppercase text-purple-600 tracking-wider">SMS Delivered</span>
+          <span className="text-[11px] font-black uppercase text-purple-600 tracking-wider">SMS Delivered</span>
           <h3 className="text-2xl font-black text-purple-900 mt-1">
             {data?.kpis?.smsDeliveryCount ?? 0}
           </h3>
@@ -497,7 +497,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-emerald-200 shadow-xs bg-gradient-to-br from-white to-emerald-50/30">
-          <span className="text-[10px] font-black uppercase text-emerald-600 tracking-wider">Verified Logins</span>
+          <span className="text-[11px] font-black uppercase text-emerald-600 tracking-wider">Verified Logins</span>
           <h3 className="text-2xl font-black text-emerald-700 mt-1">
             {data?.kpis?.totalVerified ?? 0}
           </h3>
@@ -507,7 +507,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-amber-200 shadow-xs bg-gradient-to-br from-white to-amber-50/30">
-          <span className="text-[10px] font-black uppercase text-amber-600 tracking-wider">Awaiting Code</span>
+          <span className="text-[11px] font-black uppercase text-amber-600 tracking-wider">Awaiting Code</span>
           <h3 className="text-2xl font-black text-amber-800 mt-1">
             {data?.kpis?.totalPendingActive ?? 0}
           </h3>
@@ -515,7 +515,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-rose-200 shadow-xs bg-gradient-to-br from-white to-rose-50/30">
-          <span className="text-[10px] font-black uppercase text-rose-600 tracking-wider">Delivery Failures</span>
+          <span className="text-[11px] font-black uppercase text-rose-600 tracking-wider">Delivery Failures</span>
           <h3 className="text-2xl font-black text-rose-700 mt-1">
             {data?.kpis?.totalFailed ?? 0}
           </h3>
@@ -615,7 +615,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
         <div className="flex flex-wrap items-center gap-2 pt-1">
           {/* Provider Filter */}
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs">
-            <span className="text-[10px] font-black uppercase text-slate-400">Provider:</span>
+            <span className="text-[11px] font-black uppercase text-slate-400">Provider:</span>
             <select
               value={providerFilter}
               onChange={e => { setProviderFilter(e.target.value); setPage(1); }}
@@ -632,7 +632,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
 
           {/* Verification Status Filter */}
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs">
-            <span className="text-[10px] font-black uppercase text-slate-400">Auth Status:</span>
+            <span className="text-[11px] font-black uppercase text-slate-400">Auth Status:</span>
             <select
               value={verificationFilter}
               onChange={e => { setVerificationFilter(e.target.value); setPage(1); }}
@@ -648,7 +648,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
 
           {/* Delivery Status Filter */}
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs">
-            <span className="text-[10px] font-black uppercase text-slate-400">Delivery:</span>
+            <span className="text-[11px] font-black uppercase text-slate-400">Delivery:</span>
             <select
               value={statusFilter}
               onChange={e => { setStatusFilter(e.target.value); setPage(1); }}
@@ -663,7 +663,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
 
           {/* Channel Filter */}
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs">
-            <span className="text-[10px] font-black uppercase text-slate-400">Channel:</span>
+            <span className="text-[11px] font-black uppercase text-slate-400">Channel:</span>
             <select
               value={channelFilter}
               onChange={e => { setChannelFilter(e.target.value); setPage(1); }}
@@ -679,7 +679,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
 
           {/* Platform Filter */}
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs">
-            <span className="text-[10px] font-black uppercase text-slate-400">Platform:</span>
+            <span className="text-[11px] font-black uppercase text-slate-400">Platform:</span>
             <select
               value={platformFilter}
               onChange={e => { setPlatformFilter(e.target.value); setPage(1); }}
@@ -694,7 +694,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
 
           {/* Date Filter */}
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs">
-            <span className="text-[10px] font-black uppercase text-slate-400">Time:</span>
+            <span className="text-[11px] font-black uppercase text-slate-400">Time:</span>
             <select
               value={dateRangeFilter}
               onChange={e => { setDateRangeFilter(e.target.value); setPage(1); }}
@@ -734,7 +734,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-black tracking-wider">
+              <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-black tracking-wider">
                 <th className="py-3 px-4">Time</th>
                 <th className="py-3 px-4">Target Recipient</th>
                 <th className="py-3 px-4">Providers Dispatched</th>
@@ -770,7 +770,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
                       {/* Time */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="font-bold text-slate-900">{formatRelativeTime(log.timestamp)}</div>
-                        <div className="text-[10px] text-slate-400 font-mono">
+                        <div className="text-[11px] text-slate-400 font-mono">
                           {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                         </div>
                       </td>
@@ -821,7 +821,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
                           {/* SMS Provider */}
                           {(log.smsProvider && log.smsProvider !== 'none') || log.channel === 'sms' || log.channel === 'both' || log.channel === 'firebase' ? (
                             <div className="flex items-center gap-1">
-                              <span className="text-[10px] font-black uppercase text-slate-400 w-10">SMS:</span>
+                              <span className="text-[11px] font-black uppercase text-slate-400 w-10">SMS:</span>
                               {getSmsProviderBadge(log.smsProvider || (log.channel === 'firebase' ? 'firebase' : undefined))}
                             </div>
                           ) : null}
@@ -829,7 +829,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
                           {/* Email Provider */}
                           {(log.emailProvider && log.emailProvider !== 'none') || log.channel === 'email' || log.channel === 'both' ? (
                             <div className="flex items-center gap-1">
-                              <span className="text-[10px] font-black uppercase text-slate-400 w-10">Email:</span>
+                              <span className="text-[11px] font-black uppercase text-slate-400 w-10">Email:</span>
                               {getEmailProviderBadge(log.emailProvider)}
                             </div>
                           ) : null}
@@ -845,7 +845,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
                               Delivered
                             </span>
                             {log.emailGatewayResponse && typeof log.emailGatewayResponse === 'string' && (
-                              <div className="text-[10px] text-slate-400 font-mono truncate max-w-[180px]" title={log.emailGatewayResponse}>
+                              <div className="text-[11px] text-slate-400 font-mono truncate max-w-[180px]" title={log.emailGatewayResponse}>
                                 {log.emailGatewayResponse}
                               </div>
                             )}
@@ -862,7 +862,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
                               Delivery Failed
                             </span>
                             {log.errorCategory && (
-                              <div className="text-[10px] text-rose-600 font-bold truncate max-w-[180px]">
+                              <div className="text-[11px] text-rose-600 font-bold truncate max-w-[180px]">
                                 {log.errorCategory}
                               </div>
                             )}
@@ -880,7 +880,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
                             </div>
                           )}
                           {log.attemptsCount && log.attemptsCount > 0 ? (
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[11px] text-slate-400">
                               Attempts: {log.attemptsCount}
                             </div>
                           ) : null}
@@ -892,21 +892,21 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-1.5 font-bold text-slate-800">
                             {log.platform === 'ios' ? (
-                              <span className="px-1.5 py-0.5 rounded-md bg-slate-900 text-white text-[9px] font-black uppercase">
+                              <span className="bg-white border border-slate-200 px-1.5 py-0.5 rounded-md text-slate-900 text-[11px] font-black uppercase">
                                 iOS
                               </span>
                             ) : log.platform === 'android' ? (
-                              <span className="px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[9px] font-black uppercase">
+                              <span className="px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-black uppercase">
                                 Android
                               </span>
                             ) : (
-                              <span className="px-1.5 py-0.5 rounded-md bg-slate-600 text-white text-[9px] font-black uppercase">
+                              <span className="px-1.5 py-0.5 rounded-md bg-slate-600 text-white text-[11px] font-black uppercase">
                                 Web
                               </span>
                             )}
                             <span>v{log.appVersion}</span>
                           </div>
-                          <div className="text-[10px] text-slate-400 truncate max-w-[150px]">
+                          <div className="text-[11px] text-slate-400 truncate max-w-[150px]">
                             {log.deviceModel || log.osVersion || 'Unknown Device'}
                           </div>
                         </div>
@@ -1008,7 +1008,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
             <div className="p-6 overflow-y-auto space-y-6 text-xs">
               {/* Recipient Details */}
               <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
-                <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Target Recipient</span>
+                <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Target Recipient</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <div>
                     <span className="text-slate-500 block text-[11px]">Phone Number</span>
@@ -1083,7 +1083,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
               {/* Verification Lifecycle & Succeeded Channel */}
               <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                  <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">
                     Authentication Lifecycle &amp; Succeeded Channel
                   </span>
                   {selectedLog.effectiveVerificationStatus === 'VERIFIED' && (
@@ -1143,7 +1143,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
 
               {/* Verification Pipeline: Initial Attempt vs Fallback */}
               <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
-                <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">
                   Verification Pipeline &amp; Channel Disambiguation
                 </span>
 
@@ -1152,18 +1152,18 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
                   <div className="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">1. Initial Attempt</span>
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+                      <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-700">
                         {selectedLog.platform === 'ios' ? 'iOS Firebase' : selectedLog.platform === 'android' ? 'Android Firebase' : 'Web'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block uppercase font-bold">Silent APNs:</span>
+                      <span className="text-[11px] text-slate-400 block uppercase font-bold">Silent APNs:</span>
                       <span className="text-[11px] font-medium text-slate-700">
                         {selectedLog.apnsStatus || (selectedLog.platform === 'ios' && selectedLog.fallbackReason ? 'Timed out / Unavailable' : 'Token Active')}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block uppercase font-bold">reCAPTCHA Enterprise:</span>
+                      <span className="text-[11px] text-slate-400 block uppercase font-bold">reCAPTCHA Enterprise:</span>
                       <span className={`text-[11px] font-bold ${selectedLog.fallbackReason === 'FIREBASE_VERIFICATION_FAILED' ? 'text-amber-700' : 'text-slate-700'}`}>
                         {selectedLog.recaptchaStatus || (selectedLog.fallbackReason === 'FIREBASE_VERIFICATION_FAILED' ? 'SDK not linked in build (Fixed in v6.1.8+)' : 'Verified / Not Needed')}
                       </span>
@@ -1174,18 +1174,18 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
                   <div className="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">2. Fallback Route</span>
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${selectedLog.fallbackReason ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-[11px] font-bold ${selectedLog.fallbackReason ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}`}>
                         {selectedLog.fallbackReason ? 'Triggered' : 'Not Needed'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block uppercase font-bold">Trigger Reason:</span>
+                      <span className="text-[11px] text-slate-400 block uppercase font-bold">Trigger Reason:</span>
                       <span className="text-[11px] font-bold text-slate-800 truncate block" title={selectedLog.fallbackReason || 'None'}>
                         {selectedLog.fallbackReason || 'Direct Authentication Succeeded'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block uppercase font-bold">Dispatched Providers:</span>
+                      <span className="text-[11px] text-slate-400 block uppercase font-bold">Dispatched Providers:</span>
                       <span className="text-[11px] font-medium text-slate-700">
                         {selectedLog.fallbackReason ? 'Fast2SMS (SMS) + Brevo (Email)' : 'Direct Firebase Channel'}
                       </span>
@@ -1196,12 +1196,12 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
                   <div className="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">3. Succeeded Channel</span>
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${selectedLog.effectiveVerificationStatus === 'VERIFIED' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-[11px] font-bold ${selectedLog.effectiveVerificationStatus === 'VERIFIED' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}`}>
                         {selectedLog.effectiveVerificationStatus === 'VERIFIED' ? 'Verified' : 'Pending'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block uppercase font-bold">Winning Channel:</span>
+                      <span className="text-[11px] text-slate-400 block uppercase font-bold">Winning Channel:</span>
                       <span className="text-[11px] font-black text-slate-900 block mt-0.5">
                         {selectedLog.effectiveVerificationStatus === 'VERIFIED' ? (
                           selectedLog.verifiedVia === 'FIREBASE_PHONE'
@@ -1211,7 +1211,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block uppercase font-bold">Backend Confirmation:</span>
+                      <span className="text-[11px] text-slate-400 block uppercase font-bold">Backend Confirmation:</span>
                       <span className="text-[11px] font-medium text-emerald-700">
                         {selectedLog.effectiveVerificationStatus === 'VERIFIED' ? '✅ Confirmed by API' : '⏳ Pending confirmation'}
                       </span>
@@ -1222,7 +1222,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
 
               {/* Device and Audit Metadata */}
               <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
-                <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Client Context &amp; Network</span>
+                <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Client Context &amp; Network</span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                   <div>
                     <span className="text-slate-500 block text-[11px]">Platform</span>
@@ -1252,7 +1252,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
               {/* Raw JSON Trace */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Raw Telemetry Document</span>
+                  <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Raw Telemetry Document</span>
                   <button
                     onClick={copyRawJson}
                     className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] flex items-center gap-1 transition-all"
@@ -1261,7 +1261,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
                     {copiedRaw ? 'Copied' : 'Copy JSON'}
                   </button>
                 </div>
-                <pre className="p-3 bg-slate-900 text-slate-100 rounded-2xl text-[10px] font-mono overflow-x-auto max-h-48 border border-slate-800">
+                <pre className="p-3 bg-slate-900 text-slate-100 rounded-2xl text-[11px] font-mono overflow-x-auto max-h-48 border border-slate-800">
                   {JSON.stringify(selectedLog, null, 2)}
                 </pre>
               </div>
@@ -1271,7 +1271,7 @@ export const AdminOtpLogs: React.FC<AdminOtpLogsProps> = ({ apiUrl, token }) => 
             <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
               <button
                 onClick={() => setSelectedLog(null)}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition-all"
+                className="bg-white border border-slate-200 px-4 py-2 rounded-xl text-slate-900 font-bold text-xs hover:bg-slate-100 transition-all"
               >
                 Close Trace
               </button>

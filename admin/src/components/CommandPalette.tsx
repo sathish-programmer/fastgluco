@@ -123,7 +123,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
             placeholder="Type a section, tool, or order (e.g. 'Orders', 'Revenue', 'Doctors')..."
             className="w-full bg-transparent px-3 text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
           />
-          <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 text-[10px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+          <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 text-[11px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
             ESC
           </kbd>
           <button
@@ -164,7 +164,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
                   <span>{item.title}</span>
                 </div>
                 <div className="flex items-center gap-1.5 opacity-80">
-                  <span className="text-[10px] uppercase tracking-wider">{item.category}</span>
+                  <span className="text-[11px] uppercase tracking-wider">{item.category}</span>
                   <ArrowRight className="h-3 w-3" />
                 </div>
               </button>
@@ -173,7 +173,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         </div>
 
         {/* Footer shortcuts helper */}
-        <div className="px-4 py-2 bg-slate-50 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 text-[10px] font-bold text-slate-400 flex items-center justify-between">
+        <div className="px-4 py-2 bg-slate-50 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 text-[11px] font-bold text-slate-400 flex items-center justify-between">
           <span>Navigate with <kbd className="px-1 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">↑</kbd> <kbd className="px-1 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">↓</kbd></span>
           <span>Select with <kbd className="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">↵ Enter</kbd></span>
         </div>

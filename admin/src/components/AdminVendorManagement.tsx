@@ -911,7 +911,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                 <Store className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Total Vendors</p>
+                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Total Vendors</p>
                 <p className="text-xl sm:text-2xl font-black text-slate-900 leading-none mt-1 truncate">{overallStats.totalVendors}</p>
                 <p className="text-[10.5px] sm:text-[11px] text-emerald-600 font-bold mt-0.5 truncate">{overallStats.activeVendors} Active (Live)</p>
               </div>
@@ -922,7 +922,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                 <Package className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Vendor Products</p>
+                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Vendor Products</p>
                 <p className="text-xl sm:text-2xl font-black text-slate-900 leading-none mt-1 truncate">{overallStats.totalProducts}</p>
                 <p className="text-[10.5px] sm:text-[11px] text-emerald-600 font-semibold mt-0.5 truncate">Catalog Synced</p>
               </div>
@@ -933,7 +933,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                 <TrendingUp className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Total GMV</p>
+                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Total GMV</p>
                 <p className="text-xl sm:text-2xl font-black text-slate-900 leading-none mt-1 truncate">
                   ₹{Math.round(overallStats.totalGmv).toLocaleString('en-IN')}
                 </p>
@@ -946,11 +946,11 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                 <Percent className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Arivu Agreement</p>
+                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Arivu Agreement</p>
                 <p className="text-xl sm:text-2xl font-black text-purple-700 leading-none mt-1 truncate">
                   {vendors.find(v => v.slug === 'arivu-foods')?.commissionConfig?.rate ?? 30}% Comm
                 </p>
-                <p className="text-[10px] text-purple-600/80 font-medium mt-0.5 truncate">+18% GST retention</p>
+                <p className="text-[11px] text-purple-600/80 font-medium mt-0.5 truncate">+18% GST retention</p>
               </div>
             </div>
 
@@ -959,7 +959,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                 <IndianRupee className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Pending Settlement</p>
+                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Pending Settlement</p>
                 <p className="text-xl sm:text-2xl font-black text-amber-600 leading-none mt-1 truncate">
                   ₹{Math.round(overallStats.totalPendingSettlement).toLocaleString('en-IN')}
                 </p>
@@ -986,7 +986,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
                 <span>Active Vendors</span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                   statusFilter === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
                 }`}>
                   {overallStats.activeVendors}
@@ -1005,7 +1005,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
               >
                 <Clock className="h-3.5 w-3.5 text-slate-400" />
                 <span>Inactive Vendors</span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                   statusFilter === 'INACTIVE' ? 'bg-slate-200 text-slate-800' : 'bg-slate-200/70 text-slate-500'
                 }`}>
                   {overallStats.totalVendors - overallStats.activeVendors}
@@ -1163,7 +1163,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                                 {vendor.name}
                               </h3>
                               {isArivu && (
-                                <span className="bg-emerald-50 text-emerald-700 text-[9px] font-black px-1.5 py-0.5 rounded border border-emerald-200 shrink-0">
+                                <span className="bg-emerald-50 text-emerald-700 text-[11px] font-black px-1.5 py-0.5 rounded border border-emerald-200 shrink-0">
                                   LIVE
                                 </span>
                               )}
@@ -1238,15 +1238,15 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                       {/* Metrics 3-Col Box */}
                       <div className="grid grid-cols-3 divide-x divide-slate-200/80 bg-slate-50/80 border border-slate-200/70 rounded-xl p-2.5 text-center">
                         <div className="px-1">
-                          <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Products</p>
+                          <p className="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Products</p>
                           <p className="text-sm font-black text-slate-900 mt-0.5">{productCount}</p>
                         </div>
                         <div className="px-1">
-                          <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Orders</p>
+                          <p className="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Orders</p>
                           <p className="text-sm font-black text-slate-900 mt-0.5">{orderCount}</p>
                         </div>
                         <div className="px-1">
-                          <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Pending Set.</p>
+                          <p className="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Pending Set.</p>
                           <p className={`text-sm font-black mt-0.5 ${pendingAmt > 0 ? 'text-amber-600' : 'text-slate-700'}`}>
                             ₹{pendingAmt > 0 ? pendingAmt.toLocaleString('en-IN') : '0'}
                           </p>
@@ -1290,7 +1290,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
 
                       <button
                         onClick={() => openVendorDetail(vendor)}
-                        className="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition"
+                        className="bg-white border border-slate-200 flex-1 py-2 hover:bg-slate-100 text-slate-900 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition"
                       >
                         <span>Manage Vendor</span>
                         <ChevronRight className="h-3.5 w-3.5" />
@@ -1305,7 +1305,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
             <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-[10px] uppercase tracking-wider">
+                  <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-[11px] uppercase tracking-wider">
                     <tr>
                       <th className="px-5 py-3.5">Vendor</th>
                       <th className="px-4 py-3.5">Integration Method</th>
@@ -1409,7 +1409,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                         <td className="px-5 py-4 text-right">
                           <button
                             onClick={() => openVendorDetail(vendor)}
-                            className="px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition shadow-sm"
+                            className="bg-white border border-slate-200 px-3 py-1 hover:bg-slate-100 text-slate-900 rounded-lg text-xs font-bold transition shadow-sm"
                           >
                             Details
                           </button>
@@ -1545,22 +1545,22 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-3 border-t border-slate-100">
                   <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200/60">
-                    <p className="text-[10px] uppercase font-bold text-slate-400">Platform Commission</p>
+                    <p className="text-[11px] uppercase font-bold text-slate-400">Platform Commission</p>
                     <p className="text-lg font-black text-slate-900 mt-0.5">{selectedVendorData.vendor?.commissionConfig?.rate ?? 30}% Listed Price</p>
                     <p className="text-[11px] text-slate-500">Excludes shipping & gateway fee</p>
                   </div>
                   <div className="bg-purple-50/50 rounded-xl p-3.5 border border-purple-100">
-                    <p className="text-[10px] uppercase font-bold text-purple-700">GST on Commission</p>
+                    <p className="text-[11px] uppercase font-bold text-purple-700">GST on Commission</p>
                     <p className="text-lg font-black text-purple-900 mt-0.5">{selectedVendorData.vendor?.commissionConfig?.gstOnCommissionRate ?? 18}% of Commission</p>
                     <p className="text-[11px] text-purple-700/80">Total platform retention: {((selectedVendorData.vendor?.commissionConfig?.rate ?? 30) * (1 + (selectedVendorData.vendor?.commissionConfig?.gstOnCommissionRate ?? 18) / 100)).toFixed(1)}%</p>
                   </div>
                   <div className="bg-emerald-50/50 rounded-xl p-3.5 border border-emerald-100">
-                    <p className="text-[10px] uppercase font-bold text-emerald-700">Shipping Pass-Through</p>
+                    <p className="text-[11px] uppercase font-bold text-emerald-700">Shipping Pass-Through</p>
                     <p className="text-lg font-black text-emerald-800 mt-0.5">100% to Vendor</p>
                     <p className="text-[11px] text-emerald-700/80">Free ≥ ₹499 / state-based fee</p>
                   </div>
                   <div className="bg-blue-50/50 rounded-xl p-3.5 border border-blue-100">
-                    <p className="text-[10px] uppercase font-bold text-blue-700">Payment Gateway Fee</p>
+                    <p className="text-[11px] uppercase font-bold text-blue-700">Payment Gateway Fee</p>
                     <p className="text-lg font-black text-blue-900 mt-0.5">Borne by Customer</p>
                     <p className="text-[11px] text-blue-700/80">2% + 18% GST (2.36%)</p>
                   </div>
@@ -1644,7 +1644,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                     {/* Executive Payable Banner */}
                     <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div>
-                        <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700 block mb-1">
+                        <span className="text-[11px] font-black uppercase tracking-widest text-emerald-700 block mb-1">
                           Executive Settlement Balance
                         </span>
                         <h4 className="text-xl font-black text-slate-900 flex items-center gap-2">
@@ -1658,11 +1658,11 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
 
                       <div className="flex items-center gap-3">
                         <div className="bg-slate-50 border border-slate-200 px-4 py-2 rounded-xl text-right">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase block">Settled to Date</span>
+                          <span className="text-[11px] font-bold text-slate-400 uppercase block">Settled to Date</span>
                           <span className="text-sm font-black text-slate-900 font-mono">₹{settledPaidAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                         </div>
                         <div className="bg-amber-50 border border-amber-200 px-4 py-2 rounded-xl text-right">
-                          <span className="text-[10px] font-bold text-amber-700 uppercase block">Outstanding Due</span>
+                          <span className="text-[11px] font-bold text-amber-700 uppercase block">Outstanding Due</span>
                           <span className="text-base font-black text-amber-700 font-mono">₹{currentOutstandingDue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                         </div>
                         <button
@@ -1678,34 +1678,34 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                     {/* Breakdown Tiles */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                       <div className="bg-white border border-slate-200/80 rounded-xl p-3.5 shadow-sm">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Orders</p>
+                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Orders</p>
                         <p className="text-xl font-black text-slate-900 mt-1">{totalOrders}</p>
-                        <p className="text-[10px] text-emerald-600 mt-0.5 font-semibold">{deliveredOrders.length} delivered</p>
+                        <p className="text-[11px] text-emerald-600 mt-0.5 font-semibold">{deliveredOrders.length} delivered</p>
                       </div>
                       <div className="bg-white border border-slate-200/80 rounded-xl p-3.5 shadow-sm">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Listed Product GMV</p>
+                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Listed Product GMV</p>
                         <p className="text-xl font-black text-slate-900 mt-1">₹{deliveredListedGmv.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
-                        <p className="text-[10px] text-slate-500 mt-0.5">Paid: ₹{deliveredGrossSales.toLocaleString('en-IN')}</p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">Paid: ₹{deliveredGrossSales.toLocaleString('en-IN')}</p>
                       </div>
                       <div className="bg-purple-50/40 border border-purple-100 rounded-xl p-3.5 shadow-sm">
-                        <p className="text-[10px] font-bold text-purple-700 uppercase tracking-wider">Platform Comm (30%)</p>
+                        <p className="text-[11px] font-bold text-purple-700 uppercase tracking-wider">Platform Comm (30%)</p>
                         <p className="text-xl font-black text-purple-800 mt-1">₹{commEarned.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
-                        <p className="text-[10px] text-purple-600 mt-0.5 font-medium">Mito Platform Profit</p>
+                        <p className="text-[11px] text-purple-600 mt-0.5 font-medium">Mito Platform Profit</p>
                       </div>
                       <div className="bg-purple-50/40 border border-purple-100 rounded-xl p-3.5 shadow-sm">
-                        <p className="text-[10px] font-bold text-purple-700 uppercase tracking-wider">GST on Comm (18%)</p>
+                        <p className="text-[11px] font-bold text-purple-700 uppercase tracking-wider">GST on Comm (18%)</p>
                         <p className="text-xl font-black text-purple-800 mt-1">₹{gstRetained.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
-                        <p className="text-[10px] text-slate-500 mt-0.5 font-medium">Tax Compliance (SAC 9983)</p>
+                        <p className="text-[11px] text-slate-500 mt-0.5 font-medium">Tax Compliance (SAC 9983)</p>
                       </div>
                       <div className="bg-emerald-50/40 border border-emerald-100 rounded-xl p-3.5 shadow-sm">
-                        <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Shipping Pass-Through</p>
+                        <p className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Shipping Pass-Through</p>
                         <p className="text-xl font-black text-emerald-800 mt-1">₹{shippingTransferred.toLocaleString('en-IN')}</p>
-                        <p className="text-[10px] text-emerald-600 mt-0.5 font-medium">100% to Vendor</p>
+                        <p className="text-[11px] text-emerald-600 mt-0.5 font-medium">100% to Vendor</p>
                       </div>
                       <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 shadow-sm">
-                        <p className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Net Vendor Payable</p>
+                        <p className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Net Vendor Payable</p>
                         <p className="text-xl font-black text-emerald-900 mt-1">₹{totalNetVendorEarned.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
-                        <p className="text-[10px] text-amber-700 mt-0.5 font-bold">₹{currentOutstandingDue.toLocaleString('en-IN', { maximumFractionDigits: 0 })} Outstanding</p>
+                        <p className="text-[11px] text-amber-700 mt-0.5 font-bold">₹{currentOutstandingDue.toLocaleString('en-IN', { maximumFractionDigits: 0 })} Outstanding</p>
                       </div>
                     </div>
                   </div>
@@ -1804,7 +1804,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
 
               <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-[10px] uppercase tracking-wider">
+                  <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-[11px] uppercase tracking-wider">
                     <tr>
                       <th className="px-5 py-3.5">Product</th>
                       <th className="px-4 py-3.5">Vendor SKU</th>
@@ -1825,7 +1825,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                             </div>
                             <div>
                               <p className="font-bold text-slate-900 text-xs">{prod.name}</p>
-                              <p className="text-[10px] text-slate-500">{prod.productWeight || 'Standard size'}</p>
+                              <p className="text-[11px] text-slate-500">{prod.productWeight || 'Standard size'}</p>
                             </div>
                           </div>
                         </td>
@@ -1835,7 +1835,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                         </td>
 
                         <td className="px-4 py-3.5">
-                          <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] border border-slate-200 font-medium">
+                          <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[11px] border border-slate-200 font-medium">
                             {prod.category}
                           </span>
                         </td>
@@ -1845,7 +1845,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                         </td>
 
                         <td className="px-4 py-3.5 text-center">
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${prod.stock > 10 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}`}>
+                          <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${prod.stock > 10 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}`}>
                             {prod.stock} units
                           </span>
                         </td>
@@ -1855,7 +1855,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                         </td>
 
                         <td className="px-4 py-3.5 text-right">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${prod.isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${prod.isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
                             {prod.isActive ? 'Active' : 'Inactive'}
                           </span>
                         </td>
@@ -1902,7 +1902,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                 <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs min-w-[950px]">
-                      <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-[10px] uppercase tracking-wider">
+                      <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-[11px] uppercase tracking-wider">
                         <tr>
                           <th className="px-4 py-3.5">Order Ref</th>
                           <th className="px-4 py-3.5">Customer</th>
@@ -1934,11 +1934,11 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                                 <div className="font-mono font-bold text-slate-900">
                                   {order.vendorOrderId ? order.vendorOrderId : `#${order._id.slice(-6).toUpperCase()}`}
                                 </div>
-                                <div className="font-mono text-[10px] text-blue-600 font-semibold">
+                                <div className="font-mono text-[11px] text-blue-600 font-semibold">
                                   {order.vendorOrderId ? `Mito Ref: #${order._id.slice(-6).toUpperCase()}` : <span className="text-slate-400">Internal Ref</span>}
                                 </div>
                                 {hasCancelReq && (
-                                  <span className="inline-block mt-1 px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-[9px] font-bold uppercase tracking-wider">
+                                  <span className="inline-block mt-1 px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-[11px] font-bold uppercase tracking-wider">
                                     ⚠️ {order.cancellationRequest.type}: {order.cancellationRequest.status}
                                   </span>
                                 )}
@@ -1946,19 +1946,19 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
 
                               <td className="px-4 py-3.5">
                                 <p className="text-slate-900 font-bold">{order.patientName || 'Customer'}</p>
-                                <p className="text-[10px] text-slate-400">{new Date(order.createdAt).toLocaleDateString()}</p>
+                                <p className="text-[11px] text-slate-400">{new Date(order.createdAt).toLocaleDateString()}</p>
                               </td>
 
                               <td className="px-3 py-3.5">
                                 <div className="font-bold text-slate-900">₹{listedPrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div>
                                 {gross !== listedPrice && (
-                                  <div className="text-[10px] text-slate-400 font-medium">Customer: ₹{gross.toLocaleString('en-IN')}</div>
+                                  <div className="text-[11px] text-slate-400 font-medium">Customer: ₹{gross.toLocaleString('en-IN')}</div>
                                 )}
                               </td>
 
                               <td className="px-3 py-3.5">
                                 <div className="font-bold text-purple-700">₹{totalRetention.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div>
-                                <div className="text-[10px] text-purple-600/80 font-medium">₹{comm.toFixed(1)} + ₹{gst.toFixed(1)} GST</div>
+                                <div className="text-[11px] text-purple-600/80 font-medium">₹{comm.toFixed(1)} + ₹{gst.toFixed(1)} GST</div>
                               </td>
 
                               <td className="px-3 py-3.5 font-bold text-emerald-700">
@@ -1967,13 +1967,13 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
 
                               <td className="px-3 py-3.5">
                                 <div className="font-black text-slate-900 text-sm">₹{netVendor.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div>
-                                <div className="text-[10px] text-slate-500 font-medium">
+                                <div className="text-[11px] text-slate-500 font-medium">
                                   {isDelivered ? 'Delivered & Payable' : 'Accruing'}
                                 </div>
                               </td>
 
                               <td className="px-3 py-3.5">
-                                <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border ${
+                                <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase border ${
                                   order.deliveryStatus === 'delivered' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                                   order.deliveryStatus === 'shipped' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                                   order.deliveryStatus === 'cancelled' ? 'bg-rose-50 text-rose-700 border-rose-200' :
@@ -1984,7 +1984,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                               </td>
 
                               <td className="px-3 py-3.5">
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                                <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${
                                   isSettled ? 'bg-blue-50 text-blue-700 border-blue-200' :
                                   isDelivered ? 'bg-amber-50 text-amber-700 border-amber-200' :
                                   'bg-slate-100 text-slate-500 border-slate-200'
@@ -2114,7 +2114,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px] bg-slate-50/50">
+                      <tr className="border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px] bg-slate-50/50">
                         <th className="py-3 px-4">Coupon Code</th>
                         <th className="py-3 px-4">Discount</th>
                         <th className="py-3 px-4">Usage / Max</th>
@@ -2142,7 +2142,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                               {c.expiryDate ? new Date(c.expiryDate).toLocaleDateString('en-IN') : 'No Expiry'}
                             </td>
                             <td className="py-3 px-4">
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                                 !c.isActive || isExpired || isLimitReached
                                   ? 'bg-rose-50 text-rose-700 border border-rose-200'
                                   : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -2235,7 +2235,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
               {/* SYNCHRONIZED EXECUTIVE SETTLEMENT BALANCE LEDGER */}
               <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700 block mb-1">
+                  <span className="text-[11px] font-black uppercase tracking-widest text-emerald-700 block mb-1">
                     Live Settlement Ledger (Synchronized with Overview)
                   </span>
                   <h4 className="text-xl font-black text-slate-900 flex items-center gap-2">
@@ -2249,11 +2249,11 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
 
                 <div className="flex items-center gap-3">
                   <div className="bg-slate-50 border border-slate-200 px-4 py-2 rounded-xl text-right">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Settled to Date</span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase block">Settled to Date</span>
                     <span className="text-sm font-black text-slate-900 font-mono">₹{settledPaidAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                   </div>
                   <div className="bg-amber-50 border border-amber-200 px-4 py-2 rounded-xl text-right">
-                    <span className="text-[10px] font-bold text-amber-700 uppercase block">Outstanding Due</span>
+                    <span className="text-[11px] font-bold text-amber-700 uppercase block">Outstanding Due</span>
                     <span className="text-base font-black text-amber-700 font-mono">₹{currentOutstandingDue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                   </div>
                 </div>
@@ -2262,29 +2262,29 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
               {/* BREAKDOWN TILES */}
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 w-full">
                 <div className="bg-white border border-slate-200/80 rounded-xl p-3.5 shadow-sm min-w-0">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Delivered GMV</p>
+                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">Delivered GMV</p>
                   <p className="text-xl font-black text-slate-900 mt-1 truncate">₹{deliveredListedGmv.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
-                  <p className="text-[10px] text-emerald-600 mt-0.5 font-semibold truncate">{deliveredOrders.length} delivered orders</p>
+                  <p className="text-[11px] text-emerald-600 mt-0.5 font-semibold truncate">{deliveredOrders.length} delivered orders</p>
                 </div>
                 <div className="bg-purple-50/40 border border-purple-100 rounded-xl p-3.5 shadow-sm min-w-0">
-                  <p className="text-[10px] font-bold text-purple-700 uppercase tracking-wider truncate">Platform Comm (30%)</p>
+                  <p className="text-[11px] font-bold text-purple-700 uppercase tracking-wider truncate">Platform Comm (30%)</p>
                   <p className="text-xl font-black text-purple-800 mt-1 truncate">₹{commEarned.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
-                  <p className="text-[10px] text-purple-600 mt-0.5 font-medium truncate">Mito Platform Profit</p>
+                  <p className="text-[11px] text-purple-600 mt-0.5 font-medium truncate">Mito Platform Profit</p>
                 </div>
                 <div className="bg-purple-50/40 border border-purple-100 rounded-xl p-3.5 shadow-sm min-w-0">
-                  <p className="text-[10px] font-bold text-purple-700 uppercase tracking-wider truncate">GST on Comm (18%)</p>
+                  <p className="text-[11px] font-bold text-purple-700 uppercase tracking-wider truncate">GST on Comm (18%)</p>
                   <p className="text-xl font-black text-purple-800 mt-1 truncate">₹{gstRetained.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
-                  <p className="text-[10px] text-slate-500 mt-0.5 font-medium truncate">SAC 9983 Retention</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5 font-medium truncate">SAC 9983 Retention</p>
                 </div>
                 <div className="bg-emerald-50/40 border border-emerald-100 rounded-xl p-3.5 shadow-sm min-w-0">
-                  <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider truncate">Shipping Pass-Through</p>
+                  <p className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider truncate">Shipping Pass-Through</p>
                   <p className="text-xl font-black text-emerald-800 mt-1 truncate">₹{shippingTransferred.toLocaleString('en-IN')}</p>
-                  <p className="text-[10px] text-emerald-600 mt-0.5 font-medium truncate">100% to Vendor</p>
+                  <p className="text-[11px] text-emerald-600 mt-0.5 font-medium truncate">100% to Vendor</p>
                 </div>
                 <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 shadow-sm min-w-0">
-                  <p className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider truncate">Net Vendor Payable</p>
+                  <p className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider truncate">Net Vendor Payable</p>
                   <p className="text-xl font-black text-emerald-900 mt-1 truncate">₹{totalNetVendorEarned.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
-                  <p className="text-[10px] text-amber-700 mt-0.5 font-bold truncate">₹{currentOutstandingDue.toLocaleString('en-IN', { maximumFractionDigits: 0 })} Outstanding</p>
+                  <p className="text-[11px] text-amber-700 mt-0.5 font-bold truncate">₹{currentOutstandingDue.toLocaleString('en-IN', { maximumFractionDigits: 0 })} Outstanding</p>
                 </div>
               </div>
 
@@ -2306,7 +2306,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
 
                   <div className="bg-white border border-amber-200 rounded-xl overflow-hidden">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-amber-50/60 text-slate-600 font-bold border-b border-amber-200 text-[10px] uppercase">
+                      <thead className="bg-amber-50/60 text-slate-600 font-bold border-b border-amber-200 text-[11px] uppercase">
                         <tr>
                           <th className="py-2.5 px-3">Order ID</th>
                           <th className="py-2.5 px-3">Delivered Date</th>
@@ -2344,7 +2344,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                                 ₹{payable.toLocaleString('en-IN')}
                               </td>
                               <td className="py-2.5 px-3">
-                                <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                <span className="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded-full">
                                   Awaiting Batch Run
                                 </span>
                               </td>
@@ -2367,7 +2367,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                     <div>
                       <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                         <span>Vendor Beneficiary & Settlement Account</span>
-                        <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded text-[10px] font-bold">
+                        <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded text-[11px] font-bold">
                           Verified for NEFT / RTGS / IMPS
                         </span>
                       </h4>
@@ -2506,7 +2506,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                   <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs min-w-[1000px]">
-                        <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-[10px] uppercase tracking-wider">
+                        <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-[11px] uppercase tracking-wider">
                           <tr>
                             <th className="px-4 py-3.5">Settlement Code</th>
                             <th className="px-3 py-3.5">Period</th>
@@ -2527,7 +2527,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                               <tr key={set._id} className="hover:bg-slate-50/80 transition">
                                 <td className="px-4 py-3.5">
                                   <div className="font-mono font-bold text-slate-900">{set.settlementCode}</div>
-                                  <div className="text-[10px] text-slate-400">
+                                  <div className="text-[11px] text-slate-400">
                                     {new Date(set.createdAt).toLocaleDateString()}
                                   </div>
                                 </td>
@@ -2546,7 +2546,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
 
                                 <td className="px-3 py-3.5 text-purple-700">
                                   <span className="font-bold">₹{set.totalPlatformRetention.toLocaleString()}</span>
-                                  <span className="block text-[10px] text-purple-600/80 font-medium">(₹{set.totalPlatformCommission} + ₹{set.gstOnCommission} GST)</span>
+                                  <span className="block text-[11px] text-purple-600/80 font-medium">(₹{set.totalPlatformCommission} + ₹{set.gstOnCommission} GST)</span>
                                 </td>
 
                                 <td className="px-3 py-3.5 font-bold text-emerald-700">
@@ -2560,23 +2560,23 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                                 <td className="px-3 py-3.5">
                                   {isPaid ? (
                                     <div>
-                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         <CheckCircle className="h-3 w-3" /> Paid
                                       </span>
                                       {set.paymentReference && (
-                                        <div className="font-mono text-[10px] text-slate-500 font-semibold mt-0.5 truncate max-w-[120px]" title={set.paymentReference}>
+                                        <div className="font-mono text-[11px] text-slate-500 font-semibold mt-0.5 truncate max-w-[120px]" title={set.paymentReference}>
                                           UTR: {set.paymentReference}
                                         </div>
                                       )}
                                     </div>
                                   ) : (
                                     <div>
-                                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${
+                                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold border ${
                                         set.status === 'FINALIZED' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200'
                                       }`}>
                                         <Clock className="h-3 w-3" /> {set.status === 'FINALIZED' ? 'Ready for Payout' : 'Draft'}
                                       </span>
-                                      <div className="text-[10px] text-amber-700 font-semibold mt-0.5">Due to Vendor</div>
+                                      <div className="text-[11px] text-amber-700 font-semibold mt-0.5">Due to Vendor</div>
                                     </div>
                                   )}
                                 </td>
@@ -2700,7 +2700,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
               ) : (
                 <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-[10px] uppercase tracking-wider">
+                    <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-[11px] uppercase tracking-wider">
                       <tr>
                         <th className="px-5 py-3.5">Action</th>
                         <th className="px-4 py-3.5">Status</th>
@@ -2719,7 +2719,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                           </td>
 
                           <td className="px-4 py-3.5">
-                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                            <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${
                               log.status === 'SUCCESS' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                               log.status === 'WARNING' ? 'bg-amber-50 text-amber-700 border-amber-200' :
                               'bg-rose-50 text-rose-700 border-rose-200'
@@ -2946,7 +2946,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                         Configure vendor-specific GST rate and pricing model. Products associated with this vendor will dynamically apply these tax rules.
                       </p>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full">
                       Vendor Level Tax
                     </span>
                   </div>
@@ -2969,7 +2969,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                             placeholder="0 (e.g. 5, 12, 18)"
                           />
                         </div>
-                        <span className="text-[10px] text-slate-400 mt-1 block">
+                        <span className="text-[11px] text-slate-400 mt-1 block">
                           Enter 0 for GST-exempt products (e.g. fresh staple grains, unprocessed natural foods).
                         </span>
                       </div>
@@ -2986,7 +2986,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                           <option value="INCLUSIVE">Inclusive in Product MRP (Standard for FMCG / Packaged Foods)</option>
                           <option value="EXCLUSIVE">Exclusive (Added on top of subtotal at checkout)</option>
                         </select>
-                        <span className="text-[10px] text-slate-400 mt-1 block">
+                        <span className="text-[11px] text-slate-400 mt-1 block">
                           Indian consumer food law requires listed MRP to be inclusive of GST.
                         </span>
                       </div>
@@ -3006,7 +3006,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                         Configure vendor-specific free delivery threshold, shipping fee, carrier partner, and customer dispatch messaging.
                       </p>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
                       Pan-India Delivery
                     </span>
                   </div>
@@ -3029,7 +3029,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                             placeholder="499"
                           />
                         </div>
-                        <span className="text-[10px] text-slate-400 mt-1 block">
+                        <span className="text-[11px] text-slate-400 mt-1 block">
                           Orders of ₹{editConfigForm.freeShippingThreshold || 499} or higher will have free delivery automatically applied.
                         </span>
                       </div>
@@ -3050,7 +3050,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                             placeholder="70"
                           />
                         </div>
-                        <span className="text-[10px] text-slate-400 mt-1 block font-medium">
+                        <span className="text-[11px] text-slate-400 mt-1 block font-medium">
                           Shipping fee charged when order total is below the free threshold.
                         </span>
                       </div>
@@ -3066,7 +3066,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                           placeholder="e.g. Pan-India Express or Arivu Partner Logistics"
                           className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-medium focus:outline-none focus:border-emerald-500"
                         />
-                        <span className="text-[10px] text-slate-400 mt-1 block">
+                        <span className="text-[11px] text-slate-400 mt-1 block">
                           Shown to customer in cart breakdown (e.g. "via {editConfigForm.carrierPartnerName || 'Pan-India Express'}").
                         </span>
                       </div>
@@ -3082,7 +3082,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                           placeholder="e.g. 3-5 Business Days"
                           className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-medium focus:outline-none focus:border-emerald-500"
                         />
-                        <span className="text-[10px] text-slate-400 mt-1 block">
+                        <span className="text-[11px] text-slate-400 mt-1 block">
                           Shown to customer at checkout (e.g. "Estimated Timeline: 3-5 Business Days").
                         </span>
                       </div>
@@ -3098,7 +3098,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                           placeholder="e.g. Dispatched directly from fresh certified stock. Tracking ID is issued upon dispatch."
                           className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-medium focus:outline-none focus:border-emerald-500"
                         />
-                        <span className="text-[10px] text-slate-400 mt-0.5 block">
+                        <span className="text-[11px] text-slate-400 mt-0.5 block">
                           Optional custom dispatch note shown on checkout screen for products from this vendor.
                         </span>
                       </div>
@@ -3199,25 +3199,25 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
             <div className="p-5 overflow-y-auto space-y-4">
               <div className="grid grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 text-center text-xs">
                 <div>
-                  <span className="text-slate-500 block text-[10px] font-bold uppercase">Gross Product Sales</span>
+                  <span className="text-slate-500 block text-[11px] font-bold uppercase">Gross Product Sales</span>
                   <span className="text-base font-black text-slate-900 mt-0.5 block">₹{selectedSettlementBreakdown.grossSales.toLocaleString()}</span>
                 </div>
                 <div>
-                  <span className="text-purple-700 block text-[10px] font-bold uppercase">Platform Comm (30%)</span>
+                  <span className="text-purple-700 block text-[11px] font-bold uppercase">Platform Comm (30%)</span>
                   <span className="text-base font-black text-purple-700 mt-0.5 block">₹{selectedSettlementBreakdown.totalPlatformCommission.toLocaleString()}</span>
                 </div>
                 <div>
-                  <span className="text-purple-700 block text-[10px] font-bold uppercase">GST on Comm (18%)</span>
+                  <span className="text-purple-700 block text-[11px] font-bold uppercase">GST on Comm (18%)</span>
                   <span className="text-base font-black text-purple-700 mt-0.5 block">₹{selectedSettlementBreakdown.gstOnCommission.toLocaleString()}</span>
                 </div>
                 <div>
-                  <span className="text-emerald-800 block text-[10px] font-bold uppercase">Final Vendor Payable</span>
+                  <span className="text-emerald-800 block text-[11px] font-bold uppercase">Final Vendor Payable</span>
                   <span className="text-base font-black text-emerald-700 mt-0.5 block">₹{selectedSettlementBreakdown.finalSettlementAmount.toLocaleString()}</span>
                 </div>
               </div>
 
               <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
-                <thead className="bg-slate-50 text-slate-600 font-bold text-[10px] uppercase">
+                <thead className="bg-slate-50 text-slate-600 font-bold text-[11px] uppercase">
                   <tr>
                     <th className="px-4 py-2.5">Order Ref</th>
                     <th className="px-3 py-2.5">Customer</th>
@@ -3249,7 +3249,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
             <div className="p-4 border-t border-slate-100 bg-slate-50 flex justify-end">
               <button
                 onClick={() => setSelectedSettlementBreakdown(null)}
-                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition"
+                className="bg-white border border-slate-200 px-4 py-2 hover:bg-slate-100 text-slate-900 rounded-xl text-xs font-bold transition"
               >
                 Close Breakdown
               </button>
@@ -3290,12 +3290,12 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                 <div className="space-y-3 text-xs">
                   <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200/80 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase font-bold block">Vendor Order Reference</span>
+                      <span className="text-[11px] text-slate-400 uppercase font-bold block">Vendor Order Reference</span>
                       <span className="text-xs font-mono font-bold text-blue-700">{selectedOrderForDetails.vendorOrderId || 'Internal Order'}</span>
-                      <span className="text-[10px] text-slate-400 block font-mono">Mito Ref: #{selectedOrderForDetails._id.slice(-8).toUpperCase()}</span>
+                      <span className="text-[11px] text-slate-400 block font-mono">Mito Ref: #{selectedOrderForDetails._id.slice(-8).toUpperCase()}</span>
                     </div>
                     <div className="text-right">
-                      <span className="text-[10px] text-slate-400 uppercase font-bold block">Order Status</span>
+                      <span className="text-[11px] text-slate-400 uppercase font-bold block">Order Status</span>
                       <span className="text-xs font-bold text-emerald-700 uppercase">{selectedOrderForDetails.deliveryStatus || 'pending'}</span>
                     </div>
                   </div>
@@ -3305,7 +3305,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                       <div>
                         <span className="text-slate-700 font-bold block">1. Listed Product GMV:</span>
                         {gross !== listedPrice && (
-                          <span className="text-[10px] text-slate-400">Total Customer Paid: ₹{gross.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (incl. ₹{customerGst} customer tax)</span>
+                          <span className="text-[11px] text-slate-400">Total Customer Paid: ₹{gross.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (incl. ₹{customerGst} customer tax)</span>
                         )}
                       </div>
                       <span className="text-slate-900 font-black">₹{listedPrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
@@ -3335,23 +3335,23 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                   {/* SHIPMENT & TRACKING DETAILS BOX (ARIVU CONFIRMED SCHEMA) */}
                   <div className="bg-blue-50/60 border border-blue-200/80 rounded-2xl p-3.5 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-blue-800 uppercase tracking-wider flex items-center gap-1.5">
+                      <span className="text-[11px] font-bold text-blue-800 uppercase tracking-wider flex items-center gap-1.5">
                         <Truck className="h-3.5 w-3.5 text-blue-600" />
                         <span>Shipment & Courier Tracking</span>
                       </span>
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white text-blue-700 border border-blue-200">
+                      <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-white text-blue-700 border border-blue-200">
                         Status: {selectedOrderForDetails.deliveryStatus || 'pending'}
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
                       <div>
-                        <span className="text-slate-400 block text-[9px] uppercase font-bold">Logistics Provider</span>
+                        <span className="text-slate-400 block text-[11px] uppercase font-bold">Logistics Provider</span>
                         <span className="font-bold text-slate-800">
                           {selectedOrderForDetails.trackingDetails?.courierName || 'Pending Dispatch'}
                         </span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[9px] uppercase font-bold">Tracking ID (AWB)</span>
+                        <span className="text-slate-400 block text-[11px] uppercase font-bold">Tracking ID (AWB)</span>
                         <span className="font-mono font-bold text-slate-900">
                           {selectedOrderForDetails.trackingDetails?.trackingId || 'Not Assigned'}
                         </span>
@@ -3359,7 +3359,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                     </div>
                     {selectedOrderForDetails.trackingDetails?.trackingUrl && (
                       <div className="pt-1.5 border-t border-blue-100 flex items-center justify-between">
-                        <span className="text-[10px] text-slate-500 font-medium">Track Shipment:</span>
+                        <span className="text-[11px] text-slate-500 font-medium">Track Shipment:</span>
                         <a
                           href={selectedOrderForDetails.trackingDetails.trackingUrl}
                           target="_blank"
@@ -3385,7 +3385,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                           <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
                           <span>Customer {selectedOrderForDetails.cancellationRequest.type.toUpperCase()} Request</span>
                         </span>
-                        <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+                        <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border ${
                           selectedOrderForDetails.cancellationRequest.status === 'APPROVED' ? 'bg-emerald-100 border-emerald-300 text-emerald-800' :
                           selectedOrderForDetails.cancellationRequest.status === 'REJECTED' ? 'bg-rose-100 border-rose-300 text-rose-800' :
                           'bg-amber-100 border-amber-300 text-amber-800'
@@ -3403,7 +3403,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                             <strong className="text-slate-700">Admin Notes:</strong> {selectedOrderForDetails.cancellationRequest.adminNotes}
                           </div>
                         )}
-                        <div className="flex justify-between pt-1 text-[10px] text-slate-500">
+                        <div className="flex justify-between pt-1 text-[11px] text-slate-500">
                           <span>Refund Status: <strong>{selectedOrderForDetails.cancellationRequest.refundStatus}</strong></span>
                           <span>Arivu Action: <strong>{selectedOrderForDetails.cancellationRequest.arivuActionRequired ? 'Required Manually' : 'None'}</strong></span>
                         </div>
@@ -3455,7 +3455,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
               <button
                 type="button"
                 onClick={() => setSelectedOrderForDetails(null)}
-                className="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-sm"
+                className="bg-white border border-slate-200 flex-1 py-2.5 hover:bg-slate-100 text-slate-900 rounded-xl text-xs font-bold transition shadow-sm"
               >
                 Close Details
               </button>
@@ -3491,7 +3491,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                 <span className="font-bold text-slate-900">₹{cancellationReviewModal.totalAmount}</span>
               </div>
               <div className="pt-1 border-t border-slate-200">
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Reason Provided:</span>
+                <span className="text-slate-500 block text-[11px] uppercase font-bold">Reason Provided:</span>
                 <p className="font-medium text-slate-800 mt-0.5 italic">"{cancellationReviewModal.cancellationRequest?.reason}"</p>
               </div>
             </div>
@@ -3710,14 +3710,14 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
             <div className="p-5 space-y-4 text-xs">
               <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 flex items-center justify-between">
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Payable to Vendor</span>
+                  <span className="text-slate-400 text-[11px] uppercase font-bold block">Payable to Vendor</span>
                   <span className="text-slate-900 font-black text-xs">{selectedVendorData.vendor?.name}</span>
                   <span className="text-slate-500 text-[11px] block font-mono">
                     A/C: {selectedVendorData.vendor?.bankDetails?.accountNumber || '50200084920194'} ({selectedVendorData.vendor?.bankDetails?.ifscCode || 'HDFC0001234'})
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Total Net Amount</span>
+                  <span className="text-slate-400 text-[11px] uppercase font-bold block">Total Net Amount</span>
                   <span className="text-lg font-black text-emerald-700">₹{selectedSettlementForPayout.finalSettlementAmount.toLocaleString()}</span>
                 </div>
               </div>
@@ -3732,7 +3732,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                   onChange={(e) => setPayoutForm({ ...payoutForm, paymentReference: e.target.value })}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 font-mono focus:outline-none focus:bg-white focus:border-emerald-500 font-bold"
                 />
-                <span className="text-[10px] text-slate-500 mt-0.5 block">Permanent bank reference for tax & audit ledger</span>
+                <span className="text-[11px] text-slate-500 mt-0.5 block">Permanent bank reference for tax & audit ledger</span>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -3815,11 +3815,11 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
             </div>
 
             <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-center">
-              <span className="text-[10px] uppercase font-bold text-emerald-800 block">Total Remitted Amount</span>
+              <span className="text-[11px] uppercase font-bold text-emerald-800 block">Total Remitted Amount</span>
               <span className="text-2xl font-black text-emerald-800 mt-1 block">
                 ₹{selectedProofData.finalSettlementAmount.toLocaleString()}
               </span>
-              <span className="text-[10px] text-emerald-700 font-semibold mt-1 block">Successfully transferred & verified</span>
+              <span className="text-[11px] text-emerald-700 font-semibold mt-1 block">Successfully transferred & verified</span>
             </div>
 
             <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
@@ -3854,7 +3854,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
 
             <button
               onClick={() => setSelectedProofData(null)}
-              className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-sm"
+              className="bg-white border border-slate-200 w-full py-2.5 hover:bg-slate-100 text-slate-900 rounded-xl text-xs font-bold transition shadow-sm"
             >
               Close
             </button>
@@ -3871,7 +3871,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                 <Printer className="h-5 w-5 text-purple-600" />
                 <div>
                   <h3 className="text-sm font-black text-slate-900">Settlement Statement & Tax Invoice Voucher</h3>
-                  <p className="text-[10px] text-slate-500 font-medium">{selectedSettlementForVoucher.settlementCode}</p>
+                  <p className="text-[11px] text-slate-500 font-medium">{selectedSettlementForVoucher.settlementCode}</p>
                 </div>
               </div>
 
@@ -3896,17 +3896,17 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                 <div>
                   <h1 className="text-xl font-black text-slate-950 tracking-tight">MITO_REBOOT</h1>
                   <p className="text-[11px] font-semibold text-slate-600">Health & Wellness Commerce Platform</p>
-                  <p className="text-[10px] text-slate-500">Mito Reboot Healthcare Pvt Ltd</p>
-                  <p className="text-[10px] text-slate-500">GSTIN: 29AABCM1234F1Z8 | PAN: AABCM1234F</p>
+                  <p className="text-[11px] text-slate-500">Mito Reboot Healthcare Pvt Ltd</p>
+                  <p className="text-[11px] text-slate-500">GSTIN: 29AABCM1234F1Z8 | PAN: AABCM1234F</p>
                 </div>
 
                 <div className="text-right">
-                  <span className="inline-block bg-slate-900 text-white font-bold text-[10px] uppercase px-2.5 py-0.5 rounded mb-1">
+                  <span className="bg-white border border-slate-200 inline-block text-slate-900 font-bold text-[11px] uppercase px-2.5 py-0.5 rounded mb-1">
                     Settlement Statement & Tax Credit
                   </span>
                   <p className="text-xs font-bold text-slate-900 font-mono">CODE: {selectedSettlementForVoucher.settlementCode}</p>
-                  <p className="text-[10px] text-slate-500">Date: {new Date(selectedSettlementForVoucher.createdAt).toLocaleDateString()}</p>
-                  <p className="text-[10px] text-slate-500">
+                  <p className="text-[11px] text-slate-500">Date: {new Date(selectedSettlementForVoucher.createdAt).toLocaleDateString()}</p>
+                  <p className="text-[11px] text-slate-500">
                     Cycle: {new Date(selectedSettlementForVoucher.startDate).toLocaleDateString()} to {new Date(selectedSettlementForVoucher.endDate).toLocaleDateString()}
                   </p>
                 </div>
@@ -3915,17 +3915,17 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
               {/* VENDOR & BANK DETAILS ROW */}
               <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
                 <div>
-                  <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Vendor Partner Details</h4>
+                  <h4 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Vendor Partner Details</h4>
                   <p className="font-bold text-slate-900 text-sm">{selectedVendorData.vendor?.name}</p>
                   <p className="text-[11px] text-slate-600">{selectedVendorData.vendor?.email}</p>
-                  <p className="text-[10px] text-slate-500">GSTIN: {selectedVendorData.vendor?.gstin || '33AABCT9988K1Z5'}</p>
+                  <p className="text-[11px] text-slate-500">GSTIN: {selectedVendorData.vendor?.gstin || '33AABCT9988K1Z5'}</p>
                 </div>
 
                 <div>
-                  <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Beneficiary Payout Account</h4>
+                  <h4 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Beneficiary Payout Account</h4>
                   <p className="font-bold text-slate-900">{selectedVendorData.vendor?.bankDetails?.accountName || 'Arivu Food Tech Solutions Pvt Ltd'}</p>
                   <p className="text-[11px] text-slate-600 font-mono">A/C: {selectedVendorData.vendor?.bankDetails?.accountNumber || '50200084920194'}</p>
-                  <p className="text-[10px] text-slate-500">Bank: {selectedVendorData.vendor?.bankDetails?.bankName || 'HDFC Bank'} | IFSC: {selectedVendorData.vendor?.bankDetails?.ifscCode || 'HDFC0001234'}</p>
+                  <p className="text-[11px] text-slate-500">Bank: {selectedVendorData.vendor?.bankDetails?.bankName || 'HDFC Bank'} | IFSC: {selectedVendorData.vendor?.bankDetails?.ifscCode || 'HDFC0001234'}</p>
                 </div>
               </div>
 
@@ -3979,9 +3979,9 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
               {/* PAYMENT & PROOF STATUS */}
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] text-slate-500 uppercase font-bold block">Payment Status & Bank Reference</span>
+                  <span className="text-[11px] text-slate-500 uppercase font-bold block">Payment Status & Bank Reference</span>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${selectedSettlementForVoucher.status === 'PAID' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                    <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${selectedSettlementForVoucher.status === 'PAID' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                       {selectedSettlementForVoucher.status === 'PAID' ? 'PAID & SETTLED' : 'DUE FOR REMITTANCE'}
                     </span>
                     {selectedSettlementForVoucher.paymentReference && (
@@ -3993,7 +3993,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
                 </div>
 
                 <div className="text-right">
-                  <span className="text-[10px] text-slate-500 uppercase font-bold block">Authorized Signatory</span>
+                  <span className="text-[11px] text-slate-500 uppercase font-bold block">Authorized Signatory</span>
                   <span className="text-xs font-bold text-slate-900 mt-1 block">Mito Reboot Finance Dept</span>
                 </div>
               </div>
@@ -4002,7 +4002,7 @@ export const AdminVendorManagement: React.FC<AdminVendorManagementProps> = ({ ap
             <div className="p-4 border-t border-slate-200 bg-slate-50 flex justify-end">
               <button
                 onClick={() => setSelectedSettlementForVoucher(null)}
-                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition"
+                className="bg-white border border-slate-200 px-4 py-2 hover:bg-slate-100 text-slate-900 rounded-xl text-xs font-bold transition"
               >
                 Close Statement
               </button>

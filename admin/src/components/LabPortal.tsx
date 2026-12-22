@@ -258,22 +258,22 @@ export const LabPortal: React.FC<LabPortalProps> = ({ apiUrl, token, onLogout, a
   return (
     <div className="min-h-screen bg-slate-50 flex">
       {/* Sidebar */}
-      <div className="w-64 bg-[#0f172a] text-slate-300 flex flex-col shadow-2xl z-20">
-        <div className="h-16 flex items-center px-6 bg-[#0b1221] border-b border-white/5">
-          <Activity className="h-6 w-6 text-indigo-400 mr-3" />
-          <span className="text-white font-black text-lg tracking-tight">Lab Portal</span>
+      <div className="bg-white border border-slate-200 w-64 text-slate-600 flex flex-col z-20">
+        <div className="h-16 flex items-center px-6 bg-[#0b1221] border-b border-slate-100">
+          <Activity className="h-6 w-6 text-indigo-600 mr-3" />
+          <span className="text-slate-900 font-black text-lg tracking-tight">Lab Portal</span>
         </div>
         
         <div className="flex-1 py-6 px-4 space-y-2">
           <div className="mb-6 px-2">
             <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Welcome,</p>
-            <p className="text-white font-bold">{adminProfile.name}</p>
+            <p className="text-slate-900 font-bold">{adminProfile.name}</p>
           </div>
 
           <button 
             onClick={() => setActiveTab('pending')}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
-              activeTab === 'pending' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' : 'hover:bg-white/5'
+              activeTab === 'pending' ? 'bg-indigo-50 text-indigo-600 border border-indigo-200' : 'hover:bg-slate-50'
             }`}
           >
             <Calendar className="h-4.5 w-4.5" /> Active Bookings
@@ -282,7 +282,7 @@ export const LabPortal: React.FC<LabPortalProps> = ({ apiUrl, token, onLogout, a
           <button 
             onClick={() => setActiveTab('completed')}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
-              activeTab === 'completed' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' : 'hover:bg-white/5'
+              activeTab === 'completed' ? 'bg-indigo-50 text-indigo-600 border border-indigo-200' : 'hover:bg-slate-50'
             }`}
           >
             <CheckCircle className="h-4.5 w-4.5" /> Awaiting Report
@@ -291,18 +291,18 @@ export const LabPortal: React.FC<LabPortalProps> = ({ apiUrl, token, onLogout, a
           <button 
             onClick={() => setActiveTab('ready')}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
-              activeTab === 'ready' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' : 'hover:bg-white/5'
+              activeTab === 'ready' ? 'bg-indigo-50 text-indigo-600 border border-indigo-200' : 'hover:bg-slate-50'
             }`}
           >
             <FileText className="h-4.5 w-4.5" /> Reports Ready
           </button>
 
-          <div className="pt-4 mt-4 border-t border-white/5">
+          <div className="pt-4 mt-4 border-t border-slate-100">
             <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 px-2">Management</p>
             <button 
               onClick={() => setActiveTab('availability')}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
-                activeTab === 'availability' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' : 'hover:bg-white/5'
+                activeTab === 'availability' ? 'bg-indigo-50 text-indigo-600 border border-indigo-200' : 'hover:bg-slate-50'
               }`}
             >
               <Activity className="h-4.5 w-4.5" /> Availability
@@ -310,7 +310,7 @@ export const LabPortal: React.FC<LabPortalProps> = ({ apiUrl, token, onLogout, a
             <button 
               onClick={() => setActiveTab('tests')}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
-                activeTab === 'tests' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' : 'hover:bg-white/5'
+                activeTab === 'tests' ? 'bg-indigo-50 text-indigo-600 border border-indigo-200' : 'hover:bg-slate-50'
               }`}
             >
               <Search className="h-4.5 w-4.5" /> Manage Tests
@@ -318,7 +318,7 @@ export const LabPortal: React.FC<LabPortalProps> = ({ apiUrl, token, onLogout, a
             <button 
               onClick={() => setActiveTab('staff')}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
-                activeTab === 'staff' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' : 'hover:bg-white/5'
+                activeTab === 'staff' ? 'bg-indigo-50 text-indigo-600 border border-indigo-200' : 'hover:bg-slate-50'
               }`}
             >
               <LogOut className="h-4.5 w-4.5" /> Manage Staff
@@ -329,7 +329,7 @@ export const LabPortal: React.FC<LabPortalProps> = ({ apiUrl, token, onLogout, a
         <div className="p-4 bg-[#0b1221]">
           <button 
             onClick={onLogout}
-            className="w-full flex items-center justify-center gap-2 py-3 text-sm font-bold text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all"
+            className="w-full flex items-center justify-center gap-2 py-3 text-sm font-bold text-slate-400 hover:text-white hover:bg-slate-50 rounded-xl transition-all"
           >
             <LogOut className="h-4 w-4" /> Sign Out
           </button>
@@ -381,7 +381,7 @@ export const LabPortal: React.FC<LabPortalProps> = ({ apiUrl, token, onLogout, a
                         <h3 className="font-bold text-slate-800 text-lg">{booking.userId?.name || 'Unknown Patient'}</h3>
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{booking.labTestId?.cancerScreeningTestId?.name || 'Unknown Test'}</p>
                       </div>
-                      <span className={`px-2.5 py-1 rounded-md text-[10px] font-black tracking-wider uppercase ${
+                      <span className={`px-2.5 py-1 rounded-md text-[11px] font-black tracking-wider uppercase ${
                         booking.status === 'REPORT_READY' ? 'bg-green-100 text-green-700' :
                         booking.status === 'COMPLETED' ? 'bg-blue-100 text-blue-700' :
                         'bg-amber-100 text-amber-700'
@@ -556,7 +556,7 @@ export const LabPortal: React.FC<LabPortalProps> = ({ apiUrl, token, onLogout, a
                           setNewSlot('');
                         }
                       }}
-                      className="bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl hover:bg-slate-900 text-sm"
+                      className="bg-white border border-slate-200 text-slate-900 font-bold px-5 py-2.5 rounded-xl hover:bg-slate-900 text-sm"
                     >
                       Add
                     </button>
@@ -598,7 +598,7 @@ export const LabPortal: React.FC<LabPortalProps> = ({ apiUrl, token, onLogout, a
                     <div key={holiday} className="flex items-center justify-between p-4 rounded-xl border border-rose-100 bg-rose-50/50">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-lg bg-white border border-rose-100 flex flex-col items-center justify-center">
-                          <span className="text-[10px] font-bold text-rose-400 uppercase leading-none">{new Date(holiday).toLocaleDateString('en-US', { month: 'short' })}</span>
+                          <span className="text-[11px] font-bold text-rose-400 uppercase leading-none">{new Date(holiday).toLocaleDateString('en-US', { month: 'short' })}</span>
                           <span className="text-lg font-black text-rose-700 leading-none mt-0.5">{new Date(holiday).getDate()}</span>
                         </div>
                         <span className="font-bold text-slate-700">{new Date(holiday).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric' })}</span>

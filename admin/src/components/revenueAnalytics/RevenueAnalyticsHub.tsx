@@ -40,6 +40,7 @@ import {
   CartesianGrid
 } from 'recharts';
 import { EmptyRow, LoadingRow } from '../ui/TableStates';
+import { InvoicesGstPanel } from './InvoicesGstPanel';
 
 interface RevenueAnalyticsHubProps {
   apiUrl: string;
@@ -104,14 +105,20 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
 
   const baseApi = apiUrl.endsWith('/api') ? apiUrl : `${apiUrl}/api`;
 
+  // The page's date filter as query params, custom dates included, for every tab and export
+  const rangeParams = useCallback((extra: Record<string, string> = {}) => {
+    const params = new URLSearchParams({ range: dateRange, ...extra });
+    if (dateRange === 'custom') {
+      if (customStart) params.append('customStart', customStart);
+      if (customEnd) params.append('customEnd', customEnd);
+    }
+    return params;
+  }, [dateRange, customStart, customEnd]);
+
   // Fetch Overview Data
   const fetchOverview = useCallback(async () => {
     try {
-      const params = new URLSearchParams({ range: dateRange });
-      if (dateRange === 'custom') {
-        if (customStart) params.append('customStart', customStart);
-        if (customEnd) params.append('customEnd', customEnd);
-      }
+      const params = rangeParams();
       const res = await fetch(`${baseApi}/admin/revenue-analytics/overview?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -122,12 +129,12 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
     } catch (e) {
       console.error(e);
     }
-  }, [baseApi, token, dateRange, customStart, customEnd]);
+  }, [baseApi, token, rangeParams]);
 
   // Fetch Transactions
   const fetchTransactions = useCallback(async () => {
     try {
-      const params = new URLSearchParams({
+      const params = rangeParams({
         page: String(txPage),
         limit: '20',
         department: txDepartment,
@@ -144,12 +151,12 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
     } catch (e) {
       console.error(e);
     }
-  }, [baseApi, token, txPage, txDepartment, txStatus, txSearch]);
+  }, [baseApi, token, rangeParams, txPage, txDepartment, txStatus, txSearch]);
 
   // Fetch Subscriptions
   const fetchSubscriptions = useCallback(async () => {
     try {
-      const params = new URLSearchParams({ range: dateRange });
+      const params = rangeParams();
       const res = await fetch(`${baseApi}/admin/revenue-analytics/subscriptions?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -160,7 +167,7 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
     } catch (e) {
       console.error(e);
     }
-  }, [baseApi, token, dateRange]);
+  }, [baseApi, token, rangeParams]);
 
   // Fetch User Payments
   const fetchUserPayments = useCallback(async () => {
@@ -185,7 +192,7 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
   // Fetch Ask Mito
   const fetchAskMito = useCallback(async () => {
     try {
-      const params = new URLSearchParams({ range: dateRange });
+      const params = rangeParams();
       const res = await fetch(`${baseApi}/admin/revenue-analytics/ask-mito?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -196,12 +203,12 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
     } catch (e) {
       console.error(e);
     }
-  }, [baseApi, token, dateRange]);
+  }, [baseApi, token, rangeParams]);
 
   // Fetch Shop Sales
   const fetchShopSales = useCallback(async () => {
     try {
-      const params = new URLSearchParams({ range: dateRange });
+      const params = rangeParams();
       const res = await fetch(`${baseApi}/admin/revenue-analytics/shop-sales?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -212,12 +219,12 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
     } catch (e) {
       console.error(e);
     }
-  }, [baseApi, token, dateRange]);
+  }, [baseApi, token, rangeParams]);
 
   // Fetch Departments
   const fetchDepartments = useCallback(async () => {
     try {
-      const params = new URLSearchParams({ range: dateRange });
+      const params = rangeParams();
       const res = await fetch(`${baseApi}/admin/revenue-analytics/departments?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -228,12 +235,12 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
     } catch (e) {
       console.error(e);
     }
-  }, [baseApi, token, dateRange]);
+  }, [baseApi, token, rangeParams]);
 
   // Fetch Payment Methods
   const fetchPaymentMethods = useCallback(async () => {
     try {
-      const params = new URLSearchParams({ range: dateRange });
+      const params = rangeParams();
       const res = await fetch(`${baseApi}/admin/revenue-analytics/payment-methods?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -244,12 +251,12 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
     } catch (e) {
       console.error(e);
     }
-  }, [baseApi, token, dateRange]);
+  }, [baseApi, token, rangeParams]);
 
   // Fetch Refunds
   const fetchRefunds = useCallback(async () => {
     try {
-      const params = new URLSearchParams({ range: dateRange });
+      const params = rangeParams();
       const res = await fetch(`${baseApi}/admin/revenue-analytics/refunds?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -260,7 +267,7 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
     } catch (e) {
       console.error(e);
     }
-  }, [baseApi, token, dateRange]);
+  }, [baseApi, token, rangeParams]);
 
   // Fetch Settings
   const fetchSettings = useCallback(async () => {
@@ -329,9 +336,48 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
     }
   };
 
+  // Download a file with the admin token in the Authorization header (keeps the token out of URLs)
+  const [downloading, setDownloading] = useState<string | null>(null);
+  const downloadFile = useCallback(async (path: string, filename: string, key?: string) => {
+    setDownloading(key || path);
+    try {
+      const res = await fetch(`${baseApi}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.message || `Download failed (HTTP ${res.status}).`);
+        return;
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (e: any) {
+      alert(e?.message || 'Download failed.');
+    } finally {
+      setDownloading(null);
+    }
+  }, [baseApi, token]);
+
+  // Invoice PDF for a ledger row: subscription invoices by invoice id, shop orders by order id. Unpaid rows have none.
+  const invoiceDownloadFor = (t: any): { path: string; filename: string } | null => {
+    if (!t) return null;
+    if (t.source !== 'shop_order' && t.invoiceId && (t.status === 'success' || t.status === 'refunded')) {
+      return { path: `/admin/invoices/${t.invoiceId}/download`, filename: `Invoice-${t.invoiceNumber || t.transactionId}.pdf` };
+    }
+    if (t.source === 'shop_order' && t.status === 'success') {
+      return { path: `/shop/orders/${t.orderId || t._id}/invoice`, filename: `Invoice-${t.transactionId}.pdf` };
+    }
+    return null;
+  };
+
   // Download Report Trigger
   const handleExport = (format: 'csv' | 'pdf', reportType: string = 'revenue_overview') => {
-    const url = `${baseApi}/admin/revenue-analytics/reports/export?format=${format}&reportType=${reportType}&range=${dateRange}&token=${token}`;
+    const url = `${baseApi}/admin/revenue-analytics/reports/export?format=${format}&reportType=${reportType}&${rangeParams().toString()}&token=${token}`;
     window.open(url, '_blank');
   };
 
@@ -339,6 +385,7 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
   const submenus = [
     { id: 'overview', label: 'Revenue Overview', icon: TrendingUp },
     { id: 'transactions', label: 'All Transactions', icon: CreditCard },
+    { id: 'invoices', label: 'Invoices & GST', icon: FileText },
     { id: 'subscriptions', label: 'Subscriptions', icon: Layers },
     { id: 'user-payments', label: 'User Payments', icon: Users },
     { id: 'ask-mito', label: 'Ask Mito Revenue', icon: Bot },
@@ -355,21 +402,21 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
   return (
     <div className="space-y-6 pb-16 animate-in fade-in duration-200">
       {/* TOP HEADER & GLOBAL CONTROLS */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="flex flex-col xl:flex-row items-start xl:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-2xl border border-emerald-200 flex items-center justify-center">
-              {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : <Landmark className="w-6 h-6" />}
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 h-9 w-9 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center shrink-0">
+              {loading ? <Loader2 className="w-[18px] h-[18px] animate-spin" /> : <Landmark className="w-[18px] h-[18px]" />}
             </div>
             <div>
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                Revenue &amp; Business Analytics
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase">
-                  Real-time
+              <h1 className="text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
+                Revenue &amp; billing
+                <span className="inline-flex items-center gap-1.5 px-2 h-[22px] rounded-md bg-emerald-50 text-emerald-700 text-[11.5px] font-medium ring-1 ring-inset ring-emerald-600/10">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Live
                 </span>
               </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Centralized financial intelligence across Subscriptions, Shop Orders, Ask Mito, Consultations, and Bank Settlements
+              <p className="text-[13px] text-slate-500 mt-0.5">
+                Subscriptions, health store, Ask Mito, consultations and bank settlements
               </p>
             </div>
           </div>
@@ -378,12 +425,12 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
         {/* Global Date Range Selector & Actions */}
         <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
           {/* Date Range Dropdown */}
-          <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700">
-            <Calendar className="w-4 h-4 text-slate-500" />
+          <div className="flex h-8 items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 text-[12.5px] text-slate-700">
+            <Calendar className="w-3.5 h-3.5 text-slate-400" />
             <select
               value={dateRange}
-              onChange={(e) => setDateRange(e.target.value)}
-              className="bg-transparent border-none outline-none font-bold text-slate-900 cursor-pointer pr-2"
+              onChange={(e) => { setDateRange(e.target.value); setTxPage(1); }}
+              className="bg-transparent border-none outline-none font-medium text-slate-800 cursor-pointer pr-1"
             >
               <option value="today">Today</option>
               <option value="yesterday">Yesterday</option>
@@ -399,18 +446,18 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
 
           {/* Custom Date Pickers */}
           {dateRange === 'custom' && (
-            <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-2xl p-1 text-xs">
+            <div className="flex h-8 items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-1 text-xs">
               <input
                 type="date"
                 value={customStart}
-                onChange={(e) => setCustomStart(e.target.value)}
+                onChange={(e) => { setCustomStart(e.target.value); setTxPage(1); }}
                 className="px-2 py-1 text-slate-800 rounded font-semibold text-xs border-none outline-none"
               />
               <span className="text-slate-400">to</span>
               <input
                 type="date"
                 value={customEnd}
-                onChange={(e) => setCustomEnd(e.target.value)}
+                onChange={(e) => { setCustomEnd(e.target.value); setTxPage(1); }}
                 className="px-2 py-1 text-slate-800 rounded font-semibold text-xs border-none outline-none"
               />
             </div>
@@ -420,7 +467,7 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
           <button
             onClick={refreshAll}
             disabled={refreshing}
-            className="px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all"
+            className="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[12.5px] font-medium flex items-center gap-1.5 transition"
             title="Refresh financial data"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
@@ -430,7 +477,7 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
           {/* PDF Export */}
           <button
             onClick={() => handleExport('pdf', 'executive_revenue_report')}
-            className="px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+            className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[12.5px] font-medium flex items-center gap-1.5 transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             PDF Report
@@ -439,7 +486,7 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
           {/* CSV Export */}
           <button
             onClick={() => handleExport('csv', 'transactions_ledger')}
-            className="px-3.5 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+            className="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[12.5px] font-medium flex items-center gap-1.5 transition cursor-pointer"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
             Export CSV
@@ -448,8 +495,8 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
       </div>
 
       {/* SUBMENU TAB BAR */}
-      <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-2xs overflow-x-auto scrollbar-none">
-        <div className="flex items-center gap-1 min-w-max">
+      <div className="no-scrollbar border-b border-slate-200 overflow-x-auto">
+        <div className="flex items-center gap-5 min-w-max">
           {submenus.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -457,13 +504,13 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`-mb-px flex items-center gap-1.5 border-b-2 pb-2.5 pt-1 text-[13px] font-medium transition cursor-pointer ${
                   isActive
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'border-blue-600 text-blue-700'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-emerald-400' : 'text-slate-400'}`} />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-blue-600' : 'text-slate-400'}`} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -479,10 +526,10 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
           {/* Top 12 Summary KPI Cards */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {/* 1. Total Revenue */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Total Revenue</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Total Revenue</span>
               <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-black text-slate-900">
+                <span className="text-[22px] font-semibold tracking-tight tabular-nums text-slate-900">
                   ₹{kpis?.totalRevenue?.toLocaleString('en-IN') ?? '0'}
                 </span>
                 {kpis?.growth?.revenueGrowth !== undefined && (
@@ -496,10 +543,10 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
             </div>
 
             {/* 2. Amount Collected */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Amount Collected</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Amount Collected</span>
               <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-black text-emerald-600">
+                <span className="text-[22px] font-semibold tracking-tight tabular-nums text-emerald-600">
                   ₹{kpis?.totalAmountCollected?.toLocaleString('en-IN') ?? '0'}
                 </span>
               </div>
@@ -507,10 +554,10 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
             </div>
 
             {/* 3. Net Revenue */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Net Revenue</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Net Revenue</span>
               <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-black text-slate-900">
+                <span className="text-[22px] font-semibold tracking-tight tabular-nums text-slate-900">
                   ₹{kpis?.netRevenue?.toLocaleString('en-IN') ?? '0'}
                 </span>
                 {kpis?.growth?.netRevenueGrowth !== undefined && (
@@ -523,76 +570,76 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
             </div>
 
             {/* 4. Actual Settled to Bank */}
-            <div className="bg-emerald-900 text-white p-5 rounded-3xl border border-emerald-800 shadow-md space-y-2">
-              <span className="text-[11px] font-black uppercase text-emerald-300 tracking-wider">Settled to Bank</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Settled to Bank (Est.)</span>
               <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-black text-white">
+                <span className="text-[22px] font-semibold tracking-tight tabular-nums text-emerald-700">
                   ₹{kpis?.actualSettledToBank?.toLocaleString('en-IN') ?? '0'}
                 </span>
-                <Landmark className="w-4 h-4 text-emerald-300" />
+                <Landmark className="w-4 h-4 text-emerald-500" />
               </div>
-              <p className="text-[11px] text-emerald-200">Net payout after gateway deductions</p>
+              <p className="text-[11px] text-slate-400">Est. payout: collections older than T+2, less ~2.36% gateway fee</p>
             </div>
 
             {/* 5. Pending Settlements */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Pending Settlements</span>
-              <span className="text-2xl font-black text-amber-600 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Pending Settlements</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-amber-600 block">
                 ₹{kpis?.pendingSettlements?.toLocaleString('en-IN') ?? '0'}
               </span>
-              <p className="text-[11px] text-slate-400">Rolling T+2 bank payout pipeline</p>
+              <p className="text-[11px] text-slate-400">Paid in the last 2 working days, not yet in bank (est.)</p>
             </div>
 
             {/* 6. Total Transactions */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Total Transactions</span>
-              <span className="text-2xl font-black text-slate-900 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Total Transactions</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-slate-900 block">
                 {kpis?.totalTransactions ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Checkout sessions initiated</p>
             </div>
 
             {/* 7. Successful Payments */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Successful Payments</span>
-              <span className="text-2xl font-black text-emerald-600 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Successful Payments</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-emerald-600 block">
                 {kpis?.successfulPayments ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Captured and verified orders</p>
             </div>
 
             {/* 8. Failed Payments */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Failed Payments</span>
-              <span className="text-2xl font-black text-rose-600 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Failed Payments</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-rose-600 block">
                 {kpis?.failedPayments ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Abandoned or bank declined</p>
             </div>
 
             {/* 9. Total Refunds */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Total Refunds</span>
-              <span className="text-2xl font-black text-rose-500 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Total Refunds</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-rose-500 block">
                 ₹{kpis?.totalRefunds?.toLocaleString('en-IN') ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Reversed customer payments</p>
             </div>
 
             {/* 10. Active Paid Subscribers */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Active Paid Subs</span>
-              <span className="text-2xl font-black text-primary block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Active Paid Subs</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-primary block">
                 {kpis?.activePaidSubscribers ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Excludes trial &amp; expired</p>
             </div>
 
             {/* 11. Total Paying Users */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Paying Customers</span>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Paying Customers</span>
               <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-black text-slate-900">
+                <span className="text-[22px] font-semibold tracking-tight tabular-nums text-slate-900">
                   {kpis?.totalPayingUsers ?? '0'}
                 </span>
                 {kpis?.growth?.payingUsersGrowth !== undefined && (
@@ -605,9 +652,9 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
             </div>
 
             {/* 12. ARPPU */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">ARPPU</span>
-              <span className="text-2xl font-black text-indigo-600 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">ARPPU</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-indigo-600 block">
                 ₹{kpis?.arppu?.toLocaleString('en-IN') ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Avg Revenue Per Paying User</p>
@@ -705,63 +752,63 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
           </div>
 
           {/* 10-POINT FINANCIAL RECONCILIATION CARD */}
-          <div className="bg-slate-900 text-white rounded-3xl p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-base font-black text-white flex items-center gap-2">
-                  <Landmark className="w-5 h-5 text-emerald-400" />
+                <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                  <Landmark className="w-4 h-4 text-slate-400" />
                   Actual Revenue vs Bank Settlement Breakdown
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Comprehensive audit trail distinguishing gross customer payments, gateway deductions, and net platform earnings
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold border border-emerald-500/20">
+              <span className="px-2 h-[22px] inline-flex items-center rounded-md bg-emerald-50 text-emerald-700 text-[11.5px] font-medium ring-1 ring-inset ring-emerald-600/10">
                 Audited Formula
               </span>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3 pt-2">
-              <div className="p-3 bg-white/5 rounded-2xl border border-white/5 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">1. Gross Billing</span>
-                <span className="text-base font-bold text-white">₹{kpis?.totalRevenue?.toLocaleString('en-IN') ?? '0'}</span>
+              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
+                <span className="text-xs font-medium text-slate-500 block">1. Gross Billing</span>
+                <span className="text-[15px] font-semibold text-slate-900 tabular-nums">₹{kpis?.totalRevenue?.toLocaleString('en-IN') ?? '0'}</span>
               </div>
-              <div className="p-3 bg-white/5 rounded-2xl border border-white/5 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-emerald-400 block">2. Coupons / Discounts</span>
-                <span className="text-base font-bold text-emerald-400">-₹{(kpis?.totalRevenue - kpis?.totalAmountCollected)?.toFixed(2) ?? '0.00'}</span>
+              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
+                <span className="text-xs font-medium text-emerald-700 block">2. Coupons / Discounts</span>
+                <span className="text-[15px] font-semibold text-emerald-700 tabular-nums">-₹{Math.max(0, Number(kpis?.totalRevenue || 0) - Number(kpis?.totalAmountCollected || 0)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
               </div>
-              <div className="p-3 bg-white/5 rounded-2xl border border-white/5 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">3. Customer Collections</span>
-                <span className="text-base font-bold text-white">₹{kpis?.totalAmountCollected?.toLocaleString('en-IN') ?? '0'}</span>
+              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
+                <span className="text-xs font-medium text-slate-500 block">3. Customer Collections</span>
+                <span className="text-[15px] font-semibold text-slate-900 tabular-nums">₹{kpis?.totalAmountCollected?.toLocaleString('en-IN') ?? '0'}</span>
               </div>
-              <div className="p-3 bg-white/5 rounded-2xl border border-white/5 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-rose-400 block">4. Total Refunds</span>
-                <span className="text-base font-bold text-rose-400">-₹{kpis?.totalRefunds?.toLocaleString('en-IN') ?? '0'}</span>
+              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
+                <span className="text-xs font-medium text-rose-700 block">4. Total Refunds</span>
+                <span className="text-[15px] font-semibold text-rose-700 tabular-nums">-₹{kpis?.totalRefunds?.toLocaleString('en-IN') ?? '0'}</span>
               </div>
-              <div className="p-3 bg-white/5 rounded-2xl border border-white/5 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">5. Net Collections</span>
-                <span className="text-base font-bold text-white">₹{kpis?.netRevenue?.toLocaleString('en-IN') ?? '0'}</span>
+              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
+                <span className="text-xs font-medium text-slate-500 block">5. Net Collections</span>
+                <span className="text-[15px] font-semibold text-slate-900 tabular-nums">₹{kpis?.netRevenue?.toLocaleString('en-IN') ?? '0'}</span>
               </div>
 
-              <div className="p-3 bg-white/5 rounded-2xl border border-white/5 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-amber-400 block">6. Est. Gateway Fees</span>
-                <span className="text-base font-bold text-amber-400">~₹{kpis?.estimatedGatewayFees?.toLocaleString('en-IN') ?? '0'}</span>
+              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
+                <span className="text-xs font-medium text-amber-700 block">6. Est. Gateway Fees</span>
+                <span className="text-[15px] font-semibold text-amber-700 tabular-nums">~₹{kpis?.estimatedGatewayFees?.toLocaleString('en-IN') ?? '0'}</span>
               </div>
-              <div className="p-3 bg-white/5 rounded-2xl border border-white/5 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">7. Vendor/Doctor Payable</span>
-                <span className="text-base font-bold text-white">₹{kpis?.vendorPayable?.toLocaleString('en-IN') ?? '0'}</span>
+              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
+                <span className="text-xs font-medium text-slate-500 block">7. Vendor/Doctor Payable</span>
+                <span className="text-[15px] font-semibold text-slate-900 tabular-nums">₹{kpis?.vendorPayable?.toLocaleString('en-IN') ?? '0'}</span>
               </div>
-              <div className="p-3 bg-white/5 rounded-2xl border border-white/5 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-emerald-400 block">8. Settled to Bank</span>
-                <span className="text-base font-black text-emerald-400">₹{kpis?.actualSettledToBank?.toLocaleString('en-IN') ?? '0'}</span>
+              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
+                <span className="text-xs font-medium text-emerald-700 block">8. Settled to Bank (Est.)</span>
+                <span className="text-[15px] font-semibold text-emerald-700 tabular-nums">₹{kpis?.actualSettledToBank?.toLocaleString('en-IN') ?? '0'}</span>
               </div>
-              <div className="p-3 bg-white/5 rounded-2xl border border-white/5 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-amber-400 block">9. Pending Settlement</span>
-                <span className="text-base font-bold text-amber-400">₹{kpis?.pendingSettlements?.toLocaleString('en-IN') ?? '0'}</span>
+              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
+                <span className="text-xs font-medium text-amber-700 block">9. Pending Settlement (Est.)</span>
+                <span className="text-[15px] font-semibold text-amber-700 tabular-nums">₹{kpis?.pendingSettlements?.toLocaleString('en-IN') ?? '0'}</span>
               </div>
-              <div className="p-3 bg-emerald-500/20 rounded-2xl border border-emerald-500/30 space-y-1">
-                <span className="text-[10px] uppercase font-black text-emerald-300 block">10. Mito Platform Earnings</span>
-                <span className="text-lg font-black text-emerald-300">₹{kpis?.actualPlatformEarnings?.toLocaleString('en-IN') ?? '0'}</span>
+              <div className="p-3 bg-blue-50 rounded-lg border border-blue-100 space-y-1">
+                <span className="text-xs font-semibold text-blue-700 block">10. Mito_Reboot platform earnings</span>
+                <span className="text-lg font-semibold text-blue-700 tabular-nums">₹{kpis?.actualPlatformEarnings?.toLocaleString('en-IN') ?? '0'}</span>
               </div>
             </div>
           </div>
@@ -771,6 +818,10 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
       {/* ─────────────────────────────────────────────────────────────────
           TAB 2: ALL TRANSACTIONS
       ───────────────────────────────────────────────────────────────── */}
+      {activeTab === 'invoices' && (
+        <InvoicesGstPanel baseApi={baseApi} token={token} downloadFile={downloadFile} downloading={downloading} />
+      )}
+
       {activeTab === 'transactions' && (
         <div className="space-y-4">
           {/* Filter Bar */}
@@ -852,16 +903,16 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                       <tr key={t._id} className="hover:bg-slate-50/70 transition-colors">
                         <td className="py-3.5 px-4">
                           <span className="font-mono font-bold text-slate-900 block">{t.transactionId}</span>
-                          <span className="text-[10px] text-slate-400 font-mono block">
+                          <span className="text-[11px] text-slate-400 font-mono block">
                             {t.gatewayPaymentId !== '--' ? t.gatewayPaymentId : t.gatewayOrderId}
                           </span>
                         </td>
                         <td className="py-3.5 px-4">
                           <span className="font-bold text-slate-900 block">{t.userName}</span>
-                          <span className="text-[10px] text-slate-400 block">{t.userEmail}</span>
+                          <span className="text-[11px] text-slate-400 block">{t.userEmail}</span>
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold mb-0.5 ${
+                          <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold mb-0.5 ${
                             t.department === 'Subscription Plans'
                               ? 'bg-blue-50 text-blue-700 border border-blue-200'
                               : t.department === 'Shop & Product Sales'
@@ -884,7 +935,7 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                           ₹{t.netAmount?.toFixed(2)}
                         </td>
                         <td className="py-3.5 px-4 text-center">
-                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase ${
                             t.status === 'success'
                               ? 'bg-emerald-100 text-emerald-800'
                               : t.status === 'failed'
@@ -905,7 +956,21 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                             year: 'numeric'
                           })}
                         </td>
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          {(() => {
+                            const inv = invoiceDownloadFor(t);
+                            return inv ? (
+                              <button
+                                onClick={() => downloadFile(inv.path, inv.filename, `row-${t._id}`)}
+                                disabled={downloading === `row-${t._id}`}
+                                title="Download invoice PDF"
+                                className="mr-1.5 px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold rounded-lg text-[11px] inline-flex items-center gap-1 transition-all disabled:opacity-60"
+                              >
+                                {downloading === `row-${t._id}` ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
+                                Invoice
+                              </button>
+                            ) : null;
+                          })()}
                           <button
                             onClick={() => setSelectedTx(t)}
                             className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-[11px] inline-flex items-center gap-1 transition-all"
@@ -959,30 +1024,30 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
         <div className="space-y-6">
           {/* Subscriptions Metrics */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">MRR</span>
-              <span className="text-2xl font-black text-primary block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">MRR</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-primary block">
                 ₹{subscriptionsData?.kpis?.mrr?.toLocaleString('en-IN') ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Monthly Recurring Revenue</p>
             </div>
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">ARR</span>
-              <span className="text-2xl font-black text-slate-900 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">ARR</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-slate-900 block">
                 ₹{subscriptionsData?.kpis?.arr?.toLocaleString('en-IN') ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Annualized Run-Rate</p>
             </div>
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Active Paid Subs</span>
-              <span className="text-2xl font-black text-emerald-600 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Active Paid Subs</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-emerald-600 block">
                 {subscriptionsData?.kpis?.activePaidSubscribers ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Current paying members</p>
             </div>
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Churn Rate</span>
-              <span className="text-2xl font-black text-amber-600 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Churn Rate</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-amber-600 block">
                 {subscriptionsData?.kpis?.churnRate ?? '0'}%
               </span>
               <p className="text-[11px] text-slate-400">Cancelled / Active ratio</p>
@@ -1011,16 +1076,16 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                     <tr key={s._id} className="hover:bg-slate-50/70">
                       <td className="py-3 px-4">
                         <span className="font-bold text-slate-900 block">{s.userName}</span>
-                        <span className="text-[10px] text-slate-400">{s.userEmail}</span>
+                        <span className="text-[11px] text-slate-400">{s.userEmail}</span>
                       </td>
                       <td className="py-3 px-4">
                         <span className="font-bold text-slate-900 block">{s.planName}</span>
-                        <span className="text-[10px] text-slate-400 capitalize">{s.billingCycle}</span>
+                        <span className="text-[11px] text-slate-400 capitalize">{s.billingCycle}</span>
                       </td>
                       <td className="py-3 px-4">{new Date(s.startDate).toLocaleDateString('en-IN')}</td>
                       <td className="py-3 px-4">{new Date(s.endDate).toLocaleDateString('en-IN')}</td>
                       <td className="py-3 px-4">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-black uppercase ${
                           s.status === 'active' ? 'bg-emerald-100 text-emerald-800' :
                           s.status === 'trialing' ? 'bg-blue-100 text-blue-800' :
                           s.status === 'cancelled' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
@@ -1086,7 +1151,7 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                       </td>
                       <td className="py-3.5 px-4">
                         <span className="text-slate-900 block">{u.email}</span>
-                        <span className="text-[10px] text-slate-400">{u.phone}</span>
+                        <span className="text-[11px] text-slate-400">{u.phone}</span>
                       </td>
                       <td className="py-3.5 px-4 text-center font-bold text-slate-800">
                         {u.transactionsCount}
@@ -1120,30 +1185,30 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
       {activeTab === 'ask-mito' && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Total Ask Mito Revenue</span>
-              <span className="text-2xl font-black text-purple-600 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Total Ask Mito Revenue</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-purple-600 block">
                 ₹{askMitoData?.kpis?.totalRevenue?.toLocaleString('en-IN') ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">All-time medical consultation fees</p>
             </div>
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Period Revenue</span>
-              <span className="text-2xl font-black text-slate-900 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Period Revenue</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-slate-900 block">
                 ₹{askMitoData?.kpis?.periodRevenue?.toLocaleString('en-IN') ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">In selected date filter</p>
             </div>
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Paid Consultations</span>
-              <span className="text-2xl font-black text-emerald-600 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Paid Consultations</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-emerald-600 block">
                 {askMitoData?.kpis?.totalPaidQueries ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">₹{askMitoData?.kpis?.feePerQuery || 100} / Question</p>
             </div>
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Free Quota Used</span>
-              <span className="text-2xl font-black text-slate-500 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Free Quota Used</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-slate-500 block">
                 {askMitoData?.kpis?.totalFreeQuotaQueries ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Included with Membership</p>
@@ -1173,14 +1238,14 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                     <tr key={q._id} className="hover:bg-slate-50/70">
                       <td className="py-3 px-4 font-bold text-slate-900">
                         {q.userName}
-                        <span className="text-[10px] text-slate-400 block">{q.userEmail}</span>
+                        <span className="text-[11px] text-slate-400 block">{q.userEmail}</span>
                       </td>
                       <td className="py-3 px-4 font-semibold text-slate-800 truncate max-w-[200px]" title={q.subject}>
                         {q.subject}
                       </td>
                       <td className="py-3 px-4">{q.category}</td>
                       <td className="py-3 px-4 text-center">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                           q.isFreeQuotaUsed ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'
                         }`}>
                           {q.isFreeQuotaUsed ? 'Subscription Quota' : 'Paid Consultation'}
@@ -1190,7 +1255,7 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                         ₹{q.amountPaid?.toFixed(2)}
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold capitalize ${
                           q.status === 'answered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                         }`}>
                           {q.status}
@@ -1214,30 +1279,30 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
       {activeTab === 'shop-sales' && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Gross Product Sales</span>
-              <span className="text-2xl font-black text-slate-900 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Gross Product Sales</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-slate-900 block">
                 ₹{shopSalesData?.kpis?.grossProductSales?.toLocaleString('en-IN') ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Total customer cart checkouts</p>
             </div>
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Mito Platform Retention</span>
-              <span className="text-2xl font-black text-emerald-600 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Mito Platform Retention</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-emerald-600 block">
                 ₹{shopSalesData?.kpis?.platformCommission?.toLocaleString('en-IN') ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">30% Platform commission share</p>
             </div>
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Vendor Payables</span>
-              <span className="text-2xl font-black text-slate-700 block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Vendor Payables</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-slate-700 block">
                 ₹{shopSalesData?.kpis?.vendorPayables?.toLocaleString('en-IN') ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Payable to Arivu &amp; partner brands</p>
             </div>
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-2">
-              <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Successful Orders</span>
-              <span className="text-2xl font-black text-primary block">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span className="text-xs font-medium text-slate-500">Successful Orders</span>
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-primary block">
                 {shopSalesData?.kpis?.successfulOrders ?? '0'}
               </span>
               <p className="text-[11px] text-slate-400">Completed order shipments</p>
@@ -1297,7 +1362,7 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                     <h4 className="text-base font-black text-slate-900">{dept.name}</h4>
                     <p className="text-xs text-slate-400 mt-0.5">{dept.description}</p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-slate-900 text-white font-black text-xs">
+                  <span className="px-2.5 py-1 rounded-full bg-blue-600 text-white font-semibold text-xs">
                     {dept.contributionPercentage}%
                   </span>
                 </div>
@@ -1345,8 +1410,8 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {paymentMethodsData?.methods?.map((m: any) => (
               <div key={m.method} className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-3">
-                <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">{m.method}</span>
-                <span className="text-2xl font-black text-slate-900 block">
+                <span className="text-xs font-medium text-slate-500">{m.method}</span>
+                <span className="text-[22px] font-semibold tracking-tight tabular-nums text-slate-900 block">
                   ₹{m.collected?.toLocaleString('en-IN')}
                 </span>
                 <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
@@ -1367,13 +1432,13 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs">
               <span className="text-xs uppercase font-bold text-slate-400 block">Failed Checkouts</span>
-              <span className="text-2xl font-black text-rose-600 mt-1 block">
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-rose-600 mt-1 block">
                 {refundsData?.failedCount ?? 0}
               </span>
             </div>
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs">
               <span className="text-xs uppercase font-bold text-slate-400 block">Processed Refunds</span>
-              <span className="text-2xl font-black text-purple-600 mt-1 block">
+              <span className="text-[22px] font-semibold tracking-tight tabular-nums text-purple-600 mt-1 block">
                 {refundsData?.refundCount ?? 0}
               </span>
             </div>
@@ -1400,7 +1465,7 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                       <td className="py-3 px-4 font-mono font-bold text-slate-900">{f.identifier}</td>
                       <td className="py-3 px-4">
                         <span className="font-bold text-slate-900 block">{f.userName}</span>
-                        <span className="text-[10px] text-slate-400">{f.userEmail}</span>
+                        <span className="text-[11px] text-slate-400">{f.userEmail}</span>
                       </td>
                       <td className="py-3 px-4 text-right font-black text-slate-900">₹{f.amount?.toFixed(2)}</td>
                       <td className="py-3 px-4 text-rose-600 font-semibold">{f.failureReason}</td>
@@ -1543,31 +1608,36 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
             <div className="p-6 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl">
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Transaction ID:</span>
+                  <span className="text-slate-400 text-[11px] uppercase font-bold block">Transaction ID:</span>
                   <span className="font-mono font-bold text-slate-900">{selectedTx.transactionId}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Status:</span>
-                  <span className="font-bold text-emerald-600 uppercase">{selectedTx.status}</span>
+                  <span className="text-slate-400 text-[11px] uppercase font-bold block">Status:</span>
+                  <span className={`font-bold uppercase ${
+                    selectedTx.status === 'success' ? 'text-emerald-600'
+                      : selectedTx.status === 'failed' ? 'text-rose-600'
+                      : selectedTx.status === 'refunded' ? 'text-purple-600'
+                      : 'text-amber-600'
+                  }`}>{selectedTx.status}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Razorpay Order ID:</span>
+                  <span className="text-slate-400 text-[11px] uppercase font-bold block">Razorpay Order ID:</span>
                   <span className="font-mono text-slate-800">{selectedTx.gatewayOrderId || '--'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Razorpay Payment ID:</span>
+                  <span className="text-slate-400 text-[11px] uppercase font-bold block">Razorpay Payment ID:</span>
                   <span className="font-mono text-slate-800">{selectedTx.gatewayPaymentId || '--'}</span>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <span className="text-slate-400 text-[10px] uppercase font-bold block">Customer:</span>
+                <span className="text-slate-400 text-[11px] uppercase font-bold block">Customer:</span>
                 <span className="font-bold text-slate-900 text-sm block">{selectedTx.userName}</span>
                 <span className="text-slate-500 block">{selectedTx.userEmail} • {selectedTx.userPhone}</span>
               </div>
 
               <div className="space-y-1">
-                <span className="text-slate-400 text-[10px] uppercase font-bold block">Item / Plan:</span>
+                <span className="text-slate-400 text-[11px] uppercase font-bold block">Item / Plan:</span>
                 <span className="font-bold text-slate-800">{selectedTx.itemTitle}</span>
               </div>
 
@@ -1580,14 +1650,31 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                   <span className="text-slate-500">Discount ({selectedTx.couponCode || 'None'}):</span>
                   <span className="font-semibold text-emerald-600">-₹{selectedTx.discountAmount?.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Tax (18% GST Included):</span>
-                  <span className="font-semibold text-slate-700">₹{selectedTx.taxAmount?.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between text-sm font-black pt-2 border-t border-slate-100">
-                  <span className="text-slate-900">Net Paid:</span>
-                  <span className="text-emerald-600">₹{selectedTx.netAmount?.toFixed(2)}</span>
-                </div>
+                {(selectedTx.status === 'success' || selectedTx.status === 'refunded') ? (
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Tax (GST included):</span>
+                      <span className="font-semibold text-slate-700">₹{selectedTx.taxAmount?.toFixed(2)}</span>
+                    </div>
+                    {selectedTx.refundAmount > 0 && (
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Refunded:</span>
+                        <span className="font-semibold text-purple-600">-₹{Number(selectedTx.refundAmount).toFixed(2)}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between text-sm font-black pt-2 border-t border-slate-100">
+                      <span className="text-slate-900">Net Paid:</span>
+                      <span className="text-emerald-600">₹{selectedTx.netAmount?.toFixed(2)}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex justify-between text-sm font-black pt-2 border-t border-slate-100">
+                    <span className="text-slate-900">Amount Received:</span>
+                    <span className={selectedTx.status === 'failed' ? 'text-rose-600' : 'text-amber-600'}>
+                      ₹0.00 · {selectedTx.status === 'failed' ? 'Payment failed' : 'Payment not completed'}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1603,9 +1690,22 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                   View Order
                 </button>
               )}
+              {(() => {
+                const inv = invoiceDownloadFor(selectedTx);
+                return inv ? (
+                  <button
+                    onClick={() => downloadFile(inv.path, inv.filename, 'modal')}
+                    disabled={downloading === 'modal'}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs inline-flex items-center gap-1.5 disabled:opacity-60"
+                  >
+                    {downloading === 'modal' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+                    Download Invoice
+                  </button>
+                ) : null;
+              })()}
               <button
                 onClick={() => setSelectedTx(null)}
-                className="px-4 py-2 bg-slate-900 text-white font-bold rounded-xl text-xs"
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg text-xs"
               >
                 Close
               </button>
@@ -1659,15 +1759,15 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
             {/* Financial Summary */}
             <div className="grid grid-cols-3 gap-3">
               <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Spent</span>
+                <span className="text-xs font-medium text-slate-500 block">Total Spent</span>
                 <span className="text-lg font-black text-slate-900">₹{selectedUserDetail.summary.totalSpent?.toFixed(2)}</span>
               </div>
               <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Refunds</span>
+                <span className="text-xs font-medium text-slate-500 block">Refunds</span>
                 <span className="text-lg font-black text-rose-500">₹{selectedUserDetail.summary.totalRefunds?.toFixed(2)}</span>
               </div>
               <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Net Lifetime</span>
+                <span className="text-xs font-medium text-slate-500 block">Net Lifetime</span>
                 <span className="text-lg font-black text-emerald-600">₹{selectedUserDetail.summary.netSpent?.toFixed(2)}</span>
               </div>
             </div>
@@ -1680,11 +1780,11 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                   <div key={t._id} className="p-3 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between text-xs">
                     <div>
                       <span className="font-bold text-slate-900 block">{t.planId?.name || 'Subscription'}</span>
-                      <span className="text-[10px] text-slate-400 font-mono">{t.gatewayOrderId}</span>
+                      <span className="text-[11px] text-slate-400 font-mono">{t.gatewayOrderId}</span>
                     </div>
                     <div className="text-right">
                       <span className="font-black text-slate-900 block">₹{t.amount?.toFixed(2)}</span>
-                      <span className="text-[10px] text-emerald-600 uppercase font-bold">{t.status}</span>
+                      <span className="text-[11px] text-emerald-600 uppercase font-bold">{t.status}</span>
                     </div>
                   </div>
                 ))}
@@ -1699,11 +1799,11 @@ export const RevenueAnalyticsHub: React.FC<RevenueAnalyticsHubProps> = ({
                   <div key={o._id} className="p-3 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between text-xs">
                     <div>
                       <span className="font-bold text-slate-900 block">{o.vendorId?.name || 'Arivu Foods'}</span>
-                      <span className="text-[10px] text-slate-400">{new Date(o.createdAt).toLocaleDateString('en-IN')}</span>
+                      <span className="text-[11px] text-slate-400">{new Date(o.createdAt).toLocaleDateString('en-IN')}</span>
                     </div>
                     <div className="text-right">
                       <span className="font-black text-slate-900 block">₹{o.totalAmount?.toFixed(2)}</span>
-                      <span className="text-[10px] text-slate-500 capitalize">{o.status}</span>
+                      <span className="text-[11px] text-slate-500 capitalize">{o.status}</span>
                     </div>
                   </div>
                 ))}

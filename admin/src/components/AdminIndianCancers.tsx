@@ -501,11 +501,11 @@ export const AdminIndianCancers: React.FC<AdminIndianCancersProps> = ({ apiUrl, 
                               onError={() => setImageErrors(prev => ({ ...prev, [v._id]: true }))}
                             />
                           ) : (
-                            <div className="w-12 h-8 rounded bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 font-mono text-[9px] font-bold">Video</div>
+                            <div className="w-12 h-8 rounded bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 font-mono text-[11px] font-bold">Video</div>
                           )}
                           <div>
                             <p className="font-bold text-slate-800">{v.title}</p>
-                            <p className="text-[10px] text-slate-400 max-w-xs truncate">{v.description}</p>
+                            <p className="text-[11px] text-slate-400 max-w-xs truncate">{v.description}</p>
                           </div>
                         </div>
                       </td>

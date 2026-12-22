@@ -385,7 +385,7 @@ export const AdminSentEmails: React.FC<AdminSentEmailsProps> = ({ apiUrl, token 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs bg-gradient-to-br from-white to-slate-50/50">
           <div className="flex justify-between items-start">
             <div>
-              <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Total Emails Logged</span>
+              <span className="text-[11px] font-black uppercase text-slate-500 tracking-wider">Total Emails Logged</span>
               <h3 className="text-2xl font-black text-slate-900 mt-1">
                 {data?.stats?.totalSent?.toLocaleString() ?? '—'}
               </h3>
@@ -401,7 +401,7 @@ export const AdminSentEmails: React.FC<AdminSentEmailsProps> = ({ apiUrl, token 
         <div className="bg-white p-4 rounded-2xl border border-emerald-200 shadow-xs bg-gradient-to-br from-white to-emerald-50/30">
           <div className="flex justify-between items-start">
             <div>
-              <span className="text-[10px] font-black uppercase text-emerald-600 tracking-wider">Sent Today</span>
+              <span className="text-[11px] font-black uppercase text-emerald-600 tracking-wider">Sent Today</span>
               <h3 className="text-2xl font-black text-emerald-700 mt-1">
                 {data?.stats?.sentToday?.toLocaleString() ?? '—'}
               </h3>
@@ -417,7 +417,7 @@ export const AdminSentEmails: React.FC<AdminSentEmailsProps> = ({ apiUrl, token 
         <div className="bg-white p-4 rounded-2xl border border-blue-200 shadow-xs bg-gradient-to-br from-white to-blue-50/30">
           <div className="flex justify-between items-start">
             <div>
-              <span className="text-[10px] font-black uppercase text-blue-600 tracking-wider">Sent This Month</span>
+              <span className="text-[11px] font-black uppercase text-blue-600 tracking-wider">Sent This Month</span>
               <h3 className="text-2xl font-black text-blue-900 mt-1">
                 {data?.stats?.sentThisMonth?.toLocaleString() ?? '—'}
               </h3>
@@ -433,7 +433,7 @@ export const AdminSentEmails: React.FC<AdminSentEmailsProps> = ({ apiUrl, token 
         <div className="bg-white p-4 rounded-2xl border border-rose-200 shadow-xs bg-gradient-to-br from-white to-rose-50/30">
           <div className="flex justify-between items-start">
             <div>
-              <span className="text-[10px] font-black uppercase text-rose-600 tracking-wider">Delivery Failures</span>
+              <span className="text-[11px] font-black uppercase text-rose-600 tracking-wider">Delivery Failures</span>
               <h3 className={`text-2xl font-black mt-1 ${data?.stats?.totalFailed ? 'text-rose-700' : 'text-slate-800'}`}>
                 {data?.stats?.totalFailed?.toLocaleString() ?? 0}
               </h3>
@@ -449,7 +449,7 @@ export const AdminSentEmails: React.FC<AdminSentEmailsProps> = ({ apiUrl, token 
         <div className="bg-white p-4 rounded-2xl border border-purple-200 shadow-xs bg-gradient-to-br from-white to-purple-50/30">
           <div className="flex justify-between items-start">
             <div>
-              <span className="text-[10px] font-black uppercase text-purple-600 tracking-wider">Active SMTP Relay</span>
+              <span className="text-[11px] font-black uppercase text-purple-600 tracking-wider">Active SMTP Relay</span>
               <h3 className="text-sm font-black text-purple-900 mt-1.5 truncate">
                 {data?.stats?.activeProvider ?? 'Brevo SMTP'}
               </h3>
@@ -648,7 +648,7 @@ export const AdminSentEmails: React.FC<AdminSentEmailsProps> = ({ apiUrl, token 
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                         {getCategoryBadge(email.category)}
                         {email.hasAttachments && (
-                          <span className="flex items-center gap-1 text-[10px] text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200 font-bold">
+                          <span className="flex items-center gap-1 text-[11px] text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200 font-bold">
                             <Paperclip className="w-3 h-3 text-slate-500" />
                             {email.attachmentNames?.length || 1} attachment
                           </span>
@@ -673,7 +673,7 @@ export const AdminSentEmails: React.FC<AdminSentEmailsProps> = ({ apiUrl, token 
                             DELIVERED
                           </span>
                           {email.messageId && (
-                            <div className="text-[10px] font-mono text-slate-400 truncate max-w-[200px]" title={email.messageId}>
+                            <div className="text-[11px] font-mono text-slate-400 truncate max-w-[200px]" title={email.messageId}>
                               ID: {email.messageId.replace(/[<>]/g, '')}
                             </div>
                           )}

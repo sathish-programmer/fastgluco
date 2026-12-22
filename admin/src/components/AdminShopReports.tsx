@@ -57,7 +57,7 @@ export const AdminShopReports: React.FC<AdminShopReportsProps> = ({ apiUrl, toke
 
         <form onSubmit={handleFilterSubmit} className="flex flex-wrap gap-2 items-center bg-white p-2 border border-slate-200 rounded-2xl shadow-sm">
           <div className="flex items-center gap-1">
-            <span className="text-[10px] font-bold text-slate-400 uppercase px-1">From</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase px-1">From</span>
             <input 
               type="date" 
               value={startDate} 
@@ -66,7 +66,7 @@ export const AdminShopReports: React.FC<AdminShopReportsProps> = ({ apiUrl, toke
             />
           </div>
           <div className="flex items-center gap-1">
-            <span className="text-[10px] font-bold text-slate-400 uppercase px-1">To</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase px-1">To</span>
             <input 
               type="date" 
               value={endDate} 
@@ -99,22 +99,22 @@ export const AdminShopReports: React.FC<AdminShopReportsProps> = ({ apiUrl, toke
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             
             <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Sales Volume</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Sales Volume</span>
               <span className="text-2xl font-black text-slate-800">{reportsData.summary?.totalOrdersCount} orders</span>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Revenue</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Revenue</span>
               <span className="text-2xl font-black text-indigo-700">Rs.{reportsData.summary?.totalRevenue.toFixed(2)}</span>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Tax Collected</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Tax Collected</span>
               <span className="text-2xl font-black text-slate-800">Rs.{reportsData.summary?.totalGST.toFixed(2)}</span>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Discounts Availed</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Discounts Availed</span>
               <span className="text-2xl font-black text-rose-500">Rs.{reportsData.summary?.totalDiscounts.toFixed(2)}</span>
             </div>
 
@@ -168,7 +168,7 @@ export const AdminShopReports: React.FC<AdminShopReportsProps> = ({ apiUrl, toke
                 <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
                   {reportsData.monthlyRevenue?.map((m: any, idx: number) => (
                     <div key={idx} className="bg-slate-50 border border-slate-100 rounded-2xl p-3 text-center space-y-1">
-                      <span className="text-[10px] font-bold text-slate-400 block uppercase">{m.month}</span>
+                      <span className="text-[11px] font-bold text-slate-400 block uppercase">{m.month}</span>
                       <span className="text-xs font-black text-indigo-650">Rs.{m.revenue.toFixed(0)}</span>
                     </div>
                   ))}

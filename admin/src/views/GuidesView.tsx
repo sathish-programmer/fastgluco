@@ -100,8 +100,8 @@ export const GuidesView: React.FC<GuidesViewProps> = ({ apiUrl, token, admin }) 
                     <div key={g._id} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-soft flex flex-col justify-between h-56">
                       <div>
                         <div className="flex justify-between items-start mb-2">
-                          <span className="text-[10px] font-bold text-secondary bg-secondary-light/50 px-2 py-0.5 rounded-full">{g.category}</span>
-                          <span className="text-[10px] font-semibold text-slate-400">{g.readTime} min read</span>
+                          <span className="text-[11px] font-bold text-secondary bg-secondary-light/50 px-2 py-0.5 rounded-full">{g.category}</span>
+                          <span className="text-[11px] font-semibold text-slate-400">{g.readTime} min read</span>
                         </div>
                         <h4 className="text-sm font-bold text-slate-800 line-clamp-1">{g.title}</h4>
                         <p className="text-xs text-slate-400 font-medium mt-2 line-clamp-3 leading-relaxed">{g.content}</p>

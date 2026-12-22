@@ -69,28 +69,28 @@ export const ReportsAnalyticsView: React.FC<ReportsAnalyticsViewProps> = ({ apiU
                   <p className="text-xl font-bold text-slate-800 mt-1">
                     ₹{(reportsAnalytics?.revenueTrends || []).reduce((acc: number, r: any) => acc + (r.revenue || 0), 0).toLocaleString('en-IN')}
                   </p>
-                  <span className="text-[10px] text-slate-400">Delivered store orders</span>
+                  <span className="text-[11px] text-slate-400">Delivered store orders</span>
                 </div>
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-soft">
                   <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">6-Month Orders</span>
                   <p className="text-xl font-bold text-emerald-600 mt-1">
                     {(reportsAnalytics?.monthlyOrders || []).reduce((acc: number, r: any) => acc + (r.orders || 0), 0)}
                   </p>
-                  <span className="text-[10px] text-slate-400">Total store purchases</span>
+                  <span className="text-[11px] text-slate-400">Total store purchases</span>
                 </div>
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-soft">
                   <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">This Week Appointments</span>
                   <p className="text-xl font-bold text-indigo-600 mt-1">
                     {(reportsAnalytics?.weeklyAppointments || []).reduce((acc: number, a: any) => acc + (a.completed || 0) + (a.pending || 0), 0)}
                   </p>
-                  <span className="text-[10px] text-slate-400">Completed & active consultations</span>
+                  <span className="text-[11px] text-slate-400">Completed & active consultations</span>
                 </div>
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-soft">
                   <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Integrated Vendors</span>
                   <p className="text-xl font-bold text-purple-600 mt-1">
                     {(reportsAnalytics?.vendorEfficiency || []).length}
                   </p>
-                  <span className="text-[10px] text-slate-400">Active fulfillment partners</span>
+                  <span className="text-[11px] text-slate-400">Active fulfillment partners</span>
                 </div>
               </div>
 

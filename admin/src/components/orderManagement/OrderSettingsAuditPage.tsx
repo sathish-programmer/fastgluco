@@ -129,7 +129,7 @@ export const OrderSettingsAuditPage: React.FC<OrderSettingsAuditPageProps> = ({
         <div>
           <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 text-primary" /> Order Settings & Immutable Audit Trail
-            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
               {adminRole}
             </span>
           </h2>
@@ -213,7 +213,7 @@ export const OrderSettingsAuditPage: React.FC<OrderSettingsAuditPageProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[11px]">
                     <th className="py-3.5 px-4">Timestamp</th>
                     <th className="py-3.5 px-4">Admin User</th>
                     <th className="py-3.5 px-4">Action</th>
@@ -240,21 +240,21 @@ export const OrderSettingsAuditPage: React.FC<OrderSettingsAuditPageProps> = ({
                   ) : (
                     logs.map((lg, idx) => (
                       <tr key={idx} className="hover:bg-slate-50/50 transition">
-                        <td className="py-3 px-4 font-mono text-[10px] text-slate-500 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
                           {new Date(lg.createdAt).toLocaleString('en-IN')}
                         </td>
                         <td className="py-3 px-4 font-bold text-slate-800">
                           {lg.adminName || lg.adminEmail || 'Admin'}
-                          {lg.adminEmail && <span className="block text-[10px] text-slate-400 font-normal">{lg.adminEmail}</span>}
+                          {lg.adminEmail && <span className="block text-[11px] text-slate-400 font-normal">{lg.adminEmail}</span>}
                         </td>
                         <td className="py-3 px-4">
-                          <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                          <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
                             {lg.action}
                           </span>
                         </td>
                         <td className="py-3 px-4">
                           <span className="font-bold text-slate-700 block">{lg.entityType || 'General'}</span>
-                          {lg.orderNumber && <span className="font-mono text-[10px] text-primary font-bold">{lg.orderNumber}</span>}
+                          {lg.orderNumber && <span className="font-mono text-[11px] text-primary font-bold">{lg.orderNumber}</span>}
                         </td>
                         <td className="py-3 px-4 text-slate-600 max-w-sm truncate" title={lg.details}>
                           {lg.details}
@@ -263,7 +263,7 @@ export const OrderSettingsAuditPage: React.FC<OrderSettingsAuditPageProps> = ({
                           {lg.amount ? (
                             <span className="font-bold text-slate-800">₹{lg.amount}</span>
                           ) : lg.gatewayRef ? (
-                            <span className="font-mono text-[10px] text-slate-500">{lg.gatewayRef}</span>
+                            <span className="font-mono text-[11px] text-slate-500">{lg.gatewayRef}</span>
                           ) : (
                             <span className="text-slate-400">--</span>
                           )}
@@ -289,7 +289,7 @@ export const OrderSettingsAuditPage: React.FC<OrderSettingsAuditPageProps> = ({
               <h3 className="font-bold text-sm text-slate-800 mb-3">Order & Return Policies</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">
+                  <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">
                     Cancellation Window (Hours)
                   </label>
                   <input
@@ -299,11 +299,11 @@ export const OrderSettingsAuditPage: React.FC<OrderSettingsAuditPageProps> = ({
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-xs focus:outline-none"
                     min={1}
                   />
-                  <span className="text-[10px] text-slate-400 mt-1 block">Maximum time allowed to cancel before dispatch</span>
+                  <span className="text-[11px] text-slate-400 mt-1 block">Maximum time allowed to cancel before dispatch</span>
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">
+                  <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">
                     Return Window (Days)
                   </label>
                   <input
@@ -313,11 +313,11 @@ export const OrderSettingsAuditPage: React.FC<OrderSettingsAuditPageProps> = ({
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-xs focus:outline-none"
                     min={1}
                   />
-                  <span className="text-[10px] text-slate-400 mt-1 block">Eligible days for returns post delivery</span>
+                  <span className="text-[11px] text-slate-400 mt-1 block">Eligible days for returns post delivery</span>
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">
+                  <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">
                     Auto-Cancel Unpaid (Hours)
                   </label>
                   <input
@@ -327,7 +327,7 @@ export const OrderSettingsAuditPage: React.FC<OrderSettingsAuditPageProps> = ({
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-xs focus:outline-none"
                     min={1}
                   />
-                  <span className="text-[10px] text-slate-400 mt-1 block">Abandon checkout orders expire after</span>
+                  <span className="text-[11px] text-slate-400 mt-1 block">Abandon checkout orders expire after</span>
                 </div>
               </div>
             </div>
@@ -337,7 +337,7 @@ export const OrderSettingsAuditPage: React.FC<OrderSettingsAuditPageProps> = ({
               <h3 className="font-bold text-sm text-slate-800 mb-3">Logistics & Communication Defaults</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">
+                  <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">
                     Default Courier Partner
                   </label>
                   <input
@@ -349,7 +349,7 @@ export const OrderSettingsAuditPage: React.FC<OrderSettingsAuditPageProps> = ({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">
+                  <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">
                     Official Support Desk Email
                   </label>
                   <input

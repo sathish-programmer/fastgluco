@@ -187,7 +187,7 @@ export const RefundsCancellationsPage: React.FC<RefundsCancellationsPageProps> =
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[11px]">
                 <th className="py-3.5 px-4">Order / Request ID</th>
                 <th className="py-3.5 px-4">Customer</th>
                 <th className="py-3.5 px-4">Type</th>
@@ -230,17 +230,17 @@ export const RefundsCancellationsPage: React.FC<RefundsCancellationsPageProps> =
                           {item.orderNumber}
                         </span>
                         {item.refundRequestNumber && (
-                          <span className="block text-[10px] text-purple-600 font-normal">
+                          <span className="block text-[11px] text-purple-600 font-normal">
                             {item.refundRequestNumber}
                           </span>
                         )}
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-slate-800">{item.customerName}</div>
-                        <div className="text-[10px] text-slate-400">{item.customerEmail}</div>
+                        <div className="text-[11px] text-slate-400">{item.customerEmail}</div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="capitalize font-bold text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                        <span className="capitalize font-bold text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                           {item.type}
                         </span>
                       </td>
@@ -248,14 +248,14 @@ export const RefundsCancellationsPage: React.FC<RefundsCancellationsPageProps> =
                         <span className="font-black text-slate-800 block">
                           ₹{item.requestedAmount}
                         </span>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[11px] text-slate-400">
                           Remain: ₹{item.remainingRefundable}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 max-w-[200px] truncate" title={item.reason}>
                         {item.reason}
                       </td>
-                      <td className="py-3.5 px-4 text-[10px] text-slate-400">
+                      <td className="py-3.5 px-4 text-[11px] text-slate-400">
                         {new Date(item.requestDate).toLocaleDateString('en-IN', {
                           day: '2-digit',
                           month: 'short',
@@ -264,7 +264,7 @@ export const RefundsCancellationsPage: React.FC<RefundsCancellationsPageProps> =
                       </td>
                       <td className="py-3.5 px-4">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${
                             isApproved || isRefunded
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : isPending
@@ -275,7 +275,7 @@ export const RefundsCancellationsPage: React.FC<RefundsCancellationsPageProps> =
                           {isRefunded ? 'Refunded' : item.approvalStatus}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-[10px] text-slate-500">
+                      <td className="py-3.5 px-4 font-mono text-[11px] text-slate-500">
                         {item.gatewayRef || '--'}
                       </td>
                       <td className="py-3.5 px-4 text-right">
@@ -385,7 +385,7 @@ export const RefundsCancellationsPage: React.FC<RefundsCancellationsPageProps> =
 
                   {reviewModal.initiateRefund && (
                     <div>
-                      <span className="text-[10px] text-purple-700 font-semibold block mb-1">Refund Amount (₹)</span>
+                      <span className="text-[11px] text-purple-700 font-semibold block mb-1">Refund Amount (₹)</span>
                       <input
                         type="number"
                         value={reviewModal.refundAmount}

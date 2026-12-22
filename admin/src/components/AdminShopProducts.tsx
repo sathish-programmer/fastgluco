@@ -481,7 +481,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
         >
           ⭐ User Reviews Moderation
           {reviews.filter(r => r.status === 'pending').length > 0 && (
-            <span className="bg-rose-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-black animate-pulse">
+            <span className="bg-rose-500 text-white text-[11px] px-1.5 py-0.5 rounded-full font-black animate-pulse">
               {reviews.filter(r => r.status === 'pending').length}
             </span>
           )}
@@ -544,7 +544,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                       </div>
                       <div>
                         <h3 className="font-bold text-slate-800 text-sm leading-snug">{p.name}</h3>
-                        {p.brand && <span className="text-[10px] text-slate-400 block">{p.brand}</span>}
+                        {p.brand && <span className="text-[11px] text-slate-400 block">{p.brand}</span>}
                         <span className="inline-block text-[8px] font-black bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full mt-1 uppercase">
                           {p.category}
                         </span>
@@ -590,7 +590,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                     <span className="text-indigo-600 font-black text-sm">
                       {p.variants?.length > 0 ? 'From ' : ''}Rs.{Number(p.price).toFixed(2)}
                     </span>
-                    <span className={`text-[9px] font-bold border px-2 py-0.5 rounded-full uppercase tracking-wider ${ss.cls}`}>
+                    <span className={`text-[11px] font-bold border px-2 py-0.5 rounded-full uppercase tracking-wider ${ss.cls}`}>
                       {ss.label}
                     </span>
                   </div>
@@ -652,9 +652,9 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="font-bold text-slate-850 text-xs truncate">{r.productId?.name || 'Unknown Product'}</h4>
-                          <p className="text-[10px] text-slate-400">Category: {r.productId?.category || 'N/A'}</p>
+                          <p className="text-[11px] text-slate-400">Category: {r.productId?.category || 'N/A'}</p>
                         </div>
-                        <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                        <span className={`text-[11px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider ${
                           isPending ? 'bg-amber-50 text-amber-600 border border-amber-100' :
                           isApproved ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
                           'bg-rose-50 text-rose-600 border border-rose-100'
@@ -670,7 +670,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                             <span key={i} className={i < r.rating ? 'opacity-100' : 'opacity-20'}>★</span>
                           ))}
                         </div>
-                        <span className="text-[10px] text-slate-400 font-bold">by {r.patientName}</span>
+                        <span className="text-[11px] text-slate-400 font-bold">by {r.patientName}</span>
                       </div>
 
                       {/* Comment */}
@@ -682,7 +682,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                         <p className="text-xs text-slate-400 italic mt-2">No written comments provided.</p>
                       )}
                       
-                      <p className="text-[9px] text-slate-400 mt-2">Submitted on {new Date(r.createdAt).toLocaleDateString()}</p>
+                      <p className="text-[11px] text-slate-400 mt-2">Submitted on {new Date(r.createdAt).toLocaleDateString()}</p>
                     </div>
 
                     {/* Moderation Action Buttons */}
@@ -704,12 +704,12 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                         </>
                       ) : (
                         <div className="flex items-center justify-between w-full text-xs">
-                          <span className="text-[10px] text-slate-400 font-bold">Moderated</span>
+                          <span className="text-[11px] text-slate-400 font-bold">Moderated</span>
                           <div className="flex gap-1.5">
                             {isApproved && (
                               <button
                                 onClick={() => handleUpdateReviewStatus(r._id, 'rejected')}
-                                className="px-2.5 py-1 text-[10px] font-bold text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                                className="px-2.5 py-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                               >
                                 Switch to Reject
                               </button>
@@ -717,7 +717,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                             {isRejected && (
                               <button
                                 onClick={() => handleUpdateReviewStatus(r._id, 'approved')}
-                                className="px-2.5 py-1 text-[10px] font-bold text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all"
+                                className="px-2.5 py-1 text-[11px] font-bold text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all"
                               >
                                 Switch to Approve
                               </button>
@@ -783,7 +783,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Product Name *</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Product Name *</label>
                       <input 
                         required 
                         type="text" 
@@ -794,7 +794,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Product Brand</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Product Brand</label>
                       <input 
                         type="text" 
                         value={form.brand}
@@ -806,7 +806,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                   </div>
 
                   <div className="space-y-1 mt-4 mb-4">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Short Description *</label>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Short Description *</label>
                     <ReactQuill 
                       theme="snow"
                       value={form.shortDescription}
@@ -818,7 +818,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Product Category *</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Product Category *</label>
                       <select
                         value={form.category}
                         onChange={e => setForm({ ...form, category: e.target.value })}
@@ -831,7 +831,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Primary SKU</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Primary SKU</label>
                       <input 
                         type="text" 
                         value={form.sku}
@@ -844,7 +844,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Price (INR) *</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Price (INR) *</label>
                       <input 
                         required
                         type="number" 
@@ -858,7 +858,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Discount (%)</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Discount (%)</label>
                       <input 
                         type="number" 
                         min="0"
@@ -872,7 +872,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
 
                     {form.variants.length === 0 ? (
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Stock Quantity *</label>
+                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Stock Quantity *</label>
                         <input 
                           required
                           type="number" 
@@ -885,7 +885,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                       </div>
                     ) : (
                       <div className="space-y-1 opacity-50 pointer-events-none">
-                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Stock (Sum of Variants)</label>
+                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Stock (Sum of Variants)</label>
                         <input 
                           disabled
                           type="text" 
@@ -924,7 +924,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
               {formTab === 'medical' && (
                 <div className="space-y-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Active Ingredients (Separate with commas)</label>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Active Ingredients (Separate with commas)</label>
                     <input 
                       type="text" 
                       value={form.ingredients}
@@ -935,7 +935,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Key Benefits (Separate with commas)</label>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Key Benefits (Separate with commas)</label>
                     <input 
                       type="text" 
                       value={form.keyBenefits}
@@ -946,7 +946,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Health Benefits/Goals (Separate with commas)</label>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Health Benefits/Goals (Separate with commas)</label>
                     <input 
                       type="text" 
                       value={form.healthBenefits}
@@ -958,7 +958,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Directions for Use</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Directions for Use</label>
                       <input 
                         type="text" 
                         value={form.usageInstructions}
@@ -968,7 +968,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Suitable For</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Suitable For</label>
                       <input 
                         type="text" 
                         value={form.suitableFor}
@@ -980,7 +980,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Safety Warnings & Precautions</label>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Safety Warnings & Precautions</label>
                     <textarea 
                       value={form.warnings}
                       onChange={e => setForm({ ...form, warnings: e.target.value })}
@@ -992,7 +992,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Storage Instructions</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Storage Instructions</label>
                       <input 
                         type="text" 
                         value={form.storageInstructions}
@@ -1002,7 +1002,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Manufacturer Details</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Manufacturer Details</label>
                       <input 
                         type="text" 
                         value={form.manufacturer}
@@ -1024,7 +1024,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                     <h4 className="font-bold text-xs text-slate-800">Add Product Variant (e.g. 500g, 1kg, 30 Capsules)</h4>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div className="space-y-1">
-                        <label className="text-[9px] font-semibold text-slate-500 block">Variant Name</label>
+                        <label className="text-[11px] font-semibold text-slate-500 block">Variant Name</label>
                         <input 
                           type="text" 
                           value={variantName}
@@ -1034,7 +1034,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[9px] font-semibold text-slate-500 block">Price (INR)</label>
+                        <label className="text-[11px] font-semibold text-slate-500 block">Price (INR)</label>
                         <input 
                           type="number" 
                           value={variantPrice}
@@ -1044,7 +1044,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[9px] font-semibold text-slate-500 block">Stock Qty</label>
+                        <label className="text-[11px] font-semibold text-slate-500 block">Stock Qty</label>
                         <input 
                           type="number" 
                           value={variantStock}
@@ -1054,7 +1054,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[9px] font-semibold text-slate-500 block">SKU</label>
+                        <label className="text-[11px] font-semibold text-slate-500 block">SKU</label>
                         <input 
                           type="text" 
                           value={variantSku}
@@ -1075,7 +1075,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
 
                   {/* List of current variants */}
                   <div className="space-y-2">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Configured Variants ({form.variants.length})</span>
+                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Configured Variants ({form.variants.length})</span>
                     {form.variants.length === 0 ? (
                       <p className="text-xs text-slate-400 italic">No variants configured. Product will use the default pricing and stock specified on Tab 1.</p>
                     ) : (
@@ -1084,11 +1084,11 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                           <div key={index} className="py-2.5 flex justify-between items-center text-xs">
                             <div>
                               <span className="font-bold text-slate-800">{v.name}</span>
-                              <span className="text-[10px] text-slate-400 block font-mono">SKU: {v.sku}</span>
+                              <span className="text-[11px] text-slate-400 block font-mono">SKU: {v.sku}</span>
                             </div>
                             <div className="flex items-center gap-4">
                               <span className="font-bold text-slate-705">Rs.{v.price.toFixed(2)}</span>
-                              <span className="bg-slate-100 px-2 py-0.5 rounded text-[10px] font-semibold">{v.stock} in stock</span>
+                              <span className="bg-slate-100 px-2 py-0.5 rounded text-[11px] font-semibold">{v.stock} in stock</span>
                               <button 
                                 type="button" 
                                 onClick={() => removeVariant(index)}
@@ -1110,7 +1110,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Primary Image / Emoji *</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Primary Image / Emoji *</label>
                       <input 
                         required
                         type="text" 
@@ -1122,14 +1122,14 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Upload Multiple Images (E-Commerce Gallery)</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Upload Multiple Images (E-Commerce Gallery)</label>
                       <div className="flex gap-2">
                         <input 
                           type="file" 
                           accept="image/*"
                           multiple
                           onChange={handleMultiImageUpload}
-                          className="w-full border border-slate-200 rounded-xl p-1.5 text-xs focus:outline-none bg-white file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-indigo-500 file:text-white hover:file:bg-indigo-600 file:cursor-pointer"
+                          className="w-full border border-slate-200 rounded-xl p-1.5 text-xs focus:outline-none bg-white file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-indigo-500 file:text-white hover:file:bg-indigo-600 file:cursor-pointer"
                         />
                       </div>
                     </div>
@@ -1138,10 +1138,10 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                   {/* Multi-Image Gallery Manager */}
                   <div className="space-y-2 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
                     <div className="flex justify-between items-center">
-                      <label className="text-[10px] font-extrabold text-slate-700 uppercase tracking-wider block">
+                      <label className="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider block">
                         Product Gallery Images ({form.images.length})
                       </label>
-                      <span className="text-[9px] text-slate-400 font-semibold">Click thumbnail to set as main image</span>
+                      <span className="text-[11px] text-slate-400 font-semibold">Click thumbnail to set as main image</span>
                     </div>
 
                     {form.images.length === 0 ? (
@@ -1186,7 +1186,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                   </div>
 
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Tags (Separate with commas)</label>
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Tags (Separate with commas)</label>
                       <input 
                         type="text" 
                         value={form.productTags}
@@ -1197,7 +1197,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
                     </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Detailed Product Description *</label>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">Detailed Product Description *</label>
                     <ReactQuill 
                       theme="snow"
                       value={form.detailedDescription}
@@ -1241,7 +1241,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
             </h3>
             <form onSubmit={handleCreateCategory} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-slate-500 uppercase block">Category Name *</label>
+                <label className="text-[11px] font-bold text-slate-500 uppercase block">Category Name *</label>
                 <input 
                   required
                   type="text"
@@ -1253,7 +1253,7 @@ export const AdminShopProducts: React.FC<AdminShopProductsProps> = ({ apiUrl, to
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-slate-500 uppercase block">Brief Description</label>
+                <label className="text-[11px] font-bold text-slate-500 uppercase block">Brief Description</label>
                 <input 
                   type="text"
                   placeholder="e.g. Dermaceutical creams and face washes"

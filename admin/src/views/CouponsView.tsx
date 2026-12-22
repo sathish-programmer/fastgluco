@@ -198,7 +198,7 @@ export const CouponsView: React.FC<CouponsViewProps> = ({ apiUrl, token, admin, 
                             </td>
                             <td className="px-6 py-4 text-xs font-medium text-slate-400">
                               {c.expiryDate ? new Date(c.expiryDate).toLocaleDateString() : 'Never'}
-                              {isExpired && <span className="text-[10px] text-red-500 font-bold ml-1.5">(Expired)</span>}
+                              {isExpired && <span className="text-[11px] text-red-500 font-bold ml-1.5">(Expired)</span>}
                             </td>
                             <td className="px-6 py-4">
                               <button

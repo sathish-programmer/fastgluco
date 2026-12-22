@@ -209,7 +209,7 @@ export const VideosView: React.FC<VideosViewProps> = ({ apiUrl, token, admin }) 
                     onClick={() => setAdminVideoFilterCat('all')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
                       adminVideoFilterCat === 'all'
-                        ? 'bg-slate-800 text-white border-slate-800 shadow-xs'
+                        ? 'bg-blue-50 text-blue-700 border-blue-200'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
@@ -301,7 +301,7 @@ export const VideosView: React.FC<VideosViewProps> = ({ apiUrl, token, admin }) 
                             <div className="aspect-video w-full bg-slate-100 relative">
                               <iframe src={getEmbedUrl(vid.url)} className="w-full h-full border-none" title={vid.title} />
                               {vid.isPaidOnly && (
-                                <div className="absolute top-2 right-2 bg-slate-900/80 backdrop-blur-md text-amber-300 text-[10px] font-black px-2.5 py-1 rounded-lg border border-amber-400/30 flex items-center gap-1 shadow-md">
+                                <div className="absolute top-2 right-2 bg-slate-900/80 backdrop-blur-md text-amber-300 text-[11px] font-black px-2.5 py-1 rounded-lg border border-amber-400/30 flex items-center gap-1 shadow-md">
                                   <span>👑 Paid Only</span>
                                 </div>
                               )}
@@ -313,7 +313,7 @@ export const VideosView: React.FC<VideosViewProps> = ({ apiUrl, token, admin }) 
                                   {vid.order || '▶'}
                                 </span>
                                 <div>
-                                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">{getPlatformLabel(vid.url)}</span>
+                                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">{getPlatformLabel(vid.url)}</span>
                                   <span className="text-xs font-bold text-slate-700">{vid.topic || 'General'}</span>
                                 </div>
                               </div>
@@ -331,7 +331,7 @@ export const VideosView: React.FC<VideosViewProps> = ({ apiUrl, token, admin }) 
 
                           <div className="p-4 flex-1 flex flex-col">
                             <div className="flex items-center gap-1.5 flex-wrap mb-2">
-                              <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                              <span className={`text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${
                                 isDamage
                                   ? 'bg-rose-50 text-rose-700 border-rose-200'
                                   : 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -340,27 +340,27 @@ export const VideosView: React.FC<VideosViewProps> = ({ apiUrl, token, admin }) 
                               </span>
 
                               {vid.topic && (
-                                <span className="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">
+                                <span className="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">
                                   {vid.topic}
                                 </span>
                               )}
 
                               {isCollection ? (
-                                <span className="text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">
+                                <span className="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">
                                   📚 Curated Collection
                                 </span>
                               ) : vid.duration ? (
-                                <span className="text-[10px] font-semibold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full">
+                                <span className="text-[11px] font-semibold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full">
                                   ⏱️ {vid.duration}
                                 </span>
                               ) : null}
 
                               {vid.isPaidOnly ? (
-                                <span className="text-[10px] font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                <span className="text-[11px] font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1">
                                   👑 Pro Only
                                 </span>
                               ) : (
-                                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                                   Free
                                 </span>
                               )}
@@ -391,7 +391,7 @@ export const VideosView: React.FC<VideosViewProps> = ({ apiUrl, token, admin }) 
                           </div>
 
                           <div className="p-3 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
-                            <span className="text-[10px] font-semibold text-slate-400">Platform: {vid.targetPlatform || 'Both'}</span>
+                            <span className="text-[11px] font-semibold text-slate-400">Platform: {vid.targetPlatform || 'Both'}</span>
                             <div className="flex space-x-1">
                               <button
                                 onClick={() => {
@@ -608,11 +608,11 @@ export const VideosView: React.FC<VideosViewProps> = ({ apiUrl, token, admin }) 
                             <div className="flex items-center gap-2">
                               <span className="text-xs font-black text-slate-800">Paid Users Only Access</span>
                               {videoForm.isPaidOnly ? (
-                                <span className="text-[9px] font-black uppercase tracking-wider bg-amber-500 text-white px-2 py-0.5 rounded-full">
+                                <span className="text-[11px] font-black uppercase tracking-wider bg-amber-500 text-white px-2 py-0.5 rounded-full">
                                   👑 Pro Exclusive
                                 </span>
                               ) : (
-                                <span className="text-[9px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                                <span className="text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
                                   Free for All
                                 </span>
                               )}

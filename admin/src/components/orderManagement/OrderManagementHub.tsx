@@ -322,7 +322,7 @@ export const OrderManagementHub: React.FC<OrderManagementHubProps> = ({
                   />
                   <div>
                     <span>Process as Manual Offline Reconciliation (UPI / NEFT / Bank Transfer)</span>
-                    <p className="text-[10px] text-slate-500 font-normal mt-0.5">
+                    <p className="text-[11px] text-slate-500 font-normal mt-0.5">
                       Enable this if you have refunded or are refunding the customer directly via UPI/Bank transfer, or if your gateway account has insufficient balance.
                     </p>
                   </div>
@@ -335,7 +335,7 @@ export const OrderManagementHub: React.FC<OrderManagementHubProps> = ({
                     <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
                     Idempotent Gateway Protection Active
                   </div>
-                  <p className="text-[10px] text-amber-700">
+                  <p className="text-[11px] text-amber-700">
                     Duplicate requests are prevented automatically. The amount will be refunded directly via Razorpay to the customer's source account.
                   </p>
                 </div>

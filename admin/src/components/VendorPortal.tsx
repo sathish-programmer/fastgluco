@@ -207,25 +207,25 @@ export const VendorPortal: React.FC<VendorPortalProps> = ({ apiUrl, token, onLog
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   
                   <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Assigned Orders</span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Assigned Orders</span>
                     <span className="text-2xl font-black text-slate-800">{dashboardData.stats.totalOrders}</span>
                   </div>
 
                   <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Processing Orders</span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Processing Orders</span>
                     <span className="text-2xl font-black text-amber-600">{dashboardData.stats.processing + dashboardData.stats.pending}</span>
                   </div>
 
                   <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Completed Deliveries</span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Completed Deliveries</span>
                     <span className="text-2xl font-black text-emerald-600">{dashboardData.stats.delivered}</span>
                   </div>
 
                   <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Net Revenue Earned</span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Net Revenue Earned</span>
                     <span className="text-2xl font-black text-indigo-700">{currencySymbol}{(dashboardData.stats.netEarnings ?? dashboardData.stats.revenue).toFixed(2)}</span>
                     {dashboardData.stats.totalCommission !== undefined && dashboardData.stats.totalCommission > 0 && (
-                      <span className="text-[9px] font-semibold text-slate-400 block">
+                      <span className="text-[11px] font-semibold text-slate-400 block">
                         Gross: {currencySymbol}{(dashboardData.stats.grossSales ?? dashboardData.stats.revenue).toFixed(2)} (Comm: {currencySymbol}{dashboardData.stats.totalCommission.toFixed(2)})
                       </span>
                     )}
@@ -242,23 +242,23 @@ export const VendorPortal: React.FC<VendorPortalProps> = ({ apiUrl, token, onLog
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
                     <div className="pt-2 sm:pt-0 sm:px-4">
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">Average Delivery Speed</span>
+                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block">Average Delivery Speed</span>
                       <span className="text-lg font-black text-slate-750">{performance.avgFulfillmentTimeHours} hours</span>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Assigned status to final Delivered timestamp</p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">Assigned status to final Delivered timestamp</p>
                     </div>
 
                     <div className="pt-4 sm:pt-0 sm:px-4">
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">Order Completion Rate</span>
+                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block">Order Completion Rate</span>
                       <span className="text-lg font-black text-emerald-600">
                         {performance.totalAssigned > 0 ? ((performance.totalDelivered / performance.totalAssigned) * 100).toFixed(1) + '%' : '100%'}
                       </span>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Delivered vs assigned order requests</p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">Delivered vs assigned order requests</p>
                     </div>
 
                     <div className="pt-4 sm:pt-0 sm:px-4">
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">Cancellation Rate</span>
+                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block">Cancellation Rate</span>
                       <span className="text-lg font-black text-red-500">{performance.cancelRate}</span>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Rejected or cancelled order tickets</p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">Rejected or cancelled order tickets</p>
                     </div>
                   </div>
                 </div>
@@ -283,13 +283,13 @@ export const VendorPortal: React.FC<VendorPortalProps> = ({ apiUrl, token, onLog
                     <div key={order._id} className="py-3.5 flex justify-between items-center gap-4">
                       <div className="space-y-1">
                         <span className="text-xs font-mono font-bold text-slate-700">Order ID: {order.vendorOrderId || order._id}</span>
-                        <div className="flex gap-2 text-[10px] text-slate-450 font-semibold">
+                        <div className="flex gap-2 text-[11px] text-slate-450 font-semibold">
                           <span>Patient: {order.patientName || order.userId?.name || 'N/A'}</span>
                           <span>•</span>
                           <span>Total: {currencySymbol}{order.totalAmount.toFixed(2)}</span>
                         </div>
                       </div>
-                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border ${getStatusBadgeColor(order.deliveryStatus)}`}>
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border ${getStatusBadgeColor(order.deliveryStatus)}`}>
                         {order.deliveryStatus || 'pending'}
                       </span>
                     </div>
@@ -346,17 +346,17 @@ export const VendorPortal: React.FC<VendorPortalProps> = ({ apiUrl, token, onLog
                         <div>
                           <h4 className="font-mono text-slate-800 text-xs font-bold">Order ID: {order.vendorOrderId || order._id}</h4>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[10px] text-slate-400 font-bold block">
+                            <span className="text-[11px] text-slate-400 font-bold block">
                               Created: {new Date(order.createdAt).toLocaleDateString()}
                             </span>
                             {order.vendorOrderId && (
-                              <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-1 rounded">
+                              <span className="text-[11px] font-mono text-slate-400 bg-slate-100 px-1 rounded">
                                 Ref: #{order._id.slice(-6).toUpperCase()}
                               </span>
                             )}
                           </div>
                         </div>
-                        <span className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border ${getStatusBadgeColor(order.deliveryStatus)}`}>
+                        <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border ${getStatusBadgeColor(order.deliveryStatus)}`}>
                           {order.deliveryStatus || 'pending'}
                         </span>
                       </div>
@@ -378,7 +378,7 @@ export const VendorPortal: React.FC<VendorPortalProps> = ({ apiUrl, token, onLog
                         <div className="font-semibold text-slate-700">Patient: {order.patientName || order.userId?.name || 'N/A'}</div>
                         <div>Phone: {order.patientPhone || order.userId?.mobileNumber || 'N/A'}</div>
                         {order.shippingAddress && (
-                          <div className="text-[10px] text-slate-500 leading-normal">
+                          <div className="text-[11px] text-slate-500 leading-normal">
                             Address: {order.shippingAddress.line1}, {order.shippingAddress.city}, {order.shippingAddress.state} - {order.shippingAddress.postalCode}
                           </div>
                         )}
@@ -425,7 +425,7 @@ export const VendorPortal: React.FC<VendorPortalProps> = ({ apiUrl, token, onLog
             
             <form onSubmit={handleStatusSubmit} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-slate-500 uppercase">Fulfillment Status</label>
+                <label className="text-[11px] font-bold text-slate-500 uppercase">Fulfillment Status</label>
                 <select
                   value={deliveryStatus}
                   onChange={(e) => setDeliveryStatus(e.target.value)}
@@ -443,10 +443,10 @@ export const VendorPortal: React.FC<VendorPortalProps> = ({ apiUrl, token, onLog
               {/* Courier tracking details shown ONLY when shipped is selected */}
               {deliveryStatus === 'shipped' && (
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
-                  <span className="text-[9px] font-black text-indigo-650 uppercase tracking-widest block">Courier Logistics Info</span>
+                  <span className="text-[11px] font-black text-indigo-650 uppercase tracking-widest block">Courier Logistics Info</span>
                   
                   <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-slate-500 uppercase">Courier Carrier Name *</label>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Courier Carrier Name *</label>
                     <input 
                       required
                       type="text" 
@@ -458,7 +458,7 @@ export const VendorPortal: React.FC<VendorPortalProps> = ({ apiUrl, token, onLog
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-slate-500 uppercase">Tracking ID *</label>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Tracking ID *</label>
                     <input 
                       required
                       type="text" 
@@ -470,7 +470,7 @@ export const VendorPortal: React.FC<VendorPortalProps> = ({ apiUrl, token, onLog
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-slate-500 uppercase">Tracking URL (Optional)</label>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Tracking URL (Optional)</label>
                     <input 
                       type="url" 
                       placeholder="e.g. https://dhl.com/track" 
@@ -484,7 +484,7 @@ export const VendorPortal: React.FC<VendorPortalProps> = ({ apiUrl, token, onLog
 
               {deliveryStatus !== 'shipped' && deliveryStatus !== 'delivered' && (
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase">Timeline Comment (Optional)</label>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Timeline Comment (Optional)</label>
                   <input 
                     type="text" 
                     placeholder="e.g. Items checked and packed in dry box." 
@@ -497,7 +497,7 @@ export const VendorPortal: React.FC<VendorPortalProps> = ({ apiUrl, token, onLog
 
               {/* Delivery Warning */}
               {deliveryStatus === 'delivered' && (
-                <div className="p-3 bg-indigo-50 border border-indigo-100 rounded-2xl text-[10px] text-indigo-750 flex items-start gap-1.5 leading-normal">
+                <div className="p-3 bg-indigo-50 border border-indigo-100 rounded-2xl text-[11px] text-indigo-750 flex items-start gap-1.5 leading-normal">
                   <Info className="h-4 w-4 text-indigo-650 shrink-0 mt-0.5" />
                   <span>Marking as Delivered will automatically generate the PDF invoice, email it to the patient with attachment, and notify the clinic admins.</span>
                 </div>

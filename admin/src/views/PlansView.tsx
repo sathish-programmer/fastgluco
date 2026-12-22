@@ -194,7 +194,7 @@ export const PlansView: React.FC<PlansViewProps> = ({ apiUrl, token, admin, plan
                               <span className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: p.color || '#2563EB' }}></span>
                               <span className="whitespace-nowrap">{p.name}</span>
                               {p.badge && p.badge !== 'None' && (
-                                <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold text-white whitespace-nowrap shrink-0" style={{ backgroundColor: p.color || '#2563EB' }}>
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold text-white whitespace-nowrap shrink-0" style={{ backgroundColor: p.color || '#2563EB' }}>
                                   {p.badge}
                                 </span>
                               )}
@@ -202,13 +202,13 @@ export const PlansView: React.FC<PlansViewProps> = ({ apiUrl, token, admin, plan
                             <td className="px-6 py-4 text-slate-500 font-bold uppercase">{p.code}</td>
                             <td className="px-6 py-4">
                               <span className="text-slate-800 block font-bold">₹{p.monthlyPrice}/mo</span>
-                              <span className="text-[10px] text-slate-400 font-bold block">₹{p.yearlyPrice}/yr</span>
+                              <span className="text-[11px] text-slate-400 font-bold block">₹{p.yearlyPrice}/yr</span>
                             </td>
                             <td className="px-6 py-4">
                               <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 block whitespace-nowrap">
                                 {p.monthlyFreeQuestions ?? 1}/mo
                               </span>
-                              <span className="text-[10px] font-bold text-slate-500 block mt-0.5">
+                              <span className="text-[11px] font-bold text-slate-500 block mt-0.5">
                                 {p.yearlyFreeQuestions ?? 10}/yr
                               </span>
                             </td>
@@ -347,7 +347,7 @@ export const PlansView: React.FC<PlansViewProps> = ({ apiUrl, token, admin, plan
                         onChange={(e) => setPlanForm({ ...planForm, originalMonthlyPrice: parseFloat(e.target.value) || 0 })}
                         className="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold focus:outline-none"
                       />
-                      <span className="text-[10px] text-amber-700 font-medium mt-0.5 block">App displays as ~~₹350~~ (Intro Offer)</span>
+                      <span className="text-[11px] text-amber-700 font-medium mt-0.5 block">App displays as ~~₹350~~ (Intro Offer)</span>
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-amber-900 uppercase mb-1">
@@ -360,7 +360,7 @@ export const PlansView: React.FC<PlansViewProps> = ({ apiUrl, token, admin, plan
                         onChange={(e) => setPlanForm({ ...planForm, originalYearlyPrice: parseFloat(e.target.value) || 0 })}
                         className="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold focus:outline-none"
                       />
-                      <span className="text-[10px] text-amber-700 font-medium mt-0.5 block">App displays as ~~₹3,500~~ (Intro Offer)</span>
+                      <span className="text-[11px] text-amber-700 font-medium mt-0.5 block">App displays as ~~₹3,500~~ (Intro Offer)</span>
                     </div>
                   </div>
 
@@ -408,7 +408,7 @@ export const PlansView: React.FC<PlansViewProps> = ({ apiUrl, token, admin, plan
                         onChange={(e) => setPlanForm({ ...planForm, monthlyFreeQuestions: parseInt(e.target.value, 10) || 0 })}
                         className="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-bold text-emerald-900 focus:outline-none focus:border-emerald-400"
                       />
-                      <p className="text-[10px] text-emerald-600 font-semibold mt-1">Included for monthly subscribers (e.g. 1)</p>
+                      <p className="text-[11px] text-emerald-600 font-semibold mt-1">Included for monthly subscribers (e.g. 1)</p>
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-emerald-800 uppercase mb-1">Free Qs / Year (Ask Mito)</label>
@@ -420,7 +420,7 @@ export const PlansView: React.FC<PlansViewProps> = ({ apiUrl, token, admin, plan
                         onChange={(e) => setPlanForm({ ...planForm, yearlyFreeQuestions: parseInt(e.target.value, 10) || 0 })}
                         className="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-bold text-emerald-900 focus:outline-none focus:border-emerald-400"
                       />
-                      <p className="text-[10px] text-emerald-600 font-semibold mt-1">Included for annual subscribers (e.g. 10)</p>
+                      <p className="text-[11px] text-emerald-600 font-semibold mt-1">Included for annual subscribers (e.g. 10)</p>
                     </div>
                   </div>
 
