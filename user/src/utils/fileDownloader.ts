@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { FileOpener } from '@capacitor-community/file-opener';
 import { apiFetch, UPLOAD_TIMEOUT_MS } from './apiFetch';
 
 export interface DownloadFileOptions {
@@ -13,8 +14,8 @@ export interface DownloadFileOptions {
 /**
  * Robust cross-platform file downloader supporting Web, Android, and iOS.
  * - On Web: Triggers standard browser blob download via programmatic anchor.
- * - On Native (Android / iOS): Downloads file buffer, saves to Cache directory via
- *   Capacitor Filesystem, and presents the native OS share/save dialog via Capacitor Share.
+ * - On Native (Android / iOS): saves the file to the device (Documents/MitoReboot) and opens it
+ *   directly in the default viewer. The share sheet is only a fallback when no viewer app exists.
  */
 export async function downloadFile({
   url,
@@ -62,28 +63,46 @@ export async function downloadFile({
       reader.readAsDataURL(blob);
     });
 
-    // Write file into native app cache directory
-    const writtenFile = await Filesystem.writeFile({
-      path: filename,
-      data: base64Data,
-      directory: Directory.Cache
-    });
-
-    // Trigger native share/save sheet so user can open in viewer or save to device
+    // Save the file where the user can find it again, then open it straight in the phone's viewer
+    // (no share sheet). Android: Documents/MitoReboot (falls back to app storage on old Android without
+    // storage permission). iOS: the app's Documents folder, visible in the Files app.
+    const safeName = filename.replace(/[\\/:*?"<>|]+/g, '_');
+    let fileUri: string;
     try {
-      await Share.share({
-        title: filename,
-        text: filename,
-        url: writtenFile.uri,
-        dialogTitle: 'Save / Open PDF'
+      const saved = await Filesystem.writeFile({
+        path: `MitoReboot/${safeName}`,
+        data: base64Data,
+        directory: Directory.Documents,
+        recursive: true
       });
-    } catch (shareErr: any) {
-      const msg = (shareErr?.message || '').toLowerCase();
-      // If user simply closed/dismissed the share sheet, do not treat as an error
-      if (msg.includes('cancel') || msg.includes('abort') || msg.includes('dismiss')) {
-        return;
+      fileUri = saved.uri;
+    } catch {
+      const saved = await Filesystem.writeFile({
+        path: safeName,
+        data: base64Data,
+        directory: Directory.Data,
+        recursive: true
+      });
+      fileUri = saved.uri;
+    }
+
+    try {
+      await FileOpener.open({
+        filePath: fileUri,
+        contentType: blob.type || mimeType,
+        openWithDefault: true
+      });
+    } catch (openErr: any) {
+      // No app on the phone can open this file type: fall back to the share sheet so it is never lost
+      const msg = (openErr?.message || '').toLowerCase();
+      if (msg.includes('cancel')) return;
+      try {
+        await Share.share({ title: safeName, url: fileUri, dialogTitle: 'Open file' });
+      } catch (shareErr: any) {
+        const smsg = (shareErr?.message || '').toLowerCase();
+        if (smsg.includes('cancel') || smsg.includes('abort') || smsg.includes('dismiss')) return;
+        throw shareErr;
       }
-      throw shareErr;
     }
     return;
   }

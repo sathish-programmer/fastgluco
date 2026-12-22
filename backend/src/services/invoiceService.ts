@@ -11,6 +11,7 @@ import {
   companyGstin,
   ensureSpace,
   formatPdfDate,
+  formatDoctorName,
 } from '../utils/pdfHelpers';
 
 interface InvoiceColumn {
@@ -241,7 +242,7 @@ export class InvoiceService {
     const appName = config?.appName || 'Mito_Reboot';
     const user = appointment.userId || {};
     const doctor = appointment.doctorId || {};
-    const doctorName = doctor.name ? (String(doctor.name).startsWith('Dr.') ? doctor.name : `Dr. ${doctor.name}`) : 'Specialist';
+    const doctorName = formatDoctorName(doctor.name);
     const fee = appointment.consultationFee || 0;
     const statusText = appointment.paymentStatus === 'paid' ? 'PAID' : appointment.type === 'offline' ? 'PAY AT CLINIC' : 'UNPAID';
 

@@ -17,6 +17,7 @@ import { CoachingController } from '../controllers/coachingController';
 import { SubscriptionController } from '../controllers/subscriptionController';
 import { PlanAdminController } from '../controllers/planAdminController';
 import { PaymentAdminController } from '../controllers/paymentAdminController';
+import { AdminInvoiceController } from '../controllers/adminInvoiceController';
 import { CouponAdminController } from '../controllers/couponAdminController';
 import { SupportController } from '../controllers/supportController';
 import { HealthInsightController } from '../controllers/healthInsightController';
@@ -332,9 +333,13 @@ router.get('/subscriptions/plans', SubscriptionController.listActivePlans);
 
 // Invoice download (accessible by both the patient/User and Administrators/Doctors)
 router.get('/subscriptions/invoices/:id/download', authenticateToken, requireRole(['User', 'SuperAdmin', 'Admin', 'Editor', 'Doctor']), SubscriptionController.downloadInvoicePdf);
+// Monthly invoice register for GST filing (list, CSV register, ZIP of all PDFs). Must sit before /admin/invoices/:id/download.
 // Admin alerts bell: new appointments, questions, website enquiries, orders, feedback (who + when)
 router.get('/admin/alerts', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), AdminAlertsController.list);
 router.post('/admin/alerts/seen', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor']), AdminAlertsController.markSeen);
+router.get('/admin/invoices', authenticateToken, requireRole(['SuperAdmin', 'Admin']), AdminInvoiceController.listMonthly);
+router.get('/admin/invoices/gst-register.csv', authenticateToken, requireRole(['SuperAdmin', 'Admin']), AdminInvoiceController.exportGstRegister);
+router.get('/admin/invoices/bulk.zip', authenticateToken, requireRole(['SuperAdmin', 'Admin']), AdminInvoiceController.exportZip);
 router.get('/admin/invoices/:id/download', authenticateToken, requireRole(['SuperAdmin', 'Admin', 'Editor', 'Doctor']), SubscriptionController.downloadInvoicePdf);
 
 // User-protected subscription routes

@@ -1,12 +1,12 @@
 <en-US>
-• Instant Shop Filters & Sort: Filter products by price, discount, brand, availability & seller with fast local sorting.
-• Smarter Habit Streaks: Accurate local-day streak calculation, best streak & monthly stats, plus 9 PM streak-at-risk reminders.
-• GST Invoices & Cleaner PDFs: Official company GSTIN on invoices and sharper prescription & report PDFs.
-• Refreshed Sheets & Deep Links: Sleek What's New & update bottom sheets, refined notification bell & reliable order links.
+• Direct PDF Opening: Invoices, prescriptions & reports save to Documents/MitoReboot and open in your default viewer (with iOS Files app access).
+• Smarter Check-in Chat: Tapped options log only what you pick with no duplicates, and scrolling stays locked in the chat.
+• Sharper Invoices & Rx: Freshly generated PDF invoices, cleaner prescription layout & fixed duplicate "Dr." labels.
+• Brand Polish: Consistent Mito_Reboot wordmark on motivation cards & profile.
 </en-US>
 <en-IN>
-• Instant Shop Filters & Sort: Filter products by price, discount, brand, availability & seller with fast local sorting.
-• Smarter Habit Streaks: Accurate local-day streak calculation, best streak & monthly stats, plus 9 PM streak-at-risk reminders.
-• GST Invoices & Cleaner PDFs: Official company GSTIN on invoices and sharper prescription & report PDFs.
-• Refreshed Sheets & Deep Links: Sleek What's New & update bottom sheets, refined notification bell & reliable order links.
+• Direct PDF Opening: Invoices, prescriptions & reports save to Documents/MitoReboot and open in your default viewer (with iOS Files app access).
+• Smarter Check-in Chat: Tapped options log only what you pick with no duplicates, and scrolling stays locked in the chat.
+• Sharper Invoices & Rx: Freshly generated PDF invoices, cleaner prescription layout & fixed duplicate "Dr." labels.
+• Brand Polish: Consistent Mito_Reboot wordmark on motivation cards & profile.
 </en-IN>

@@ -47,8 +47,20 @@ export class RevenueAnalyticsController {
         startDate,
         endDate,
         minAmount,
-        maxAmount
+        maxAmount,
+        range,
+        customStart,
+        customEnd
       } = req.query;
+
+      // The page's date filter (same presets as the overview); explicit startDate/endDate still win
+      let start = startDate ? new Date(startDate as string) : undefined;
+      let end = endDate ? new Date(endDate as string) : undefined;
+      if (!start && !end && range && range !== 'all_time') {
+        const r = RevenueAnalyticsService.parseDateRange(range as string, customStart as string, customEnd as string);
+        start = r.startDate;
+        end = r.endDate;
+      }
 
       const result = await RevenueAnalyticsService.getAllTransactions({
         page: parseInt(page as string, 10),
@@ -57,8 +69,8 @@ export class RevenueAnalyticsController {
         department: department as string,
         status: status as string,
         paymentMethod: paymentMethod as string,
-        startDate: startDate ? new Date(startDate as string) : undefined,
-        endDate: endDate ? new Date(endDate as string) : undefined,
+        startDate: start,
+        endDate: end,
         minAmount: minAmount ? parseFloat(minAmount as string) : undefined,
         maxAmount: maxAmount ? parseFloat(maxAmount as string) : undefined
       });
@@ -255,8 +267,8 @@ export class RevenueAnalyticsController {
    */
   public static async exportReport(req: AuthRequest, res: Response) {
     try {
-      const { format = 'csv', reportType = 'revenue_overview', range = 'this_month' } = req.query;
-      const dateRange = RevenueAnalyticsService.parseDateRange(range as string);
+      const { format = 'csv', reportType = 'revenue_overview', range = 'this_month', customStart, customEnd } = req.query;
+      const dateRange = RevenueAnalyticsService.parseDateRange(range as string, customStart as string, customEnd as string);
 
       if (format === 'pdf') {
         const buffer = await RevenueAnalyticsService.generatePdfReport(reportType as string, dateRange);

@@ -1446,8 +1446,8 @@ export const Profile: React.FC<{ onNavigateToTab?: (tab: string) => void }> = ({
 
       {/* Brand wordmark watermark */}
       <div aria-hidden className="-mx-4 -mt-4 mb-2 overflow-hidden select-none pointer-events-none">
-        <p className="text-center font-black tracking-tighter leading-none whitespace-nowrap text-[clamp(48px,17vw,108px)] text-slate-200/70 dark:text-slate-800/70">
-          MitoReboot
+        <p className="text-center font-black tracking-tighter leading-none whitespace-nowrap pb-2 text-[clamp(44px,15.5vw,100px)] text-slate-200/70 dark:text-slate-800/70">
+          Mito_Reboot
         </p>
       </div>
 

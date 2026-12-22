@@ -685,15 +685,9 @@ export class AppointmentController {
         return res.status(403).json({ message: 'Access denied.' });
       }
 
+      // Always draw a fresh PDF so layout fixes and corrected details reach invoices generated earlier
       let filePath: string | null = null;
-      if (appt.invoiceUrl) {
-        const candidatePath = path.join(__dirname, '../../', appt.invoiceUrl);
-        if (fs.existsSync(candidatePath)) {
-          filePath = candidatePath;
-        }
-      }
-
-      if (!filePath) {
+      {
         const invoicePath = await InvoiceService.generateAppointmentInvoicePDF(appt);
         appt.invoiceUrl = invoicePath;
         await appt.save();

@@ -1065,9 +1065,9 @@ const MainAppContent: React.FC = () => {
             setActiveTab('Shop');
           } else if (featureKey === 'notif_prefs') {
             setActiveTab('Profile');
-          } else if (featureKey === 'signed_links' || featureKey === 'gst_invoices') {
+          } else if (featureKey === 'signed_links' || featureKey === 'gst_invoices' || featureKey === 'file_viewer_648' || featureKey === 'pdf_polish_648') {
             setActiveTab('Reports');
-          } else if (featureKey === 'care_sync' || featureKey === 'auth_polish' || featureKey === 'nav_header' || featureKey === 'booking_ai' || featureKey === 'notch_alerts' || featureKey === 'stability_sec' || featureKey === 'ask_expert' || featureKey === 'smart_timeouts' || featureKey === 'domain_icons' || featureKey === 'streak_rescue') {
+          } else if (featureKey === 'care_sync' || featureKey === 'auth_polish' || featureKey === 'nav_header' || featureKey === 'booking_ai' || featureKey === 'notch_alerts' || featureKey === 'stability_sec' || featureKey === 'ask_expert' || featureKey === 'smart_timeouts' || featureKey === 'domain_icons' || featureKey === 'streak_rescue' || featureKey === 'brand_polish_648') {
             setActiveTab('Home');
           } else if (featureKey === 'screens_refresh' || featureKey === 'faster_engine' || featureKey === 'shop_filters') {
             setActiveTab('Shop');
@@ -1075,6 +1075,8 @@ const MainAppContent: React.FC = () => {
             setActiveTab('Profile');
           } else if (featureKey === 'ui_polish_647') {
             setTimeout(() => window.dispatchEvent(new CustomEvent('open_notifications')), 200);
+          } else if (featureKey === 'checkin_polish_648') {
+            window.dispatchEvent(new CustomEvent('openDailyCheckinChatbot'));
           }
         }}
       />

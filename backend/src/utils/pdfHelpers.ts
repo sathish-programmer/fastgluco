@@ -77,3 +77,11 @@ export const fitText = (doc: any, text: string, width: number): string => {
   }
   return s.slice(0, lo).trimEnd() + '...';
 };
+
+/** "Krithikaa", "Dr Krithikaa", "dr. Krithikaa", "Dr. Dr. Krithikaa" -> "Dr. Krithikaa" (never doubled). */
+export const formatDoctorName = (name: any, fallback = 'Specialist'): string => {
+  const raw = String(name || '').trim();
+  if (!raw) return fallback;
+  const bare = raw.replace(/^(dr\.?\s*)+/i, '').trim();
+  return bare ? `Dr. ${bare}` : fallback;
+};

@@ -45,7 +45,7 @@ const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.mitore
 
 
 /** Shown until the API answers with the live released version (see useAppVersion). */
-const FALLBACK_APP_VERSION = 'v6.4.7';
+const FALLBACK_APP_VERSION = 'v6.4.8';
 
 /** Released app version from the backend, so a release needs no website edit. */
 const useAppVersion = () => {

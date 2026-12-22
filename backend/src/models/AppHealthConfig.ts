@@ -96,25 +96,25 @@ const appHealthConfigSchema = new Schema<IAppHealthConfig>(
     androidVersionRules: {
       type: versionRuleSchema,
       default: () => ({
-        latestReleasedVersion: '6.4.7',
-        latestBuildNumber: '139',
+        latestReleasedVersion: '6.4.8',
+        latestBuildNumber: '140',
         minSupportedVersion: '5.20.0',
-        recommendedVersion: '6.4.7',
+        recommendedVersion: '6.4.8',
         forceUpdate: false,
         updateUrl: 'https://play.google.com/store/apps/details?id=com.mitoreboot.app',
-        releaseNotes: 'Instant Shop filters & sort sheet, accurate local-day habit streaks with 9 PM streak-rescue nudges, GSTIN invoices & cleaner PDFs, and refreshed bottom-sheet prompts.'
+        releaseNotes: 'Direct PDF opening (saved to Documents/MitoReboot with iOS Files access), smarter daily check-in chat with no duplicate logs, freshly generated invoices & cleaner prescriptions, and Mito_Reboot branding polish.'
       })
     },
     iosVersionRules: {
       type: versionRuleSchema,
       default: () => ({
-        latestReleasedVersion: '6.4.7',
-        latestBuildNumber: '139',
+        latestReleasedVersion: '6.4.8',
+        latestBuildNumber: '140',
         minSupportedVersion: '5.20.0',
-        recommendedVersion: '6.4.7',
+        recommendedVersion: '6.4.8',
         forceUpdate: false,
         updateUrl: 'https://apps.apple.com/app/mitoreboot/id6783705985',
-        releaseNotes: 'Instant Shop filters & sort sheet, accurate local-day habit streaks with 9 PM streak-rescue nudges, GSTIN invoices & cleaner PDFs, and refreshed bottom-sheet prompts.'
+        releaseNotes: 'Direct PDF opening (saved to Documents/MitoReboot with iOS Files access), smarter daily check-in chat with no duplicate logs, freshly generated invoices & cleaner prescriptions, and Mito_Reboot branding polish.'
       })
     },
 

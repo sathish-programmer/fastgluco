@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import Razorpay from 'razorpay';
 import mongoose from 'mongoose';
 import PDFDocument from 'pdfkit';
-import { formatPdfDate } from '../utils/pdfHelpers';
+import { companyGstin, fitText, formatPdfDate } from '../utils/pdfHelpers';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { SubscriptionPlan } from '../models/SubscriptionPlan';
 import { UserSubscription } from '../models/UserSubscription';
@@ -1768,149 +1768,10 @@ export class SubscriptionController {
         return res.status(403).json({ message: 'Access denied.' });
       }
 
-      const plan: any = invoice.planId;
-      const planName = plan ? plan.name : 'Subscription Plan';
-
-      // Safe number formatter to prevent toFixed crashes
-      const safeNum = (val: any, fallback: number = 0): number => {
-        const n = Number(val);
-        return isNaN(n) || val === null || val === undefined ? fallback : n;
-      };
-      const fmt = (val: any, fallback?: number): string => safeNum(val, fallback).toFixed(2);
-
-      // Initialize PDFDocument
-      const doc = new PDFDocument({ margin: 50 });
-
-      // Set download headers
+      const pdf = await SubscriptionController.renderInvoicePdfBuffer(invoice);
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `attachment; filename="Invoice-${invoice.invoiceNumber}.pdf"`);
-
-      doc.pipe(res);
-
-      // --- PDF DRAWING ---
-      // Logo / Title Header
-      doc.fillColor('#0284C7').fontSize(24).font('Helvetica-Bold').text('Mito_Reboot', 50, 50);
-      doc.fillColor('#64748B').fontSize(10).font('Helvetica-Bold').text('Preventive Lifestyle App', 50, 78);
-
-      doc.fillColor('#1E293B').fontSize(20).font('Helvetica-Bold').text('INVOICE', 390, 50, { width: 160, align: 'right' });
-      doc.fillColor('#64748B').fontSize(10).font('Helvetica').text(`Invoice #: ${invoice.invoiceNumber}`, 390, 75, { width: 160, align: 'right' });
-      doc.text(`Date: ${formatPdfDate(invoice.createdAt || Date.now())}`, 390, 90, { width: 160, align: 'right' });
-
-      // Resolve subscription period end if missing
-      let subEnd = invoice.subscriptionPeriodEnd;
-      let cycle = invoice.billingCycle;
-      if (!subEnd) {
-        const userSub = await UserSubscription.findOne({ userId: invoice.userId }).sort({ createdAt: -1 });
-        if (userSub?.endDate) {
-          subEnd = userSub.endDate;
-          if (!cycle && userSub.billingCycle) cycle = userSub.billingCycle;
-        } else {
-          const d = new Date(invoice.subscriptionPeriodStart || invoice.createdAt || Date.now());
-          d.setFullYear(d.getFullYear() + 1);
-          subEnd = d;
-        }
-        invoice.subscriptionPeriodEnd = subEnd;
-        if (!invoice.billingCycle) invoice.billingCycle = cycle || 'yearly';
-        invoice.save().catch(() => {});
-      }
-
-      if (subEnd) {
-        doc.text(`Valid Until: ${formatPdfDate(subEnd)}`, 390, 105, { width: 160, align: 'right' });
-      }
-
-      // Horizontal Line divider
-      doc.moveTo(50, 125).lineTo(550, 125).strokeColor('#E2E8F0').lineWidth(1).stroke();
-
-      // Resolve patient name & email if missing or generic
-      let billingName = invoice.billingName;
-      let billingEmail = invoice.billingEmail;
-      if (!billingName || billingName === 'Mito_Reboot Patient' || billingName === 'Patient' || !billingEmail) {
-        const u = await User.findById(invoice.userId);
-        if (u) {
-          billingName = u.name || (u.email ? u.email.split('@')[0] : '') || u.mobileNumber || 'Valued Patient';
-          billingEmail = u.email || billingEmail || '--';
-          invoice.billingName = billingName;
-          invoice.billingEmail = billingEmail;
-          invoice.save().catch(() => {});
-        }
-      }
-
-      // Bill To details
-      doc.fillColor('#1E293B').fontSize(11).font('Helvetica-Bold').text('Billed To:', 50, 138);
-      doc.fillColor('#334155').fontSize(9.5).font('Helvetica').text(billingName, 50, 155);
-      doc.text(billingEmail, 50, 169);
-
-      // Issued By details (Registered Corporate Office)
-      doc.fillColor('#1E293B').fontSize(11).font('Helvetica-Bold').text('Issued By:', 280, 138);
-      doc.fillColor('#0F172A').fontSize(9.5).font('Helvetica-Bold').text('MITOREBOOT PRIVATE LIMITED', 280, 155);
-      doc.fillColor('#475569').fontSize(8.5).font('Helvetica').text('No 11/7, Krishna Residency, Flat No B-1,', 280, 169);
-      doc.text('Basavanagudi, Bangalore South,', 280, 180);
-      doc.text('Bangalore- 560004, Karnataka', 280, 191);
-      doc.text('Email: support@mitoreboot.in', 280, 202);
-
-      // Table Header
-      const tableTop = 230;
-      doc.rect(50, tableTop, 500, 25).fill('#F8FAFC');
-      doc.fillColor('#475569').fontSize(10).font('Helvetica-Bold').text('Description', 60, tableTop + 7);
-      doc.text('Amount (INR)', 450, tableTop + 7, { width: 100, align: 'right' });
-
-      // Table Row
-      const rowTop = tableTop + 25;
-      doc.fillColor('#1E293B').fontSize(10).font('Helvetica-Bold').text(`Mito_Reboot Premium Subscription - ${planName}`, 60, rowTop + 6);
-
-      const startStr = invoice.subscriptionPeriodStart
-        ? formatPdfDate(invoice.subscriptionPeriodStart)
-        : formatPdfDate(invoice.createdAt || Date.now());
-      const endStr = subEnd
-        ? formatPdfDate(subEnd)
-        : '';
-      const cycleStr = (cycle === 'monthly' || invoice.billingCycle === 'monthly')
-        ? 'Monthly (30 Days)'
-        : 'Annual (1 Year)';
-
-      doc.fillColor('#64748B').fontSize(8.5).font('Helvetica').text(`Subscription Period: ${startStr} to ${endStr} (${cycleStr})`, 60, rowTop + 20);
-
-      doc.fillColor('#1E293B').fontSize(10).font('Helvetica').text(`Rs.${fmt(invoice.originalAmount, safeNum(invoice.totalAmount))}`, 450, rowTop + 8, { width: 100, align: 'right' });
-
-      // Table Row underline
-      doc.moveTo(50, rowTop + 36).lineTo(550, rowTop + 36).strokeColor('#F1F5F9').lineWidth(1).stroke();
-
-      // Calculation breakdown
-      const calcTop = rowTop + 48;
-      doc.fillColor('#64748B').fontSize(10).text('Subtotal:', 350, calcTop);
-      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.originalAmount, safeNum(invoice.totalAmount))}`, 450, calcTop, { width: 100, align: 'right' });
-
-      const discountAmt = safeNum(invoice.discountAmount);
-      if (discountAmt > 0) {
-        doc.fillColor('#64748B').text(`Discount (${invoice.couponCode || 'Promo'}):`, 350, calcTop + 20);
-        doc.fillColor('#EF4444').text(`-Rs.${fmt(invoice.discountAmount)}`, 450, calcTop + 20, { width: 100, align: 'right' });
-      }
-
-      const nextCalcTop = calcTop + (discountAmt > 0 ? 40 : 20);
-      doc.fillColor('#64748B').text('Taxable Base Price:', 350, nextCalcTop);
-      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.amount, safeNum(invoice.totalAmount))}`, 450, nextCalcTop, { width: 100, align: 'right' });
-
-      // Dynamically calculate dynamic GST percent
-      const invoiceAmount = safeNum(invoice.amount, 1);
-      const invoiceTax = safeNum(invoice.taxAmount);
-      const gstPercent = invoiceAmount > 0 ? Math.round((invoiceTax / invoiceAmount) * 100) : 18;
-      doc.fillColor('#64748B').text(`GST (${gstPercent}%):`, 350, nextCalcTop + 20);
-      doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.taxAmount)}`, 450, nextCalcTop + 20, { width: 100, align: 'right' });
-
-      // Divider line
-      doc.moveTo(350, nextCalcTop + 38).lineTo(550, nextCalcTop + 38).strokeColor('#E2E8F0').stroke();
-
-      // Total Paid
-      doc.fillColor('#1E293B').fontSize(12).font('Helvetica-Bold').text('Total Paid:', 350, nextCalcTop + 45);
-      doc.fillColor('#0284C7').fontSize(14).text(`Rs.${fmt(invoice.totalAmount)}`, 450, nextCalcTop + 44, { width: 100, align: 'right' });
-
-      // Footer notice
-      doc.fillColor('#94A3B8').fontSize(8.5).font('Helvetica').text('This is a computer generated invoice and does not require a physical signature.', 50, 480, { align: 'center', width: 500 });
-      doc.text('MITOREBOOT PRIVATE LIMITED • Preventive Lifestyle App', 50, 495, { align: 'center', width: 500 });
-      doc.text('No 11/7, Krishna Residency, Flat No B-1, Basavanagudi, Bangalore South, Bangalore- 560004, Karnataka', 50, 507, { align: 'center', width: 500 });
-
-      // End document
-      doc.end();
+      return res.send(pdf);
 
     } catch (error: any) {
       console.error('Invoice PDF download error:', error);
@@ -1919,6 +1780,160 @@ export class SubscriptionController {
         return res.status(500).json({ message: error.message || 'Error generating invoice PDF.' });
       }
     }
+  }
+
+  /**
+   * Draw a subscription invoice PDF (the same layout admins and patients download) and return it as a buffer.
+   */
+  public static async renderInvoicePdfBuffer(invoice: any): Promise<Buffer> {
+    const plan: any = invoice.planId;
+    const planName = plan ? plan.name : 'Subscription Plan';
+
+    // Safe number formatter to prevent toFixed crashes
+    const safeNum = (val: any, fallback: number = 0): number => {
+      const n = Number(val);
+      return isNaN(n) || val === null || val === undefined ? fallback : n;
+    };
+    const fmt = (val: any, fallback?: number): string => safeNum(val, fallback).toFixed(2);
+
+    // Initialize PDFDocument and collect its output into a buffer
+    const doc = new PDFDocument({ margin: 50 });
+    const chunks: Buffer[] = [];
+    const done = new Promise<Buffer>((resolve, reject) => {
+      doc.on('data', (c: Buffer) => chunks.push(c));
+      doc.on('end', () => resolve(Buffer.concat(chunks)));
+      doc.on('error', reject);
+    });
+
+    // --- PDF DRAWING ---
+    // Logo / Title Header
+    doc.fillColor('#0284C7').fontSize(24).font('Helvetica-Bold').text('Mito_Reboot', 50, 50);
+    doc.fillColor('#64748B').fontSize(10).font('Helvetica-Bold').text('Preventive Lifestyle App', 50, 78);
+
+    doc.fillColor('#1E293B').fontSize(20).font('Helvetica-Bold').text('INVOICE', 390, 50, { width: 160, align: 'right' });
+    doc.fillColor('#64748B').fontSize(10).font('Helvetica').text(`Invoice #: ${invoice.invoiceNumber}`, 390, 75, { width: 160, align: 'right' });
+    doc.text(`Date: ${formatPdfDate(invoice.createdAt || Date.now())}`, 390, 90, { width: 160, align: 'right' });
+
+    // Resolve subscription period end if missing
+    let subEnd = invoice.subscriptionPeriodEnd;
+    let cycle = invoice.billingCycle;
+    if (!subEnd) {
+      const userSub = await UserSubscription.findOne({ userId: invoice.userId }).sort({ createdAt: -1 });
+      if (userSub?.endDate) {
+        subEnd = userSub.endDate;
+        if (!cycle && userSub.billingCycle) cycle = userSub.billingCycle;
+      } else {
+        const d = new Date(invoice.subscriptionPeriodStart || invoice.createdAt || Date.now());
+        d.setFullYear(d.getFullYear() + 1);
+        subEnd = d;
+      }
+      invoice.subscriptionPeriodEnd = subEnd;
+      if (!invoice.billingCycle) invoice.billingCycle = cycle || 'yearly';
+      invoice.save().catch(() => {});
+    }
+
+    if (subEnd) {
+      doc.text(`Valid Until: ${formatPdfDate(subEnd)}`, 390, 105, { width: 160, align: 'right' });
+    }
+
+    // Horizontal Line divider
+    doc.moveTo(50, 125).lineTo(550, 125).strokeColor('#E2E8F0').lineWidth(1).stroke();
+
+    // Resolve patient name & email if missing or generic
+    let billingName = invoice.billingName;
+    let billingEmail = invoice.billingEmail;
+    if (!billingName || billingName === 'Mito_Reboot Patient' || billingName === 'Patient' || !billingEmail) {
+      const u = await User.findById(invoice.userId);
+      if (u) {
+        billingName = u.name || (u.email ? u.email.split('@')[0] : '') || u.mobileNumber || 'Valued Patient';
+        billingEmail = u.email || billingEmail || '--';
+        invoice.billingName = billingName;
+        invoice.billingEmail = billingEmail;
+        invoice.save().catch(() => {});
+      }
+    }
+
+    // Bill To details
+    doc.fillColor('#1E293B').fontSize(11).font('Helvetica-Bold').text('Billed To:', 50, 138);
+    doc.fillColor('#334155').fontSize(9.5).font('Helvetica').text(fitText(doc, billingName, 215), 50, 155, { width: 215, lineBreak: false });
+    doc.text(fitText(doc, billingEmail, 215), 50, 169, { width: 215, lineBreak: false });
+
+    // Issued By details (Registered Corporate Office)
+    doc.fillColor('#1E293B').fontSize(11).font('Helvetica-Bold').text('Issued By:', 280, 138);
+    doc.fillColor('#0F172A').fontSize(9.5).font('Helvetica-Bold').text('MITOREBOOT PRIVATE LIMITED', 280, 155);
+    doc.fillColor('#475569').fontSize(8.5).font('Helvetica').text('No 11/7, Krishna Residency, Flat No B-1,', 280, 169);
+    doc.text('Basavanagudi, Bangalore South,', 280, 180);
+    doc.text('Bangalore- 560004, Karnataka', 280, 191);
+    doc.text('Email: support@mitoreboot.in', 280, 202);
+    const gstin = companyGstin();
+    if (gstin) {
+      doc.fillColor('#0F172A').font('Helvetica-Bold').text(`GSTIN: ${gstin}`, 280, 213);
+    }
+
+    // Table Header
+    const tableTop = 230;
+    doc.rect(50, tableTop, 500, 25).fill('#F8FAFC');
+    doc.fillColor('#475569').fontSize(10).font('Helvetica-Bold').text('Description', 60, tableTop + 7);
+    doc.text('Amount (INR)', 450, tableTop + 7, { width: 100, align: 'right' });
+
+    // Table Row
+    const rowTop = tableTop + 25;
+    doc.fillColor('#1E293B').fontSize(10).font('Helvetica-Bold').text(fitText(doc, `Mito_Reboot Premium Subscription - ${planName}`, 375), 60, rowTop + 6, { width: 375, lineBreak: false });
+
+    const startStr = invoice.subscriptionPeriodStart
+      ? formatPdfDate(invoice.subscriptionPeriodStart)
+      : formatPdfDate(invoice.createdAt || Date.now());
+    const endStr = subEnd
+      ? formatPdfDate(subEnd)
+      : '';
+    const cycleStr = (cycle === 'monthly' || invoice.billingCycle === 'monthly')
+      ? 'Monthly (30 Days)'
+      : 'Annual (1 Year)';
+
+    doc.fillColor('#64748B').fontSize(8.5).font('Helvetica').text(`Subscription Period: ${startStr} to ${endStr} (${cycleStr})`, 60, rowTop + 20, { width: 375, lineBreak: false });
+
+    doc.fillColor('#1E293B').fontSize(10).font('Helvetica').text(`Rs.${fmt(invoice.originalAmount, safeNum(invoice.totalAmount))}`, 450, rowTop + 8, { width: 100, align: 'right' });
+
+    // Table Row underline
+    doc.moveTo(50, rowTop + 36).lineTo(550, rowTop + 36).strokeColor('#F1F5F9').lineWidth(1).stroke();
+
+    // Calculation breakdown
+    const calcTop = rowTop + 48;
+    doc.fillColor('#64748B').fontSize(10).text('Subtotal:', 350, calcTop);
+    doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.originalAmount, safeNum(invoice.totalAmount))}`, 450, calcTop, { width: 100, align: 'right' });
+
+    const discountAmt = safeNum(invoice.discountAmount);
+    if (discountAmt > 0) {
+      doc.fillColor('#64748B').text(fitText(doc, `Discount (${invoice.couponCode || 'Promo'}):`, 98), 350, calcTop + 20, { width: 98, lineBreak: false });
+      doc.fillColor('#EF4444').text(`-Rs.${fmt(invoice.discountAmount)}`, 450, calcTop + 20, { width: 100, align: 'right' });
+    }
+
+    const nextCalcTop = calcTop + (discountAmt > 0 ? 40 : 20);
+    doc.fillColor('#64748B').text('Taxable Base Price:', 350, nextCalcTop);
+    doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.amount, safeNum(invoice.totalAmount))}`, 450, nextCalcTop, { width: 100, align: 'right' });
+
+    // Dynamically calculate dynamic GST percent
+    const invoiceAmount = safeNum(invoice.amount, 1);
+    const invoiceTax = safeNum(invoice.taxAmount);
+    const gstPercent = invoiceAmount > 0 ? Math.round((invoiceTax / invoiceAmount) * 100) : 18;
+    doc.fillColor('#64748B').text(`GST (${gstPercent}%):`, 350, nextCalcTop + 20);
+    doc.fillColor('#1E293B').text(`Rs.${fmt(invoice.taxAmount)}`, 450, nextCalcTop + 20, { width: 100, align: 'right' });
+
+    // Divider line
+    doc.moveTo(350, nextCalcTop + 38).lineTo(550, nextCalcTop + 38).strokeColor('#E2E8F0').stroke();
+
+    // Total Paid
+    doc.fillColor('#1E293B').fontSize(12).font('Helvetica-Bold').text('Total Paid:', 350, nextCalcTop + 45);
+    doc.fillColor('#0284C7').fontSize(14).text(`Rs.${fmt(invoice.totalAmount)}`, 450, nextCalcTop + 44, { width: 100, align: 'right' });
+
+    // Footer notice
+    doc.fillColor('#94A3B8').fontSize(8.5).font('Helvetica').text('This is a computer generated invoice and does not require a physical signature.', 50, 480, { align: 'center', width: 500 });
+    doc.text(`MITOREBOOT PRIVATE LIMITED • Preventive Lifestyle App${gstin ? ` • GSTIN: ${gstin}` : ''}`, 50, 495, { align: 'center', width: 500 });
+    doc.text('No 11/7, Krishna Residency, Flat No B-1, Basavanagudi, Bangalore South, Bangalore- 560004, Karnataka', 50, 507, { align: 'center', width: 500 });
+
+    // End document
+    doc.end();
+    return done;
   }
 
   private static async generateInvoicePdfBuffer(invoice: any, planName: string): Promise<Buffer> {
@@ -1979,6 +1994,10 @@ export class SubscriptionController {
       doc.text('Basavanagudi, Bangalore South,', 280, 180);
       doc.text('Bangalore- 560004, Karnataka', 280, 191);
       doc.text('Email: support@mitoreboot.in', 280, 202);
+      const gstin = companyGstin();
+      if (gstin) {
+        doc.fillColor('#0F172A').font('Helvetica-Bold').text(`GSTIN: ${gstin}`, 280, 213);
+      }
 
       // Table Header
       const tableTop = 230;
@@ -2038,7 +2057,7 @@ export class SubscriptionController {
 
       // Footer notice
       doc.fillColor('#94A3B8').fontSize(8.5).font('Helvetica').text('This is a computer generated invoice and does not require a physical signature.', 50, 480, { align: 'center', width: 500 });
-      doc.text('MITOREBOOT PRIVATE LIMITED • Preventive Lifestyle App', 50, 495, { align: 'center', width: 500 });
+      doc.text(`MITOREBOOT PRIVATE LIMITED • Preventive Lifestyle App${gstin ? ` • GSTIN: ${gstin}` : ''}`, 50, 495, { align: 'center', width: 500 });
       doc.text('No 11/7, Krishna Residency, Flat No B-1, Basavanagudi, Bangalore South, Bangalore- 560004, Karnataka', 50, 507, { align: 'center', width: 500 });
 
       doc.end();

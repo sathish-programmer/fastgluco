@@ -3,7 +3,7 @@ import path from 'path';
 import PDFDocument from 'pdfkit';
 import { IAppointment } from '../models/Appointment';
 import { PaymentGatewayConfig } from '../models/PaymentGatewayConfig';
-import { drawCheckMark, drawRxMark, ensureSpace, formatPdfDate } from '../utils/pdfHelpers';
+import { drawCheckMark, drawRxMark, ensureSpace, fitText, formatDoctorName, formatPdfDate } from '../utils/pdfHelpers';
 
 // Content stops here so it never runs into the signature block (A4: 842pt tall, 40pt margins)
 const CONTENT_LIMIT_RESERVE = 120;
@@ -36,7 +36,7 @@ export class PrescriptionService {
         doc.pipe(writeStream);
 
         // Doctor Header Details
-        const docName = doctor.name ? (doctor.name.startsWith('Dr.') ? doctor.name : `Dr. ${doctor.name}`) : 'Consulting Specialist';
+        const docName = formatDoctorName(doctor.name, 'Consulting Specialist');
         const docQual = doctor.qualification ? `${doctor.qualification} • ` : '';
         const docSpec = doctor.specialty || doctor.focusTitle || 'Consultant Physician';
         const docAffil = doctor.hospitalName || 'Mito Reboot Specialist Panel';
@@ -45,13 +45,13 @@ export class PrescriptionService {
 
         // Pre-calculate heights to dynamically size the top banner without overlap
         doc.fontSize(11).font('Helvetica-Bold');
-        const nameH = doc.heightOfString(docName, { width: 310 });
+        const nameH = doc.heightOfString(docName, { width: 245 });
         doc.fontSize(8).font('Helvetica-Bold');
-        const specH = doc.heightOfString(`${docQual}${docSpec}`, { width: 310, lineGap: 1.5 });
+        const specH = doc.heightOfString(`${docQual}${docSpec}`, { width: 245, lineGap: 1.5 });
         doc.fontSize(7.5).font('Helvetica');
-        const affilH = doc.heightOfString(`${docAffil}${docContact}`, { width: 310, lineGap: 1 });
+        const affilH = doc.heightOfString(`${docAffil}${docContact}`, { width: 245, lineGap: 1 });
         doc.fontSize(7.5).font('Helvetica-Bold');
-        const regH = docReg ? doc.heightOfString(docReg, { width: 310 }) + 2 : 0;
+        const regH = docReg ? doc.heightOfString(docReg, { width: 245 }) + 2 : 0;
 
         const rightBlockH = nameH + specH + affilH + regH + 6;
         const bannerH = Math.max(76, rightBlockH + 16);
@@ -61,23 +61,23 @@ export class PrescriptionService {
         doc.rect(40, 40, 515, bannerH).fill('#F8FAFC');
 
         // Platform Brand (Left Aligned)
-        doc.fillColor('#0284C7').fontSize(15).font('Helvetica-Bold').text(`${appName.toUpperCase()} CLINICAL CARE`, 52, 48);
-        doc.fillColor('#64748B').fontSize(8).font('Helvetica').text(appTagline, 52, 66);
-        doc.fontSize(7.5).fillColor('#94A3B8').text('Telemedicine Practice Guidelines (2020) Compliant', 52, 78);
+        doc.fillColor('#0284C7').fontSize(15).font('Helvetica-Bold').text(`${appName.toUpperCase()} CLINICAL CARE`, 52, 48, { width: 240 });
+        doc.fillColor('#64748B').fontSize(8).font('Helvetica').text(appTagline, 52, 66, { width: 240 });
+        doc.fontSize(7.5).fillColor('#94A3B8').text('Telemedicine Practice Guidelines (2020) Compliant', 52, 78, { width: 240 });
 
         // Doctor Header Info (Right Aligned, dynamic Y so wrapped text never overlaps)
         let currDocY = 48;
-        doc.fillColor('#0F172A').fontSize(11).font('Helvetica-Bold').text(docName, 235, currDocY, { width: 310, align: 'right' });
+        doc.fillColor('#0F172A').fontSize(11).font('Helvetica-Bold').text(docName, 300, currDocY, { width: 245, align: 'right' });
         currDocY = doc.y + 2;
 
-        doc.fillColor('#475569').fontSize(8).font('Helvetica-Bold').text(`${docQual}${docSpec}`, 235, currDocY, { width: 310, align: 'right', lineGap: 1.5 });
+        doc.fillColor('#475569').fontSize(8).font('Helvetica-Bold').text(`${docQual}${docSpec}`, 300, currDocY, { width: 245, align: 'right', lineGap: 1.5 });
         currDocY = doc.y + 2;
 
-        doc.fillColor('#64748B').fontSize(7.5).font('Helvetica').text(`${docAffil}${docContact}`, 235, currDocY, { width: 310, align: 'right', lineGap: 1 });
+        doc.fillColor('#64748B').fontSize(7.5).font('Helvetica').text(`${docAffil}${docContact}`, 300, currDocY, { width: 245, align: 'right', lineGap: 1 });
         currDocY = doc.y + 2;
 
         if (docReg) {
-          doc.fillColor('#0284C7').fontSize(7.5).font('Helvetica-Bold').text(docReg, 235, currDocY, { width: 310, align: 'right' });
+          doc.fillColor('#0284C7').fontSize(7.5).font('Helvetica-Bold').text(docReg, 300, currDocY, { width: 245, align: 'right' });
         }
 
         // Primary Accent Line
@@ -89,15 +89,15 @@ export class PrescriptionService {
         doc.rect(40, metaTop, 515, 48).fill('#F1F5F9');
 
         doc.fillColor('#475569').fontSize(8).font('Helvetica-Bold').text('PATIENT NAME:', 50, metaTop + 8);
-        doc.fillColor('#0F172A').fontSize(9).font('Helvetica-Bold').text(patient.name || 'Patient', 125, metaTop + 8);
+        doc.fillColor('#0F172A').fontSize(9).font('Helvetica-Bold').text(fitText(doc, patient.name || 'Patient', 228), 125, metaTop + 8, { width: 228, lineBreak: false });
 
         doc.fillColor('#475569').fontSize(8).font('Helvetica-Bold').text('AGE / GENDER:', 50, metaTop + 22);
         const ageGender = `${patient.age ? patient.age + ' yrs' : 'N/A'} / ${patient.gender || 'N/A'}`;
-        doc.fillColor('#0F172A').fontSize(8.5).font('Helvetica').text(ageGender, 125, metaTop + 22);
+        doc.fillColor('#0F172A').fontSize(8.5).font('Helvetica').text(fitText(doc, ageGender, 228), 125, metaTop + 22, { width: 228, lineBreak: false });
 
         doc.fillColor('#475569').fontSize(8).font('Helvetica-Bold').text('PHONE / EMAIL:', 50, metaTop + 34);
         const contactStr = `${patient.mobileNumber || ''} ${patient.email ? '(' + patient.email + ')' : ''}`.trim() || 'N/A';
-        doc.fillColor('#0F172A').fontSize(8).font('Helvetica').text(contactStr, 125, metaTop + 34);
+        doc.fillColor('#0F172A').fontSize(8).font('Helvetica').text(fitText(doc, contactStr, 228), 125, metaTop + 34, { width: 228, lineBreak: false });
 
         // Right side of meta box
         doc.fillColor('#475569').fontSize(8).font('Helvetica-Bold').text('DATE:', 360, metaTop + 8);
@@ -234,13 +234,16 @@ export class PrescriptionService {
         );
 
         // Right side Doctor Signature
-        doc.fillColor('#0284C7').fontSize(9).font('Helvetica-Bold').text(docName, 360, footerStart + 10, { width: 185, align: 'right' });
-        doc.fillColor('#475569').fontSize(7.5).font('Helvetica').text(docSpec, 360, footerStart + 23, { width: 185, align: 'right' });
+        // Stack name, specialty and the signed label by their measured height so a long specialty never overlaps
+        doc.fillColor('#0284C7').fontSize(9).font('Helvetica-Bold').text(docName, 340, footerStart + 10, { width: 205, align: 'right' });
+        let sigY = doc.y + 2;
+        doc.fillColor('#475569').fontSize(7.5).font('Helvetica').text(fitText(doc, docSpec, 205 * 2 - 20), 340, sigY, { width: 205, align: 'right', lineGap: 1 });
+        sigY = doc.y + 3;
         doc.fillColor('#10B981').fontSize(7).font('Helvetica-Bold');
         const signedLabel = 'SIGNED ELECTRONICALLY';
         const signedW = doc.widthOfString(signedLabel);
-        doc.text(signedLabel, 360, footerStart + 35, { width: 185, align: 'right' });
-        drawCheckMark(doc, 545 - signedW - 11, footerStart + 35, 7, '#10B981');
+        doc.text(signedLabel, 340, sigY, { width: 205, align: 'right' });
+        drawCheckMark(doc, 545 - signedW - 11, sigY, 7, '#10B981');
 
         // Bottom legal disclaimer (and page numbers when the prescription runs past one page)
         const range = doc.bufferedPageRange();

@@ -22,11 +22,11 @@ export const DailyMotivationModal: React.FC<DailyMotivationModalProps> = ({
   if (!isOpen) return null;
 
   const handleShare = async () => {
-    const shareText = `Mito Reboot • Day ${dayNumber} of 365\n\n"${message}"\n\nDaily healthy living with Mito Reboot.`;
+    const shareText = `Mito_Reboot • Day ${dayNumber} of 365\n\n"${message}"\n\nDaily healthy living with Mito_Reboot.`;
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: `Mito Reboot • Day ${dayNumber} Motivation`,
+          title: `Mito_Reboot • Day ${dayNumber} Motivation`,
           text: shareText
         });
         return;
@@ -109,7 +109,7 @@ export const DailyMotivationModal: React.FC<DailyMotivationModalProps> = ({
                 </span>
                 <span className="flex items-center gap-1 text-primary">
                   <Heart className="h-3 w-3 fill-primary" />
-                  <span>Mito Reboot</span>
+                  <span>Mito_Reboot</span>
                 </span>
               </div>
             </div>

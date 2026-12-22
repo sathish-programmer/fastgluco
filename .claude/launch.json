@@ -15,6 +15,78 @@
         "--strictPort"
       ],
       "port": 4179
+    },
+    {
+      "name": "backend-local",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PORT=5002",
+        "npm",
+        "--prefix",
+        "backend",
+        "run",
+        "dev"
+      ],
+      "port": 5002
+    },
+    {
+      "name": "admin-dev",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "VITE_API_URL=http://localhost:5002/api",
+        "npm",
+        "--prefix",
+        "admin",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "port": 5180
+    },
+    {
+      "name": "user-dev",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "VITE_API_URL=http://localhost:5002/api",
+        "npm",
+        "--prefix",
+        "user",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5181",
+        "--strictPort"
+      ],
+      "port": 5181
+    },
+    {
+      "name": "admin-mock-api",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "/private/tmp/claude-501/s/082330728499/scratchpad/mock-api.mjs"
+      ],
+      "port": 5099
+    },
+    {
+      "name": "admin-mock",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "VITE_API_URL=http://localhost:5099/api",
+        "npm",
+        "--prefix",
+        "admin",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5182",
+        "--strictPort"
+      ],
+      "port": 5182
     }
   ]
 }

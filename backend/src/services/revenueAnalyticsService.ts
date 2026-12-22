@@ -22,61 +22,85 @@ export interface DateRangeFilter {
   label: string;
 }
 
+/** Platform commission of a shop order: the stored amount, else the order's own commission rate (schema default 30%) on its total. */
+const orderCommission = (o: any): number => {
+  const stored = o.platformCommission ?? o.financialBreakdown?.platformCommission;
+  if (stored) return Number(stored);
+  const rate = Number(o.financialBreakdown?.platformCommissionRate ?? 30);
+  return Math.round(Number(o.totalAmount || 0) * rate) / 100;
+};
+/** Vendor payable of a shop order: the stored amount, else what remains after the platform commission. */
+const orderVendorPayable = (o: any): number => {
+  const stored = o.vendorEarnings ?? o.financialBreakdown?.finalVendorPayable;
+  if (stored) return Number(stored);
+  return Math.round((Number(o.totalAmount || 0) - orderCommission(o)) * 100) / 100;
+};
+/** Share of paid attempts out of paid + failed (in %, one decimal); null when nothing was attempted. */
+const successRateOf = (paid: number, failed: number): number | null =>
+  paid + failed > 0 ? Math.round((paid / (paid + failed)) * 1000) / 10 : null;
+
 export class RevenueAnalyticsService {
   /**
    * Resolve Date Range and equivalent Previous Period
    */
   public static parseDateRange(preset?: string, customStart?: string, customEnd?: string): DateRangeFilter {
-    const now = new Date();
-    let startDate = new Date();
-    let endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    // All business periods are calendar periods in India Standard Time, whatever timezone the server runs in.
+    const IST = 5.5 * 60 * 60 * 1000;
+    const ist = (y: number, m: number, d: number, h = 0, mi = 0, sec = 0, ms = 0) => new Date(Date.UTC(y, m, d, h, mi, sec, ms) - IST);
+    const nowIst = new Date(Date.now() + IST);
+    const Y = nowIst.getUTCFullYear();
+    const M = nowIst.getUTCMonth();
+    const D = nowIst.getUTCDate();
+    let startDate = ist(Y, M, 1);
+    let endDate = ist(Y, M, D, 23, 59, 59, 999);
     let label = preset || 'this_month';
 
     switch (preset) {
       case 'today': {
-        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+        startDate = ist(Y, M, D);
         break;
       }
       case 'yesterday': {
-        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 0, 0, 0, 0);
-        endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999);
+        startDate = ist(Y, M, D - 1);
+        endDate = ist(Y, M, D - 1, 23, 59, 59, 999);
         break;
       }
       case 'this_week': {
-        const day = now.getDay();
-        const diff = now.getDate() - day + (day === 0 ? -6 : 1);
-        startDate = new Date(now.setDate(diff));
-        startDate.setHours(0, 0, 0, 0);
+        const day = nowIst.getUTCDay();
+        startDate = ist(Y, M, D - (day === 0 ? 6 : day - 1));
         break;
       }
       case 'last_month': {
-        startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
-        endDate = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+        startDate = ist(Y, M - 1, 1);
+        endDate = ist(Y, M, 0, 23, 59, 59, 999);
         break;
       }
       case 'last_3_months': {
-        startDate = new Date(now.getFullYear(), now.getMonth() - 3, 1, 0, 0, 0, 0);
+        startDate = ist(Y, M - 3, 1);
         break;
       }
       case 'last_6_months': {
-        startDate = new Date(now.getFullYear(), now.getMonth() - 6, 1, 0, 0, 0, 0);
+        startDate = ist(Y, M - 6, 1);
         break;
       }
       case 'this_year': {
-        startDate = new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
+        startDate = ist(Y, 0, 1);
         break;
       }
       case 'custom': {
-        if (customStart) startDate = new Date(customStart);
-        if (customEnd) {
-          endDate = new Date(customEnd);
-          endDate.setHours(23, 59, 59, 999);
-        }
+        const parse = (v: string) => {
+          const m = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
+          return m ? { y: Number(m[1]), mo: Number(m[2]) - 1, d: Number(m[3]) } : null;
+        };
+        const cs = customStart ? parse(customStart) : null;
+        const ce = customEnd ? parse(customEnd) : null;
+        if (cs) startDate = ist(cs.y, cs.mo, cs.d);
+        if (ce) endDate = ist(ce.y, ce.mo, ce.d, 23, 59, 59, 999);
         break;
       }
       case 'this_month':
       default: {
-        startDate = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+        startDate = ist(Y, M, 1);
         label = 'this_month';
         break;
       }
@@ -134,7 +158,12 @@ export class RevenueAnalyticsService {
     ]);
 
     // Current Period Filter
-    const successfulSubTx = currSubTx.filter((t: any) => t.status === 'success');
+    // A paid transaction is one where money was actually collected (refunded ones still were collected, then refunded).
+    // Free 100%-coupon / promo redeems (amount 0) are not revenue and are reported separately.
+    const isPaidTx = (t: any) => (t.status === 'success' || t.status === 'refunded') && Number(t.amount) > 0;
+    const txRefund = (t: any) => Number(t.refundedAmount) || (t.status === 'refunded' ? Number(t.amount) || 0 : 0);
+    const successfulSubTx = currSubTx.filter(isPaidTx);
+    const freeRedeems = currSubTx.filter((t: any) => t.status === 'success' && !(Number(t.amount) > 0)).length;
     const failedSubTx = currSubTx.filter((t: any) => t.status === 'failed');
     const successfulOrders = currOrders.filter((o: any) => o.status === 'completed');
     const failedOrders = currOrders.filter((o: any) => o.status === 'failed');
@@ -143,7 +172,7 @@ export class RevenueAnalyticsService {
     const subGross = successfulSubTx.reduce((sum: number, t: any) => sum + (t.originalAmount || t.amount), 0);
     const subDiscounts = successfulSubTx.reduce((sum: number, t: any) => sum + (t.discountAmount || 0), 0);
     const subCollected = successfulSubTx.reduce((sum: number, t: any) => sum + t.amount, 0);
-    const subRefunds = currSubTx.reduce((sum: number, t: any) => sum + (t.refundedAmount || (t.status === 'refunded' ? t.amount : 0)), 0);
+    const subRefunds = successfulSubTx.reduce((sum: number, t: any) => sum + txRefund(t), 0);
 
     const orderGross = successfulOrders.reduce((sum: number, o: any) => sum + (o.totalAmount + (o.discountAmount || 0)), 0);
     const orderDiscounts = successfulOrders.reduce((sum: number, o: any) => sum + (o.discountAmount || 0), 0);
@@ -166,9 +195,9 @@ export class RevenueAnalyticsService {
 
     // Platform Commission vs Vendor Payables
     const shopPlatformCommission = successfulOrders.reduce((sum: number, o: any) => 
-      sum + (o.platformCommission || (o.financialBreakdown?.platformCommission || (o.totalAmount * 0.3))), 0);
+      sum + orderCommission(o), 0);
     const shopVendorPayable = successfulOrders.reduce((sum: number, o: any) => 
-      sum + (o.vendorEarnings || (o.financialBreakdown?.finalVendorPayable || (o.totalAmount * 0.7))), 0);
+      sum + orderVendorPayable(o), 0);
     const aptDoctorEarnings = currAppointments.reduce((sum: number, a: any) => sum + (a.doctorEarnings || 0), 0);
     const aptPlatformCommission = currAppointments.reduce((sum: number, a: any) => sum + (a.platformCommission || 0), 0);
     const labShare = currLabs.reduce((sum: number, l: any) => sum + (l.labShare || 0), 0);
@@ -178,8 +207,20 @@ export class RevenueAnalyticsService {
 
     // Estimated Razorpay Gateway Fees (2% + 18% GST on fee = 2.36%)
     const estimatedGatewayFees = Math.round(totalAmountCollected * 0.0236 * 100) / 100;
-    const estimatedSettledToBank = Math.max(0, netRevenue - estimatedGatewayFees);
-    const pendingSettlements = Math.round(totalAmountCollected * 0.15 * 100) / 100;
+    // Razorpay pays out T+2 working days. Money captured in the last 3 days (4 across a weekend) is still on its way;
+    // older captures count as settled. Based on the real payment dates in this period, minus the estimated gateway fee.
+    const nowMs = Date.now();
+    const dow = new Date(nowMs + 5.5 * 3600 * 1000).getUTCDay(); // IST weekday
+    const inTransitSince = nowMs - (dow === 1 || dow === 2 ? 4 : 3) * 24 * 3600 * 1000;
+    const inTransit = (d: any) => d && new Date(d).getTime() >= inTransitSince;
+    const keptSub = (t: any) => Math.max(0, Number(t.amount || 0) - Number(t.refundedAmount || (t.status === 'refunded' ? t.amount : 0)));
+    const recentCollected =
+      successfulSubTx.filter((t: any) => inTransit(t.updatedAt || t.createdAt)).reduce((s2: number, t: any) => s2 + keptSub(t), 0) +
+      successfulOrders.filter((o: any) => inTransit(o.updatedAt || o.createdAt)).reduce((s2: number, o: any) => s2 + Number(o.totalAmount || 0), 0) +
+      currAppointments.filter((a: any) => inTransit(a.updatedAt || a.createdAt)).reduce((s2: number, a: any) => s2 + Number(a.consultationFee || 0), 0) +
+      currLabs.filter((l: any) => inTransit(l.updatedAt || l.createdAt)).reduce((s2: number, l: any) => s2 + Number(l.totalAmount || 0), 0);
+    const pendingSettlements = Math.round(recentCollected * (1 - 0.0236) * 100) / 100;
+    const estimatedSettledToBank = Math.max(0, netRevenue - estimatedGatewayFees - pendingSettlements);
 
     const totalTransactions = currSubTx.length + currOrders.length + currAppointments.length + currLabs.length;
     const successfulPayments = successfulSubTx.length + successfulOrders.length + currAppointments.length + currLabs.length;
@@ -201,49 +242,56 @@ export class RevenueAnalyticsService {
     });
 
     // Previous Period
-    const prevSubCollected = prevSubTx.filter((t: any) => t.status === 'success').reduce((sum: number, t: any) => sum + t.amount, 0);
+    const prevPaidSubTx = prevSubTx.filter(isPaidTx);
+    const prevSubCollected = prevPaidSubTx.reduce((sum: number, t: any) => sum + t.amount, 0);
     const prevOrderCollected = prevOrders.filter((o: any) => o.status === 'completed').reduce((sum: number, o: any) => sum + o.totalAmount, 0);
     const prevAptCollected = prevAppointments.reduce((sum: number, a: any) => sum + (a.consultationFee || 0), 0);
     const prevLabCollected = prevLabs.reduce((sum: number, l: any) => sum + (l.totalAmount || 0), 0);
-    const prevSubRefunds = prevSubTx.reduce((sum: number, t: any) => sum + (t.refundedAmount || (t.status === 'refunded' ? t.amount : 0)), 0);
-    const prevOrderRefunds = prevOrders.reduce((sum: number, o: any) => sum + (o.totalRefundedAmount || 0), 0);
+    const prevSubRefunds = prevPaidSubTx.reduce((sum: number, t: any) => sum + txRefund(t), 0);
+    const prevOrderRefunds = prevOrders.reduce((sum: number, o: any) => {
+      if (Array.isArray(o.refunds)) {
+        return sum + o.refunds.filter((r: any) => r.status === 'COMPLETED').reduce((rSum: number, r: any) => rSum + r.amount, 0);
+      }
+      return sum + (o.totalRefundedAmount || 0);
+    }, 0);
     const prevTotalCollected = prevSubCollected + prevOrderCollected + prevAptCollected + prevLabCollected;
     const prevNetRevenue = prevTotalCollected - (prevSubRefunds + prevOrderRefunds);
 
     const prevPayingUserIds = new Set<string>();
-    prevSubTx.filter((t: any) => t.status === 'success').forEach((t: any) => t.userId && prevPayingUserIds.add(t.userId.toString()));
+    prevPaidSubTx.forEach((t: any) => t.userId && prevPayingUserIds.add(t.userId.toString()));
     prevOrders.filter((o: any) => o.status === 'completed').forEach((o: any) => o.userId && prevPayingUserIds.add(o.userId.toString()));
     const prevTotalPayingUsers = prevPayingUserIds.size;
 
     // Timeline Trends (Daily Aggregations)
     const timelineMap = new Map<string, { date: string; gross: number; net: number; transactions: number; success: number; failed: number; refunds: number }>();
     const dayMs = 24 * 60 * 60 * 1000;
+    const IST_MS = 5.5 * 60 * 60 * 1000;
+    const istDay = (d: any) => new Date(new Date(d).getTime() + IST_MS).toISOString().split('T')[0];
     for (let t = startDate.getTime(); t <= endDate.getTime(); t += dayMs) {
-      const dStr = new Date(t).toISOString().split('T')[0];
+      const dStr = istDay(t);
       timelineMap.set(dStr, { date: dStr, gross: 0, net: 0, transactions: 0, success: 0, failed: 0, refunds: 0 });
     }
 
     currSubTx.forEach((t: any) => {
-      const dStr = new Date(t.createdAt).toISOString().split('T')[0];
+      const dStr = istDay(t.createdAt);
       const entry = timelineMap.get(dStr);
       if (entry) {
         entry.transactions += 1;
-        if (t.status === 'success') {
+        if (isPaidTx(t)) {
           entry.success += 1;
           entry.gross += t.originalAmount || t.amount;
           entry.net += t.amount;
+          const refund = txRefund(t);
+          entry.refunds += refund;
+          entry.net -= refund;
         } else if (t.status === 'failed') {
           entry.failed += 1;
-        }
-        if (t.refundedAmount || t.status === 'refunded') {
-          entry.refunds += t.refundedAmount || t.amount;
-          entry.net -= (t.refundedAmount || t.amount);
         }
       }
     });
 
     currOrders.forEach((o: any) => {
-      const dStr = new Date(o.createdAt).toISOString().split('T')[0];
+      const dStr = istDay(o.createdAt);
       const entry = timelineMap.get(dStr);
       if (entry) {
         entry.transactions += 1;
@@ -273,6 +321,7 @@ export class RevenueAnalyticsService {
         pendingSettlements: Math.round(pendingSettlements * 100) / 100,
         totalTransactions,
         successfulPayments,
+        freeRedeems,
         failedPayments,
         totalRefunds: Math.round(totalRefunds * 100) / 100,
         activePaidSubscribers,
@@ -282,10 +331,10 @@ export class RevenueAnalyticsService {
         vendorPayable: Math.round((shopVendorPayable + aptDoctorEarnings + labShare) * 100) / 100,
         estimatedGatewayFees,
         growth: {
-          revenueGrowth: this.calculateGrowth(totalGrossRevenue, prevTotalCollected),
+          revenueGrowth: this.calculateGrowth(totalAmountCollected, prevTotalCollected),
           netRevenueGrowth: this.calculateGrowth(netRevenue, prevNetRevenue),
           payingUsersGrowth: this.calculateGrowth(totalPayingUsers, prevTotalPayingUsers),
-          transactionsGrowth: this.calculateGrowth(successfulPayments, prevSubTx.filter((t: any) => t.status === 'success').length + prevOrders.filter((o: any) => o.status === 'completed').length)
+          transactionsGrowth: this.calculateGrowth(successfulPayments, prevPaidSubTx.length + prevOrders.filter((o: any) => o.status === 'completed').length + prevAppointments.length + prevLabs.length)
         }
       },
       timeline,
@@ -353,6 +402,23 @@ export class RevenueAnalyticsService {
     const askMitoQueries = await AskMitoQuery.find({
       paymentTransactionId: { $in: rawTx.map((t: any) => t._id) }
     }).select('_id paymentTransactionId subject category').lean();
+    // Subscription invoices, so the ledger can offer a direct PDF download for each paid row
+    const { Invoice } = await import('../models/Invoice');
+    const ledgerInvoices: any[] = await Invoice.find({ transactionId: { $in: rawTx.map((t: any) => t._id) } }).select('_id transactionId invoiceNumber taxAmount totalAmount').lean();
+    // GST rate from Tax Settings, used when a payment has no invoice to read the GST from
+    const taxConfig: any = await PaymentGatewayConfig.findOne().select('gstPercentage').lean();
+    const gstRate = Number(taxConfig?.gstPercentage ?? 18);
+    const ledgerGst = (t: any, kept: number): number => {
+      if (kept <= 0) return 0;
+      const inv: any = ledgerInvoices.find((i: any) => String(i.transactionId) === String(t._id));
+      // The invoice holds the GST actually charged on this payment; scale it if part was refunded
+      if (inv && inv.taxAmount != null && Number(t.amount) > 0) {
+        return Math.round(Number(inv.taxAmount) * (kept / Number(t.amount)) * 100) / 100;
+      }
+      return Math.round(((kept * gstRate) / (100 + gstRate)) * 100) / 100;
+    };
+    const invoiceByTx = new Map<string, any>(ledgerInvoices.map((i: any) => [String(i.transactionId), i]));
+
     const askMitoTxMap = new Map<string, any>();
     askMitoQueries.forEach((q: any) => {
       if (q.paymentTransactionId) askMitoTxMap.set(q.paymentTransactionId.toString(), q);
@@ -385,12 +451,19 @@ export class RevenueAnalyticsService {
         grossAmount: t.originalAmount || t.amount,
         discountAmount: t.discountAmount || 0,
         couponCode: t.couponCode || null,
-        taxAmount: Math.round(((t.amount * 0.18) / 1.18) * 100) / 100,
-        netAmount: t.amount - (t.refundedAmount || 0),
+        // Only money actually collected carries GST / counts as net (pending and failed collected nothing)
+        taxAmount: (t.status === 'success' || t.status === 'refunded')
+          ? ledgerGst(t, t.amount - (t.refundedAmount || (t.status === 'refunded' ? t.amount : 0)))
+          : 0,
+        netAmount: (t.status === 'success' || t.status === 'refunded')
+          ? t.amount - (t.refundedAmount || (t.status === 'refunded' ? t.amount : 0))
+          : 0,
         refundAmount: t.refundedAmount || (t.status === 'refunded' ? t.amount : 0),
         paymentMethod: t.gatewayPaymentId?.startsWith('pay_') ? 'Razorpay (Auto)' : 'Online Transfer',
         status: t.status === 'success' ? 'success' : (t.status === 'failed' ? 'failed' : t.status),
-        createdAt: t.createdAt
+        createdAt: t.createdAt,
+        invoiceId: invoiceByTx.get(t._id.toString())?._id?.toString() || null,
+        invoiceNumber: invoiceByTx.get(t._id.toString())?.invoiceNumber || null
       });
     });
 
@@ -415,8 +488,8 @@ export class RevenueAnalyticsService {
         grossAmount: o.totalAmount + (o.discountAmount || 0),
         discountAmount: o.discountAmount || 0,
         couponCode: o.couponCode || null,
-        taxAmount: o.gstAmount || o.taxAmount || 0,
-        netAmount: o.totalAmount - (o.totalRefundedAmount || 0),
+        taxAmount: o.status === 'completed' ? (o.gstAmount || o.taxAmount || 0) : 0,
+        netAmount: o.status === 'completed' ? o.totalAmount - (o.totalRefundedAmount || 0) : 0,
         refundAmount: o.totalRefundedAmount || 0,
         paymentMethod: o.paymentMethod || 'Razorpay Online',
         status: o.status === 'completed' ? 'success' : (o.status === 'failed' ? 'failed' : 'pending'),
@@ -667,9 +740,9 @@ export class RevenueAnalyticsService {
     const netCollections = completedOrders.reduce((sum: number, o: any) => sum + o.totalAmount, 0);
 
     const platformCommission = completedOrders.reduce((sum: number, o: any) => 
-      sum + (o.platformCommission || o.financialBreakdown?.platformCommission || (o.totalAmount * 0.3)), 0);
+      sum + orderCommission(o), 0);
     const vendorPayables = completedOrders.reduce((sum: number, o: any) => 
-      sum + (o.vendorEarnings || o.financialBreakdown?.finalVendorPayable || (o.totalAmount * 0.7)), 0);
+      sum + orderVendorPayable(o), 0);
 
     const totalRefunds = orders.reduce((sum: number, o: any) => sum + (o.totalRefundedAmount || 0), 0);
 
@@ -680,8 +753,8 @@ export class RevenueAnalyticsService {
       const existing = vendorMap.get(vId) || { vendorName: vName, orderCount: 0, grossSales: 0, vendorPayable: 0, platformCommission: 0 };
       existing.orderCount += 1;
       existing.grossSales += o.totalAmount;
-      existing.vendorPayable += (o.vendorEarnings || o.financialBreakdown?.finalVendorPayable || (o.totalAmount * 0.7));
-      existing.platformCommission += (o.platformCommission || o.financialBreakdown?.platformCommission || (o.totalAmount * 0.3));
+      existing.vendorPayable += orderVendorPayable(o);
+      existing.platformCommission += orderCommission(o);
       vendorMap.set(vId, existing);
     });
 
@@ -708,8 +781,8 @@ export class RevenueAnalyticsService {
         userEmail: o.patientEmail || o.userId?.email || '--',
         vendorName: o.vendorId?.name || 'Arivu Foods',
         totalAmount: o.totalAmount,
-        platformCommission: o.platformCommission || Math.round(o.totalAmount * 0.3),
-        vendorEarnings: o.vendorEarnings || Math.round(o.totalAmount * 0.7),
+        platformCommission: orderCommission(o),
+        vendorEarnings: orderVendorPayable(o),
         paymentMethod: o.paymentMethod || 'Razorpay Online',
         status: o.status,
         createdAt: o.createdAt
@@ -742,11 +815,25 @@ export class RevenueAnalyticsService {
       ShopOrder.find({ createdAt: { $gte: prevStartDate, $lte: prevEndDate }, status: 'completed' }).lean()
     ]);
 
-    const subNet = currSubTx.reduce((sum: number, t: any) => sum + t.amount, 0);
-    const subGross = currSubTx.reduce((sum: number, t: any) => sum + (t.originalAmount || t.amount), 0);
-    const subDiscounts = currSubTx.reduce((sum: number, t: any) => sum + (t.discountAmount || 0), 0);
-    const subUsers = new Set(currSubTx.map((t: any) => t.userId?.toString())).size;
-    const prevSubNet = prevSubTx.reduce((sum: number, t: any) => sum + t.amount, 0);
+    // Failed attempts in the same period, for real success rates (paid / (paid + failed))
+    const inRange = { $gte: startDate, $lte: endDate };
+    const [failedPlanTx, failedAskTx, failedOrders, failedAppointments, failedLabs] = await Promise.all([
+      PaymentTransaction.countDocuments({ createdAt: inRange, status: 'failed', planId: { $ne: null }, isDeleted: false }),
+      PaymentTransaction.countDocuments({ createdAt: inRange, status: 'failed', planId: null, isDeleted: false }),
+      ShopOrder.countDocuments({ createdAt: inRange, status: { $in: ['failed', 'payment_failed'] } }),
+      Appointment.countDocuments({ createdAt: inRange, paymentStatus: 'failed' }),
+      LabBooking.countDocuments({ createdAt: inRange, paymentStatus: 'FAILED' }),
+    ]);
+
+    // Ask Mito payments are also PaymentTransactions (without a plan); keep them out of Subscriptions so they are not counted twice.
+    // Free redeems (amount 0) are not paid subscriptions.
+    const planTx = currSubTx.filter((t: any) => t.planId && Number(t.amount) > 0);
+    const prevPlanTx = prevSubTx.filter((t: any) => t.planId && Number(t.amount) > 0);
+    const subNet = planTx.reduce((sum: number, t: any) => sum + t.amount, 0);
+    const subGross = planTx.reduce((sum: number, t: any) => sum + (t.originalAmount || t.amount), 0);
+    const subDiscounts = planTx.reduce((sum: number, t: any) => sum + (t.discountAmount || 0), 0);
+    const subUsers = new Set(planTx.map((t: any) => t.userId?.toString())).size;
+    const prevSubNet = prevPlanTx.reduce((sum: number, t: any) => sum + t.amount, 0);
 
     const shopNet = currOrders.reduce((sum: number, o: any) => sum + o.totalAmount, 0);
     const shopGross = currOrders.reduce((sum: number, o: any) => sum + (o.totalAmount + (o.discountAmount || 0)), 0);
@@ -770,13 +857,13 @@ export class RevenueAnalyticsService {
         id: 'subscriptions',
         name: 'Subscription Plans',
         description: 'Monthly and annual patient memberships',
-        transactionsCount: currSubTx.length,
+        transactionsCount: planTx.length,
         payingUsers: subUsers,
         grossRevenue: subGross,
         discounts: subDiscounts,
         refunds: 0,
         netRevenue: subNet,
-        successRate: 99.2,
+        successRate: successRateOf(planTx.length, failedPlanTx),
         contributionPercentage: grandTotalNet > 0 ? Math.round((subNet / grandTotalNet) * 1000) / 10 : 0,
         growthPercentage: this.calculateGrowth(subNet, prevSubNet)
       },
@@ -790,7 +877,7 @@ export class RevenueAnalyticsService {
         discounts: shopDiscounts,
         refunds: 0,
         netRevenue: shopNet,
-        successRate: 98.5,
+        successRate: successRateOf(currOrders.length, failedOrders),
         contributionPercentage: grandTotalNet > 0 ? Math.round((shopNet / grandTotalNet) * 1000) / 10 : 0,
         growthPercentage: this.calculateGrowth(shopNet, prevShopNet)
       },
@@ -804,7 +891,7 @@ export class RevenueAnalyticsService {
         discounts: 0,
         refunds: 0,
         netRevenue: askMitoNet,
-        successRate: 100,
+        successRate: successRateOf(currAskMito.length, failedAskTx),
         contributionPercentage: grandTotalNet > 0 ? Math.round((askMitoNet / grandTotalNet) * 1000) / 10 : 0,
         growthPercentage: 0
       },
@@ -818,7 +905,7 @@ export class RevenueAnalyticsService {
         discounts: 0,
         refunds: 0,
         netRevenue: aptNet,
-        successRate: 97.8,
+        successRate: successRateOf(currAppointments.length, failedAppointments),
         contributionPercentage: grandTotalNet > 0 ? Math.round((aptNet / grandTotalNet) * 1000) / 10 : 0,
         growthPercentage: 0
       },
@@ -832,7 +919,7 @@ export class RevenueAnalyticsService {
         discounts: 0,
         refunds: 0,
         netRevenue: labNet,
-        successRate: 100,
+        successRate: successRateOf(currLabs.length, failedLabs),
         contributionPercentage: grandTotalNet > 0 ? Math.round((labNet / grandTotalNet) * 1000) / 10 : 0,
         growthPercentage: 0
       }
@@ -1124,6 +1211,8 @@ export class RevenueAnalyticsService {
    * PDF Report Generator
    */
   public static async generatePdfReport(reportType: string, range: DateRangeFilter): Promise<Buffer> {
+    // Money always with exactly 2 decimals, Indian grouping (e.g. 18,066.18)
+    const inr = (n: any) => (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const overview = await this.getOverviewMetrics(range);
     const depts = await this.getDepartmentAnalytics(range);
 
@@ -1146,7 +1235,7 @@ export class RevenueAnalyticsService {
         doc.fillColor('#0F172A').fontSize(12).font('Helvetica-Bold').text(reportTitle, 220, 40, { width: 330, align: 'right' });
 
         const currentTitleBottom = Math.max(doc.y + 4, 58);
-        doc.fillColor('#64748B').fontSize(8).font('Helvetica').text(`Generated: ${new Date().toLocaleString('en-IN')}`, 220, currentTitleBottom, { width: 330, align: 'right' });
+        doc.fillColor('#64748B').fontSize(8).font('Helvetica').text(`Generated: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`, 220, currentTitleBottom, { width: 330, align: 'right' });
         doc.text(`Reporting Period: ${range.startDate.toLocaleDateString('en-IN')} – ${range.endDate.toLocaleDateString('en-IN')}`, 220, doc.y + 3, { width: 330, align: 'right' });
 
         const dividerY = Math.max(doc.y + 12, 102);
@@ -1160,29 +1249,29 @@ export class RevenueAnalyticsService {
 
         doc.fontSize(8.5).font('Helvetica');
         doc.fillColor('#475569').text('Gross Plan & Product Value (MRP):', 65, cardY + 35);
-        doc.fillColor('#0F172A').font('Helvetica-Bold').text(`Rs. ${overview.kpis.totalRevenue.toLocaleString('en-IN')}`, 200, cardY + 35, { width: 85, align: 'right' });
+        doc.fillColor('#0F172A').font('Helvetica-Bold').text(`Rs. ${inr(overview.kpis.totalRevenue)}`, 200, cardY + 35, { width: 85, align: 'right' });
 
         doc.fillColor('#475569').text('Promo Discounts Applied:', 65, cardY + 55);
         const discountsVal = (overview.kpis as any).totalDiscounts ?? Math.max(0, overview.kpis.totalRevenue - overview.kpis.totalAmountCollected);
-        doc.fillColor('#EF4444').font('Helvetica-Bold').text(`- Rs. ${discountsVal.toLocaleString('en-IN')}`, 200, cardY + 55, { width: 85, align: 'right' });
+        doc.fillColor('#EF4444').font('Helvetica-Bold').text(`- Rs. ${inr(discountsVal)}`, 200, cardY + 55, { width: 85, align: 'right' });
 
         doc.fillColor('#475569').text('Net Customer Cash Collected:', 65, cardY + 75);
-        doc.fillColor('#0F172A').font('Helvetica-Bold').text(`Rs. ${overview.kpis.totalAmountCollected.toLocaleString('en-IN')}`, 200, cardY + 75, { width: 85, align: 'right' });
+        doc.fillColor('#0F172A').font('Helvetica-Bold').text(`Rs. ${inr(overview.kpis.totalAmountCollected)}`, 200, cardY + 75, { width: 85, align: 'right' });
 
         doc.fillColor('#475569').text('Net Platform Collections:', 65, cardY + 95);
-        doc.fillColor('#10B981').font('Helvetica-Bold').text(`Rs. ${overview.kpis.netRevenue.toLocaleString('en-IN')}`, 200, cardY + 95, { width: 85, align: 'right' });
+        doc.fillColor('#10B981').font('Helvetica-Bold').text(`Rs. ${inr(overview.kpis.netRevenue)}`, 200, cardY + 95, { width: 85, align: 'right' });
 
         doc.fillColor('#475569').text('Estimated Bank Settlement:', 320, cardY + 35);
-        doc.fillColor('#0284C7').font('Helvetica-Bold').text(`Rs. ${overview.kpis.actualSettledToBank.toLocaleString('en-IN')}`, 455, cardY + 35, { width: 80, align: 'right' });
+        doc.fillColor('#0284C7').font('Helvetica-Bold').text(`Rs. ${inr(overview.kpis.actualSettledToBank)}`, 455, cardY + 35, { width: 80, align: 'right' });
 
         doc.fillColor('#475569').text('Total Paying / Active Members:', 320, cardY + 55);
         doc.fillColor('#0F172A').font('Helvetica-Bold').text(`${overview.kpis.totalPayingUsers}`, 455, cardY + 55, { width: 80, align: 'right' });
 
-        doc.fillColor('#475569').text('Subscription Run-Rate (ARR):', 320, cardY + 75);
-        doc.fillColor('#0F172A').font('Helvetica-Bold').text(`Rs. ${(overview.kpis.activePaidSubscribers * 1000).toLocaleString('en-IN')}`, 455, cardY + 75, { width: 80, align: 'right' });
+        doc.fillColor('#475569').text('Mito Platform Earnings:', 320, cardY + 75);
+        doc.fillColor('#0F172A').font('Helvetica-Bold').text(`Rs. ${inr(overview.kpis.actualPlatformEarnings)}`, 455, cardY + 75, { width: 80, align: 'right' });
 
         doc.fillColor('#475569').text('Average Revenue (ARPPU):', 320, cardY + 95);
-        doc.fillColor('#0F172A').font('Helvetica-Bold').text(`Rs. ${overview.kpis.arppu.toLocaleString('en-IN')}`, 455, cardY + 95, { width: 80, align: 'right' });
+        doc.fillColor('#0F172A').font('Helvetica-Bold').text(`Rs. ${inr(overview.kpis.arppu)}`, 455, cardY + 95, { width: 80, align: 'right' });
 
         const deptsHeaderY = cardY + 142;
         doc.fillColor('#0F172A').fontSize(12).font('Helvetica-Bold').text('Department Revenue Contributions', 50, deptsHeaderY);
@@ -1204,8 +1293,8 @@ export class RevenueAnalyticsService {
           doc.fillColor('#1E293B').text(d.name, 60, rowY + 3);
           doc.text(String(d.payingUsers), 210, rowY + 3, { width: 60, align: 'center' });
           doc.text(String(d.transactionsCount), 280, rowY + 3, { width: 70, align: 'center' });
-          doc.fillColor('#64748B').text(`Rs. ${d.grossRevenue?.toLocaleString('en-IN') || 0}`, 360, rowY + 3, { width: 85, align: 'right' });
-          doc.fillColor('#0F172A').font('Helvetica-Bold').text(`Rs. ${d.netRevenue.toLocaleString('en-IN')}`, 455, rowY + 3, { width: 85, align: 'right' });
+          doc.fillColor('#64748B').text(`Rs. ${inr(d.grossRevenue)}`, 360, rowY + 3, { width: 85, align: 'right' });
+          doc.fillColor('#0F172A').font('Helvetica-Bold').text(`Rs. ${inr(d.netRevenue)}`, 455, rowY + 3, { width: 85, align: 'right' });
           doc.font('Helvetica');
           rowY += 20;
         });

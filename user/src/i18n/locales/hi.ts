@@ -4404,4 +4404,14 @@ export const hi = {
   "whatsNew.tryIt": "आज़माएँ",
   "whatsNew.gotIt": "ठीक है",
   "common.next": "आगे",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.8) ---
+  "whatsNew.fileViewer648.title": "सीधे PDF और दस्तावेज़ खोलें",
+  "whatsNew.fileViewer648.desc": "इनवॉइस, प्रिस्क्रिप्शन और रिपोर्ट अब Documents/MitoReboot में सेव होते हैं और सीधे आपके डिफ़ॉल्ट व्यूअर में खुलते हैं — iOS Files ऐप एक्सेस के साथ।",
+  "whatsNew.checkinPolish648.title": "स्मार्ट दैनिक चेक-इन चैट",
+  "whatsNew.checkinPolish648.desc": "टैप किए गए विकल्प बिना डुप्लिकेट के केवल चुनी गई आदत दर्ज करते हैं, और फ़ुल-स्क्रीन चैट में स्क्रॉलिंग सुरक्षित रूप से लॉक रहती है।",
+  "whatsNew.pdfPolish648.title": "बेहतर इनवॉइस और प्रिस्क्रिप्शन",
+  "whatsNew.pdfPolish648.desc": "हमेशा नए जनरेट किए गए PDF इनवॉइस, डॉक्टर विवरण के साथ साफ़ प्रिस्क्रिप्शन लेआउट और डुप्लिकेट “Dr.” प्रीफ़िक्स का समाधान।",
+  "whatsNew.brandPolish648.title": "समान ब्रांडिंग और विश्वसनीयता",
+  "whatsNew.brandPolish648.desc": "शेयर किए गए दैनिक मोटिवेशन कार्ड और प्रोफ़ाइल स्क्रीन पर अपडेटेड Mito_Reboot वर्डमार्क तथा स्थिरता में सुधार।",
 } as const;

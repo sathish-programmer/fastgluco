@@ -1777,16 +1777,9 @@ export const downloadShopOrderInvoice = async (req: AuthRequest, res: Response) 
       return res.status(403).json({ message: 'Access denied.' });
     }
 
+    // Always draw a fresh PDF so layout fixes and corrected details reach invoices generated earlier
     let filePath: string | null = null;
-    if (order.invoiceUrl) {
-      const candidatePath = path.join(__dirname, '../../', order.invoiceUrl);
-      if (fs.existsSync(candidatePath)) {
-        filePath = candidatePath;
-      }
-    }
-
-    // If invoice not generated yet or file missing on disk, generate dynamically
-    if (!filePath) {
+    {
       const relPath = await InvoiceService.generateInvoicePDF(order);
       order.invoiceUrl = relPath;
       await order.save();

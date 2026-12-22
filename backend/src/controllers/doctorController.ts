@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { formatDoctorName } from '../utils/pdfHelpers';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { Doctor } from '../models/Doctor';
@@ -719,7 +720,7 @@ export class DoctorController {
       }
 
       const doctor = await Doctor.findById(doctorId);
-      const doctorName = doctor?.name ? (doctor.name.startsWith('Dr.') ? doctor.name : `Dr. ${doctor.name}`) : 'Your Specialist';
+      const doctorName = formatDoctorName(doctor?.name, 'Your Specialist');
 
       const title = subject && subject.trim() ? subject.trim() : `Clinical Advice from ${doctorName}`;
 

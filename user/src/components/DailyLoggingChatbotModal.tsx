@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Send, CheckCircle2, Upload, RefreshCw, ArrowRight, Pencil, Check, Volume2, VolumeX, Bell, BellOff, Clock, Zap, Lightbulb, ListChecks, MessageCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Capacitor } from '@capacitor/core';
@@ -2541,15 +2542,30 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
     return detected;
   };
 
-  const advanceToNextStep = (userAnswer: string, _isFromVoice = false) => {
+  // isFreeText: the patient typed / spoke the answer. Tapped option buttons and shortcuts are a direct answer to the
+  // current question only, so they must never trigger multi-habit detection (option labels like "No Alcohol (Clean Day)"
+  // contain keywords of other habits and used to log extra, duplicate habits).
+  const advanceToNextStep = (userAnswer: string, isFreeText = false) => {
     const currentWf = workflowRef.current;
     const currentIndex = activeStepIndexRef.current;
     const currentMsgs = messagesRef.current;
     if (!currentWf?.steps) return;
     const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-    // Check for multi-habit NLP recognition
-    const detectedMulti = parseMultiHabitsFromText(userAnswer);
+    // Check for multi-habit NLP recognition (free text only; only habits that are steps of this check-in, each once)
+    const currentStepForDetect = currentWf.steps[currentIndex];
+    const typedMatchesOption = (currentStepForDetect?.options || []).some(
+      (o: string) => o.trim().toLowerCase() === userAnswer.trim().toLowerCase()
+    );
+    const workflowStepIds = new Set(currentWf.steps.map(s => s.stepId));
+    const seenSteps = new Set<string>();
+    const seenNames = new Set<string>();
+    const detectedMulti = (isFreeText && !typedMatchesOption ? parseMultiHabitsFromText(userAnswer) : []).filter(d => {
+      if (!workflowStepIds.has(d.stepId) || seenSteps.has(d.stepId) || seenNames.has(d.name)) return false;
+      seenSteps.add(d.stepId);
+      seenNames.add(d.name);
+      return true;
+    });
 
     if (detectedMulti.length >= 2) {
       // Process all detected habits in parallel
@@ -2724,7 +2740,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
     if (!inputText.trim()) return;
     const text = inputText;
     setInputText('');
-    advanceToNextStep(text);
+    advanceToNextStep(text, true);
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -2744,15 +2760,39 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
     finally { setIsUploading(false); }
   };
 
+  // While the check-in is open, freeze the page behind it so scrolling the chat never drags the dashboard
+  // (and its header / bottom tabs) into view.
+  useEffect(() => {
+    if (!isOpen) return;
+    const body = document.body;
+    const html = document.documentElement;
+    const scrollY = window.scrollY;
+    const prev = { bodyOverflow: body.style.overflow, htmlOverflow: html.style.overflow, position: body.style.position, top: body.style.top, width: body.style.width };
+    body.style.overflow = 'hidden';
+    html.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.width = '100%';
+    return () => {
+      body.style.overflow = prev.bodyOverflow;
+      html.style.overflow = prev.htmlOverflow;
+      body.style.position = prev.position;
+      body.style.top = prev.top;
+      body.style.width = prev.width;
+      window.scrollTo(0, scrollY);
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const currentStep = workflow?.steps[activeStepIndex];
   const progress = workflow ? ((activeStepIndex + 1) / workflow.steps.length) * 100 : 0;
 
-  return (
+  // Rendered into <body> so no transformed / animated dashboard ancestor can turn "fixed" into "scrolls with the page"
+  return createPortal(
     <AnimatePresence>
       {/* Full-screen overlay */}
-      <div className="fixed inset-0 z-50 flex flex-col bg-slate-950/80 backdrop-blur-xl">
+      <div className="fixed inset-0 z-[100] flex flex-col bg-slate-950/80 backdrop-blur-xl overscroll-none">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -3387,6 +3427,7 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
           )}
         </motion.div>
       </div>
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };

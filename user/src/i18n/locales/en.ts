@@ -4390,4 +4390,14 @@ export const en = {
   "whatsNew.tryIt": "Try it",
   "whatsNew.gotIt": "Got it",
   "common.next": "Next",
+
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.8) ---
+  "whatsNew.fileViewer648.title": "Direct PDF & Document Opening",
+  "whatsNew.fileViewer648.desc": "Invoices, prescriptions, and reports now save to Documents/MitoReboot and open straight in your default viewer — with Files app access on iOS.",
+  "whatsNew.checkinPolish648.title": "Smarter Daily Check-in Chat",
+  "whatsNew.checkinPolish648.desc": "Tapped options log only the habit you chose with no accidental duplicates, and scrolling stays locked inside the full-screen chat.",
+  "whatsNew.pdfPolish648.title": "Sharper Invoices & Prescriptions",
+  "whatsNew.pdfPolish648.desc": "Always-fresh PDF invoice downloads, cleaner prescription layout with aligned doctor details, and fixed duplicate “Dr.” prefixes.",
+  "whatsNew.brandPolish648.title": "Consistent Branding & Reliability",
+  "whatsNew.brandPolish648.desc": "Updated Mito_Reboot wordmark on shared daily motivation cards and profile screen, alongside stability improvements.",
 } as const;

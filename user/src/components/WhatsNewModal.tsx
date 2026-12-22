@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronLeft, Flame, ShoppingBag, FileText, Zap } from 'lucide-react';
+import { X, ChevronLeft, FileText, MessageCircle, FileCheck2, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
-export const CURRENT_APP_VERSION = 'v6.4.7';
+export const CURRENT_APP_VERSION = 'v6.4.8';
 
 interface WhatsNewModalProps {
   isOpen?: boolean;
@@ -47,42 +47,42 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
   if (suppress) return null;
   if (!isOpen && !shouldShow) return null;
 
-  // v6.4.7 Release Features
+  // v6.4.8 Release Features
   const features = [
     {
-      key: 'shop_filters',
-      badge: 'SHOP',
-      badgeColor: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-      title: t('whatsNew.shopFilters.title', 'Instant Shop Filters & Sort Sheet'),
-      description: t('whatsNew.shopFilters.desc', 'Browse wellness products faster with tabbed filters for price, discount, brand, availability, and seller plus quick sorting.'),
-      icon: ShoppingBag, tile: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400',
-      bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-    },
-    {
-      key: 'streak_rescue',
-      badge: 'HABITS',
-      badgeColor: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
-      title: t('whatsNew.streakRescue.title', 'Smarter Habit Streaks & Evening Nudges'),
-      description: t('whatsNew.streakRescue.desc', 'Accurate local-day habit streaks with best-streak tracking, monthly stats, and gentle 9 PM reminders when a streak is at risk.'),
-      icon: Flame, tile: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
-      bg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
-    },
-    {
-      key: 'gst_invoices',
+      key: 'file_viewer_648',
       badge: 'DOCUMENTS',
       badgeColor: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30',
-      title: t('whatsNew.gstInvoices.title', 'GST-Compliant Invoices & Cleaner PDFs'),
-      description: t('whatsNew.gstInvoices.desc', 'Official company GSTIN on subscription and order invoices, plus crisper formatting across medical prescriptions and health reports.'),
+      title: t('whatsNew.fileViewer648.title', 'Direct PDF & Document Opening'),
+      description: t('whatsNew.fileViewer648.desc', 'Invoices, prescriptions, and reports now save to Documents/MitoReboot and open straight in your default viewer — with Files app access on iOS.'),
       icon: FileText, tile: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400',
       bg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
     },
     {
-      key: 'ui_polish_647',
+      key: 'checkin_polish_648',
+      badge: 'CHECK-IN',
+      badgeColor: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+      title: t('whatsNew.checkinPolish648.title', 'Smarter Daily Check-in Chat'),
+      description: t('whatsNew.checkinPolish648.desc', 'Tapped options log only the habit you chose with no accidental duplicates, and scrolling stays locked inside the full-screen chat.'),
+      icon: MessageCircle, tile: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400',
+      bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+    },
+    {
+      key: 'pdf_polish_648',
+      badge: 'INVOICES & RX',
+      badgeColor: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
+      title: t('whatsNew.pdfPolish648.title', 'Sharper Invoices & Prescriptions'),
+      description: t('whatsNew.pdfPolish648.desc', 'Always-fresh PDF invoice downloads, cleaner prescription layout with aligned doctor details, and fixed duplicate “Dr.” prefixes.'),
+      icon: FileCheck2, tile: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
+      bg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+    },
+    {
+      key: 'brand_polish_648',
       badge: 'POLISH',
       badgeColor: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
-      title: t('whatsNew.uiPolish647.title', 'Refreshed Sheets & Instant Order Links'),
-      description: t('whatsNew.uiPolish647.desc', 'Sleek bottom-sheet What’s New and Update prompts, refined notification bell, and seamless deep links from order updates.'),
-      icon: Zap, tile: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400',
+      title: t('whatsNew.brandPolish648.title', 'Consistent Branding & Reliability'),
+      description: t('whatsNew.brandPolish648.desc', 'Updated Mito_Reboot wordmark on shared daily motivation cards and profile screen, alongside stability improvements.'),
+      icon: Sparkles, tile: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400',
       bg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
     }
   ];

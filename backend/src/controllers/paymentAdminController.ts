@@ -203,19 +203,22 @@ export class PaymentAdminController {
       const now = new Date();
       
       // 1. Core Revenue Calculations
-      const transactions = await PaymentTransaction.find({ status: 'success' });
-      const totalRevenue = transactions.reduce((sum, t) => sum + t.amount, 0);
+      // Money kept = collected minus any refund (a refunded payment was still collected, then given back)
+      const transactions = await PaymentTransaction.find({ status: { $in: ['success', 'refunded'] }, amount: { $gt: 0 } });
+      const kept = (t: any) => (Number(t.amount) || 0) - (Number(t.refundedAmount) || (t.status === 'refunded' ? Number(t.amount) || 0 : 0));
+      const totalRevenue = transactions.reduce((sum, t) => sum + kept(t), 0);
 
-      const startOfToday = new Date();
-      startOfToday.setHours(0,0,0,0);
+      // Day / month boundaries in India Standard Time, independent of the server timezone
+      const IST = 5.5 * 60 * 60 * 1000;
+      const nowIst = new Date(Date.now() + IST);
+      const istStart = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d) - IST);
+      const startOfToday = istStart(nowIst.getUTCFullYear(), nowIst.getUTCMonth(), nowIst.getUTCDate());
       const todayTransactions = transactions.filter(t => t.createdAt >= startOfToday);
-      const todayRevenue = todayTransactions.reduce((sum, t) => sum + t.amount, 0);
+      const todayRevenue = todayTransactions.reduce((sum, t) => sum + kept(t), 0);
 
-      const startOfMonth = new Date();
-      startOfMonth.setDate(1);
-      startOfMonth.setHours(0,0,0,0);
+      const startOfMonth = istStart(nowIst.getUTCFullYear(), nowIst.getUTCMonth(), 1);
       const monthTransactions = transactions.filter(t => t.createdAt >= startOfMonth);
-      const monthlyRevenue = monthTransactions.reduce((sum, t) => sum + t.amount, 0);
+      const monthlyRevenue = monthTransactions.reduce((sum, t) => sum + kept(t), 0);
 
       // 2. Active / Expired Subscribers Counters
       const activeSubscribers = await UserSubscription.countDocuments({
@@ -232,15 +235,16 @@ export class PaymentAdminController {
       });
 
       // 3. Transactions states breakdown
-      const pendingPayments = await PaymentTransaction.countDocuments({ status: 'pending' });
-      const failedPayments = await PaymentTransaction.countDocuments({ status: 'failed' });
-      const refundedPayments = await PaymentTransaction.countDocuments({ status: 'refunded' });
+      // countDocuments skips the model's isDeleted find-hook, so filter removed (test) records explicitly
+      const pendingPayments = await PaymentTransaction.countDocuments({ status: 'pending', isDeleted: false });
+      const failedPayments = await PaymentTransaction.countDocuments({ status: 'failed', isDeleted: false });
+      const refundedPayments = await PaymentTransaction.countDocuments({ status: 'refunded', isDeleted: false });
 
       // 4. Aggregates for Plan-wise Revenue distribution
       const plans = await SubscriptionPlan.find();
       const planWiseRevenue = await Promise.all(plans.map(async (plan) => {
-        const planTrans = await PaymentTransaction.find({ planId: plan._id, status: 'success' });
-        const revenue = planTrans.reduce((sum, t) => sum + t.amount, 0);
+        const planTrans = transactions.filter(t => String(t.planId) === String(plan._id));
+        const revenue = planTrans.reduce((sum, t) => sum + kept(t), 0);
         return {
           name: plan.name,
           value: revenue
@@ -250,15 +254,14 @@ export class PaymentAdminController {
       // 5. Generate Revenue Trend over last 6 months
       const revenueTrend: any[] = [];
       for (let i = 5; i >= 0; i--) {
-        const d = new Date();
-        d.setMonth(d.getMonth() - i);
-        const monthName = d.toLocaleString('default', { month: 'short' });
-        
-        const mStart = new Date(d.getFullYear(), d.getMonth(), 1);
-        const mEnd = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59);
+        const y = nowIst.getUTCFullYear();
+        const m = nowIst.getUTCMonth() - i;
+        const mStart = istStart(y, m, 1);
+        const mEnd = istStart(y, m + 1, 1);
+        const monthName = new Date(Date.UTC(y, m, 15)).toLocaleString('en-IN', { month: 'short', timeZone: 'UTC' });
 
-        const mTrans = transactions.filter(t => t.createdAt >= mStart && t.createdAt <= mEnd);
-        const rev = mTrans.reduce((sum, t) => sum + t.amount, 0);
+        const mTrans = transactions.filter(t => t.createdAt >= mStart && t.createdAt < mEnd);
+        const rev = mTrans.reduce((sum, t) => sum + kept(t), 0);
 
         revenueTrend.push({
           month: monthName,
@@ -327,7 +330,7 @@ export class PaymentAdminController {
         .skip(skip)
         .limit(l);
 
-      const total = await PaymentTransaction.countDocuments(filter);
+      const total = await PaymentTransaction.countDocuments({ ...filter, isDeleted: false });
 
       return res.status(200).json({
         transactions,
