@@ -3,6 +3,7 @@ import { ArrowLeft, Moon, Check, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { HabitsService, type HabitLog } from '../../services/habitsService';
+import { toLocalDateTimeInputValue } from '../../utils/localDate';
 
 interface FastingLogScreenProps {
   onBack: () => void;
@@ -22,9 +23,21 @@ export const FastingLogScreen: React.FC<FastingLogScreenProps> = ({ onBack, init
   };
   const activeLocale = LOCALE_MAP[language] || 'en-US';
 
-  const [started, setStarted] = useState('2026-07-01T20:20');
-  const [ended, setEnded] = useState('2026-07-01T20:20');
+  // datetime-local needs a *local* "YYYY-MM-DDTHH:mm" string (toISOString would be UTC).
+  const toLocalInputValue = toLocalDateTimeInputValue;
+  // Default: fast ending now, started 16 hours ago (a typical 16:8 window).
+  const [ended, setEnded] = useState(() => toLocalInputValue(new Date()));
+  const [started, setStarted] = useState(() => toLocalInputValue(new Date(Date.now() - 16 * 60 * 60 * 1000)));
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+  const startMs = new Date(started).getTime();
+  const endMs = new Date(ended).getTime();
+  const durationMins = Number.isFinite(startMs) && Number.isFinite(endMs) ? Math.round((endMs - startMs) / 60000) : NaN;
+  const durationLabel = Number.isFinite(durationMins) && durationMins > 0
+    ? `${String(Math.floor(durationMins / 60)).padStart(2, '0')}:${String(durationMins % 60).padStart(2, '0')}`
+    : '00:00';
   const [historyFilter, setHistoryFilter] = useState<'7' | '30' | '365'>(initialFilter || '7');
   const [history, setHistory] = useState<HabitLog[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
@@ -45,9 +58,14 @@ export const FastingLogScreen: React.FC<FastingLogScreenProps> = ({ onBack, init
       setLoadingHistory(true);
       const logs = await HabitsService.getRecentHabits(apiUrl, token, 'Fasting', days);
       // Strictly show actual completed intermittent fasts
+      // Show logged fasts. Entries from this screen carry started/ended; chatbot entries carry
+      // completed/hours. Skipped fasts (completed: false, 0 hours) stay hidden.
       const completedFasts = (logs || []).filter(h => {
-        const val = h.value || {};
-        return val.completed === true || val.hours >= 12 || val === 1 || val?.score > 0;
+        const val = h.value;
+        if (val === 1 || val === true) return true;
+        if (!val || typeof val !== 'object') return false;
+        if (val.completed === false) return false;
+        return val.completed === true || Number(val.hours) > 0 || (!!val.started && !!val.ended) || val.score > 0;
       });
       setHistory(completedFasts);
     } catch (err) {
@@ -67,13 +85,48 @@ export const FastingLogScreen: React.FC<FastingLogScreenProps> = ({ onBack, init
     }
   };
   const handleLog = async () => {
-    if (!user?.id) return;
+    if (!user?.id || !token) return;
+    setFormError(null);
+    setSavedMsg(null);
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
+      setFormError(t('fasting.invalidTimes', 'Please choose both a start and an end time.'));
+      return;
+    }
+    if (endMs <= startMs) {
+      setFormError(t('fasting.endBeforeStart', 'End time must be after the start time.'));
+      return;
+    }
+    if (endMs > Date.now() + 5 * 60 * 1000) {
+      setFormError(t('fasting.endInFuture', 'End time cannot be in the future.'));
+      return;
+    }
+    if (durationMins > 72 * 60) {
+      setFormError(t('fasting.tooLong', 'A fast longer than 72 hours looks like a typo. Please check the dates.'));
+      return;
+    }
     setLoading(true);
     try {
-      await HabitsService.logHabit(apiUrl, token, 'Fasting', { started, ended });
+      const hours = Math.round((durationMins / 60) * 10) / 10;
+      await HabitsService.logHabit(
+        apiUrl,
+        token,
+        'Fasting',
+        {
+          started: new Date(startMs).toISOString(),
+          ended: new Date(endMs).toISOString(),
+          hours,
+          minutes: durationMins,
+          completed: true,
+          score: hours >= 12 ? 1 : 0
+        },
+        // File the fast under the day it ended, not the moment the form was submitted.
+        new Date(endMs).toISOString()
+      );
       await loadHistory();
+      setSavedMsg(t('fasting.saved', 'Fast saved.'));
     } catch (err) {
       console.error('Failed to log fasting', err);
+      setFormError(t('fasting.saveFailed', 'Could not save your fast. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -106,7 +159,7 @@ export const FastingLogScreen: React.FC<FastingLogScreenProps> = ({ onBack, init
 
       <div className="bg-white dark:bg-slate-900 border border-emerald-100 dark:border-emerald-950/20 shadow-[0_8px_30px_rgba(16,185,129,0.04)] rounded-2xl p-6 mb-4 text-center relative overflow-hidden">
         <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-50 dark:bg-emerald-950/20 rounded-bl-full -z-10"></div>
-        <div className="text-5xl font-mono font-black text-emerald-500 tracking-widest mb-2 drop-shadow-sm">01:21</div>
+        <div className="text-5xl font-mono font-black text-emerald-500 tracking-widest mb-2 drop-shadow-sm">{durationLabel}</div>
         <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-450 font-bold">
           <Moon className="h-4 w-4 text-emerald-400 fill-emerald-100" />
           <span>{t('dashboard.activeFasting', 'Fasting — repair pathways are working')}</span>
@@ -116,27 +169,35 @@ export const FastingLogScreen: React.FC<FastingLogScreenProps> = ({ onBack, init
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-3xl p-5 mb-4">
         <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase block mb-4">{t('habits.logHabit', { habit: t('habits.fasting') })}</span>
         
-        <div className="flex flex-col gap-4 mb-5">
-          <div>
+        <div className="flex flex-col gap-4 mb-5 min-w-0">
+          <div className="min-w-0">
             <label className="text-[10px] font-bold text-slate-500 dark:text-slate-450 mb-1.5 block uppercase tracking-wider">{t('habits.started', 'Started')}</label>
             <input 
               type="datetime-local" 
               value={started}
               onChange={(e) => setStarted(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-950/30"
+              max={toLocalInputValue(new Date())}
+              className="mito-datetime-input block w-full min-w-0 max-w-full box-border appearance-none bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 h-12 text-sm text-left text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-950/30"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className="text-[10px] font-bold text-slate-500 dark:text-slate-450 mb-1.5 block uppercase tracking-wider">{t('habits.ended', 'Ended')}</label>
             <input 
               type="datetime-local" 
               value={ended}
               onChange={(e) => setEnded(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-950/30"
+              max={toLocalInputValue(new Date())}
+              className="mito-datetime-input block w-full min-w-0 max-w-full box-border appearance-none bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 h-12 text-sm text-left text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-950/30"
             />
           </div>
         </div>
 
+        {formError && (
+          <p className="text-xs font-semibold text-rose-600 dark:text-rose-400 mb-3" role="alert">{formError}</p>
+        )}
+        {savedMsg && !formError && (
+          <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-3" role="status">{savedMsg}</p>
+        )}
         <button 
           onClick={handleLog}
           disabled={loading}
@@ -202,6 +263,9 @@ export const FastingLogScreen: React.FC<FastingLogScreenProps> = ({ onBack, init
                 <div>
                   <span className="text-sm font-bold text-slate-700 flex items-center gap-2">
                     <Check className="h-4 w-4 text-emerald-500" /> {t('common.completed')}
+                    {Number(h.value?.hours) > 0 && (
+                      <span className="text-xs font-semibold text-emerald-600">· {Number(h.value.hours)}h</span>
+                    )}
                   </span>
                   <span className="text-[10px] text-slate-400 mt-1 block">
                     {new Date(h.timestamp || (h as any).createdAt).toLocaleDateString(activeLocale, { month: 'short', day: 'numeric' })} · {new Date(h.timestamp || (h as any).createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

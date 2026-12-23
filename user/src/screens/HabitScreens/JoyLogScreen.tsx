@@ -82,10 +82,11 @@ export const JoyLogScreen: React.FC<JoyLogScreenProps> = ({ onBack, initialFilte
     if (!user?.id) return;
     setLoading(true);
     try {
-      await HabitsService.logHabit(apiUrl, token, 'Joy', { joyActivity: activity || 'Things I love', done });
+      await HabitsService.logHabit(apiUrl, token, 'Joy', { joyActivity: activity || 'Things I love', done, isCompleted: done, score: done ? 1 : 0 });
       await loadHistory();
     } catch (err) {
       console.error('Failed to log joy', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }
@@ -253,10 +254,11 @@ export const JoyLogScreen: React.FC<JoyLogScreenProps> = ({ onBack, initialFilte
                   if (!user?.id) return;
                   setLoading(true);
                   try {
-                    await HabitsService.logHabit(apiUrl, token, 'Joy', { joyActivity: promptActivityValue.trim(), done: true });
+                    await HabitsService.logHabit(apiUrl, token, 'Joy', { joyActivity: promptActivityValue.trim(), done: true, isCompleted: true, score: 1 });
                     await loadHistory();
                   } catch (err) {
                     console.error('Failed to log joy', err);
+                    alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
                   } finally {
                     setLoading(false);
                   }

@@ -74,10 +74,11 @@ export const StillnessLogScreen: React.FC<StillnessLogScreenProps> = ({ onBack, 
     if (!user?.id) return;
     setLoading(true);
     try {
-      await HabitsService.logHabit(apiUrl, token, 'Stillness', { sat });
+      await HabitsService.logHabit(apiUrl, token, 'Stillness', { sat, done: sat, isCompleted: sat, score: sat ? 1 : 0 });
       await loadHistory();
     } catch (err) {
       console.error('Failed to log stillness', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }

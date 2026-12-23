@@ -121,6 +121,7 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
       });
     } catch (err) {
       console.error('Failed to log dental log', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }
@@ -446,7 +447,7 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
     setTrackerLoading(true);
     try {
       const categoryLabel = getCategory(calculatedScore).rawKey;
-      const targetDate = editingLog ? editingLog.value.date : new Date().toISOString();
+      const targetDate = editingLog ? (editingLog.value?.date || editingLog.timestamp || new Date().toISOString()) : new Date().toISOString();
       const payload = {
         score: calculatedScore,
         category: categoryLabel,
@@ -460,10 +461,8 @@ export const DentalLogScreen: React.FC<DentalLogScreenProps> = ({ onBack, onBook
         date: targetDate
       };
 
-      if (editingLog) {
-        await HabitsService.deleteHabit(apiUrl, token, editingLog.id);
-      }
-
+      // No delete-then-create when editing: the server updates the same-day record in place,
+      // so deleting first only risked losing the reading if the save failed.
       await HabitsService.logHabit(apiUrl, token, 'TobaccoStainTracker', payload, targetDate);
 
       // Reset tracker state

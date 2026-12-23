@@ -80,6 +80,7 @@ export const GastritisLogScreen: React.FC<GastritisLogScreenProps> = ({ onBack, 
       await loadHistory();
     } catch (err) {
       console.error('Failed to log gastritis log', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }

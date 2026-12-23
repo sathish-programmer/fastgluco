@@ -24,6 +24,7 @@ interface AnalysisProps {
 }
 
 import { Capacitor } from '@capacitor/core';
+import { toLocalDateStr, localDateStrDaysAgo } from '../utils/localDate';
 
 const LOCALE_MAP: Record<string, string> = {
   en: 'en-US',
@@ -474,7 +475,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
                 </label>
                 <input
                   type="date"
-                  value={customFrom || '2025-03-26'}
+                  value={customFrom || localDateStrDaysAgo(13)}
                   onChange={(e) => setCustomFrom(e.target.value)}
                   className="w-full h-10 text-sm font-medium text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                 />
@@ -486,7 +487,7 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
                 </label>
                 <input
                   type="date"
-                  value={customTo || '2025-04-08'}
+                  value={customTo || toLocalDateStr()}
                   onChange={(e) => setCustomTo(e.target.value)}
                   className="w-full h-10 text-sm font-medium text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                 />
@@ -504,8 +505,8 @@ export const Analysis: React.FC<AnalysisProps> = ({ onNavigateToTab }) => {
               <button
                 type="button"
                 onClick={() => {
-                  if (!customFrom) setCustomFrom('2025-03-26');
-                  if (!customTo) setCustomTo('2025-04-08');
+                  if (!customFrom) setCustomFrom(localDateStrDaysAgo(13));
+                  if (!customTo) setCustomTo(toLocalDateStr());
                   setRange('custom');
                   setShowAnalysisRangeModal(false);
                 }}

@@ -3,13 +3,14 @@ import { useAuth } from '../context/AuthContext';
 import { useConsultation } from '../context/ConsultationContext';
 import { SyncService } from '../services/syncService';
 import { useToast } from '../context/ToastContext';
-import { TrendingUp, Plus, FileUp, Info, Activity, RefreshCw, Maximize2, RotateCw, ChevronLeft, ChevronRight, Check, Droplets, AlertTriangle, Flame, Lightbulb, Calendar, CalendarRange, ZoomIn, ZoomOut, Download, Bot, X, Scale, HeartHandshake, Dumbbell, Salad, Smartphone } from 'lucide-react';
+import { TrendingUp, Plus, FileUp, Info, Activity, RefreshCw, Maximize2, RotateCw, ChevronLeft, ChevronRight, Check, Droplets, AlertTriangle, Flame, Lightbulb, Calendar, CalendarRange, ZoomIn, ZoomOut, Download, Bot, X, Scale, HeartHandshake, Dumbbell, Salad } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, ReferenceArea, CartesianGrid } from 'recharts';
 import { motion } from 'framer-motion';
 import { DailyLoggingChatbotModal } from '../components/DailyLoggingChatbotModal';
 import { AskMitoDrawer } from '../components/AskMitoDrawer';
 import { useLanguage } from '../context/LanguageContext';
 import { apiFetch } from '../utils/apiFetch';
+import { toLocalDateStr } from '../utils/localDate';
 
 interface DashboardProps {
   onNavigateToTab: (tab: string) => void;
@@ -126,6 +127,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
   const [showDieticianModal, setShowDieticianModal] = useState(false);
   const [dieticianModalDismissed, setDieticianModalDismissed] = useState(false);
   const [submittingActivity, setSubmittingActivity] = useState(false);
+  const [activityLogs, setActivityLogs] = useState<any[]>([]);
+  const [showAllActivities, setShowAllActivities] = useState(false);
   const [upcomingAppt, setUpcomingAppt] = useState<any | null>(null);
   const [isApptDismissed, setIsApptDismissed] = useState<boolean>(false);
   const [showChatbotModal, setShowChatbotModal] = useState<boolean>(false);
@@ -244,7 +247,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
     if (!s || !e) return false;
 
     if (dateRange === 'day') {
-      const qDate = selectedDate || new Date().toISOString().split('T')[0];
+      const qDate = selectedDate || toLocalDateStr();
       return qDate >= s && qDate <= e;
     }
     if (dateRange === 'week') {
@@ -401,7 +404,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
     if (!token) return;
     try {
       // 1. Fetch Glucose Readings
-      const queryDateStr = selectedDate || new Date().toISOString().split('T')[0];
+      const queryDateStr = selectedDate || toLocalDateStr();
       let start = new Date(queryDateStr);
       start.setHours(0, 0, 0, 0);
       let end = new Date(queryDateStr);
@@ -462,7 +465,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
       // All dashboard requests are independent: fire them in parallel. Each section below
       // renders from its own result, so one failing/timing-out request doesn't block the rest.
       const [
-        glucoseR, foodR, reportsR, rangeFoodR, insightR, configR, , apptR, habitsR, wfR
+        glucoseR, foodR, reportsR, rangeFoodR, insightR, configR, activityR, apptR, habitsR, wfR
       ] = await Promise.allSettled([
         getJsonIfOk(glucoseUrl, { headers: authHeaders }),                                           // 1. Glucose readings
         getJsonIfOk(`${apiUrl}/food-logs?startDate=${startOfDay.toISOString()}&endDate=${endOfDay.toISOString()}`, { headers: authHeaders }), // 2. Today's food logs
@@ -470,7 +473,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
         getJsonIfOk(foodRangeUrl, { headers: authHeaders }),                                           // Food logs for chart overlays
         getJsonIfOk(`${apiUrl}/health-insights/current`, { headers: authHeaders }),                    // 4. Health insight
         getJsonIfOk(`${apiUrl}/config/public`, { auth: false }),                                       // 4.5 Public config
-        getJsonIfOk(activityUrl, { headers: authHeaders }),                                            // 6. Activity logs (unused)
+        getJsonIfOk(activityUrl, { headers: authHeaders }),                                            // 6. Activity logs (history card)
         getJsonIfOk(`${apiUrl}/patient/appointments`, { headers: authHeaders }),                       // 7. Appointments
         getJsonIfOk(`${apiUrl}/habits?type=all&days=1`, { headers: authHeaders }),                     // 8. Today's habit logs
         getJsonIfOk(`${apiUrl}/daily-logging-workflows/active?mode=${wfMode}`, { headers: authHeaders }) // 8b. Active workflow
@@ -553,12 +556,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
       logRejected(configR, 'public config');
 
       // 5. Fetch water logged today from localStorage
-      const dateString = dateRange === 'day' ? selectedDate : new Date().toISOString().split('T')[0];
+      const dateString = dateRange === 'day' ? selectedDate : toLocalDateStr();
       const storedWaterKey = `fastgluco_water_${user?.id || 'guest'}_${dateString}`;
       const savedWater = localStorage.getItem(storedWaterKey);
       setTodayWater(savedWater ? parseInt(savedWater) : 0);
 
       // 7. Upcoming confirmed appointments
+      try {
+        const activities = valueOf(activityR);
+        if (Array.isArray(activities)) {
+          setActivityLogs([...activities].sort((a: any, b: any) => new Date(b.loggedAt).getTime() - new Date(a.loggedAt).getTime()));
+        }
+        logRejected(activityR, 'activity logs');
+      } catch (err) {
+        console.error('Error processing activity logs:', err);
+      }
+
       try {
         const appts = valueOf(apptR);
         if (appts !== undefined) {
@@ -741,7 +754,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
   };
 
   const handleAddWater = (amount: number) => {
-    const dateString = dateRange === 'day' ? selectedDate : new Date().toISOString().split('T')[0];
+    const dateString = dateRange === 'day' ? selectedDate : toLocalDateStr();
     const key = `fastgluco_water_${user?.id || 'guest'}_${dateString}`;
     const newAmount = todayWater + amount;
     setTodayWater(newAmount);
@@ -789,57 +802,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
     }
   };
 
-  const handleSyncHealth = async () => {
-    if (!token) return;
-    setSubmittingActivity(true);
-    showToast('Syncing with Apple Health & Google Fit...', 'info');
-
-    // Simulate connection delay
-    await new Promise(resolve => setTimeout(resolve, 1200));
-
+  const handleDeleteActivity = async (id: string) => {
+    if (!token || !id) return;
+    if (!window.confirm(t('dashboard.deleteActivityConfirm', 'Delete this activity?'))) return;
     try {
-      // Calculate realistic steps & duration dynamically based on the current hour of the day
-      const currentHour = new Date().getHours();
-      const activeHours = Math.max(1, currentHour - 7); // Active since 7 AM
-
-      // Generate randomized steps per active hour
-      const stepsPerHour = Math.floor(Math.random() * 250) + 350; // 350 to 600 steps
-      const steps = Math.min(15000, activeHours * stepsPerHour);
-
-      // Calculate duration (approx 110 steps/min) and calories
-      const durationMinutes = Math.max(10, Math.floor(steps / 110));
-      const caloriesBurned = Math.floor(durationMinutes * 5.2);
-
-      const chosenType = steps > 4500 ? 'Run' : 'Walk';
-      const source = Math.random() > 0.5 ? 'GoogleFit' : 'AppleHealth';
-
-      const response = await apiFetch(`${apiUrl}/activity-logs`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          type: chosenType,
-          durationMinutes,
-          steps,
-          caloriesBurned,
-          loggedAt: new Date().toISOString(),
-          source
-        })
+      const response = await apiFetch(`${apiUrl}/activity-logs/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
       });
-
-      if (response.ok) {
-        showToast(`Successfully synced ${steps.toLocaleString()} steps (${durationMinutes}m ${chosenType}) from ${source === 'GoogleFit' ? 'Google Fit' : 'Apple Health'}!`, 'success');
-        setShowActivityModal(false);
-        fetchDashboardData();
-      } else {
-        showToast('Sync completed, no new activities found.', 'info');
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setActivityLogs(prev => prev.filter(a => a._id !== id));
+      showToast(t('dashboard.activityDeleted', 'Activity deleted'), 'info');
     } catch (err) {
-      showToast('Health sync failed. Try again.', 'error');
-    } finally {
-      setSubmittingActivity(false);
+      console.error('Failed to delete activity', err);
+      showToast(t('dashboard.activityDeleteFailed', 'Could not delete the activity. Please try again.'), 'error');
     }
   };
 
@@ -1735,7 +1711,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
               </button>
               <button
                 onClick={() => {
-                  const dateString = dateRange === 'day' ? selectedDate : new Date().toISOString().split('T')[0];
+                  const dateString = dateRange === 'day' ? selectedDate : toLocalDateStr();
                   const key = `fastgluco_water_${user?.id || 'guest'}_${dateString}`;
                   setTodayWater(0);
                   localStorage.removeItem(key);
@@ -1852,6 +1828,72 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
           <span>{t('cgmCsvBtn')}</span>
         </button>
       </div>
+
+      {/* Activity history: logged workouts for the selected day / week / month */}
+      {enableWorkout && (
+        <div className="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)] dark:shadow-none p-4 mb-4">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="h-9 w-9 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-500 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <Dumbbell className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{t('dashboard.activityHistory', 'Activity history')}</h4>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {dateRange === 'week' ? t('dashboard.last7Days', 'Last 7 days') : dateRange === 'month' ? t('dashboard.lastMonth', 'Last month') : new Date(`${selectedDate}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {activityLogs.length > 0 && ` · ${activityLogs.reduce((sum, a) => sum + (Number(a.durationMinutes) || 0), 0)} ${t('dashboard.minTotal', 'min total')}`}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowActivityModal(true)}
+              className="shrink-0 h-8 px-3 rounded-lg bg-blue-50 dark:bg-blue-500/15 text-primary dark:text-blue-300 text-xs font-semibold flex items-center gap-1 hover:bg-blue-100 dark:hover:bg-blue-500/25 transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" /> {t('dashboard.logActivity', 'Log')}
+            </button>
+          </div>
+          {activityLogs.length === 0 ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-3">{t('dashboard.noActivities', 'No activities logged for this period yet.')}</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-slate-100 dark:divide-slate-800">
+              {(showAllActivities ? activityLogs : activityLogs.slice(0, 5)).map((a: any) => (
+                <li key={a._id} className="flex items-center justify-between gap-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+                      {a.type} · {a.durationMinutes} {t('common.minShort', 'min')}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {new Date(a.loggedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}, {new Date(a.loggedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {a.steps ? ` · ${Number(a.steps).toLocaleString()} ${t('dashboard.steps', 'steps')}` : ''}
+                      {a.caloriesBurned ? ` · ${a.caloriesBurned} kcal` : ''}
+                      {a.source && a.source !== 'Manual' ? ` · ${a.source === 'GoogleFit' ? 'Google Fit' : 'Apple Health'}` : ''}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteActivity(a._id)}
+                    className="shrink-0 p-1.5 text-slate-400 hover:text-rose-500 rounded-lg transition-colors"
+                    aria-label={t('common.delete', 'Delete')}
+                    title={t('common.delete', 'Delete')}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {activityLogs.length > 5 && (
+            <button
+              type="button"
+              onClick={() => setShowAllActivities(v => !v)}
+              className="w-full mt-2 text-xs font-semibold text-primary dark:text-blue-300 py-1.5"
+            >
+              {showAllActivities ? t('common.showLess', 'Show less') : t('dashboard.showAllActivities', `Show all ${activityLogs.length}`)}
+            </button>
+          )}
+        </div>
+      )}
 
       <div
         onClick={() => onNavigateToTab('Reports')}
@@ -2137,18 +2179,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigateToTab, features,
                     className="w-full h-10 text-xs font-medium text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors dark:[color-scheme:dark]"
                   />
                 </div>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                <button
-                  type="button"
-                  onClick={handleSyncHealth}
-                  disabled={submittingActivity}
-                  className="w-full h-10 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/25 text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 active:scale-95"
-                >
-                  <Smartphone className="h-4 w-4" />
-                  <span>{t('syncWearablesTitle')}</span>
-                </button>
               </div>
 
               <div className="flex space-x-3 pt-3">

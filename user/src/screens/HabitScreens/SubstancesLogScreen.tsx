@@ -91,6 +91,7 @@ export const SubstancesLogScreen: React.FC<SubstancesLogScreenProps> = ({ onBack
       }
     } catch (err) {
       console.error('Failed to log substances', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }

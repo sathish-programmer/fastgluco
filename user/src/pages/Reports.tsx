@@ -33,6 +33,7 @@ interface ReportsProps {
 
 import { Capacitor } from '@capacitor/core';
 import { downloadFile } from '../utils/fileDownloader';
+import { toLocalDateStr } from '../utils/localDate';
 
 // Client-side upload limit and processing-poll tuning
 const MAX_REPORT_UPLOAD_BYTES = 15 * 1024 * 1024;
@@ -61,7 +62,7 @@ export const Reports: React.FC<ReportsProps> = ({ onNavigateToTab, features }) =
   const [exportRange, setExportRange] = useState<string>('week');
   const [exportCustomFrom, setExportCustomFrom] = useState<string>('');
   const [exportCustomTo, setExportCustomTo] = useState<string>('');
-  const getTodayStr = () => new Date().toISOString().split('T')[0];
+  const getTodayStr = () => toLocalDateStr();
 
   useEffect(() => {
     fetchHistory();

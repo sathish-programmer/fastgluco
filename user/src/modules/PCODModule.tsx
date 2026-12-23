@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Calendar, Activity, Scale, AlertCircle, Plus, History, ChevronRight, X, CalendarHeart } from 'lucide-react';
 import { Card, SectionTitle, YesNoToggle, TalkToDoctorCard, StressTracker, ConditionSaveButton, ConditionHistoryModal } from './shared/ConditionUI';
 import { triggerHealthInsightNotification } from '../utils/notificationScheduler';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { HabitsService, type HabitLog } from '../services/habitsService';
+import { toLocalDateStr } from '../utils/localDate';
 
 const LOCALE_MAP: Record<string, string> = {
   en: 'en-US',
@@ -57,7 +58,7 @@ export const PCODModule: React.FC = () => {
       return [];
     }
   });
-  const [newPeriodDate, setNewPeriodDate] = useState<string>('');
+  const [newPeriodDate, setNewPeriodDate] = useState<string>(() => toLocalDateStr());
 
   // Check if today has already been logged
   const isLoggedToday = useMemo(() => {
@@ -142,6 +143,7 @@ export const PCODModule: React.FC = () => {
       await loadHistory();
     } catch (err) {
       console.error('Failed to save PCOD log', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setIsSaving(false);
     }
@@ -219,11 +221,22 @@ export const PCODModule: React.FC = () => {
     return { avgLength: avg, nextPredicted: next };
   }, [periodDates]);
 
+  // Period dates used to stay only on this device until the daily save, and deleted ones came
+  // back from the cloud copy. Save as soon as the list changes.
+  const periodDatesDirtyRef = useRef(false);
+  useEffect(() => {
+    if (!periodDatesDirtyRef.current) return;
+    periodDatesDirtyRef.current = false;
+    handleSave();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [periodDates]);
+
   const logPeriod = () => {
     if (!newPeriodDate) return;
+    periodDatesDirtyRef.current = true;
     const updatedDates = [...new Set([...periodDates, newPeriodDate])].sort();
     setPeriodDates(updatedDates);
-    setNewPeriodDate('');
+    setNewPeriodDate(toLocalDateStr());
 
     // Check if cycle interval is irregular (> 35 days)
     if (updatedDates.length >= 2) {
@@ -239,6 +252,7 @@ export const PCODModule: React.FC = () => {
   };
 
   const removePeriodDate = (dStr: string) => {
+    periodDatesDirtyRef.current = true;
     setPeriodDates(prev => prev.filter(d => d !== dStr));
   };
 

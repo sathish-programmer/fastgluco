@@ -73,7 +73,12 @@ export const KitchenLogScreen: React.FC<KitchenLogScreenProps> = ({ onBack, onNa
       const todayStr = new Date().toDateString();
 
       // Daily Reset: strictly only prefill if logged TODAY!
-      const todayLog = logs.find(l => new Date(l.timestamp || (l as any).createdAt).toDateString() === todayStr);
+      // The 'Kitchen' query also returns Environmental/damage records; prefill (and let Reset
+      // delete) only today's own Kitchen record.
+      const todayLog = logs.find(l =>
+        /^kitchen/i.test(String(l.type || '')) &&
+        new Date(l.timestamp || (l as any).createdAt).toDateString() === todayStr
+      );
 
       if (todayLog && todayLog.value && (todayLog.value.answers || todayLog.value)) {
         const answers = todayLog.value.answers || todayLog.value;
@@ -130,7 +135,10 @@ export const KitchenLogScreen: React.FC<KitchenLogScreenProps> = ({ onBack, onNa
         }
       })
         .then(() => fetchHistoryList(Number(historyFilter)))
-        .catch(err => console.error('Kitchen habit auto-save error', err));
+        .catch(err => {
+          console.error('Kitchen habit auto-save error', err);
+          showToast(t('common.saveFailed', 'Could not save. Please check your connection and try again.'), 'error');
+        });
     }
   }, [kitchenQ1, kitchenQ2, kitchenQ3, kitchenQ4, kitchenQ5, kitchenScore, hasAnyAnswer, apiUrl, token, user?.id]);
 
@@ -225,6 +233,7 @@ export const KitchenLogScreen: React.FC<KitchenLogScreenProps> = ({ onBack, onNa
       onBack();
     } catch (err) {
       console.error(err);
+      showToast(t('common.saveFailed', 'Could not save. Please check your connection and try again.'), 'error');
     } finally {
       setLoading(false);
     }

@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Response } from 'express';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { ActivityLog } from '../models/ActivityLog';
@@ -74,6 +75,24 @@ export class ActivityController {
       return res.status(200).json(activities);
     } catch (error: any) {
       return res.status(500).json({ message: error.message || 'Error fetching activity logs.' });
+    }
+  }
+
+  public static async deleteActivity(req: AuthRequest, res: Response) {
+    try {
+      const userId = req.user?.id;
+      const { id } = req.params;
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ message: 'Invalid activity id.' });
+      }
+      // Scoped to the signed-in user, so nobody can delete someone else's log.
+      const deleted = await ActivityLog.findOneAndDelete({ _id: id, userId });
+      if (!deleted) {
+        return res.status(404).json({ message: 'Activity log not found.' });
+      }
+      return res.status(200).json({ message: 'Activity log deleted.' });
+    } catch (error: any) {
+      return res.status(500).json({ message: error.message || 'Error deleting activity log.' });
     }
   }
 }

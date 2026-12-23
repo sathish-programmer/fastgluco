@@ -14,6 +14,10 @@ interface EnvironmentalExposuresLogScreenProps {
   initialFilter?: '7' | '30' | '365';
 }
 
+// Drop unanswered (null/undefined) keys so the server-side same-day merge keeps earlier answers.
+const withoutNulls = <T extends Record<string, unknown>>(obj: T): Partial<T> =>
+  Object.fromEntries(Object.entries(obj).filter(([, v]) => v != null)) as Partial<T>;
+
 export const EnvironmentalExposuresLogScreen: React.FC<EnvironmentalExposuresLogScreenProps> = ({ onBack, onBookAppointment, onNavigateToShop, initialFilter }) => {
   const { user, token, apiUrl } = useAuth();
   const { t } = useLanguage();
@@ -67,7 +71,9 @@ export const EnvironmentalExposuresLogScreen: React.FC<EnvironmentalExposuresLog
     setLoadingHistory(true);
     try {
       const logs = await HabitsService.getRecentHabits(apiUrl, token, 'Environmental', days);
-      const sorted = (logs || []).sort((a: any, b: any) => 
+      // The server's 'Environmental' query also returns Kitchen and damage-habit records,
+      // which use different answer meanings and have their own screens. Show only ours.
+      const sorted = (logs || []).filter((l: any) => /^environmental$/i.test(String(l.type || ''))).sort((a: any, b: any) => 
         new Date(b.timestamp || (b as any).createdAt).getTime() - new Date(a.timestamp || (a as any).createdAt).getTime()
       );
       setHistoryLogs(sorted);
@@ -108,7 +114,10 @@ export const EnvironmentalExposuresLogScreen: React.FC<EnvironmentalExposuresLog
       const logs = await HabitsService.getRecentHabits(apiUrl, token, 'Environmental', 7);
       const todayStr = new Date().toDateString();
       // Daily Reset: strictly only prefill if logged TODAY!
-      const todayLog = logs.find(l => new Date(l.timestamp || (l as any).createdAt).toDateString() === todayStr);
+      const todayLog = logs.find(l =>
+        /^environmental$/i.test(String(l.type || '')) &&
+        new Date(l.timestamp || (l as any).createdAt).toDateString() === todayStr
+      );
       
       if (todayLog && todayLog.value && todayLog.value.answers) {
         setTodayLogId(todayLog.id || (todayLog as any)._id || null);
@@ -208,10 +217,13 @@ export const EnvironmentalExposuresLogScreen: React.FC<EnvironmentalExposuresLog
     if (!isLoadedRef.current || !isUserInteractingRef.current) {
       return;
     }
-    if (hasAnyAnswer && user?.id && token) {
+    if (!(hasAnyAnswer && user?.id && token)) return;
+    // Debounce: one save after the user stops tapping, instead of a POST per tap
+    // (parallel first-of-day POSTs could create duplicate records or land out of order).
+    const timer = setTimeout(() => {
       HabitsService.logHabit(apiUrl, token, 'Environmental', {
         score: overallScore,
-        answers: {
+        answers: withoutNulls({
           airQ1,
           airQ2,
           airQ3,
@@ -223,11 +235,15 @@ export const EnvironmentalExposuresLogScreen: React.FC<EnvironmentalExposuresLog
           kitchenQ3,
           kitchenQ4,
           kitchenQ5
-        }
+        })
       })
         .then(() => fetchHistoryList(historyFilter === '30' ? 30 : historyFilter === '365' ? 365 : 7))
-        .catch(err => console.error('Environmental habit auto-save error', err));
-    }
+        .catch(err => {
+          console.error('Environmental habit auto-save error', err);
+          showToast(t('common.saveFailed', 'Could not save. Please check your connection and try again.'), 'error');
+        });
+    }, 500);
+    return () => clearTimeout(timer);
   }, [airQ1, airQ2, airQ3, waterQ1, pesticidesQ1, microplasticsQ1, kitchenQ1, kitchenQ2, kitchenQ3, kitchenQ4, kitchenQ5, overallScore, hasAnyAnswer, apiUrl, token, user?.id, historyFilter]);
 
   const handleResetLog = async () => {
@@ -275,7 +291,7 @@ export const EnvironmentalExposuresLogScreen: React.FC<EnvironmentalExposuresLog
     try {
       await HabitsService.logHabit(apiUrl, token, 'Environmental', {
         score: overallScore,
-        answers: {
+        answers: withoutNulls({
           airQ1,
           airQ2,
           airQ3,
@@ -287,11 +303,12 @@ export const EnvironmentalExposuresLogScreen: React.FC<EnvironmentalExposuresLog
           kitchenQ3,
           kitchenQ4,
           kitchenQ5
-        }
+        })
       });
       onBack(); // Go back to dashboard immediately to trigger re-fetch of logs
     } catch (err) {
       console.error(err);
+      showToast(t('common.saveFailed', 'Could not save. Please check your connection and try again.'), 'error');
     } finally {
       setLoading(false);
     }
@@ -565,19 +582,19 @@ export const EnvironmentalExposuresLogScreen: React.FC<EnvironmentalExposuresLog
                   const isSafe = score === 0;
                   const logDate = new Date(h.timestamp || h.createdAt);
 
-                  const hasAir = ans.airQ1 !== undefined || ans.airQ2 !== undefined || ans.airQ3 !== undefined;
+                  const hasAir = ans.airQ1 != null || ans.airQ2 != null || ans.airQ3 != null;
                   const airRisk = ans.airQ1 === true || ans.airQ2 === true || ans.airQ3 === true;
 
-                  const hasWater = ans.waterQ1 !== undefined;
+                  const hasWater = ans.waterQ1 != null;
                   const waterRisk = ans.waterQ1 === false;
 
-                  const hasPesticides = ans.pesticidesQ1 !== undefined;
+                  const hasPesticides = ans.pesticidesQ1 != null;
                   const pesticideRisk = ans.pesticidesQ1 === true;
 
-                  const hasPlastics = ans.microplasticsQ1 !== undefined;
+                  const hasPlastics = ans.microplasticsQ1 != null;
                   const plasticRisk = ans.microplasticsQ1 === true;
 
-                  const hasKitchen = ans.kitchenQ1 !== undefined || ans.kitchenQ2 !== undefined || ans.kitchenQ3 !== undefined || ans.kitchenQ4 !== undefined || ans.kitchenQ5 !== undefined;
+                  const hasKitchen = ans.kitchenQ1 != null || ans.kitchenQ2 != null || ans.kitchenQ3 != null || ans.kitchenQ4 != null || ans.kitchenQ5 != null;
                   const kitchenRisk = ans.kitchenQ1 === false || ans.kitchenQ2 === false || ans.kitchenQ3 === false || ans.kitchenQ4 === true || ans.kitchenQ5 === true;
                   const hasAnySubTags = hasAir || hasWater || hasPesticides || hasPlastics || hasKitchen;
 

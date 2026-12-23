@@ -77,7 +77,18 @@ export const MovementLogScreen: React.FC<MovementLogScreenProps> = ({ onBack, in
     if (!user?.id) return;
     setLoading(true);
     try {
-      await HabitsService.logHabit(apiUrl, token, 'Movement', { minutes });
+      // Send every field the history filter reads, so an earlier same-day "No movement" answer
+      // (merged on the server) can't hide this session.
+      const done = minutes >= 20;
+      await HabitsService.logHabit(apiUrl, token, 'Movement', {
+        minutes,
+        done,
+        isCompleted: done,
+        score: done ? 1 : 0,
+        option: `${minutes} min`,
+        activity: '',
+        notes: ''
+      });
       showToast(t('habits.movementLoggedSuccess', 'Movement logged successfully!'), 'success');
       await loadHistory();
     } catch (err) {

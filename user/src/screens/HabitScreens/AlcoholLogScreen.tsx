@@ -46,6 +46,12 @@ export const AlcoholLogScreen: React.FC<AlcoholLogScreenProps> = ({ onBack, onBo
       setLoadingHistory(true);
       const logs = await HabitsService.getRecentHabits(apiUrl, token, 'Alcohol', days);
       setHistory(logs);
+      // Today's log is updated in place by the server (one record per day), so start the
+      // counter from what is already saved; otherwise a later save would overwrite it.
+      const todayStr = new Date().toDateString();
+      const todayLog = (logs || []).find(h => new Date(h.timestamp || (h as any).createdAt).toDateString() === todayStr);
+      const savedDrinks = Number(todayLog?.value?.drinks);
+      if (Number.isFinite(savedDrinks)) setDrinks(savedDrinks);
     } catch (err) {
       console.error(err);
     } finally {
@@ -71,6 +77,7 @@ export const AlcoholLogScreen: React.FC<AlcoholLogScreenProps> = ({ onBack, onBo
       await loadHistory();
     } catch (err) {
       console.error('Failed to log alcohol', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }

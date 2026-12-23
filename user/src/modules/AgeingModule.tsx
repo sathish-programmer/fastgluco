@@ -366,6 +366,7 @@ export const AgeingModule: React.FC = () => {
       await loadHistory();
     } catch (err) {
       console.error('Failed to save ageing log', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setIsSaving(false);
     }

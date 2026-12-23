@@ -10,6 +10,7 @@ import { BookingTrackingScreen } from '../Diagnostics/BookingTrackingScreen';
 import { ReportViewerScreen } from '../Diagnostics/ReportViewerScreen';
 import { EducationalVideoModal, getYouTubeThumbnailUrl } from '../../components/EducationalVideoModal';
 import { apiFetch } from '../../utils/apiFetch';
+import { toLocalDateStr } from '../../utils/localDate';
 
 export const HCG_HOSPITALS_URL = '';
 
@@ -220,7 +221,7 @@ export const CancerScreeningScreen: React.FC<CancerScreeningScreenProps> = ({ on
 
   // Form state
   const [testName, setTestName] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(() => toLocalDateStr());
   const [result, setResult] = useState('');
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(false);
@@ -335,6 +336,7 @@ export const CancerScreeningScreen: React.FC<CancerScreeningScreenProps> = ({ on
       await loadHistory();
     } catch (err) {
       console.error('Failed to save result', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }
@@ -524,7 +526,7 @@ export const CancerScreeningScreen: React.FC<CancerScreeningScreenProps> = ({ on
 
         <button
           onClick={handleSave}
-          disabled={loading || !testName || !result}
+          disabled={loading || !testName || !result || !date}
           className="w-full py-3.5 rounded-xl font-bold text-white bg-indigo-500 hover:bg-indigo-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm"
         >
           {loading ? t('cancerScreen.saving', 'Saving...') : <><Save className="h-4 w-4" /> {t('cancerScreen.saveResult', 'Save result')}</>}
@@ -542,7 +544,7 @@ export const CancerScreeningScreen: React.FC<CancerScreeningScreenProps> = ({ on
                     <Beaker className="h-4 w-4 text-slate-450" /> {h.value.testName}
                   </span>
                   <span className="text-[10px] text-slate-500 dark:text-slate-450 mt-1 flex items-center gap-1">
-                    <Calendar className="h-3 w-3" /> {h.value.date ? new Date(h.value.date).toLocaleDateString(activeLocale, { month: 'short', day: 'numeric', year: 'numeric' }) : ''} · {new Date(h.timestamp || (h as any).createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    <Calendar className="h-3 w-3" /> {h.value.date ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(h.value.date) ? `${h.value.date}T00:00` : h.value.date).toLocaleDateString(activeLocale, { month: 'short', day: 'numeric', year: 'numeric' }) : ''} · {new Date(h.timestamp || (h as any).createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">

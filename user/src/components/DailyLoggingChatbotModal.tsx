@@ -24,6 +24,7 @@ import {
 import { RoboAvatar } from './RoboAvatar';
 import { useTtsSpeed, setNativeRangeHandler, snapToWordStart } from '../utils/ttsHelper';
 import { apiFetch } from '../utils/apiFetch';
+import { HabitsService } from '../services/habitsService';
 import { timeoutSignal } from '../utils/timeoutSignal';
 
 interface WorkflowStep {
@@ -2359,6 +2360,38 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
         else if (stepId === 'cardiac_stress') localStorage.setItem('mito_cardiac_stress', String(parseFloat(valueStr) || 5));
       }
 
+      // Condition-programme steps (diabetes, BP, PCOD, Parkinson's, cardiac, ageing) are saved under
+      // the generic habit types. Give them the fields those habit screens read (they used to send
+      // only {value}, which showed as "undefined drinks" / "0 hours" or was hidden), and never let
+      // them overwrite a fuller entry the user already logged today on that habit's own screen.
+      const isConditionStep = /^(diab|htn|pcod|pd|cardiac|found)_/.test(stepId);
+      let skipServerSave = false;
+      if (isConditionStep) {
+        const done = !!isYes;
+        if (habitType === 'Movement') habitValue = { minutes: done ? 20 : 0, done, isCompleted: done, score: done ? 1 : 0 };
+        else if (habitType === 'Alcohol') habitValue = { drinks: done ? 1 : 0 };
+        else if (habitType === 'Sleep') habitValue = done ? { hours: 8, slept8: true } : { slept8: false };
+        else if (habitType === 'Stillness') habitValue = { sat: done, done, isCompleted: done, score: done ? 1 : 0 };
+        else if (habitType === 'Joy') habitValue = { done, isCompleted: done, score: done ? 1 : 0 };
+        const todayKey = new Date().toDateString();
+        skipServerSave = loggedHabits.some(h =>
+          String(h.type || '').toLowerCase() === String(habitType).toLowerCase() &&
+          new Date(h.timestamp || h.createdAt).toDateString() === todayKey &&
+          !/^(diab|htn|pcod|pd|cardiac|found)_/.test(String(h.value?.stepId || ''))
+        );
+      }
+
+      // A fast timed on the Fasting screen (has start/end) is more precise than a chat answer:
+      // don't overwrite its measured hours or mark it not completed.
+      if (habitType === 'Fasting') {
+        const todayKey = new Date().toDateString();
+        if (loggedHabits.some(h =>
+          String(h.type || '').toLowerCase() === 'fasting' &&
+          new Date(h.timestamp || h.createdAt).toDateString() === todayKey &&
+          h.value?.started && h.value?.ended
+        )) skipServerSave = true;
+      }
+
       // Ensure option & notes & stepId are attached for clear summary rendering next time
       habitValue = {
         ...habitValue,
@@ -2367,11 +2400,10 @@ export const DailyLoggingChatbotModal: React.FC<DailyLoggingChatbotModalProps> =
         notes: valueStr
       };
 
-      await apiFetch(`${apiUrl}/habits`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ type: habitType, value: habitValue, source: 'chatbot', timestamp: new Date().toISOString() })
-      });
+      if (!skipServerSave) {
+        // Throws on a non-2xx response, so a failed save is reported instead of looking logged.
+        await HabitsService.logHabit(apiUrl, token, habitType, habitValue, undefined, 'chatbot');
+      }
 
       // Update in-memory state so subsequent checks in the same session immediately know it is logged
       const todayStr = new Date().toDateString();

@@ -153,7 +153,10 @@ export const StressLogScreen: React.FC<StressLogScreenProps> = ({ onBack, onBook
         stressScore: computedStressScore,
         breathCount: breathRate,
         subOption: selectedSubOption ? (STRESS_SUB_OPTIONS.find(o => o.id === selectedSubOption)?.label || selectedSubOption) : null,
-        questions: { qNervous, qTension, qOverwhelmed }
+        questions: { qNervous, qTension, qOverwhelmed },
+        // clear fields an earlier same-day Mia chat may have left (they mark the row as AI)
+        source: null,
+        option: null
       });
       showToast(t('stress.loggedSuccess', "Today's stress assessment saved!"), 'success');
       await loadHistory();
@@ -676,7 +679,7 @@ export const StressLogScreen: React.FC<StressLogScreenProps> = ({ onBack, onBook
       {/* Mia Mental Health AI Chat Modal (Only opens when user explicitly clicks) */}
       <DeStressAIChatModal
         isOpen={showDeStressModal}
-        onClose={() => setShowDeStressModal(false)}
+        onClose={() => { setShowDeStressModal(false); loadHistory(); }}
         initialCategory={initialCategory}
         onBookAppointment={onBookAppointment}
       />

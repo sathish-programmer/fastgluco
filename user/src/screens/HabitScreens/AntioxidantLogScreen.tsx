@@ -146,6 +146,7 @@ export const AntioxidantLogScreen: React.FC<AntioxidantLogScreenProps> = ({
       await loadHistory();
     } catch (err) {
       console.error('Failed to log antioxidants', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }

@@ -264,14 +264,27 @@ export const DeStressAIChatModal: React.FC<DeStressAIChatModalProps> = ({
 
     // Save Habit log into DB ONCE
     if (newCount === 1 && token && apiUrl) {
-      HabitsService.logHabit(apiUrl, token, mode === 'stress' ? 'Stress' : 'Sleep', {
-        faceId: 'stressed',
-        label: mode === 'stress' ? 'Mental Health AI Check' : 'Sleep Assessment',
-        emoji: mode === 'stress' ? '🤍' : '🌙',
-        subOption: detectedCat,
-        option: text,
-        source: 'ai_mia'
-      }).catch(e => console.error('Error saving Mia habit log:', e));
+      const habitType = mode === 'stress' ? 'Stress' : 'Sleep';
+      // The server keeps one record per type per day and merges into it. Only record the Mia
+      // session when nothing was logged today, so it never overwrites the user's own entry.
+      (async () => {
+        try {
+          const recent = await HabitsService.getRecentHabits(apiUrl, token, habitType, 1, true);
+          const todayStr = new Date().toDateString();
+          const hasToday = (recent || []).some(h => new Date(h.timestamp || (h as any).createdAt).toDateString() === todayStr);
+          if (hasToday) return;
+          await HabitsService.logHabit(apiUrl, token, habitType, {
+            faceId: 'stressed',
+            label: mode === 'stress' ? 'Mental Health AI Check' : 'Sleep Assessment',
+            emoji: mode === 'stress' ? '🤍' : '🌙',
+            subOption: detectedCat,
+            option: text,
+            source: 'ai_mia'
+          });
+        } catch (e) {
+          console.error('Error saving Mia habit log:', e);
+        }
+      })();
     }
 
     // Handle Followup choices in all 5 languages

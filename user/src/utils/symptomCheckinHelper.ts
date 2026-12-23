@@ -6,7 +6,12 @@ export interface CheckinHistoryItem {
   answers?: Record<string, 'yes' | 'no' | 'na'>;
 }
 
-const STORAGE_KEY = 'mito_symptom_checkins';
+// The check-in screen and the notification scheduler write/read 'symptomCheckins'. This helper
+// used to read 'mito_symptom_checkins', so saved check-ins vanished from history. Use one key,
+// and fold in anything stored under the old key.
+export const SYMPTOM_CHECKINS_STORAGE_KEY = 'symptomCheckins';
+const STORAGE_KEY = SYMPTOM_CHECKINS_STORAGE_KEY;
+const LEGACY_STORAGE_KEY = 'mito_symptom_checkins';
 const INTERVAL_DAYS = 21; // 3 weeks
 
 const isSameCalendarDay = (d1: string | Date, d2: string | Date): boolean => {
@@ -41,11 +46,23 @@ export const deduplicateHistory = (items: CheckinHistoryItem[]): CheckinHistoryI
 
 export const getStoredSymptomCheckins = (): CheckinHistoryItem[] => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
+    const readList = (key: string): CheckinHistoryItem[] => {
+      try {
+        const v = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(v) ? v : [];
+      } catch {
+        return [];
+      }
+    };
+    const current = readList(STORAGE_KEY);
+    const legacy = readList(LEGACY_STORAGE_KEY);
+    const parsed = [...legacy, ...current].sort((x, y) => new Date(x.date).getTime() - new Date(y.date).getTime());
+    if (parsed.length === 0) return [];
+    if (legacy.length) {
+      try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch {}
+    }
     const deduped = deduplicateHistory(parsed);
-    if (deduped.length !== parsed.length) {
+    if (legacy.length || deduped.length !== current.length) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(deduped));
       } catch {}

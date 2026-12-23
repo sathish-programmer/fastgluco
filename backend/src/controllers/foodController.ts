@@ -181,6 +181,11 @@ export class FoodController {
         log: savedLog
       });
     } catch (error: any) {
+      // A bad payload is a client error: answer 400 so the app shows it instead of queueing the
+      // meal "offline" and retrying it forever.
+      if (error?.name === 'ValidationError' || error?.name === 'CastError') {
+        return res.status(400).json({ message: error.message || 'Invalid meal data.' });
+      }
       return res.status(500).json({ message: error.message || 'Error logging food.' });
     }
   }

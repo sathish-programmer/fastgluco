@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Heart, Scale, HeartPulse } from 'lucide-react';
 import { Card, SectionTitle, YesNoToggle, ModeTabs, StressTracker, TalkToDoctorCard, ConditionSaveButton, ConditionHistoryModal } from './shared/ConditionUI';
 import { useLanguage } from '../context/LanguageContext';
@@ -9,6 +9,9 @@ export const CardiacModule: React.FC = () => {
   const { t } = useLanguage();
   const { apiUrl, token, user } = useAuth();
   const [mode, setMode] = useState<string>(() => localStorage.getItem('mito_cardiac_mode') || 'Prevention');
+  // Captured before the effect below writes the default, so a mode saved in the cloud
+  // (e.g. Treatment) is restored on a fresh install or another device.
+  const hadLocalModeRef = useRef(localStorage.getItem('mito_cardiac_mode') !== null);
   const [showHistoryModal, setShowHistoryModal] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
@@ -97,7 +100,7 @@ export const CardiacModule: React.FC = () => {
         for (const log of logs) {
           const val = log.value;
           if (val) {
-            if (val.mode && !localStorage.getItem('mito_cardiac_mode')) setMode(val.mode);
+            if (val.mode && !hadLocalModeRef.current) setMode(val.mode);
             if (val.height && !localStorage.getItem('mito_cardiac_height')) setHeight(val.height);
             if (val.weight && !localStorage.getItem('mito_cardiac_weight')) setWeight(val.weight);
             break;
@@ -109,7 +112,7 @@ export const CardiacModule: React.FC = () => {
         const todayLog = logs.find(l => new Date(l.timestamp || (l as any).createdAt).toDateString() === currentToday);
         if (todayLog?.value) {
           const val = todayLog.value;
-          if (val.mode && !localStorage.getItem('mito_cardiac_mode')) setMode(val.mode);
+          if (val.mode && !hadLocalModeRef.current) setMode(val.mode);
           if (val.exercised !== undefined) setExercised(val.exercised);
           if (val.lowSalt !== undefined) setLowSalt(val.lowSalt);
           if (val.lowSugarJunk !== undefined) setLowSugarJunk(val.lowSugarJunk);
@@ -178,6 +181,7 @@ export const CardiacModule: React.FC = () => {
       await loadHistory();
     } catch (err) {
       console.error('Failed to save cardiac log', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setIsSaving(false);
     }

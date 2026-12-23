@@ -213,8 +213,15 @@ export const BreathLogScreen: React.FC<BreathLogScreenProps> = ({ onBack, initia
     if (!user?.id) return;
     setLogging(true);
     try {
+      // The server keeps one Breath record per day and merges into it, so add this session
+      // to what is already logged today instead of replacing it.
+      const todayStr = new Date().toDateString();
+      const todaySession = history.find(h => new Date(h.timestamp || (h as any).createdAt).toDateString() === todayStr);
+      const prevMinutes = Number((todaySession?.value as any)?.minutes) || 0;
       await HabitsService.logHabit(apiUrl, token, 'Breath', {
-        minutes: minutesToLog,
+        minutes: prevMinutes + minutesToLog,
+        // overwrite any earlier "Not today" chatbot answer, which would hide this session
+        option: currentTechnique.name,
         technique: currentTechnique.name,
         techniqueId: currentTechnique.id,
         isCompleted: true,

@@ -406,6 +406,7 @@ router.get('/glucose/top-foods', requireSubscriptionFeature('foodInsights'), Glu
 router.use('/activity-logs', authenticateToken, requireRole(['User']));
 router.post('/activity-logs', ActivityController.logActivity);
 router.get('/activity-logs', ActivityController.getActivities);
+router.delete('/activity-logs/:id', ActivityController.deleteActivity);
 
 router.use('/notifications', authenticateToken, requireRole(['User']));
 router.get('/notifications/unread-count', NotificationController.getUnreadCount);

@@ -93,6 +93,7 @@ export const ObesityLogScreen: React.FC<ObesityLogScreenProps> = ({ onBack, onBo
       await loadHistory();
     } catch (err) {
       console.error('Failed to save obesity habit', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setSaving(false);
     }

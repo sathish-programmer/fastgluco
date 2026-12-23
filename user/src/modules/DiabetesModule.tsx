@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Activity, AlertTriangle, Check, Calendar, Plus, History, ChevronRight, X, FileText, Droplet } from 'lucide-react';
 import { Card, SectionTitle, YesNoToggle, ModeTabs, StressTracker, TalkToDoctorCard, ConditionSaveButton, ConditionHistoryModal } from './shared/ConditionUI';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { HabitsService, type HabitLog } from '../services/habitsService';
+import { toLocalDateStr } from '../utils/localDate';
 
 const LOCALE_MAP: Record<string, string> = {
   en: 'en-US',
@@ -30,6 +31,9 @@ export const DiabetesModule: React.FC = () => {
   const { apiUrl, token, user } = useAuth();
   const activeLocale = LOCALE_MAP[language] || 'en-US';
   const [mode, setMode] = useState<string>(() => localStorage.getItem('mito_diab_mode') || 'Prevention');
+  // Captured before the effect below writes the default, so a mode saved in the cloud
+  // (e.g. Treatment) is restored on a fresh install or another device.
+  const hadLocalModeRef = useRef(localStorage.getItem('mito_diab_mode') !== null);
   const [showHba1cHistoryModal, setShowHba1cHistoryModal] = useState<boolean>(false);
   const [showHistoryModal, setShowHistoryModal] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -72,7 +76,7 @@ export const DiabetesModule: React.FC = () => {
       return [];
     }
   });
-  const [newHba1cDate, setNewHba1cDate] = useState<string>('');
+  const [newHba1cDate, setNewHba1cDate] = useState<string>(() => toLocalDateStr());
   const [newHba1cValue, setNewHba1cValue] = useState<string>('');
   const [yearlyChecks, setYearlyChecks] = useState<Record<string, string>>(() => {
     try {
@@ -107,7 +111,7 @@ export const DiabetesModule: React.FC = () => {
         for (const log of logs) {
           const val = log.value;
           if (val) {
-            if (val.mode && !localStorage.getItem('mito_diab_mode')) setMode(val.mode);
+            if (val.mode && !hadLocalModeRef.current) setMode(val.mode);
             if (val.lastFbsPpbs && !lastFbsPpbs) setLastFbsPpbs(val.lastFbsPpbs);
             if (val.hba1cLog && Array.isArray(val.hba1cLog)) {
               setHba1cLog(prev => {
@@ -131,7 +135,7 @@ export const DiabetesModule: React.FC = () => {
         const todayLog = logs.find(l => new Date(l.timestamp || (l as any).createdAt).toDateString() === currentToday);
         if (todayLog?.value) {
           const val = todayLog.value;
-          if (val.mode && !localStorage.getItem('mito_diab_mode')) setMode(val.mode);
+          if (val.mode && !hadLocalModeRef.current) setMode(val.mode);
           if (val.exercised !== undefined) setExercised(val.exercised);
           if (val.tookAlcohol !== undefined) setTookAlcohol(val.tookAlcohol);
           if (val.ateJunk !== undefined) setAteJunk(val.ateJunk);
@@ -220,6 +224,7 @@ export const DiabetesModule: React.FC = () => {
       await loadHistory();
     } catch (err) {
       console.error('Failed to save diabetes log to cloud', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setIsSaving(false);
     }
@@ -243,7 +248,7 @@ export const DiabetesModule: React.FC = () => {
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
     );
     setHba1cLog(updated);
-    setNewHba1cDate('');
+    setNewHba1cDate(toLocalDateStr());
     setNewHba1cValue('');
     if (token) {
       try {

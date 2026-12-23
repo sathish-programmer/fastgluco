@@ -41,6 +41,7 @@ export const IntimacyCheckScreen: React.FC<IntimacyCheckScreenProps> = ({ onBack
       await HabitsService.logHabit(apiUrl, token, 'Intimacy', { happy: val === 'yes' });
     } catch (err) {
       console.error('Failed to log intimacy', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }

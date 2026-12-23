@@ -97,7 +97,11 @@ export const SleepLogScreen: React.FC<SleepLogScreenProps> = ({ onBack, onBookAp
         difficultyFallingAsleep,
         stoppedScreenTime,
         snoring,
-        score
+        score,
+        // clear fields an earlier same-day Mia chat may have left
+        source: null,
+        option: null,
+        label: null
       });
       showToast(t('habits.sleepLoggedSuccess', 'Sleep logged successfully!'), 'success');
       await loadHistory();
@@ -461,7 +465,9 @@ export const SleepLogScreen: React.FC<SleepLogScreenProps> = ({ onBack, onBookAp
               <div key={h.id || (h as any)._id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-xl p-3 flex justify-between items-center">
                 <div>
                   <span className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-                    {h.value.hours >= 7 && !h.value.snoring ? '🌟' : '🥱'} {h.value.hours ?? 0} {t('habits.hoursWord', 'hours')}
+                    {h.value.hours == null
+                      ? <>🌙 {h.value.source === 'ai_mia' ? t('sleep.miaAssessment', 'Sleep chat with Mia') : (h.value.slept8 === false ? t('sleep.under8', 'Under 8 hours') : (h.value.option || t('sleep.checkIn', 'Sleep check-in')))}</>
+                      : <>{h.value.hours >= 7 && !h.value.snoring ? '🌟' : '🥱'} {h.value.hours ?? 0} {t('habits.hoursWord', 'hours')}</>}
                     {h.value.snoring && (
                       <span className="text-[9.5px] font-black uppercase tracking-wider bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60 px-1.5 py-0.5 rounded-md">
                         💨 {t('habits.snoring', 'Snoring')}
@@ -558,7 +564,7 @@ export const SleepLogScreen: React.FC<SleepLogScreenProps> = ({ onBack, onBookAp
       {/* Mia Sleep & Mental Health AI Expert Modal */}
       <DeStressAIChatModal
         isOpen={showMiaSleepModal}
-        onClose={() => setShowMiaSleepModal(false)}
+        onClose={() => { setShowMiaSleepModal(false); loadHistory(); }}
         initialMode="sleep"
         onBookAppointment={onBookAppointment}
       />

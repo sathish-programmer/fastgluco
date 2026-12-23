@@ -5,7 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { HabitsService } from '../../services/habitsService';
 import { scheduleSymptomCheckinReminder } from '../../utils/notificationScheduler';
 import { EducationalVideoModal, getYouTubeThumbnailUrl } from '../../components/EducationalVideoModal';
-import { getStoredSymptomCheckins, getNextCheckinDueDate, deduplicateHistory } from '../../utils/symptomCheckinHelper';
+import { getStoredSymptomCheckins, getNextCheckinDueDate, deduplicateHistory, SYMPTOM_CHECKINS_STORAGE_KEY } from '../../utils/symptomCheckinHelper';
 import { apiFetch } from '../../utils/apiFetch';
 export { getStoredSymptomCheckins, getNextCheckinDueDate, deduplicateHistory };
 
@@ -67,7 +67,7 @@ export const reconstructAnswers = (item: CheckinHistoryItem): Record<string, 'ye
   return rec;
 };
 
-const STORAGE_KEY = "symptomCheckins";
+const STORAGE_KEY = SYMPTOM_CHECKINS_STORAGE_KEY;
 const INTERVAL_DAYS = 21; // 3 weeks
 
 export const isSameCalendarDay = (d1: string, d2: string): boolean => {

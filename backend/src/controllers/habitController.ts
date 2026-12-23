@@ -2,29 +2,52 @@ import { Request, Response } from 'express';
 import HabitLog from '../models/HabitLog';
 import { escapeRegex } from '../utils/escapeRegex';
 
+// Users are in India; the server runs in UTC. "Same day" must be the user's calendar day,
+// otherwise logs made between 00:00 and 05:30 IST land on the previous (UTC) day.
+// Clients may send their offset (minutes east of UTC); older app builds fall back to IST.
+const DEFAULT_TZ_OFFSET_MIN = 330;
+const parseTzOffset = (raw: unknown): number => {
+  const n = Number(raw);
+  return Number.isFinite(n) && Math.abs(n) <= 14 * 60 ? n : DEFAULT_TZ_OFFSET_MIN;
+};
+const localDayBounds = (date: Date, offsetMin: number) => {
+  const shifted = new Date(date.getTime() + offsetMin * 60000);
+  shifted.setUTCHours(0, 0, 0, 0);
+  const start = new Date(shifted.getTime() - offsetMin * 60000);
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1);
+  return { start, end };
+};
+const localDayKey = (date: Date, offsetMin: number) =>
+  new Date(date.getTime() + offsetMin * 60000).toISOString().slice(0, 10);
+
+// Types where each save is its own record (several per day are normal), so they are
+// never merged into an earlier same-day log nor collapsed to one per day in history.
+const MULTI_ENTRY_TYPES = new Set(['cancerscreening']);
+const isMultiEntryType = (type: unknown) => MULTI_ENTRY_TYPES.has(String(type || '').trim().toLowerCase());
+
 export const logHabit = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.id;
-    const { type, value, timestamp, source } = req.body;
+    const { type, value, timestamp, source, tzOffsetMinutes } = req.body;
 
     if (!type || value === undefined) {
       return res.status(400).json({ message: 'Type and value are required' });
     }
 
-    const logDate = timestamp ? new Date(timestamp) : new Date();
+    const parsedDate = timestamp ? new Date(timestamp) : new Date();
+    const logDate = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
 
-    // Prevent duplicate entries for the exact same calendar day and habit type
-    const startOfDay = new Date(logDate);
-    startOfDay.setHours(0, 0, 0, 0);
-    const endOfDay = new Date(logDate);
-    endOfDay.setHours(23, 59, 59, 999);
+    // Prevent duplicate entries for the same (user-local) calendar day and habit type
+    const { start: startOfDay, end: endOfDay } = localDayBounds(logDate, parseTzOffset(tzOffsetMinutes));
 
-    const existingLog = await HabitLog.findOne({
+    const existingLog = isMultiEntryType(type) ? null : await HabitLog.findOne({
       userId,
       type: { $regex: new RegExp(`^${escapeRegex(String(type))}$`, 'i') },
+      // Match on the day the entry is *for* (timestamp). createdAt is only a fallback for legacy
+      // docs without a timestamp; otherwise a backdated entry made today would be overwritten.
       $or: [
         { timestamp: { $gte: startOfDay, $lte: endOfDay } },
-        { createdAt: { $gte: startOfDay, $lte: endOfDay } }
+        { timestamp: { $exists: false }, createdAt: { $gte: startOfDay, $lte: endOfDay } }
       ]
     });
 
@@ -70,16 +93,15 @@ export const logHabit = async (req: Request, res: Response) => {
 export const getRecentHabits = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.id;
-    const { type, days } = req.query;
+    const { type, days, tzOffset } = req.query;
+    const offsetMin = parseTzOffset(tzOffset);
 
     if (!type) {
       return res.status(400).json({ message: 'Type is required' });
     }
 
     const limitDays = (days && days !== 'all') ? parseInt(days as string, 10) : (days === 'all' ? 0 : 7);
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - limitDays);
-    startDate.setHours(0, 0, 0, 0);
+    const startDate = localDayBounds(new Date(Date.now() - limitDays * 24 * 60 * 60 * 1000), offsetMin).start;
 
     const andConditions: any[] = [{ userId }];
 
@@ -88,7 +110,7 @@ export const getRecentHabits = async (req: Request, res: Response) => {
       andConditions.push({
         $or: [
           { timestamp: { $gte: startDate } },
-          { createdAt: { $gte: startDate } }
+          { timestamp: { $exists: false }, createdAt: { $gte: startDate } }
         ]
       });
     }
@@ -157,7 +179,8 @@ export const getRecentHabits = async (req: Request, res: Response) => {
     // Deduplicate by day string (keep latest log per day for clean history)
     const seenDays = new Set<string>();
     const deduplicatedLogs = logs.filter(log => {
-      const dateKey = `${(log.type || '').toUpperCase()}_${new Date(log.timestamp || (log as any).createdAt).toDateString()}`;
+      if (isMultiEntryType(log.type)) return true;
+      const dateKey = `${(log.type || '').toUpperCase()}_${localDayKey(new Date(log.timestamp || (log as any).createdAt), offsetMin)}`;
       if (seenDays.has(dateKey)) return false;
       seenDays.add(dateKey);
       return true;

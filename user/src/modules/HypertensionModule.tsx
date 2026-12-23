@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Heart, Activity, Plus, History, ChevronRight, X, Gauge } from 'lucide-react';
 import { Card, SectionTitle, YesNoToggle, ModeTabs, StressTracker, TalkToDoctorCard, ConditionSaveButton, ConditionHistoryModal } from './shared/ConditionUI';
@@ -6,6 +6,7 @@ import { triggerHealthInsightNotification } from '../utils/notificationScheduler
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { HabitsService, type HabitLog } from '../services/habitsService';
+import { toLocalDateStr } from '../utils/localDate';
 
 const LOCALE_MAP: Record<string, string> = {
   en: 'en-US',
@@ -20,6 +21,9 @@ export const HypertensionModule: React.FC = () => {
   const activeLocale = LOCALE_MAP[language] || 'en-US';
   const { apiUrl, token, user } = useAuth();
   const [mode, setMode] = useState<string>(() => localStorage.getItem('mito_htn_mode') || 'Prevention');
+  // Captured before the effect below writes the default, so a mode saved in the cloud
+  // (e.g. Treatment) is restored on a fresh install or another device.
+  const hadLocalModeRef = useRef(localStorage.getItem('mito_htn_mode') !== null);
   const [showBpHistoryModal, setShowBpHistoryModal] = useState<boolean>(false);
   const [showHistoryModal, setShowHistoryModal] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -60,7 +64,7 @@ export const HypertensionModule: React.FC = () => {
       return [];
     }
   });
-  const [entryDate, setEntryDate] = useState<string>('');
+  const [entryDate, setEntryDate] = useState<string>(() => toLocalDateStr());
   const [amSys, setAmSys] = useState<string>('');
   const [amDia, setAmDia] = useState<string>('');
   const [pmSys, setPmSys] = useState<string>('');
@@ -114,7 +118,7 @@ export const HypertensionModule: React.FC = () => {
         for (const log of logs) {
           const val = log.value;
           if (val) {
-            if (val.mode && !localStorage.getItem('mito_htn_mode')) setMode(val.mode);
+            if (val.mode && !hadLocalModeRef.current) setMode(val.mode);
             if (val.bpLog && Array.isArray(val.bpLog)) {
               setBpLog(prev => {
                 const map = new Map<string, any>();
@@ -132,7 +136,7 @@ export const HypertensionModule: React.FC = () => {
         const todayLog = logs.find(l => new Date(l.timestamp || (l as any).createdAt).toDateString() === currentToday);
         if (todayLog?.value) {
           const val = todayLog.value;
-          if (val.mode && !localStorage.getItem('mito_htn_mode')) setMode(val.mode);
+          if (val.mode && !hadLocalModeRef.current) setMode(val.mode);
           if (val.exercised !== undefined) setExercised(val.exercised);
           if (val.meditated !== undefined) setMeditated(val.meditated);
           if (val.lowSalt !== undefined) setLowSalt(val.lowSalt);
@@ -196,6 +200,7 @@ export const HypertensionModule: React.FC = () => {
       await loadHistory();
     } catch (err) {
       console.error('Failed to save hypertension log', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setIsSaving(false);
     }
@@ -246,8 +251,19 @@ export const HypertensionModule: React.FC = () => {
     return s;
   }, [exercised, meditated, lowSalt, slept8, stress]);
 
+  // BP readings used to stay only on this device until "Save Today's Entry" was tapped, and
+  // deleted ones came back from the cloud copy. Save as soon as the list changes.
+  const bpLogDirtyRef = useRef(false);
+  useEffect(() => {
+    if (!bpLogDirtyRef.current) return;
+    bpLogDirtyRef.current = false;
+    handleSave();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bpLog]);
+
   const addBpEntry = () => {
     if (!entryDate) return;
+    bpLogDirtyRef.current = true;
     const numAmSys = amSys ? Number(amSys) : undefined;
     const numAmDia = amDia ? Number(amDia) : undefined;
     const numPmSys = pmSys ? Number(pmSys) : undefined;
@@ -277,7 +293,7 @@ export const HypertensionModule: React.FC = () => {
       });
     }
 
-    setEntryDate('');
+    setEntryDate(toLocalDateStr());
     setAmSys('');
     setAmDia('');
     setPmSys('');
@@ -285,6 +301,7 @@ export const HypertensionModule: React.FC = () => {
   };
 
   const removeBpEntry = (dateStr: string) => {
+    bpLogDirtyRef.current = true;
     setBpLog(prev => prev.filter(e => e.date !== dateStr));
   };
 

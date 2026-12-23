@@ -48,7 +48,7 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
     if (!user?.id || !token) return;
     try {
       const logs = await HabitsService.getRecentHabits(apiUrl, token, 'Smoking', days);
-      const sorted = logs.reverse(); // for chart
+      const sorted = [...logs].reverse(); // oldest-first for chart; copy so the service cache isn't mutated
       setHistory(sorted);
 
       // Populate today's current counts if already logged
@@ -99,6 +99,7 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
       setTimeout(() => setSaveSuccess(false), 2500);
     } catch (err) {
       console.error('Failed to log smoking / chewing tobacco', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }
@@ -445,7 +446,7 @@ export const SmokingLogScreen: React.FC<SmokingLogScreenProps> = ({ onBack, onBo
               {t('habits.recentLogs', 'Recent Logs')}
             </span>
             <div className="flex flex-col gap-2">
-              {history.map((h) => {
+              {[...history].reverse().map((h) => {
                 const val = h.value || {};
                 const sticks = val.cigarettesCount ?? (val.chewingCount === undefined ? (val.count ?? 0) : 0);
                 const chewing = val.chewingCount ?? 0;

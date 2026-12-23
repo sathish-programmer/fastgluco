@@ -36,6 +36,7 @@ import {
 import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { motion } from 'framer-motion';
 import { apiFetch } from '../utils/apiFetch';
+import { toLocalDateStr, localDateStrDaysAgo } from '../utils/localDate';
 
 interface FoodLogProps {
   features?: any;
@@ -881,13 +882,26 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
         return response.json();
       });
 
-      const loggedResults = await Promise.all(logPromises);
-      const activeLogs = loggedResults.filter(Boolean);
+      // allSettled: one failed item must not hide that the others were saved (a retry would
+      // otherwise duplicate them).
+      const settled = await Promise.allSettled(logPromises);
+      const savedCount = settled.filter(r => r.status === 'fulfilled' && r.value).length;
+      const failedCount = settled.filter(r => r.status === 'rejected').length;
 
-      if (activeLogs.length > 0) {
-        showToast('All checked food items logged successfully!', 'success');
+      if (savedCount > 0) {
+        if (failedCount > 0) {
+          showToast(`Saved ${savedCount} of ${savedCount + failedCount} items. ${failedCount} could not be saved — please add them again.`, 'error');
+        } else {
+          showToast('All checked food items logged successfully!', 'success');
+        }
         setIsScannerOpen(false);
-        fetchLogs();
+        // Show the day the meal was logged for (it may be backdated)
+        const scanDay = scanLoggedAt.slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(scanDay) && scanDay !== selectedViewDate) {
+          setSelectedViewDate(scanDay);
+        } else {
+          fetchLogs();
+        }
       } else {
         showToast('Error saving scanned meal items.', 'error');
       }
@@ -1506,10 +1520,8 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
             <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
               {(() => {
                 const todayStr = getTodayLocalDateStr();
-                const yesterdayObj = new Date(); yesterdayObj.setDate(yesterdayObj.getDate() - 1);
-                const yesterdayStr = yesterdayObj.toISOString().split('T')[0];
-                const weekAgoObj = new Date(); weekAgoObj.setDate(weekAgoObj.getDate() - 7);
-                const weekAgoStr = weekAgoObj.toISOString().split('T')[0];
+                const yesterdayStr = localDateStrDaysAgo(1);
+                const weekAgoStr = localDateStrDaysAgo(7);
 
                 const filters = [
                   { label: t('common.today', 'Today'), date: todayStr, custom: false },
@@ -2765,7 +2777,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                 </label>
                 <input
                   type="date"
-                  value={foodRangeStart || '2025-03-26'}
+                  value={foodRangeStart || localDateStrDaysAgo(13)}
                   onChange={(e) => setFoodRangeStart(e.target.value)}
                   className={pickerCls}
                 />
@@ -2777,7 +2789,7 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
                 </label>
                 <input
                   type="date"
-                  value={foodRangeEnd || '2025-04-08'}
+                  value={foodRangeEnd || toLocalDateStr()}
                   onChange={(e) => setFoodRangeEnd(e.target.value)}
                   className={pickerCls}
                 />
@@ -2795,8 +2807,8 @@ export const FoodLog: React.FC<FoodLogProps> = ({ features, onNavigateToTab }) =
               <button
                 type="button"
                 onClick={() => {
-                  if (!foodRangeStart) setFoodRangeStart('2025-03-26');
-                  if (!foodRangeEnd) setFoodRangeEnd('2025-04-08');
+                  if (!foodRangeStart) setFoodRangeStart(localDateStrDaysAgo(13));
+                  if (!foodRangeEnd) setFoodRangeEnd(toLocalDateStr());
                   setIsCustomRange(true);
                   setShowFoodRangeModal(false);
                 }}

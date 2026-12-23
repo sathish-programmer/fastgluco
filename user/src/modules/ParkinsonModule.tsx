@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Brain, Activity, Plus, Pill, Heart, History, ChevronRight, X, CheckCircle2 } from 'lucide-react';
 import { Card, SectionTitle, Slider1to10, YesNoToggle, TalkToDoctorCard, ConditionSaveButton, ConditionHistoryModal } from './shared/ConditionUI';
@@ -43,7 +43,12 @@ export const ParkinsonModule: React.FC = () => {
 
   const [drugLog, setDrugLog] = useState<{ id: number; name: string; dose: string; time: string; taken?: boolean }[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem('mito_pd_drug_log') || '[]');
+      const saved = JSON.parse(localStorage.getItem('mito_pd_drug_log') || '[]');
+      // "Taken" is a per-day tick: start each new day with every dose unticked.
+      if (localStorage.getItem('mito_pd_date') !== new Date().toDateString() && Array.isArray(saved)) {
+        return saved.map((d: any) => ({ ...d, taken: false }));
+      }
+      return saved;
     } catch {
       return [];
     }
@@ -98,9 +103,11 @@ export const ParkinsonModule: React.FC = () => {
         for (const log of logs) {
           const val = log.value;
           if (val?.drugLog && Array.isArray(val.drugLog)) {
+            const isTodayLog = new Date(log.timestamp || (log as any).createdAt).toDateString() === new Date().toDateString();
             setDrugLog(prev => {
               const map = new Map<number | string, any>();
-              val.drugLog.forEach((d: any) => map.set(d.id || d.name, d));
+              // Ticks from an earlier day's record don't count for today.
+              val.drugLog.forEach((d: any) => map.set(d.id || d.name, isTodayLog ? d : { ...d, taken: false }));
               prev.forEach(d => map.set(d.id || d.name, d));
               return Array.from(map.values());
             });
@@ -200,6 +207,7 @@ export const ParkinsonModule: React.FC = () => {
       taken: true
     };
 
+    drugLogDirtyRef.current = true;
     setDrugLog(prev => [...prev, newEntry].sort((a, b) => a.time.localeCompare(b.time)));
     setDrugName('');
     setDrugDose('');
@@ -208,10 +216,12 @@ export const ParkinsonModule: React.FC = () => {
   };
 
   const toggleDrugTaken = (id: number) => {
+    drugLogDirtyRef.current = true;
     setDrugLog(prev => prev.map(d => d.id === id ? { ...d, taken: !d.taken } : d));
   };
 
   const removeDrug = (id: number) => {
+    drugLogDirtyRef.current = true;
     setDrugLog(prev => prev.filter(d => d.id !== id));
     showFeedback(t('protocols.medicationDoseRemoved'));
   };
@@ -258,6 +268,16 @@ export const ParkinsonModule: React.FC = () => {
     return drugLog.filter(d => d.taken !== false).length;
   }, [drugLog]);
 
+  // Medicine changes used to stay only on this device until the daily save, and removed
+  // medicines came back from the cloud copy. Save as soon as the list changes.
+  const drugLogDirtyRef = useRef(false);
+  useEffect(() => {
+    if (!drugLogDirtyRef.current) return;
+    drugLogDirtyRef.current = false;
+    handleSave();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drugLog]);
+
   const handleSave = async () => {
     if (!token) return;
     try {
@@ -279,6 +299,7 @@ export const ParkinsonModule: React.FC = () => {
       await loadHistory();
     } catch (err) {
       console.error('Failed to save parkinson log', err);
+      alert(t('common.saveFailed', 'Could not save. Please check your connection and try again.'));
     } finally {
       setIsSaving(false);
     }
