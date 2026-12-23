@@ -1,12 +1,12 @@
 <en-US>
-• Direct PDF Opening: Invoices, prescriptions & reports save to Documents/MitoReboot and open in your default viewer (with iOS Files app access).
-• Smarter Check-in Chat: Tapped options log only what you pick with no duplicates, and scrolling stays locked in the chat.
-• Sharper Invoices & Rx: Freshly generated PDF invoices, cleaner prescription layout & fixed duplicate "Dr." labels.
-• Brand Polish: Consistent Mito_Reboot wordmark on motivation cards & profile.
+• Fasting Tracker Fixed: Logged fasts now save and show in history with hours; times default to now and fit every screen.
+• Reliable Logging: Habits, symptom check-ins & chat answers save and show correctly, even late at night, with a clear message if a save fails.
+• Programmes: BP readings, period dates & medicines save instantly and sync across devices; medicine ticks reset daily.
+• Activity History: See and remove logged workouts on Home.
 </en-US>
 <en-IN>
-• Direct PDF Opening: Invoices, prescriptions & reports save to Documents/MitoReboot and open in your default viewer (with iOS Files app access).
-• Smarter Check-in Chat: Tapped options log only what you pick with no duplicates, and scrolling stays locked in the chat.
-• Sharper Invoices & Rx: Freshly generated PDF invoices, cleaner prescription layout & fixed duplicate "Dr." labels.
-• Brand Polish: Consistent Mito_Reboot wordmark on motivation cards & profile.
+• Fasting Tracker Fixed: Logged fasts now save and show in history with hours; times default to now and fit every screen.
+• Reliable Logging: Habits, symptom check-ins & chat answers save and show correctly, even late at night, with a clear message if a save fails.
+• Programmes: BP readings, period dates & medicines save instantly and sync across devices; medicine ticks reset daily.
+• Activity History: See and remove logged workouts on Home.
 </en-IN>

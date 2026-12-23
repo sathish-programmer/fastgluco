@@ -4391,13 +4391,13 @@ export const en = {
   "whatsNew.gotIt": "Got it",
   "common.next": "Next",
 
-  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.8) ---
-  "whatsNew.fileViewer648.title": "Direct PDF & Document Opening",
-  "whatsNew.fileViewer648.desc": "Invoices, prescriptions, and reports now save to Documents/MitoReboot and open straight in your default viewer — with Files app access on iOS.",
-  "whatsNew.checkinPolish648.title": "Smarter Daily Check-in Chat",
-  "whatsNew.checkinPolish648.desc": "Tapped options log only the habit you chose with no accidental duplicates, and scrolling stays locked inside the full-screen chat.",
-  "whatsNew.pdfPolish648.title": "Sharper Invoices & Prescriptions",
-  "whatsNew.pdfPolish648.desc": "Always-fresh PDF invoice downloads, cleaner prescription layout with aligned doctor details, and fixed duplicate “Dr.” prefixes.",
-  "whatsNew.brandPolish648.title": "Consistent Branding & Reliability",
-  "whatsNew.brandPolish648.desc": "Updated Mito_Reboot wordmark on shared daily motivation cards and profile screen, alongside stability improvements.",
+  // --- WHATS NEW RELEASE HIGHLIGHTS (v6.4.9) ---
+  "whatsNew.fasting649.title": "Fasting Tracker Fixed",
+  "whatsNew.fasting649.desc": "Every fast you log now saves and shows in your history with its hours. Start and end times default to now, and the time fields fit neatly on every phone.",
+  "whatsNew.logging649.title": "Reliable Daily Logging",
+  "whatsNew.logging649.desc": "Habits, symptom check-ins and chat answers now save and appear correctly in history, even late at night. Dates start on today, and you will see a clear message if a save fails.",
+  "whatsNew.programmes649.title": "Programme Data Saved Instantly",
+  "whatsNew.programmes649.desc": "BP readings, period dates and medicines are saved to your account the moment you add or remove them, so they stay in sync across devices. Medicine ticks reset each day.",
+  "whatsNew.activity649.title": "Activity History on Home",
+  "whatsNew.activity649.desc": "See the workouts you have logged for the day, week or month right on your Home screen, with total minutes, and remove any entry added by mistake.",
 } as const;

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronLeft, FileText, MessageCircle, FileCheck2, Sparkles } from 'lucide-react';
+import { X, ChevronLeft, Moon, ListChecks, HeartPulse, Dumbbell } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
-export const CURRENT_APP_VERSION = 'v6.4.8';
+export const CURRENT_APP_VERSION = 'v6.4.9';
 
 interface WhatsNewModalProps {
   isOpen?: boolean;
@@ -47,43 +47,43 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
   if (suppress) return null;
   if (!isOpen && !shouldShow) return null;
 
-  // v6.4.8 Release Features
+  // v6.4.9 Release Features
   const features = [
     {
-      key: 'file_viewer_648',
-      badge: 'DOCUMENTS',
-      badgeColor: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30',
-      title: t('whatsNew.fileViewer648.title', 'Direct PDF & Document Opening'),
-      description: t('whatsNew.fileViewer648.desc', 'Invoices, prescriptions, and reports now save to Documents/MitoReboot and open straight in your default viewer — with Files app access on iOS.'),
-      icon: FileText, tile: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400',
-      bg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
-    },
-    {
-      key: 'checkin_polish_648',
-      badge: 'CHECK-IN',
+      key: 'fasting_fix_649',
+      badge: 'FASTING',
       badgeColor: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-      title: t('whatsNew.checkinPolish648.title', 'Smarter Daily Check-in Chat'),
-      description: t('whatsNew.checkinPolish648.desc', 'Tapped options log only the habit you chose with no accidental duplicates, and scrolling stays locked inside the full-screen chat.'),
-      icon: MessageCircle, tile: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400',
+      title: t('whatsNew.fasting649.title', 'Fasting Tracker Fixed'),
+      description: t('whatsNew.fasting649.desc', 'Every fast you log now saves and shows in your history with its hours. Start and end times default to now, and the time fields fit neatly on every phone.'),
+      icon: Moon, tile: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400',
       bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
     },
     {
-      key: 'pdf_polish_648',
-      badge: 'INVOICES & RX',
-      badgeColor: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
-      title: t('whatsNew.pdfPolish648.title', 'Sharper Invoices & Prescriptions'),
-      description: t('whatsNew.pdfPolish648.desc', 'Always-fresh PDF invoice downloads, cleaner prescription layout with aligned doctor details, and fixed duplicate “Dr.” prefixes.'),
-      icon: FileCheck2, tile: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
-      bg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+      key: 'logging_fix_649',
+      badge: 'DAILY LOGS',
+      badgeColor: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30',
+      title: t('whatsNew.logging649.title', 'Reliable Daily Logging'),
+      description: t('whatsNew.logging649.desc', 'Habits, symptom check-ins and chat answers now save and appear correctly in history, even late at night. Dates start on today, and you will see a clear message if a save fails.'),
+      icon: ListChecks, tile: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400',
+      bg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
     },
     {
-      key: 'brand_polish_648',
-      badge: 'POLISH',
-      badgeColor: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
-      title: t('whatsNew.brandPolish648.title', 'Consistent Branding & Reliability'),
-      description: t('whatsNew.brandPolish648.desc', 'Updated Mito_Reboot wordmark on shared daily motivation cards and profile screen, alongside stability improvements.'),
-      icon: Sparkles, tile: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400',
-      bg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
+      key: 'programmes_fix_649',
+      badge: 'PROGRAMMES',
+      badgeColor: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30',
+      title: t('whatsNew.programmes649.title', 'Programme Data Saved Instantly'),
+      description: t('whatsNew.programmes649.desc', 'BP readings, period dates and medicines are saved to your account the moment you add or remove them, so they stay in sync across devices. Medicine ticks reset each day.'),
+      icon: HeartPulse, tile: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400',
+      bg: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
+    },
+    {
+      key: 'activity_history_649',
+      badge: 'ACTIVITY',
+      badgeColor: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
+      title: t('whatsNew.activity649.title', 'Activity History on Home'),
+      description: t('whatsNew.activity649.desc', 'See the workouts you have logged for the day, week or month right on your Home screen, with total minutes, and remove any entry added by mistake.'),
+      icon: Dumbbell, tile: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
+      bg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
     }
   ];
 
